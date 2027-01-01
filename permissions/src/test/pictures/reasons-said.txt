@@ -1,0 +1,26 @@
+button “Back”  14,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, not chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+text “What your Fonsos may do without asking you. / Checked just now”  24,146 264.7x36
+    24,146 264.7x36 in 2 lines What your Fonsos may do without asking you. / Checked just now
+field “Search permissions, ”  16,196 328x48
+    16,196 113.3x21 
+    60,208.7 140.7x23 Search permissions
+text “GitHub: harbour-walk, home-pc”  32,272.3 155x39
+    32,272.3 155x21 GitHub: harbour-walk
+    32,293.3 52.7x18 home-pc
+button “Done, GitHub: harbour-walk, Done”  269.3,275 58.7x34
+    282.3,284 32.7x16.3 Done
+text “studio is checking for changes to shared permissions. Until then, Fonsos ask again.”  32,322 296x40
+    32,322 296x40 in 2 lines studio is checking for changes to shared permissions. Until then, Fonsos ask again.
+button “Copy details”  32,380 78.3x20
+    32,380 78.3x20 Copy details
+heading “Fonsos, FONSOS”  22,456 57.7x18
+    22,456 57.7x18 FONSOS
+button “Juniper, 4 permissions”  16,482 328x63
+    82,494 55x21 Juniper
+    82,515 81.3x18 4 permissions

@@ -33,6 +33,8 @@ pub(crate) enum Mark {
     Count,
     /// `@now`: the present moment of the world.
     Now,
+    /// `@phone`: the fingerprint of the phone in this invented account.
+    Phone,
     /// `@list.name`: a whole list.
     List(String),
     /// `@text` or `@answers.name`: a parameter, or a member of one. `@n` and `@id` are among them, because they have their own
@@ -52,6 +54,7 @@ impl Mark {
         Some(match names.as_slice() {
             ["count"] => Self::Count,
             ["now"] => Self::Now,
+            ["phone"] => Self::Phone,
             ["list", name @ ..] if !name.is_empty() => Self::List(name.join(".")),
             names => Self::Parameter(names.iter().map(|&name| name.to_owned()).collect()),
         })
@@ -84,6 +87,7 @@ impl List {
 pub(crate) struct Filling<'a> {
     pub count: u64,
     pub now: Millis,
+    pub phone: Option<&'a str>,
     pub lists: &'a BTreeMap<String, List>,
     /// The parameters of the call that has made the change. Null when there are none.
     pub params: &'a Value,
@@ -126,6 +130,7 @@ impl Template {
             match (mark, &with.added) {
                 (Mark::Count, _) => text.push_str(&with.count.to_string()),
                 (Mark::Now, _) => text.push_str(&with.now.to_string()),
+                (Mark::Phone, _) => text.push_str(&Value::from(with.phone).to_string()),
                 (Mark::List(name), _) => {
                     text.push('[');
                     if let Some(list) = with.lists.get(name) {
@@ -202,6 +207,7 @@ mod tests {
         for (text, mark) in [
             ("@count", Some(Mark::Count)),
             ("@now", Some(Mark::Now)),
+            ("@phone", Some(Mark::Phone)),
             ("@list.oak-1_b", Some(Mark::List("oak-1_b".into()))),
             ("@text", parameter(&["text"])),
             ("@answers.name", parameter(&["answers", "name"])),
@@ -220,17 +226,20 @@ mod tests {
 
     #[test]
     fn what_was_filled_in_is_not_looked_at_again() {
-        let template = Template::new(&serde_json::json!({"@now": "@text", "said": "a \"@count\""}));
+        let template = Template::new(
+            &serde_json::json!({"@now": "@text", "phone": "@phone", "said": "a \"@count\""}),
+        );
         let filled = template.fill(&Filling {
             count: 3,
             now: 5,
+            phone: Some("fbb9909c372069e8fb2edcbd4ef1f17a"),
             lists: &BTreeMap::new(),
             params: &serde_json::json!({"text": "@now \"quoted\""}),
             added: None,
         });
         assert_eq!(
             filled,
-            r#"{"@now":"@now \"quoted\"","said":"a \"@count\""}"#
+            r#"{"@now":"@now \"quoted\"","phone":"fbb9909c372069e8fb2edcbd4ef1f17a","said":"a \"@count\""}"#
         );
     }
 }

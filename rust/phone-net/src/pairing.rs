@@ -107,6 +107,8 @@ pub(crate) async fn run(shared: Arc<Shared>, mut orders: UnboundedReceiver<PairO
         if orders.is_closed() {
             return;
         }
+        // No removed computer is told that the phone has left while this pairing runs: it may be the very computer that is paired here.
+        let _alone = shared.departures.stand_aside().await;
         let note = |line| shared.note(Line::Joining(line));
         let event = match next {
             Begin::Pair(pairing, code) => {

@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-permissions/src/sheet.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-permissions/src/sheet.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.permissions
 
 import io.cortexkit.alfonso.bridge.signed.Computer
@@ -6,8 +6,9 @@ import io.cortexkit.alfonso.bridge.signed.PermissionLine
 import io.cortexkit.alfonso.bridge.signed.TimeState
 
 /**
- * What the person reads before they sign, all of it from the bytes that are signed. The page of what a Fonso is made of
- * has the same one when plugins are turned on for all computers.
+ * What the person reads before they sign: the bytes that are signed, and what the app itself knows about them. No other
+ * text of a computer stands on it, also not the note that a row can bring along for the question before a removal. The
+ * page of what a Fonso is made of has the same one when plugins are turned on for all computers.
  *
  * Its text says nothing about what it holds, because that belongs into no record.
  */
@@ -32,13 +33,16 @@ data class Sheet(
     val waiting: Long?,
     /** What they have pressed on, too, and what isn't in it. */
     val leftOut: List<LeftOut>,
-    /** As in [Question.removalNote], for a refusal. */
-    val removalNote: TheirWords?,
     /** As in [Question.asksAgain], for a refusal. */
     val asksAgain: Boolean,
     /** As in [Question.countsAgain], for a refusal. */
     val countsAgain: List<OtherRow>,
-    /** Whether Android is asking, or why nothing was signed. */
+    /**
+     * Why more can count again than [Sheet.countsAgain] says: what isn't known now of the computers for which a refusal
+     * is lifted.
+     */
+    val notKnown: List<Note>,
+    /** Whether the phone is asking, or why nothing was signed. */
     val state: SheetState,
 ) {
     override fun toString() = "Sheet(..)"
@@ -69,7 +73,7 @@ sealed interface SheetState {
     /** The person can say yes. */
     data object Ready : SheetState
 
-    /** Android is asking who they are. */
+    /** The phone is asking who they are. */
     data object Signing : SheetState
 
     /** Nothing was signed. They can say yes once more. */
@@ -84,7 +88,7 @@ sealed interface SheetState {
  * Its text says nothing about what it holds, because that belongs into no record.
  */
 sealed interface NotSigned {
-    /** Android's check didn't complete. */
+    /** The phone's check didn't complete. */
     data object NotVerified : NotSigned
 
     /** It can't be signed at this time: the record is from the future, so a clock is wrong, or it's too old by now. */

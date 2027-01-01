@@ -45,7 +45,10 @@ pub(crate) struct Removal {
 }
 
 fn waits() -> TapState {
-    TapState::Pending { message: None }
+    TapState::Pending {
+        message: None,
+        why: None,
+    }
 }
 
 /// The question before a "Revoke", with everything that a yes would end.
@@ -203,13 +206,14 @@ impl Secrets {
             (_, Heard::NotSent) => removal.state = TapState::NotReached,
             (_, Heard::NotStored) => {
                 removal.why = Some(heard.why());
-                removal.state = TapState::NotRevoked(NotRevoked::Refused { code: None });
+                removal.state = TapState::NotRevoked(NotRevoked::Refused { code: None }, None);
             }
             (_, Heard::Refused(refusal)) => {
                 removal.why = Some(heard.why());
-                removal.state = TapState::NotRevoked(NotRevoked::Refused {
+                let refused = NotRevoked::Refused {
                     code: Some(refusal.code.as_str().into()),
-                });
+                };
+                removal.state = TapState::NotRevoked(refused, None);
             }
         }
         if is_over {
@@ -262,7 +266,7 @@ impl Secrets {
     /// The person has read why a "Revoke" came to nothing.
     pub(crate) fn removals_were_read(&mut self) {
         self.removals
-            .retain(|one| !matches!(one.state, TapState::NotReached | TapState::NotRevoked(_)));
+            .retain(|one| !matches!(one.state, TapState::NotReached | TapState::NotRevoked(..)));
     }
 
     fn removal(&self, id: &str, on: &str) -> Option<&Removal> {
@@ -293,7 +297,7 @@ impl Secrets {
             TapState::Pending { .. } | TapState::Revoked { .. } => RowState::Removing,
             TapState::NotKnown => RowState::NotKnown,
             TapState::NotReached => RowState::NotRevoked(Why::NotReached),
-            TapState::NotRevoked(_) => {
+            TapState::NotRevoked(..) => {
                 RowState::NotRevoked(removal.why.clone().unwrap_or(Why::Other(None)))
             }
         }

@@ -6,10 +6,12 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+model-change.workspace = true
 phone-causes = { path = "../phone-causes" }
 alfonso-chat = { workspace = true }
 # Only for its types: a message that the chat doesn't show yet is shown as the outbox has it.
 chat-outbox.workspace = true
+chat-own.workspace = true
 chat-words.workspace = true
 approval-words.workspace = true
 sentences.workspace = true

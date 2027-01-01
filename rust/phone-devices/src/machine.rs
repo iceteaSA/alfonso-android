@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 
-use cortexkit_fed_client::approvals::{Answer, Card, PhoneRegistration};
+use cortexkit_fed_client::approvals::{Answer, Card, P256PublicKey, PhoneRegistration};
 use fed_core::rdv::approval_wire::fingerprint_code;
 use zeroize::Zeroizing;
 
@@ -27,6 +27,8 @@ pub struct Devices {
     pub(crate) turn: Turn,
     pub(crate) is_front: bool,
     pub(crate) target: Option<Target>,
+    /// The event that began this visit to setup. Only a read begun since then can offer a request again.
+    pub(crate) setup_since: Option<u64>,
     pub(crate) member: Option<Known>,
 }
 
@@ -41,6 +43,8 @@ impl fmt::Debug for Devices {
 pub(crate) struct Target {
     /// The card, if the tap named one. An alert names none.
     pub card: Option<CardId>,
+    /// Setup can show a new-device request, but has no bell.
+    pub for_setup: bool,
     /// The event of the tap. A list that was asked for before it may not have the news yet.
     pub since: u64,
     pub arrival: Arrival,
@@ -50,6 +54,7 @@ pub(crate) struct Target {
 pub(crate) struct Known {
     pub own_device: String,
     pub registration: Option<PhoneRegistration>,
+    pub approval_public: Option<P256PublicKey>,
     pub key: Key,
     is_looking_at_key: bool,
 
@@ -141,6 +146,7 @@ impl Devices {
             turn: Turn::new(now),
             is_front: false,
             target: None,
+            setup_since: None,
             member: None,
         }
     }
@@ -174,10 +180,23 @@ impl Devices {
         self.turn.wake
     }
 
+    /// The visit waiting for this approval-key registration, if any.
+    pub fn removal_waiting_for(
+        &self,
+        call: crate::CallId,
+    ) -> Option<crate::account_removal::Correlation> {
+        self.member
+            .as_ref()?
+            .set_up
+            .as_ref()?
+            .removal_waiting_for(call)
+    }
+
     fn take(&mut self, event: Event) {
         match event {
             Event::SignedIn(member) => {
                 self.forget();
+                self.setup_since = Some(self.turn.count);
                 self.turn.act(Action::LookAtKey);
                 self.member = Some(Known::new(member, &self.turn));
                 self.want(true);
@@ -202,11 +221,12 @@ impl Devices {
                 self.is_front = false;
                 return;
             }
-            Event::AlertTapped => {
+            alert @ (Event::AlertTapped | Event::SetupAlertTapped) => {
                 // After a cold start this can come before the store is open. The target waits for it.
                 self.leave();
                 self.target = Some(Target {
                     card: None,
+                    for_setup: alert == Event::SetupAlertTapped,
                     since: self.turn.count,
                     arrival: Arrival::Checking,
                 });
@@ -230,6 +250,11 @@ impl Devices {
                     target.arrival = Arrival::Checking;
                 }
                 self.want(true);
+                return;
+            }
+            Event::SetupReturned => {
+                self.setup_since = Some(self.turn.count);
+                self.want(false);
                 return;
             }
             Event::Connected => {
@@ -278,6 +303,10 @@ impl Devices {
             Event::DeletionSeen => known.deletions.end_was_seen(),
             Event::DeletionAnswered(call, end) => known.deletion_answered(call, end, turn),
             Event::SetUp => known.begin_set_up(turn),
+            Event::SetUpForRemoval(correlation, register_again) => {
+                known.begin_removal_set_up(correlation, register_again, turn);
+            }
+            Event::LeaveRemovalSetup(correlation) => known.leave_removal_set_up(correlation, turn),
             Event::LeaveSetUp => known.leave_set_up(false, turn),
             Event::KeyLooked(look) => known.key_looked(look),
             Event::KeyMade(call, end) => known.key_made(call, end, turn),
@@ -307,9 +336,10 @@ impl Devices {
 
     /// Drops the membership with everything that is open for it.
     fn forget(&mut self) {
+        self.setup_since = None;
         if let Some(mut known) = self.member.take() {
             known.leave_page(&mut self.turn);
-            known.leave_set_up(false, &mut self.turn);
+            known.drop_unsigned_set_up(&mut self.turn);
         }
     }
 
@@ -334,6 +364,7 @@ impl Devices {
             // The row was tapped just when the card went.
             self.target = Some(Target {
                 card: Some(id),
+                for_setup: false,
                 since,
                 arrival: Arrival::Checking,
             });
@@ -343,12 +374,32 @@ impl Devices {
         self.want_if_old();
     }
 
+    /// Oldest live new-device request not excluded by the caller. The bell's ordering already
+    /// puts requests of the same kind in order of when they were asked for.
+    pub fn setup_request(&self, excludes: impl Fn(&CardId) -> bool) -> Option<&CardId> {
+        if self.setup_since.is_some() {
+            return None;
+        }
+        self.member.as_ref()?.setup_request(excludes)
+    }
+
     /// Goes where a tap wanted to, now that a list is there that was asked for after it.
     pub(crate) fn arrive(&mut self, begun: u64) {
         let (Some(known), Some(target)) = (&mut self.member, &mut self.target) else {
             return;
         };
         if target.arrival == Arrival::NothingWaits || begun < target.since {
+            return;
+        }
+        if target.for_setup {
+            if let Some(id) = known.setup_request(|_| false).cloned()
+                && known.open_page(&id, &mut self.turn)
+            {
+                self.target = None;
+                self.turn.act(Action::Show(Place::SetupRequest(id)));
+            } else if !known.reads.is_wished() {
+                target.arrival = Arrival::NothingWaits;
+            }
             return;
         }
         let rows = known.count_rows();
@@ -436,6 +487,7 @@ impl Known {
                 .filter(|registration| registration.device_id == member.own_device),
             own_device: member.own_device,
             key: Key::NotLooked,
+            approval_public: None,
             is_looking_at_key: true,
             reads: Reads::default(),
             held: Vec::new(),
@@ -598,6 +650,7 @@ impl Known {
             (Some(registration), KeyLook::There(key))
                 if registration.p256_pubkey_hex == key.to_hex() =>
             {
+                self.approval_public = Some(key);
                 Key::Ready
             }
             // The account knows a key that this phone doesn't have any more, and takes no other one.
@@ -643,6 +696,24 @@ impl Known {
             face: None,
         });
         true
+    }
+
+    fn setup_request(&self, excludes: impl Fn(&CardId) -> bool) -> Option<&CardId> {
+        if self.deletions.waits().is_some() {
+            return None;
+        }
+        self.held.iter().find_map(|held| {
+            let id = &held.id;
+            (id.kind == Kind::Device
+                && !excludes(id)
+                && held.doubt.is_none()
+                && !self.calls.iter().any(|call| call.id == *id)
+                && !self
+                    .said
+                    .get(id)
+                    .is_some_and(|(version, _)| *version >= cards::version(&held.card)))
+            .then_some(id)
+        })
     }
 
     fn leave_page(&mut self, turn: &mut Turn) {

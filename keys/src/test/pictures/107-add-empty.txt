@@ -1,6 +1,6 @@
 sheet “Add a secret”  0,64 360x756
-button “Cancel”  16,115.3 61x21
-    22,115.3 49x21 Cancel
+button “Cancel”  16,103.3 61x21
+    22,103.3 49x21 Cancel
 button “Save”, can't be pressed  275,92 69x44
     293,104 33x20 Save
 text “Something is still missing.”  187.3,144 150.7x18

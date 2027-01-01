@@ -2,15 +2,16 @@
 
 use std::sync::Arc;
 
-use phone_feature::causes::{KnownNames, Reasons, Trouble};
+use phone_feature::causes::KnownNames;
 use phone_feature::{
     Call, Change, ComputerId, ComputerKey, Event, Facts, Feature, Lane, Millis, Now, Number,
     Numbers, Offer, Order, PageNumber, Random, Reach, Session, Tap, TapEnd,
 };
-use phone_restore::{Card, End, Notice, Order as Wants, Restore as Rules, Source};
-use phone_wire::restore::{READ, TODO_SET, WATCH};
+use phone_restore::{Causes, End, Order as Wants, READ, Restore as Rules, Source, TODO_SET, WATCH};
+pub mod view;
 use phone_wire::services::CALLOSUM;
 use serde_json::json;
+use view::{Checklist, Notice, Run};
 
 const PATIENCE: Millis = 20_000;
 type Orders = Vec<Order<OpenRestore, RestorePage>>;
@@ -27,6 +28,8 @@ pub struct OpenRestore {
 pub enum OnRestore {
     /// Press a task's box, including taking a tick back.
     SetDone {
+        /// The checklist on which the person saw this row.
+        run: String,
         /// The task id that was shown.
         id: String,
         /// Whether the person wants it ticked.
@@ -39,12 +42,12 @@ pub enum OnRestore {
 pub struct RestorePage {
     /// The computer whose page is open.
     pub computer: ComputerKey,
-    /// Nothing to draw if the computer has no restore or tasks for this page.
-    pub card: Option<Arc<Card>>,
+    /// The restore itself. Without one there's nothing to draw above the tasks.
+    pub run: Option<Arc<Run>>,
+    /// What is left to do. It can stay after the run is gone, and can belong to another one.
+    pub checklist: Option<Arc<Checklist>>,
     /// What went wrong with a tick, if anything.
-    pub notice: Option<Notice>,
-    /// A refusal's cause when there is one.
-    pub trouble: Option<Arc<Trouble>>,
+    pub notice: Option<Arc<Notice>>,
 }
 
 /// Applies the restore rules for as long as a computer's page is open.
@@ -56,8 +59,8 @@ pub struct Restore {
 
 #[derive(Debug, PartialEq)]
 enum Request {
-    Read,
-    Watch,
+    Read(u64),
+    Watch(u64),
     Tap(PageNumber, ComputerKey, u64),
 }
 
@@ -115,12 +118,12 @@ impl Restore {
             let Some(page) = &mut self.page else { return };
             match want {
                 Wants::Stop => self.stop(out),
-                Wants::Read | Wants::Watch => {
+                Wants::Read { number: local } | Wants::Watch { number: local } => {
                     let Some((_, session)) = page.link else {
                         continue;
                     };
-                    let order = if want == Wants::Read {
-                        let number = self.numbers.give(Request::Read);
+                    let order = if matches!(want, Wants::Read { .. }) {
+                        let number = self.numbers.give(Request::Read(local));
                         page.reading = Some(number);
                         Order::Ask {
                             number,
@@ -129,7 +132,7 @@ impl Restore {
                             patience: PATIENCE,
                         }
                     } else {
-                        let number = self.numbers.give(Request::Watch);
+                        let number = self.numbers.give(Request::Watch(local));
                         page.reading = Some(number);
                         Order::Watch {
                             number,
@@ -139,7 +142,8 @@ impl Restore {
                     };
                     out.push(order);
                 }
-                Wants::Tick { number, id, done } => {
+                Wants::Tick { number, key, done } => {
+                    let id = key.id();
                     let Some((computer, _)) = page.link else {
                         continue;
                     };
@@ -151,6 +155,7 @@ impl Restore {
                         )),
                         computer,
                         change: Change::Call {
+                            expects: &[],
                             call: call(TODO_SET, json!({"id": id, "done": done}).to_string()),
                             lane: Lane::InTurn("todo".into()),
                             check: None,
@@ -165,13 +170,23 @@ impl Restore {
     fn show(&mut self, facts: &Facts, out: &mut Orders) {
         let Some(page) = &mut self.page else { return };
         let names = KnownNames::new(facts, &page.computer);
-        let view = names.view("subc");
-        let (notice, trouble) = page.rules.notice(&view);
+        // A cause doesn't have to name the module it is about. Then it is about the one that answered, and the shared sentences assume the same.
+        let view = names.view(CALLOSUM);
+        let card = page.rules.card();
+        let (notice, refused) = page.rules.notice();
+        let words = restore_words::computer(
+            card.as_ref(),
+            (notice, refused.as_ref()),
+            view.language,
+            view.computer,
+            &names,
+        );
+        let its = view::shown(words, card.as_ref(), refused.as_ref(), &view);
         let shown = RestorePage {
             computer: page.computer.clone(),
-            card: page.rules.card(&view).map(Arc::new),
-            notice,
-            trouble: trouble.map(Arc::new),
+            run: its.run.map(Arc::new),
+            checklist: its.checklist.map(Arc::new),
+            notice: its.notice.map(Arc::new),
         };
         if page.shown.as_ref() != Some(&shown) {
             page.shown = Some(shown.clone());
@@ -224,30 +239,40 @@ impl Feature for Restore {
             Event::Tapped(number, end) => self.tapped(number, end),
             event => self.page.as_mut().map_or_else(Vec::new, |page| {
                 let want = match event {
-                    Event::Input(number, OnRestore::SetDone { id, done })
+                    Event::Input(number, OnRestore::SetDone { run, id, done })
                         if number == page.number =>
                     {
-                        page.rules.tick(id, done)
+                        page.rules
+                            .card()
+                            .filter(|card| card.todo_run.as_ref() == Some(&run))
+                            .and_then(|card| {
+                                card.todo
+                                    .into_iter()
+                                    .filter_map(|row| row.key)
+                                    .find(|key| key.id() == id)
+                            })
+                            .and_then(|key| page.rules.tick(key, done))
                     }
                     Event::Answered(number, result)
-                        if self.numbers.get(number) == Some(&Request::Read) =>
+                        if let Some(&Request::Read(local)) = self.numbers.get(number) =>
                     {
                         self.numbers.take(number);
                         page.reading = None;
-                        page.rules.answered(result.as_deref().ok(), now.steady)
+                        page.rules
+                            .answered(local, result.as_deref().ok(), now.steady)
                     }
                     Event::Frame(number, bytes)
-                        if self.numbers.get(number) == Some(&Request::Watch) =>
+                        if let Some(&Request::Watch(local)) = self.numbers.get(number) =>
                     {
-                        page.rules.frame(&bytes);
+                        page.rules.frame(local, &bytes);
                         None
                     }
                     Event::WatchEnded(number, _)
-                        if self.numbers.get(number) == Some(&Request::Watch) =>
+                        if let Some(&Request::Watch(local)) = self.numbers.get(number) =>
                     {
                         self.numbers.take(number);
                         page.reading = None;
-                        page.rules.watch_ended(now.steady);
+                        page.rules.watch_ended(local, now.steady);
                         None
                     }
                     Event::Wakes => page.rules.wake(now.steady),
@@ -259,6 +284,15 @@ impl Feature for Restore {
         self.orders(wants, &mut out);
         self.show(facts, &mut out);
         out
+    }
+
+    fn may_dispatch(&self, number: Number) -> bool {
+        let Some(Request::Tap(opened, computer, tick)) = self.numbers.get(number) else {
+            return false;
+        };
+        self.page.as_ref().is_some_and(|page| {
+            page.number == *opened && page.computer == *computer && page.rules.may_dispatch(*tick)
+        })
     }
 
     fn wake_at(&self) -> Option<Millis> {
@@ -284,9 +318,9 @@ impl Restore {
                 {
                     End::Stale
                 }
-                TapEnd::Refused {
-                    detail, message, ..
-                } => End::Refused(detail.as_deref().and_then(Reasons::of), message),
+                TapEnd::Refused { detail, .. } => {
+                    End::Refused(detail.as_deref().and_then(Causes::of_detail))
+                }
             };
             page.rules.tapped(tick, end)
         } else if page.computer == computer {

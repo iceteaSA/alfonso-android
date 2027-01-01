@@ -347,13 +347,27 @@ fn the_person_moves_the_dock(world: &mut World) {
     match world.random.below(8) {
         0 => _ = world.command(Kind::Dock(DockCommand::ClearFilter)),
         1..4 => {
-            let value = match world.random.below(4) {
-                0 => FilterValue::Computer(key_of(world.random.below(3)).into()),
-                1 => FilterValue::Workspace(world.random.one_of(&["ws_1", "ws_2"]).into()),
-                _ => label(world.random.one_of(&["Work", "Home"])),
-            };
-            let is_chosen = !world.random.once_in(4);
-            world.command(Kind::Dock(DockCommand::Filter { value, is_chosen }));
+            // A tap can toggle only a row the app has shown, even if the list has changed since it drew the row.
+            let rows: Vec<_> = world
+                .screens
+                .filter
+                .rows
+                .iter()
+                .filter(|row| {
+                    matches!(
+                        row.value,
+                        FilterValue::Computer(_)
+                            | FilterValue::Workspace(_)
+                            | FilterValue::Label(_)
+                    )
+                })
+                .collect();
+            if world.view == View::Filter && !rows.is_empty() {
+                let row = &rows[world.random.below(rows.len())];
+                let value = row.value.clone();
+                let is_chosen = !row.is_chosen;
+                world.command(Kind::Dock(DockCommand::Filter { value, is_chosen }));
+            }
         }
         4 => world.show(View::Filter),
         _ if ids.is_empty() => {}

@@ -1,13 +1,13 @@
-sheet “Turn this on for Juniper?”  0,183.3 360x636.7
-heading “Turn this on for Juniper?”  22,209.3 316x84.7
-    22,209.3 316x84.7 in 2 lines Turn this on for Juniper?
-text “Juniper may read, and change things after asking you, with Notion.”  32,324 296x148
-    32,324 296x148 in 4 lines Juniper may read, and change things after asking you, with Notion.
-text “@cortexkit/plugin-notion”  32,477 296x74.7
-    32,477 296x74.7 in 2 lines @cortexkit/plugin-notion
-text “On studio and home-pc”  32,556.7 296x45.3
-    59,560.7 269x37.3 On studio and home-pc
-button “Allow with your fingerprint”  16,628 328x86
-    64,634 235x74 in 2 lines Allow with your fingerprint
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+sheet “Turn this on for Juniper?”  0,187.3 360x632.7
+heading “Turn this on for Juniper?”  22,213.3 316x84.7
+    22,213.3 316x84.7 in 2 lines Turn this on for Juniper?
+text “Juniper may read, and change things after asking you, with Notion.”  32,328 296x148
+    32,328 296x148 in 4 lines Juniper may read, and change things after asking you, with Notion.
+text “@cortexkit/plugin-notion”  32,481 296x74.7
+    32,481 296x74.7 in 2 lines @cortexkit/plugin-notion
+text “On studio and home-pc”  32,560.7 296x45.3
+    59,564.7 269x37.3 On studio and home-pc
+button “Allow, with your fingerprint, Allow”  16,632 328x67
+    159,647 70.3x37 Allow
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

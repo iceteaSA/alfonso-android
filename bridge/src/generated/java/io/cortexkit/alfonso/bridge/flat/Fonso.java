@@ -53,8 +53,10 @@ public final class Fonso extends Table {
   public boolean leads() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.FleetRow row() { return row(new io.cortexkit.alfonso.bridge.flat.FleetRow()); }
   public io.cortexkit.alfonso.bridge.flat.FleetRow row(io.cortexkit.alfonso.bridge.flat.FleetRow obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PauseWords pause() { return pause(new io.cortexkit.alfonso.bridge.flat.PauseWords()); }
+  public io.cortexkit.alfonso.bridge.flat.PauseWords pause(io.cortexkit.alfonso.bridge.flat.PauseWords obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.NextModel nextModel() { return nextModel(new io.cortexkit.alfonso.bridge.flat.NextModel()); }
-  public io.cortexkit.alfonso.bridge.flat.NextModel nextModel(io.cortexkit.alfonso.bridge.flat.NextModel obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.NextModel nextModel(io.cortexkit.alfonso.bridge.flat.NextModel obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createFonso(FlatBufferBuilder builder,
       int idOffset,
@@ -68,9 +70,11 @@ public final class Fonso extends Table {
       int projectIdOffset,
       boolean leads,
       int rowOffset,
+      int pauseOffset,
       int nextModelOffset) {
-    builder.startTable(12);
+    builder.startTable(13);
     Fonso.addNextModel(builder, nextModelOffset);
+    Fonso.addPause(builder, pauseOffset);
     Fonso.addRow(builder, rowOffset);
     Fonso.addProjectId(builder, projectIdOffset);
     Fonso.addProject(builder, projectOffset);
@@ -85,7 +89,7 @@ public final class Fonso extends Table {
     return Fonso.endFonso(builder);
   }
 
-  public static void startFonso(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startFonso(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
   public static void addNameAtHome(FlatBufferBuilder builder, int nameAtHomeOffset) { builder.addOffset(2, nameAtHomeOffset, 0); }
@@ -97,7 +101,8 @@ public final class Fonso extends Table {
   public static void addProjectId(FlatBufferBuilder builder, int projectIdOffset) { builder.addOffset(8, projectIdOffset, 0); }
   public static void addLeads(FlatBufferBuilder builder, boolean leads) { builder.addBoolean(9, leads, false); }
   public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(10, rowOffset, 0); }
-  public static void addNextModel(FlatBufferBuilder builder, int nextModelOffset) { builder.addOffset(11, nextModelOffset, 0); }
+  public static void addPause(FlatBufferBuilder builder, int pauseOffset) { builder.addOffset(11, pauseOffset, 0); }
+  public static void addNextModel(FlatBufferBuilder builder, int nextModelOffset) { builder.addOffset(12, nextModelOffset, 0); }
   public static int endFonso(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id

@@ -9,7 +9,7 @@ text “Approve only folders you trust. Fonsos can read and change the files in 
     22,578 316x40 in 2 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
 button “Approve”, can't be pressed  16,634 328x52
     150.3,649.7 59.7x21 Approve
-text “studio isn’t answering.”  24,692 129.3x18
-    24,692 129.3x18 studio isn’t answering.
+text “Can’t reach studio”  24,692 104x18
+    24,692 104x18 Can’t reach studio
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

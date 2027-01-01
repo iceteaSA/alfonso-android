@@ -1,6 +1,6 @@
 sheet “Send to”  0,64 360x756
 button “Cancel”  14,96 44x44
-button “Send”, A shared photo couldn’t be read., can't be pressed  268,96 80x44
+button “Send”, A shared photo couldn’t be read., can't be pressed  268,93 80x50
     286,105 44x26 Send
 heading “Send to”  144.3,105.7 71x24.3
     144.3,105.7 71x24.3 Send to
@@ -9,12 +9,12 @@ text “1 photo”  16,152 328x62
 text “1 photo, A shared photo couldn’t be read.”  82,214 246x128.3
     82,226 89.7x35 1 photo
     82,261 246x69.3 in 2 lines A shared photo couldn’t be read.
-button “Try again, 1 photo, Try again”  82,345 135x42.3
+button “Try again, 1 photo, Try again”  82,343 135x46.3
     95,351 109x30.3 Try again
 text “1 file, A shared file couldn’t be read.”  82,390.3 246x128.3
     82,402.3 59x35 1 file
     82,437.3 246x69.3 in 2 lines A shared file couldn’t be read.
-button “Try again, 1 file, Try again”  82,521.3 135x42.3
+button “Try again, 1 file, Try again”  82,519.3 135x46.3
     95,527.3 109x30.3 Try again
 field “Add a note, Photos and files can be shared to Fonsos. Rooms accept text only., ”  16,578.7 328x174.3
     16,578.7 200x37 

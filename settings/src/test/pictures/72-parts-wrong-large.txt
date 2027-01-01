@@ -1,0 +1,24 @@
+button “Back”  14,38 44x44
+heading “CortexKit”  136,47.7 88x24.3
+    136,47.7 88x24.3 CortexKit
+text “CortexKit, on Birch, 0.25.79”  16,92 328x95.7
+    32,104 118.7x37 CortexKit
+    32,141 91x34.7 on Birch
+    240.7,122 87.3x35.3 0.25.79
+heading “Needs attention, NEEDS ATTENTION”  22,215.7 260x35.3
+    22,215.7 260x35.3 NEEDS ATTENTION
+text “Backup and Restore, It isn’t running., There isn’t enough room on Birch to make the backup., 0.1.8”  16,259 328x236.7
+    32,271 226x74 in 2 lines Backup and Restore
+    32,345 162.7x34.7 It isn’t running.
+    32,379.7 226x104 in 3 lines There isn’t enough room on Birch to make the backup.
+    270,359.7 58x35.3 0.1.8
+text “Model Runner, It isn’t running., “No health report for 40 seconds.”, 0.4.305”  16,495.7 328x165
+    32,507.7 176x37 Model Runner
+    32,544.7 162.7x34.7 It isn’t running.
+    32,579.3 196.7x69.3 in 2 lines “No health report for 40 seconds.”
+    240.7,560.3 87.3x35.3 0.4.305
+text “Chat Views, Oak server has 0.1.7, “Replies are slow right now.”, 0.1.6”  16,660.7 328x159.3
+    32,672.7 141x37 Chat Views
+    32,709.7 226x69.3 in 2 lines Oak server has 0.1.7
+    32,779 226x69.3 in 2 lines “Replies are slow right now.”
+    270,742.7 58x35.3 0.1.6

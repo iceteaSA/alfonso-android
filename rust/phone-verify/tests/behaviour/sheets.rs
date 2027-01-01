@@ -106,6 +106,45 @@ fn a_check_that_was_cancelled_leaves_the_sheet() {
 }
 
 #[test]
+fn approval_key_standing_closes_a_check_and_leaves_only_close() {
+    use approval_standing::Standing;
+
+    for standing in [Standing::Waits, Standing::NotListed] {
+        let mut phone = Phone::ready();
+        phone.connects(&attic(), &[]);
+        phone.hears(&studio(), &plain(&studio(), &id(1), "Turn on Sleep"));
+        phone.touches(Touch::Approve);
+        let to_sign = phone.is_to_sign();
+        phone.does(Event::Standing(attic(), standing));
+        assert!(phone.take().is_empty());
+        assert_eq!(phone.sheet().stage, Stage::Checking);
+
+        phone.does(Event::Standing(studio(), standing));
+        assert_eq!(phone.take(), [Action::EndSign(to_sign.id)]);
+        let sheet = phone.sheet();
+        assert_eq!(
+            (sheet.stage, sheet.approve, sheet.decline),
+            (Stage::Open, Approve::Not, Decline::Not)
+        );
+        assert_eq!(
+            (sheet.close, sheet.back),
+            (Some(Close::WithoutAnswering), Back::Closes)
+        );
+        let signature = sign(&phone.key, &to_sign.bytes);
+        phone.does(Event::Signed(to_sign.id, SignEnd::Signature(signature)));
+        phone.touches(Touch::Approve);
+        phone.touches(Touch::Decline);
+        assert!(phone.take().is_empty());
+
+        phone.does(Event::Standing(studio(), Standing::NotKnown));
+        assert_eq!(phone.sheet().approve, Approve::Works);
+        phone.does(Event::Standing(studio(), standing));
+        phone.touches(Touch::Close);
+        assert!(phone.verify.sheet().is_none());
+    }
+}
+
+#[test]
 fn a_signature_that_comes_too_late_is_thrown_away() {
     let mut phone = Phone::ready();
     phone.hears(&studio(), &plain(&studio(), &id(1), "Turn on Sleep"));

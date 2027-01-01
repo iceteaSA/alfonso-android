@@ -272,7 +272,12 @@ impl OpenTap {
     fn phone_was_refused(&mut self, turn: &mut Turn) {
         if !matches!(
             self.tap.kind(),
-            Kind::Answer | Kind::Clarify | Kind::Dismiss | Kind::Approve
+            Kind::Answer
+                | Kind::Clarify
+                | Kind::Dismiss
+                | Kind::Approve
+                | Kind::OpenAgain
+                | Kind::ParkClosed
         ) {
             return;
         }
@@ -297,7 +302,7 @@ impl OpenTap {
 
     fn can_be_taken_back(&self) -> bool {
         let is_out = matches!(self.step, Step::Out(..) | Step::Over(_));
-        self.rules.can_be_taken_back && !is_out && !self.doubt
+        (self.rules.can_be_taken_back || self.tap.is_one_attempt()) && !is_out && !self.doubt
     }
 
     /// Says how far it is, if that's another thing than before.
@@ -341,6 +346,8 @@ impl OpenTap {
                         return;
                     }
                     WhyNot::Updating => self.waits_for_an_update(),
+                    // This call is no longer valid. End it without another attempt, preserving any earlier uncertainty.
+                    WhyNot::NotDispatched => return self.give_up(),
                     WhyNot::Restoring | WhyNot::NotReady => {}
                 }
                 self.tries_again(None, turn);
@@ -404,6 +411,9 @@ impl OpenTap {
 
     /// Asks for the same once more, under its id. False when that was done often enough, or for long enough.
     fn asks_again(&mut self, turn: &Turn) -> bool {
+        if self.tap.is_one_attempt() {
+            return false;
+        }
         let until = self.window.unwrap_or(self.until);
         let asking = self.asking.get_or_insert(Asking {
             until: turn.after(ASKING_AGAIN),

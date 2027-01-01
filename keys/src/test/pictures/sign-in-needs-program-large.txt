@@ -16,7 +16,7 @@ button “Claude, home-pc, studio · mila@example.com, Max 20x”, Works  16,290
     82,408.3 98.3x35.3 Max 20x
 text “Needs Claude Code, which isn’t on studio.”  32,455.7 296x74.7
     32,455.7 296x74.7 in 2 lines Needs Claude Code, which isn’t on studio.
-button “Install…”  32,533 117.7x42.3
+button “Install…”  32,531 117.7x46.3
     45,539 91.7x30.3 Install…
 button “Connections, The services your Fonsos can use”  16,600.3 328x130.3
     32,612.3 158x37 Connections

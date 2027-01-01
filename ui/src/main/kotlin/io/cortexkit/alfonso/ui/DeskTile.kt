@@ -21,13 +21,13 @@ import io.cortexkit.alfonso.design.TextLook
 
 /** A summary card on the desk. A longer status belongs on the board, not in the grid. */
 @Composable
-fun DeskTile(name: Words, face: FaceOf, state: Words?, dot: Stands, summary: Words?, waiting: Words?, opens: () -> Unit) {
+fun DeskTile(name: Words, face: FaceOf, state: Words?, dot: Stands?, summary: Words?, waiting: Words?, wrapState: Boolean, opens: () -> Unit) {
     val look = LocalLook.current
     val interaction = remember { MutableInteractionSource() }
     val isHovered by interaction.collectIsHoveredAsState()
     val fontScale = LocalDensity.current.fontScale
     val putsBadgeBelow = fontScale > 1.3f
-    val wrapsState = fontScale >= 1.8f
+    val wrapsState = wrapState || fontScale >= 1.8f
     Column(
         Modifier.fillMaxWidth().heightIn(min = 136.dp).cardBack(look, line = if (isHovered) colors.soft else colors.hairline)
             .hoverable(interaction).pressed(Press.Yes, 18.dp, onPress = opens).padding(horizontal = 16.dp, vertical = 14.dp),
@@ -37,7 +37,7 @@ fun DeskTile(name: Words, face: FaceOf, state: Words?, dot: Stands, summary: Wor
             Column(Modifier.weight(1f)) {
                 Text(name, TextLook.cardTitle, colors.ink)
                 if (state != null) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Dot(dot)
+                    dot?.let { Dot(it) }
                     Text(state, TextLook.state, colors.soft, Modifier.semantics { beginning = !wrapsState }, lines = if (wrapsState) Int.MAX_VALUE else 1)
                 }
             }

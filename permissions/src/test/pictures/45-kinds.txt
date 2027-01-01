@@ -17,26 +17,26 @@ text “Something new, The sentence of a newer computer, This app can’t tell w
     32,347 146.7x18 home-pc · Its time is over
 button “Revoke, Something new, Revoke”  255.3,299.3 72.7x34
     268.3,308.3 46.7x16.3 Revoke
-text “rule_4417, Send mail as Mila, Sender and recipients unavailable., Not allowed, home-pc, Change this on a computer.”  32,405 211.3x114
+text “Send mail as Mila, Sender and recipients unavailable., Rule ID: rule_4417, Not allowed, home-pc, Change this on a computer.”  32,405 211.3x115
     32,405 128.3x21 Send mail as Mila
     32,426 211.3x20 Sender and recipients unavailable.
-    32,446 66x19 rule_4417
-    32,465 68.7x18 Not allowed
-    32,483 52.7x18 home-pc
-    32,501 158.3x18 Change this on a computer.
-text “GitHub: tides, Read files, home-pc, Left on home-pc. Juniper now runs on studio.”  32,559 211.3x95
-    32,559 94.3x21 GitHub: tides
-    32,580 60.7x20 Read files
-    32,600 52.7x18 home-pc
-    32,618 211.3x36 in 2 lines Left on home-pc. Juniper now runs on studio.
-button “Revoke, GitHub: tides, Revoke”  255.3,589.3 72.7x34
-    268.3,598.3 46.7x16.3 Revoke
-text “Send mail as Mila, Account: mila@harbour.example, From: mila@harbour.example, From: walks@harbour.example, Only replies to mail sent to orders@harbour-print.example, home-pc”  32,694 211.3x126
-    32,694 128.3x21 Send mail as Mila
-    32,715 202x20 Account: mila@harbour.example
-    32,735 182.7x20 From: mila@harbour.example
-    32,755 192x20 From: walks@harbour.example
-    32,775 211.3x40 in 2 lines Only replies to mail sent to orders@harbour-print.example
-    32,815 52.7x18 home-pc
-button “Revoke, Send mail as Mila, Revoke”  255.3,746.3 72.7x34
-    268.3,755.3 46.7x16.3 Revoke
+    32,446 111.3x20 Rule ID: rule_4417
+    32,466 68.7x18 Not allowed
+    32,484 52.7x18 home-pc
+    32,502 158.3x18 Change this on a computer.
+text “GitHub: tides, Read files, home-pc, Left on home-pc. Juniper now runs on studio.”  32,560 211.3x95
+    32,560 94.3x21 GitHub: tides
+    32,581 60.7x20 Read files
+    32,601 52.7x18 home-pc
+    32,619 211.3x36 in 2 lines Left on home-pc. Juniper now runs on studio.
+button “Revoke, GitHub: tides, Revoke”  255.3,590.3 72.7x34
+    268.3,599.3 46.7x16.3 Revoke
+text “Send mail as Mila, Account: mila@harbour.example, From: mila@harbour.example, From: walks@harbour.example, Only replies to mail sent to orders@harbour-print.example, home-pc”  32,695 211.3x125
+    32,695 128.3x21 Send mail as Mila
+    32,716 202x20 Account: mila@harbour.example
+    32,736 182.7x20 From: mila@harbour.example
+    32,756 192x20 From: walks@harbour.example
+    32,776 211.3x40 in 2 lines Only replies to mail sent to orders@harbour-print.example
+    32,816 52.7x18 home-pc
+button “Revoke, Send mail as Mila, Revoke”  255.3,747.3 72.7x34
+    268.3,756.3 46.7x16.3 Revoke

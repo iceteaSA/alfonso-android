@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use phone_feature::causes::KnownNames;
 use phone_feature::{
     Call, Change, Computer, ComputerId, ComputerKey, ComputerName, Event, Facts, Failure, Feature,
     LONGEST_CHECK, Lane, Millis, Now, Numbers, Offer, Order, PageNumber, Random, Session, Tap,
@@ -83,7 +84,7 @@ pub struct ProgramsPage {
     /// What each sign-in that is in sight needs.
     pub sign_ins: Arc<[NeedsOfSignIn]>,
     /// The sheet, if it's open.
-    pub sheet: Option<Sheet>,
+    pub sheet: Option<Arc<Sheet>>,
     /// What the computers are called, in the order of pairing. The cards and the sheet only have their keys.
     pub computers: Arc<[(ComputerKey, Arc<ComputerName>)]>,
 }
@@ -193,6 +194,7 @@ impl Programs {
                     computer: known.id,
                     number: self.numbers.give(Ordered::Install(id, computer)),
                     change: Change::Call {
+                        expects: &[],
                         // One after the other for each program, and only the program stands in the parameters.
                         lane: Lane::InTurn(its.params.clone()),
                         call: call(its),
@@ -363,22 +365,43 @@ impl Programs {
         };
         let rules = &self.rules;
         let cards = page.cards.iter().filter_map(|id| {
-            let (id, card) = (id.clone(), rules.card(id)?);
+            let (id, mut card) = (id.clone(), rules.card(id)?);
+            if !card.could_not_be_read {
+                let computer = card.line.computer.clone();
+                let names = KnownNames::new(facts, &computer);
+                rules.explain_line(&mut card.line, &names.view(THALAMUS));
+            }
             Some(CardOfMessage { id, card })
         });
         let sign_ins = page.in_sight.iter().filter_map(|shown| match shown {
             Shown::Card(_) => None,
-            Shown::SignIn { computer, sign_in } => Some(NeedsOfSignIn {
-                computer: computer.clone(),
-                sign_in: sign_in.clone(),
-                needs: rules.needs(computer, sign_in),
-            }),
+            Shown::SignIn { computer, sign_in } => {
+                let mut needs = rules.needs(computer, sign_in);
+                let names = KnownNames::new(facts, computer);
+                let view = names.view(THALAMUS);
+                for line in &mut needs.lines {
+                    rules.explain_line(line, &view);
+                }
+                Some(NeedsOfSignIn {
+                    computer: computer.clone(),
+                    sign_in: sign_in.clone(),
+                    needs,
+                })
+            }
         });
         let computers = facts.computers.iter();
+        let sheet = rules.sheet().cloned().map(|mut sheet| {
+            let computer = sheet.computer.clone();
+            let names = KnownNames::new(facts, &computer);
+            let mut view = names.view(THALAMUS);
+            view.changes = matches!(sheet.page, phone_programs::Page::Refused(_));
+            rules.explain_sheet(&mut sheet, &view);
+            Arc::new(sheet)
+        });
         let new = ProgramsPage {
             cards: cards.collect(),
             sign_ins: sign_ins.collect(),
-            sheet: rules.sheet().cloned(),
+            sheet,
             computers: computers
                 .map(|its| (its.key.clone(), its.name.clone()))
                 .collect(),
@@ -471,7 +494,10 @@ impl Feature for Programs {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Locked => Vec::new(),
         });

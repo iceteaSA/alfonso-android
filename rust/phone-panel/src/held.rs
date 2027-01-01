@@ -7,7 +7,7 @@ use phone_merge::{ComputerKey, FonsoId};
 use crate::answers::NotChanged;
 use crate::choice::Choice;
 use crate::details::Details;
-use crate::events::{ChangeId, NextModel, Stands};
+use crate::events::{ChangeFacts, ChangeId, NextModel, Stands};
 use crate::page::{Below, Line, Shown, Speed};
 use crate::rows::Names;
 
@@ -46,6 +46,7 @@ pub(crate) struct Held {
     pub on: Option<ComputerKey>,
     pub details: Option<Details>,
     pub next: Option<Arc<NextModel>>,
+    pub change_facts: Option<Arc<ChangeFacts>>,
     pub change: Change,
 }
 
@@ -57,6 +58,7 @@ impl Held {
             on: None,
             details: None,
             next: None,
+            change_facts: None,
             change: Change::None,
         }
     }
@@ -66,10 +68,10 @@ impl Held {
         self.details.as_ref()?.model.as_ref()
     }
 
-    /// The choice that is checked in the list: the newest tap of the person as long as something can still come of it.
+    /// The choice that is checked in the list: nothing moves until a change is sent.
     pub fn checked(&self) -> Option<&Choice> {
         match &self.change {
-            Change::Out { wish, waits, .. } => Some(waits.as_ref().unwrap_or(wish)),
+            Change::Out { wish, .. } => Some(wish),
             Change::Done(wish) | Change::Lost { wish, .. } => Some(wish),
             Change::None | Change::NotKnown(_) | Change::Failed(_) => self.model(),
         }
@@ -141,7 +143,7 @@ impl Held {
 }
 
 /// `sent` is the effort that is sent when none was chosen.
-fn shown(model: &Choice, sent: Option<&Arc<str>>, names: &Names) -> Shown {
+pub(crate) fn shown(model: &Choice, sent: Option<&Arc<str>>, names: &Names) -> Shown {
     let speed = Speed::of(model.speed());
     Shown {
         provider: model.provider.clone(),

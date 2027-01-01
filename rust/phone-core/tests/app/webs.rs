@@ -156,6 +156,7 @@ fn a_page_is_read_with_the_rights_of_the_place_where_it_was_opened() {
             bytes: None,
             pixels: None,
             opens: Some(opens),
+            review_news: None,
         }),
     };
     let board = || LinkIn::Board(fonso.as_str().into());
@@ -533,7 +534,7 @@ fn a_page_runs_fully_until_its_computer_is_gone_or_the_phone_has_signed_out() {
     let mut world = confirmed();
     world.command(Kind::Leave(OnLeaving::Ask));
     world.run(SECOND);
-    world.command(Kind::Leave(OnLeaving::Yes));
+    world.remove_phone();
     world.run(5 * MINUTE);
     assert_eq!(world.started_over, 1);
     world.end_core();

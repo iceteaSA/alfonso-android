@@ -41,12 +41,13 @@ public final class InFeaturesProgramsPage extends Table {
   public boolean signInsSame() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InProgramsSheet sheet() { return sheet(new io.cortexkit.alfonso.bridge.flat.InProgramsSheet()); }
   public io.cortexkit.alfonso.bridge.flat.InProgramsSheet sheet(io.cortexkit.alfonso.bridge.flat.InProgramsSheet obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean sheetSame() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName computers(int j) { return computers(new io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName(), j); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName computers(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int computersLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName computers(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName obj, int j) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int computersLength() { int o = __offset(16); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector computersVector() { return computersVector(new io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector computersVector(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean computersSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector computersVector(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector obj) { int o = __offset(16); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean computersSame() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesProgramsPage(FlatBufferBuilder builder,
       int cardsOffset,
@@ -54,20 +55,22 @@ public final class InFeaturesProgramsPage extends Table {
       int signInsOffset,
       boolean signInsSame,
       int sheetOffset,
+      boolean sheetSame,
       int computersOffset,
       boolean computersSame) {
-    builder.startTable(7);
+    builder.startTable(8);
     InFeaturesProgramsPage.addComputers(builder, computersOffset);
     InFeaturesProgramsPage.addSheet(builder, sheetOffset);
     InFeaturesProgramsPage.addSignIns(builder, signInsOffset);
     InFeaturesProgramsPage.addCards(builder, cardsOffset);
     InFeaturesProgramsPage.addComputersSame(builder, computersSame);
+    InFeaturesProgramsPage.addSheetSame(builder, sheetSame);
     InFeaturesProgramsPage.addSignInsSame(builder, signInsSame);
     InFeaturesProgramsPage.addCardsSame(builder, cardsSame);
     return InFeaturesProgramsPage.endInFeaturesProgramsPage(builder);
   }
 
-  public static void startInFeaturesProgramsPage(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInFeaturesProgramsPage(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addCards(FlatBufferBuilder builder, int cardsOffset) { builder.addOffset(0, cardsOffset, 0); }
   public static int createCardsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCardsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
@@ -77,10 +80,11 @@ public final class InFeaturesProgramsPage extends Table {
   public static void startSignInsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addSignInsSame(FlatBufferBuilder builder, boolean signInsSame) { builder.addBoolean(3, signInsSame, false); }
   public static void addSheet(FlatBufferBuilder builder, int sheetOffset) { builder.addOffset(4, sheetOffset, 0); }
-  public static void addComputers(FlatBufferBuilder builder, int computersOffset) { builder.addOffset(5, computersOffset, 0); }
+  public static void addSheetSame(FlatBufferBuilder builder, boolean sheetSame) { builder.addBoolean(5, sheetSame, false); }
+  public static void addComputers(FlatBufferBuilder builder, int computersOffset) { builder.addOffset(6, computersOffset, 0); }
   public static int createComputersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startComputersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addComputersSame(FlatBufferBuilder builder, boolean computersSame) { builder.addBoolean(6, computersSame, false); }
+  public static void addComputersSame(FlatBufferBuilder builder, boolean computersSame) { builder.addBoolean(7, computersSame, false); }
   public static int endInFeaturesProgramsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -17,21 +17,12 @@
 //! | `rooms.list_for_user` | [`read_rooms`] | [`RoomRow`]: the person's rooms, and [`PendingRoom`]: those being made |
 //! | `rooms.watch_for_user` | [`read_room_notice`] | [`RoomNotice`], which changes a [`RoomList`] |
 //! | `callosum.own_proof_read` | [`read_own_proof`] | [`OwnProof`]: whether the computer accepts this phone |
-//! | `callosum.restore_read`, `callosum.restore_watch` | [`restore::read`] | a whole restore status |
+//! | `callosum.computer_page_read` | [`read_page_pairing`] | the identity of this phone's pairing only |
+//! | `callosum.restore_read`, `callosum.restore_watch` | `phone-restore` | a whole restore status |
 //! | `push.sender_keys` | [`read_sender_keys`] | [`NamedSenderKeys`]: the keys that the computer signs its alerts with, and what else it wants to hear about |
 //! | `push.secrets_read` | [`read_push_secrets`] | [`PushSecret`]: what a computer and this phone alone know, for sealing alerts |
 //! | `push.sender_key_ack` | [`read_sender_key_ack`] | the id of the key that it seals with for this phone |
 //! | `presence.report` | nothing: a computer has only taken it, or refuses it | [`person_is`] writes it: where the person is |
-//! | `upload.begin` | [`read_begun_upload`] | [`BegunUpload`]: a file that comes in pieces, and what the model takes |
-//! | `upload.chunk`, `upload.status` | [`read_committed`] | how much of it is there |
-//! | `upload.finish` | [`read_finished_upload`] | [`FinishedUpload`]: what a message names, or a path in the project |
-//! | `upload.place` | [`read_placed_upload`] | the path in the project |
-//! | `upload.abort` | [`read_aborted_upload`] | whether there was something to throw away |
-//! | `attachment.begin` | [`read_begun_attachment`] | [`BegunAttachment`]: a photo for an answer, and how large its pieces are |
-//! | `attachment.append` | [`read_landed_piece`] | which piece is there now |
-//! | `attachment.status` | [`read_attachment_status`] | [`AttachmentStatus`]: which pieces are there |
-//! | `attachment.commit` | [`read_committed_attachment`] | [`CommittedAttachment`]: whether an answer can name it |
-//! | `session.details`, its `attachments` | [`read_attachment_limits`] | [`AttachmentLimits`]: what a chat takes in one message |
 //! | `callosum.consent_key_status`, `callosum.consent_key_register` | [`read_consent_key`] | whether the computer has the key with which this phone signs approvals |
 //! | `callosum.tap_key_status`, `callosum.tap_key_register` | [`read_consent_key`], too | whether it has the second key, which signs without asking the person |
 //! | `secret.phone_keys_register` | [`read_phone_keys_registered`] | whether the vault has this phone's keys |
@@ -42,6 +33,7 @@
 //! | `usage.use_saved_reset` | [`SavedResetReply::read`] | [`SavedResetReply`]: whether a saved reset was used, or why not |
 //!
 //! What a refusal says about a Fonso that moves is an [`OnAMove`], whichever service has refused.
+//! The shared `upload-pieces` crate reads upload and attachment replies and the attachment limits of `session.details`.
 //!
 //! # Lists with a watch
 //!
@@ -74,7 +66,7 @@ mod answer;
 mod approval_list;
 mod approvals;
 mod asks;
-mod attachments;
+mod computer_page;
 mod consent_key;
 mod fleet_list;
 mod fleet_row;
@@ -90,7 +82,6 @@ mod persona;
 mod places;
 mod presence;
 mod push_secrets;
-pub mod restore;
 mod rooms;
 mod routing;
 mod saved_resets;
@@ -100,7 +91,6 @@ mod served;
 pub mod services;
 mod shown;
 mod tap_key;
-mod uploads;
 mod vault;
 mod watched_list;
 
@@ -108,15 +98,10 @@ pub use answer::{Conditional, Listed, Unexpected, Unreadable};
 pub use approval_list::{ApprovalList, ApprovalNotice, ApprovalNoticeKind, read_approval_notice};
 pub use approvals::{ApprovalPage, ApprovalRow, read_approval, read_approvals};
 pub use asks::{
-    ASK_FEATURES, AskList, AskNotice, AskRow, SilenceMode, SilencePolicy, ask_get, read_ask,
-    read_ask_notice, read_asks,
+    ASK_FEATURES, AskList, AskNotice, AskReview, AskReviewFacts, AskReviewFile, AskRow,
+    SilenceMode, SilencePolicy, ask_get, read_ask, read_ask_notice, read_asks,
 };
-pub use attachments::{
-    ATTACHMENT_APPEND, ATTACHMENT_BEGIN, ATTACHMENT_BYTES, ATTACHMENT_COMMIT, ATTACHMENT_STATUS,
-    AttachmentRefusal, AttachmentState, AttachmentStatus, BegunAttachment, CommittedAttachment,
-    LEAST_ATTACHMENT_PIECE, MEDIA_APPEND, NewAttachment, attachment_piece, named_attachment,
-    read_attachment_status, read_begun_attachment, read_committed_attachment, read_landed_piece,
-};
+pub use computer_page::{COMPUTER_PAGE_READ, PagePairing, read_page_pairing};
 pub use consent_key::{
     CONSENT_KEY_REGISTER, CONSENT_KEY_STATUS, ConsentKey, ConsentKeyRefusal, ConsentKeyState,
     consent_key, read_consent_key, read_refused_key,
@@ -161,13 +146,6 @@ pub use service_answers::{
 };
 pub use shown::{ListChanges, ReadMark};
 pub use tap_key::{TAP_KEY_REGISTER, TAP_KEY_STATUS, TapKeyReason, TapKeyRefusal, tap_key};
-pub use uploads::{
-    AttachmentLimits, BegunUpload, FinishedUpload, FolderRefusal, NewUpload, RefusedUpload,
-    UPLOAD_ABORT, UPLOAD_BEGIN, UPLOAD_CHUNK, UPLOAD_FINISH, UPLOAD_PLACE, UPLOAD_STATUS,
-    UploadDestination, UploadRefusal, named_upload, read_aborted_upload, read_attachment_limits,
-    read_begun_upload, read_committed, read_finished_upload, read_placed_upload,
-    read_refused_upload, upload_piece,
-};
 pub use vault::{
     PHONE_KEYS_REGISTER, PhoneKeysStatus, phone_keys, read_phone_keys_registered, vault_sync_is_off,
 };

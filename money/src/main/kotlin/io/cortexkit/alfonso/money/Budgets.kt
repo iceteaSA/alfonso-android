@@ -1,56 +1,44 @@
 package io.cortexkit.alfonso.money
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row as Along
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.AppPart
-import io.cortexkit.alfonso.bridge.Face
-import io.cortexkit.alfonso.bridge.FonsoId
-import io.cortexkit.alfonso.bridge.budgets.Amount
-import io.cortexkit.alfonso.bridge.budgets.Amounts
-import io.cortexkit.alfonso.bridge.budgets.AtLimit
 import io.cortexkit.alfonso.bridge.budgets.Outcome
 import io.cortexkit.alfonso.bridge.budgets.Row as BudgetLine
 import io.cortexkit.alfonso.bridge.budgets.Section
 import io.cortexkit.alfonso.bridge.budgets.Shown
-import io.cortexkit.alfonso.bridge.budgets.Tone as BudgetTone
 import io.cortexkit.alfonso.bridge.budgets.What
 import io.cortexkit.alfonso.bridge.features.BudgetsPage
 import io.cortexkit.alfonso.bridge.features.OnBudgets
 import io.cortexkit.alfonso.ui.Empty
 import io.cortexkit.alfonso.ui.End
-import io.cortexkit.alfonso.ui.FaceOf
-import io.cortexkit.alfonso.ui.InLine
-import io.cortexkit.alfonso.ui.Letters
-import io.cortexkit.alfonso.ui.Meter
 import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.OnTile
 import io.cortexkit.alfonso.ui.Page
 import io.cortexkit.alfonso.ui.PageScope
-import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.Pull
+import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Row
-import io.cortexkit.alfonso.ui.RowBadge
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.ValueLine
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.clock
+import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.rememberOffers
-import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.ui.timedAll
 import io.cortexkit.alfonso.words.BudgetWords
@@ -59,7 +47,10 @@ import io.cortexkit.alfonso.words.Timed
 
 enum class ToBudgets { Back, Quotas }
 
-/** Spending as reported by the core. The page never adds totals, tests limits or orders spenders. */
+/**
+ * Spending as reported by the core: first the numbers and what is wrong with them. How limits work stands in a sheet of its own. The page never adds
+ * totals, tests limits or orders spenders.
+ */
 @Composable
 fun BudgetsScreen(page: BudgetsPage?, does: (OnBudgets) -> Unit, goes: (ToBudgets) -> Unit) {
     val clock = clock()
@@ -69,9 +60,11 @@ fun BudgetsScreen(page: BudgetsPage?, does: (OnBudgets) -> Unit, goes: (ToBudget
     val shown = data?.shown
     val sections = remember(shown?.rows) { shown?.rows.orEmpty().groupBy { it.section } }
     var check by rememberSaveable { mutableStateOf(false) }
+    var explains by rememberSaveable { mutableStateOf(false) }
     val refresh = { does(OnBudgets.Read) }
-    val leadsToQuotas = rememberOffers().has(AppPart.Quotas)
+    val toQuotas = if (rememberOffers().has(AppPart.Quotas)) ({ goes(ToBudgets.Quotas) }) else null
     Page(say(R.string.budgets_title), { goes(ToBudgets.Back) }, say(R.string.page_back),
+        actions = if (shown == null) null else ({ RoundButton(Sign.Info, say(R.string.budget_how), { explains = true }) }),
         hasCome = data != null && !data.isReading, pull = Pull(say(R.string.quotas_refresh), false, refresh)) {
         if (data == null) return@Page
         data.cannotRead?.let { problem ->
@@ -86,125 +79,98 @@ fun BudgetsScreen(page: BudgetsPage?, does: (OnBudgets) -> Unit, goes: (ToBudget
             }
         }
         if (shown != null && page != null) {
-            if (data.cannotRead == null) item("read", "notice") { timed { words.read(shown, it) }?.let { Note(it) } }
-            for ((section, rows) in sections) {
-                words.section(section)?.let { this.section(say(it)) }
-                budgetRows(section, rows, shown, page.faces, words, does)
-                when (section) {
-                    Section.Media -> item("check-fonso", "action") {
-                        Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) { SmallButton(say(R.string.budget_check), { check = true }) }
-                    }
-                    Section.AtLimit -> note(say(words.change(shown)))
-                    else -> Unit
-                }
+            if (data.cannotRead == null) item("read", "notice") { timed(isSteady = true) { words.read(shown, it) }?.let { Note(it) } }
+            fun rows(section: Section) = sections[section].orEmpty()
+            for (row in rows(Section.Overall)) item(row.key.text, "overall") { OverallCard(row, words) }
+            for (line in words.differ(shown)) note(say(line))
+            uncounted(rows(Section.Uncounted), shown, words, does)
+            fun spenders(section: Section, after: InCard? = null) {
+                // The limit for everyone without one of their own is a rule, and stands with the others.
+                val rows = rows(section).filter { it.what != What.EveryFonso }
+                if (rows.isEmpty()) return
+                item("heading ${section.name}", "section") { words.section(section)?.let { ColumnsHeading(say(it)) } }
+                inCard(rows.map { row -> InCard(row.key.text) { Spender(row, shown, page, words, does) } } + listOfNotNull(after))
             }
-        } else if (data.cannotRead == null) {
-            item("no-computers", "notice") { Empty(say(R.string.conn_no_computers), Sign.Computer) }
-        }
-        if (leadsToQuotas) item("to-quotas", "other-page") {
-            Box(Modifier.padding(horizontal = 24.dp, vertical = 6.dp)) { TextLink(say(R.string.quotas_title), { goes(ToBudgets.Quotas) }) }
+            spenders(Section.Computers)
+            spenders(Section.Fonsos)
+            spenders(Section.Projects)
+            val quotas = toQuotas?.let { goesThere -> InCard("to-quotas") { Row(say(R.string.budget_subscriptions_link), end = End.Arrow, onTap = goesThere, tone = Tone.Link) } }
+            spenders(Section.SignIns, quotas)
+            if (rows(Section.SignIns).isEmpty() && quotas != null) inCard(listOf(quotas))
+            media(rows(Section.Media), shown, words) { check = true }
+            val rules = rows(Section.Fonsos).filter { it.what == What.EveryFonso } + rows(Section.AtLimit)
+            if (rules.isNotEmpty()) {
+                words.section(Section.AtLimit)?.let { section(say(it)) }
+                rowsCard(rules, { it.key.text }) { Rule(it, shown, words) }
+            }
+            if (rows(Section.Reached).isNotEmpty()) {
+                words.section(Section.Reached)?.let { section(say(it)) }
+                rowsCard(rows(Section.Reached), { it.key.text }) { ReachedRow(it, shown, words, does) }
+            }
+        } else {
+            if (data.cannotRead == null) item("no-computers", "notice") { Empty(say(R.string.conn_no_computers), Sign.Computer) }
+            if (toQuotas != null) item("to-quotas", "other-page") {
+                Box(Modifier.padding(horizontal = 24.dp, vertical = 6.dp)) { TextLink(say(R.string.budget_subscriptions_link), toQuotas) }
+            }
         }
     }
     if (check && page != null) MediaCheck(page.check, page.faces, words, does) { check = false }
+    if (explains && shown != null) LimitsExplained(shown, words) { explains = false }
+    // Amounts that come back later don't open it again by themselves. While nothing was read yet, somebody may only have come back to the app.
+    if (explains && data != null && !data.isReading && shown == null) LaunchedEffect(Unit) { explains = false }
 }
 
-private fun PageScope.budgetRows(
-    section: Section, rows: List<BudgetLine>, shown: Shown, faces: Map<FonsoId, Face>, words: BudgetWords, does: (OnBudgets) -> Unit,
-) {
-    when (section) {
-        Section.About -> for (row in rows) item(row.key.text, "budget-about") {
-            Note(say(R.string.budgets_about))
-            for (line in timedAll { words.text(row.what, shown, it) }) Note(say(line.words))
-        }
-        Section.Uncounted -> {
-            val many = rows.size > 1
-            if (many) note(say(R.string.budget_uncounted_many))
-            rowsCard(rows, { it.key.text }) { row ->
-                val what = row.what
-                if (what is What.Uncounted) UncountedKey(what, shown, words, many) { does(OnBudgets.OpenSignIn(shown.computer.key, what.credential)) }
-                else BudgetRow(row, shown, faces, words, does)
-            }
-        }
-        Section.Overall -> {
-            rowsCard(rows, { it.key.text }) { BudgetRow(it.copy(notes = emptyList()), shown, faces, words, does) }
-            for (row in rows) for (note in row.notes) note(say(words.note(note)))
-        }
-        else -> rowsCard(rows, { it.key.text }) { BudgetRow(it, shown, faces, words, does) }
+/** One line of a card in which not every line is a row of the core. */
+private class InCard(val key: String, val row: @Composable () -> Unit)
+
+private fun PageScope.inCard(lines: List<InCard>) = rowsCard(lines, { it.key }) { it.row() }
+
+private fun PageScope.uncounted(rows: List<BudgetLine>, shown: Shown, words: BudgetWords, does: (OnBudgets) -> Unit) {
+    val many = rows.size > 1
+    if (many) note(say(R.string.budget_uncounted_many))
+    rowsCard(rows, { it.key.text }) { row ->
+        val key = row.what as? What.Uncounted ?: return@rowsCard
+        val title = if (many) words.title(key, shown) else words.uncounted(key)
+        // On its page the person can say what it costs.
+        title?.let { Row(say(it), if (many) say(words.calls(key)) else null, end = End.Arrow, onTap = { does(OnBudgets.OpenSignIn(shown.computer.key, key.credential)) }) }
     }
 }
 
 @Composable
-private fun UncountedKey(key: What.Uncounted, shown: Shown, words: BudgetWords, many: Boolean, opens: () -> Unit) {
-    val title = if (many) words.title(key, shown) else words.uncounted(key)
-    val second = if (many) timedAll { words.text(key, shown, it) }.firstOrNull()?.let { say(it.words) } else null
-    // On its page the person can say what it costs.
-    title?.let { Row(say(it), second, end = End.Arrow, onTap = opens) }
+private fun Spender(row: BudgetLine, shown: Shown, page: BudgetsPage, words: BudgetWords, does: (OnBudgets) -> Unit) {
+    val more = row.what as? What.More ?: return SpenderRow(row, shown, page.faces, words)
+    words.title(more, shown)?.let { Row(say(it), end = End.Unfolds(more.isOpen), onTap = { does(OnBudgets.Unfold(more.list, !more.isOpen)) }) }
 }
 
-@Composable
-private fun BudgetRow(row: BudgetLine, shown: Shown, faces: Map<FonsoId, Face>, words: BudgetWords, does: (OnBudgets) -> Unit) {
-    val what = row.what
-    val title = words.title(what, shown)?.let { say(it) }
-    val lines = timedAll { words.text(what, shown, it) }
-    val second = lines.firstOrNull()?.let { say(it.words) }
-    val start = when (what) {
-        What.Overall -> Start.ATile(OnTile.ASign(Sign.Globe))
-        is What.Computer -> Start.ATile(OnTile.ASign(Sign.Computer))
-        is What.Fonso -> Start.AFace(faces[what.id]?.shown() ?: FaceOf(null))
-        is What.Reached -> Start.ASign(Sign.Bad, Tone.Soft)
-        else -> null
-    }
-    if (what is What.More && title != null) {
-        Row(title, end = End.Unfolds(what.isOpen), onTap = { does(OnBudgets.Unfold(what.list, !what.isOpen)) })
-        return
-    }
-    val waits = (what as? What.Reached)?.outcome as? Outcome.Waits
-    if (waits != null && title != null) {
-        Row(title, second, start, End.Value(say(R.string.open_card), Tone.Link), { does(OnBudgets.OpenApproval(waits.computer, waits.card)) })
-        return
-    }
-    Column {
-        val amounts = row.amounts
-        val badge = amounts?.mark?.let { RowBadge(say(words.mark(it)), if (it == AtLimit.Refuses) Tone.Brick else Tone.Amber, outlined = true) }
-        if (title != null) Row(title, second, start, badges = listOfNotNull(badge))
-        val remaining = if (title == null) lines else lines.drop(1)
-        if (amounts != null || remaining.isNotEmpty() || row.notes.isNotEmpty()) {
-            // A title has its own room above it.
-            val above = if (title == null) 12.dp else 0.dp
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = above, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                amounts?.let { BudgetAmounts(it, what, words) }
-                for (line in remaining) Paragraph(say(line.words), Letters.Second)
-                for (note in row.notes) Paragraph(say(words.note(note)), Letters.Small)
+/** The rules for generated media. Those that this phone can't show stand above them, because the list looks whole without that. */
+private fun PageScope.media(rows: List<BudgetLine>, shown: Shown, words: BudgetWords, checks: () -> Unit) {
+    if (rows.isEmpty()) return
+    words.section(Section.Media)?.let { section(say(it)) }
+    for (row in rows) (row.what as? What.AboutMedia)?.let(words::hidden)?.let { note(say(it)) }
+    val rules = rows.filter { it.what !is What.AboutMedia }.map { row ->
+        InCard(row.key.text) {
+            when (val what = row.what) {
+                is What.MediaRule -> words.title(what, shown)?.let { Row(say(it), say(words.allows(what.mediaRule.allowance)), Start.ATile(OnTile.ASign(Sign.Picture))) }
+                else -> Rule(row, shown, words)
             }
         }
     }
+    // The invented computer of the demo has no answer to it.
+    val check = InCard("check-fonso") { Row(say(R.string.budget_check), end = End.Arrow, onTap = checks, tone = Tone.Link) }.takeIf { WaysOut.areOpen }
+    (rules + listOfNotNull(check)).let { if (it.isNotEmpty()) inCard(it) }
 }
 
 @Composable
-private fun BudgetAmounts(amounts: Amounts, what: What, words: BudgetWords) {
-    if (LocalDensity.current.fontScale > 1.3f) {
-        BudgetAmount(R.string.budget_today, amounts.today, what, words)
-        BudgetAmount(R.string.budget_this_month, amounts.month, what, words)
-    } else Along(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        Column(Modifier.weight(1f)) { BudgetAmount(R.string.budget_today, amounts.today, what, words) }
-        Column(Modifier.weight(1f)) { BudgetAmount(R.string.budget_this_month, amounts.month, what, words) }
-    }
+private fun Rule(row: BudgetLine, shown: Shown, words: BudgetWords) {
+    words.rule(row, shown)?.let { rule -> ValueLine(say(rule.name), dotted(rule.values.map { say(it) })) }
 }
 
 @Composable
-private fun BudgetAmount(label: Int, amount: Amount, what: What, words: BudgetWords) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Paragraph(say(label), Letters.Small)
-        InLine {
-            Paragraph(say(words.amount(amount, what)), Letters.Title, if (amount.reached && amount.bar?.tone == BudgetTone.Red) Tone.Brick else Tone.Ink)
-            words.limit(amount, what)?.let { Paragraph(say(it), Letters.Small) }
-        }
-        amount.bar?.let { bar ->
-            Meter(bar.filled / 1_000f, when (bar.tone) {
-                BudgetTone.Green -> Tone.Moss
-                BudgetTone.Amber -> Tone.Amber
-                BudgetTone.Red -> Tone.Brick
-            })
-        }
-    }
+private fun ReachedRow(row: BudgetLine, shown: Shown, words: BudgetWords, does: (OnBudgets) -> Unit) {
+    val reached = row.what as? What.Reached ?: return
+    val title = say(words.title(reached, shown) ?: return)
+    val second = timed { now -> words.at(reached, now) }
+    val start = Start.ASign(Sign.Pause, Tone.Soft, isAsWideAsFace = true)
+    val waits = reached.outcome as? Outcome.Waits ?: return Row(title, second, start)
+    Row(title, second, start, End.Value(say(R.string.open_card), Tone.Link), { does(OnBudgets.OpenApproval(waits.computer, waits.card)) })
 }

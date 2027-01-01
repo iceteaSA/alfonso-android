@@ -3,7 +3,6 @@ package io.cortexkit.alfonso.hiring
 import androidx.compose.runtime.Composable
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
-import io.cortexkit.alfonso.bridge.features.HireOf
 import io.cortexkit.alfonso.bridge.features.OnHiring
 import io.cortexkit.alfonso.bridge.features.ProposalNow
 import io.cortexkit.alfonso.bridge.features.ReadNow
@@ -20,6 +19,7 @@ import io.cortexkit.alfonso.ui.StepLine
 import io.cortexkit.alfonso.ui.StepMark
 import io.cortexkit.alfonso.ui.StepsCard
 import io.cortexkit.alfonso.ui.TwoButtons
+import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.rememberSheet
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.HiringWords
@@ -29,6 +29,7 @@ import io.cortexkit.alfonso.words.R
 @Composable
 fun HiringResult(
     page: HirePage, computer: ComputerName?, does: (OnHiring) -> Unit, openChat: (FonsoId) -> Unit, closes: () -> Unit,
+    projectMade: Words? = null,
     backToForm: (() -> Unit)? = null,
 ) {
     val back = backToForm?.takeIf { page.offers.back }
@@ -37,6 +38,7 @@ fun HiringResult(
         onEnd = if (page.rests) ({ does(OnHiring.Seen) }) else null,
         foot = { ResultButtons(page, does, openChat, back, closes) },
     ) {
+        projectMade?.let { Note(it) }
         val steps = HiringWords.steps(page)
         val said = HiringWords.said(page, computer)
         val reasonOnStep = page.said is Said.Reason && steps.any { it.mark == Mark.Failed }
@@ -75,19 +77,11 @@ private fun Mark.sign() = when (this) {
     Mark.Failed -> StepMark.Failed
 }
 
-/** A hire from the list has no form behind it, and can be missing from the computer's last answer. */
-@Composable
-fun HiringResultOf(hire: HireOf?, does: (OnHiring) -> Unit, openChat: (FonsoId) -> Unit, closes: () -> Unit) {
-    if (hire == null) {
-        Sheet(closes, say(HiringWords.titleOf(null)), foot = { MainButton(say(R.string.page_close), closes, look = ButtonLook.Plain) })
-    } else HiringResult(hire.page, hire.on, does, openChat, closes)
-}
-
 /** Until a proposal can be opened as a form, its own state is all that can be shown here. */
 @Composable
 fun HiringProposal(proposal: ProposalNow, closes: () -> Unit) {
     val reading = proposal is ProposalNow.Reading && proposal.now == ReadNow.NotYet
-    Page(say(R.string.hire_a_fonso_title), closes, say(R.string.page_back), hasCome = !reading) {
+    Page(say(R.string.hire_new_title), closes, say(R.string.page_back), hasCome = !reading) {
         note(say(HiringWords.proposalNow(proposal)))
     }
 }

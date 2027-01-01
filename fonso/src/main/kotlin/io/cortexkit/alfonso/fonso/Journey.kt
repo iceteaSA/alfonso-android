@@ -52,6 +52,8 @@ import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.rememberSheet
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleLines
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.JourneyWords
 import io.cortexkit.alfonso.words.Line as Words
@@ -178,7 +180,7 @@ private fun RoomForAll(targets: List<Target>, picked: Target, content: @Composab
  * @param adds leads to where a computer is paired.
  */
 @Composable
-internal fun JourneyCard(card: MoveCard, page: JourneyPage, does: (OnJourney) -> Unit, adds: () -> Unit) = Card {
+internal fun JourneyCard(card: MoveCard, page: JourneyPage, does: (OnJourney) -> Unit, actions: TroubleActions?, adds: () -> Unit) = Card {
     val words = JourneyWords(page.name)
     val state = card.state
     val isStuck = state is CardState.StopIsStuck || state is CardState.Moves && state.stuck != null
@@ -204,7 +206,10 @@ internal fun JourneyCard(card: MoveCard, page: JourneyPage, does: (OnJourney) ->
         }
         words.stop(state.stop, card)?.let { Box(Modifier.padding(top = 10.dp)) { Paragraph(say(it), Letters.Small) } }
     }
-    words.end(card).forEachIndexed { at, line -> Paragraph(say(line), tone = if (at > 0) Tone.Soft else if (isStuck) Tone.Brick else Tone.Ink) }
+    val explanation = page.stoppedExplanation
+    val end = words.end(card)
+    (if (explanation == null) end else end.take(1)).forEachIndexed { at, line -> Paragraph(say(line), tone = if (at > 0) Tone.Soft else if (isStuck) Tone.Brick else Tone.Ink) }
+    if (explanation != null) TroubleLines(explanation, actions, inCard = true)
     words.notPaired(card)?.let {
         Box(Modifier.padding(top = 6.dp)) { Paragraph(say(it), tone = Tone.Amber) }
         Box(Modifier.padding(top = 6.dp)) { SmallButton(say(R.string.scan_title), adds) }

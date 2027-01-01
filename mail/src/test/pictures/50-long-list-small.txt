@@ -1,0 +1,15 @@
+button “Back”  14,30 44x44
+heading “Mail”  143.3,42 33.3x19.7
+    143.3,42 33.3x19.7 Mail
+text “Maximiliane Konstantinopel is told about new mail to these addresses and can read it.”  24,84 272x36
+    24,84 272x36 in 2 lines Maximiliane Konstantinopel is told about new mail to these addresses and can read it.
+button “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.receivable.a…rn-branch.example.com, From the.person.who.sends.all.of.the.invoices@correspondence.example.org, “Invoice for the lamps in the upper hall and the two on the stairs” in the subject, Last checked 09:41”  16,134 288x210
+    82,146 181x42 in 2 lines accounts.receivable.a…rn-branch.example.com
+    82,188 181x126 in 7 lines From the.person.who.sends.all.of.the.invoices@correspondence.example.org, “Invoice for the lamps in the upper hall and the two on the stairs” in the subject
+    82,314 112.3x18 Last checked 09:41
+button “repairs@example.com, All new mail, Last checked 09:41”  16,344 288x81
+    82,356 162.7x21 repairs@example.com
+    82,377 69.3x18 All new mail
+    82,395 112.3x18 Last checked 09:41
+button “Assign an address…”  16,437 288x52
+    87.3,452.7 145.3x21 Assign an address…

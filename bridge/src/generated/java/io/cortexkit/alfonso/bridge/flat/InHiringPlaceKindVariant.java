@@ -7,8 +7,9 @@ public final class InHiringPlaceKindVariant {
   private InHiringPlaceKindVariant() { }
   public static final int Project = 0;
   public static final int Workspace = 1;
+  public static final int New = 2;
 
-  public static final String[] names = { "Project", "Workspace", };
+  public static final String[] names = { "Project", "Workspace", "New", };
 
   public static String name(int e) { return names[e]; }
 }

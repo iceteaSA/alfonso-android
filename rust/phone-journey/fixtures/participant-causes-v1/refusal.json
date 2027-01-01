@@ -1,0 +1,20 @@
+{
+  "code": "participant_failed",
+  "message": "Word Guard isn't installed on the computer that this Fonso should go to. This Fonso's messages go through it. Install it there, then try again. The Fonso stays as it was.",
+  "detail": {
+    "reason": "move_provider_missing:word-guard",
+    "causes": [
+      {
+        "code": "move_part_missing",
+        "group": "settings",
+        "values": {
+          "module": {
+            "id": "word-guard",
+            "name": "Word Guard"
+          },
+          "problem": "not_installed"
+        }
+      }
+    ]
+  }
+}

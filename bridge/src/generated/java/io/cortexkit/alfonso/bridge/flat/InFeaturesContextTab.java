@@ -36,32 +36,41 @@ public final class InFeaturesContextTab extends Table {
   public io.cortexkit.alfonso.bridge.flat.InContextFacts facts() { return facts(new io.cortexkit.alfonso.bridge.flat.InContextFacts()); }
   public io.cortexkit.alfonso.bridge.flat.InContextFacts facts(io.cortexkit.alfonso.bridge.flat.InContextFacts obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean factsSame() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean hasHeardAt() { return 0 != __offset(12); }
-  public long heardAt() { int o = __offset(12); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble summaryTrouble() { return summaryTrouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble summaryTrouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean summaryTroubleSame() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean hasHeardAt() { return 0 != __offset(16); }
+  public long heardAt() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInFeaturesContextTab(FlatBufferBuilder builder,
       int stepsOffset,
       boolean stepsSame,
       int factsOffset,
       boolean factsSame,
+      int summaryTroubleOffset,
+      boolean summaryTroubleSame,
       long heardAt) {
-    builder.startTable(5);
+    builder.startTable(7);
     InFeaturesContextTab.addHeardAt(builder, heardAt);
+    InFeaturesContextTab.addSummaryTrouble(builder, summaryTroubleOffset);
     InFeaturesContextTab.addFacts(builder, factsOffset);
     InFeaturesContextTab.addSteps(builder, stepsOffset);
+    InFeaturesContextTab.addSummaryTroubleSame(builder, summaryTroubleSame);
     InFeaturesContextTab.addFactsSame(builder, factsSame);
     InFeaturesContextTab.addStepsSame(builder, stepsSame);
     return InFeaturesContextTab.endInFeaturesContextTab(builder);
   }
 
-  public static void startInFeaturesContextTab(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInFeaturesContextTab(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addSteps(FlatBufferBuilder builder, int stepsOffset) { builder.addOffset(0, stepsOffset, 0); }
   public static int createStepsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startStepsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addStepsSame(FlatBufferBuilder builder, boolean stepsSame) { builder.addBoolean(1, stepsSame, false); }
   public static void addFacts(FlatBufferBuilder builder, int factsOffset) { builder.addOffset(2, factsOffset, 0); }
   public static void addFactsSame(FlatBufferBuilder builder, boolean factsSame) { builder.addBoolean(3, factsSame, false); }
-  public static void addHeardAt(FlatBufferBuilder builder, long heardAt) { builder.addLong(4, heardAt, 0L); }
+  public static void addSummaryTrouble(FlatBufferBuilder builder, int summaryTroubleOffset) { builder.addOffset(4, summaryTroubleOffset, 0); }
+  public static void addSummaryTroubleSame(FlatBufferBuilder builder, boolean summaryTroubleSame) { builder.addBoolean(5, summaryTroubleSame, false); }
+  public static void addHeardAt(FlatBufferBuilder builder, long heardAt) { builder.addLong(6, heardAt, 0L); }
   public static int endInFeaturesContextTab(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

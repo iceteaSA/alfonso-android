@@ -40,6 +40,9 @@ internal class UpReader() {
     private var cachedCommands: CommandsUpReader? = null
     internal val commands: CommandsUpReader
         get() = cachedCommands ?: CommandsUpReader(this).also { cachedCommands = it }
+    private var cachedComputers: ComputersUpReader? = null
+    internal val computers: ComputersUpReader
+        get() = cachedComputers ?: ComputersUpReader(this).also { cachedComputers = it }
     private var cachedConnections: ConnectionsUpReader? = null
     internal val connections: ConnectionsUpReader
         get() = cachedConnections ?: ConnectionsUpReader(this).also { cachedConnections = it }
@@ -52,6 +55,9 @@ internal class UpReader() {
     private var cachedDevices: DevicesUpReader? = null
     internal val devices: DevicesUpReader
         get() = cachedDevices ?: DevicesUpReader(this).also { cachedDevices = it }
+    private var cachedDisplay: DisplayUpReader? = null
+    internal val display: DisplayUpReader
+        get() = cachedDisplay ?: DisplayUpReader(this).also { cachedDisplay = it }
     private var cachedDocuments: DocumentsUpReader? = null
     internal val documents: DocumentsUpReader
         get() = cachedDocuments ?: DocumentsUpReader(this).also { cachedDocuments = it }
@@ -76,6 +82,12 @@ internal class UpReader() {
     private var cachedJoin: JoinUpReader? = null
     internal val join: JoinUpReader
         get() = cachedJoin ?: JoinUpReader(this).also { cachedJoin = it }
+    private var cachedMail: MailUpReader? = null
+    internal val mail: MailUpReader
+        get() = cachedMail ?: MailUpReader(this).also { cachedMail = it }
+    private var cachedMailrules: MailrulesUpReader? = null
+    internal val mailrules: MailrulesUpReader
+        get() = cachedMailrules ?: MailrulesUpReader(this).also { cachedMailrules = it }
     private var cachedMakeup: MakeupUpReader? = null
     internal val makeup: MakeupUpReader
         get() = cachedMakeup ?: MakeupUpReader(this).also { cachedMakeup = it }
@@ -124,6 +136,9 @@ internal class UpReader() {
     private var cachedSecrets: SecretsUpReader? = null
     internal val secrets: SecretsUpReader
         get() = cachedSecrets ?: SecretsUpReader(this).also { cachedSecrets = it }
+    private var cachedSentences: SentencesUpReader? = null
+    internal val sentences: SentencesUpReader
+        get() = cachedSentences ?: SentencesUpReader(this).also { cachedSentences = it }
     private var cachedSetup: SetupUpReader? = null
     internal val setup: SetupUpReader
         get() = cachedSetup ?: SetupUpReader(this).also { cachedSetup = it }

@@ -449,8 +449,10 @@ sealed interface WhyStopped {
 
 /** Why a service has refused a move. */
 enum class ServiceSaid {
-    /** It has newer data on the other computer. */
-    HasNewerData,
+    /**
+     * The receiving computer has data for the Fonso that the arriving copy lacks. Neither copy is known to be newer.
+     */
+    HasOtherData,
 
     /** It couldn't verify the data there. */
     CouldntVerify,

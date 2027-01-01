@@ -2,69 +2,18 @@
 
 package io.cortexkit.alfonso.bridge.flat;
 
-import com.google.flatbuffers.BaseVector;
-import com.google.flatbuffers.BooleanVector;
-import com.google.flatbuffers.ByteVector;
-import com.google.flatbuffers.Constants;
-import com.google.flatbuffers.DoubleVector;
-import com.google.flatbuffers.FlatBufferBuilder;
-import com.google.flatbuffers.FloatVector;
-import com.google.flatbuffers.IntVector;
-import com.google.flatbuffers.LongVector;
-import com.google.flatbuffers.ShortVector;
-import com.google.flatbuffers.StringVector;
-import com.google.flatbuffers.Struct;
-import com.google.flatbuffers.Table;
-import com.google.flatbuffers.UnionVector;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-
 @SuppressWarnings("unused")
-public final class InAutomationsHeading extends Table {
-  public static void ValidateVersion() { Constants.FLATBUFFERS_25_2_10(); }
-  public static InAutomationsHeading getRootAsInAutomationsHeading(ByteBuffer _bb) { return getRootAsInAutomationsHeading(_bb, new InAutomationsHeading()); }
-  public static InAutomationsHeading getRootAsInAutomationsHeading(ByteBuffer _bb, InAutomationsHeading obj) { _bb.order(ByteOrder.LITTLE_ENDIAN); return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb)); }
-  public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
-  public InAutomationsHeading __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
+public final class InAutomationsHeading {
+  private InAutomationsHeading() { }
+  public static final int NeedsYou = 0;
+  public static final int Running = 1;
+  public static final int Today = 2;
+  public static final int Tomorrow = 3;
+  public static final int Later = 4;
+  public static final int Paused = 5;
 
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey group() { return group(new io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey group(io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String title() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer titleAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer titleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public long found() { int o = __offset(8); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
-  public long copies() { int o = __offset(10); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public static final String[] names = { "NeedsYou", "Running", "Today", "Tomorrow", "Later", "Paused", };
 
-  public static int createInAutomationsHeading(FlatBufferBuilder builder,
-      int groupOffset,
-      int titleOffset,
-      long found,
-      long copies) {
-    builder.startTable(4);
-    InAutomationsHeading.addCopies(builder, copies);
-    InAutomationsHeading.addFound(builder, found);
-    InAutomationsHeading.addTitle(builder, titleOffset);
-    InAutomationsHeading.addGroup(builder, groupOffset);
-    return InAutomationsHeading.endInAutomationsHeading(builder);
-  }
-
-  public static void startInAutomationsHeading(FlatBufferBuilder builder) { builder.startTable(4); }
-  public static void addGroup(FlatBufferBuilder builder, int groupOffset) { builder.addOffset(0, groupOffset, 0); }
-  public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(1, titleOffset, 0); }
-  public static void addFound(FlatBufferBuilder builder, long found) { builder.addInt(2, (int) found, (int) 0L); }
-  public static void addCopies(FlatBufferBuilder builder, long copies) { builder.addInt(3, (int) copies, (int) 0L); }
-  public static int endInAutomationsHeading(FlatBufferBuilder builder) {
-    int o = builder.endTable();
-    builder.required(o, 4);  // group
-    builder.required(o, 6);  // title
-    return o;
-  }
-
-  public static final class Vector extends BaseVector {
-    public Vector __assign(int _vector, int _element_size, ByteBuffer _bb) { __reset(_vector, _element_size, _bb); return this; }
-
-    public InAutomationsHeading get(int j) { return get(new InAutomationsHeading(), j); }
-    public InAutomationsHeading get(InAutomationsHeading obj, int j) {  return obj.__assign(__indirect(__element(j), bb), bb); }
-  }
+  public static String name(int e) { return names[e]; }
 }
 

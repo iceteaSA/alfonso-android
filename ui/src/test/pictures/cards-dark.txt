@@ -32,16 +32,16 @@ button “Try again”  32,542.3 111x34
     71,551.3 59x16.3 Try again
 button “Revoke”  151,542.3 72.7x34
     164,551.3 46.7x16.3 Revoke
-button “Flow”, can't be pressed, under way  231.7,542.3 81.7x34
-    270.7,551.3 29.7x16.3 Flow
-button “cortexkit.io/install”  32,597.3 115.7x20
-    32,597.3 115.7x20 cortexkit.io/install
-text “The key for the printer’s website, home-pc, studio”  32,671.3 211.3x60
-    32,671.3 211.3x42 in 2 lines The key for the printer’s website
-    32,713.3 95.7x18 home-pc, studio
-button “Revoke, The key for the printer’s website, Revoke”  255.3,684.3 72.7x34
-    268.3,693.3 46.7x16.3 Revoke
-text “Needs your confirmation on studio”  32,746.3 199.7x18
-    32,746.3 199.7x18 Needs your confirmation on studio
-button “Confirm…, The key for the printer’s website, Confirm…”  266.7,745.3 61.3x20
-    266.7,745.3 61.3x20 Confirm…
+button “Automation”, can't be pressed, under way  32,590.3 126x34
+    71,599.3 74x16.3 Automation
+button “cortexkit.io/install”  32,645.3 115.7x20
+    32,645.3 115.7x20 cortexkit.io/install
+text “The key for the printer’s website, home-pc, studio”  32,719.3 211.3x60
+    32,719.3 211.3x42 in 2 lines The key for the printer’s website
+    32,761.3 95.7x18 home-pc, studio
+button “Revoke, The key for the printer’s website, Revoke”  255.3,732.3 72.7x34
+    268.3,741.3 46.7x16.3 Revoke
+text “Needs your confirmation on studio”  32,794.3 199.7x18
+    32,794.3 199.7x18 Needs your confirmation on studio
+button “Confirm…, The key for the printer’s website, Confirm…”  266.7,793.3 61.3x20
+    266.7,793.3 61.3x20 Confirm…

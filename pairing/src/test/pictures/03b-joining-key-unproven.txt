@@ -1,0 +1,8 @@
+heading “Joining your account…”  22,68 244x30
+    22,68 244x30 Joining your account…
+text “This phone couldn’t check that your account’s signing key comes from CortexKit, so it didn’t join. Update the app or try again later.”  22,112 316x92
+    22,112 316x92 in 4 lines This phone couldn’t check that your account’s signing key comes from CortexKit, so it didn’t join. Update the app or try again later.
+button “Try again”  16,666 328x52
+    146.3,681.7 67.3x21 Try again
+button “Cancel”  16,728 328x52
+    155.3,743.7 49.3x21 Cancel

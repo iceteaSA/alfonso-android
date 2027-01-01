@@ -37,13 +37,17 @@ public final class InFeaturesMakingNow extends Table {
   public ByteBuffer passkeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
   public io.cortexkit.alfonso.bridge.flat.ComputerName remedy() { return remedy(new io.cortexkit.alfonso.bridge.flat.ComputerName()); }
   public io.cortexkit.alfonso.bridge.flat.ComputerName remedy(io.cortexkit.alfonso.bridge.flat.ComputerName obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble explanation() { return explanation(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble explanation(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesMakingNow(FlatBufferBuilder builder,
       int pageOffset,
       int shortKeyOffset,
       int passkeyOffset,
-      int remedyOffset) {
-    builder.startTable(4);
+      int remedyOffset,
+      int explanationOffset) {
+    builder.startTable(5);
+    InFeaturesMakingNow.addExplanation(builder, explanationOffset);
     InFeaturesMakingNow.addRemedy(builder, remedyOffset);
     InFeaturesMakingNow.addPasskey(builder, passkeyOffset);
     InFeaturesMakingNow.addShortKey(builder, shortKeyOffset);
@@ -51,11 +55,12 @@ public final class InFeaturesMakingNow extends Table {
     return InFeaturesMakingNow.endInFeaturesMakingNow(builder);
   }
 
-  public static void startInFeaturesMakingNow(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInFeaturesMakingNow(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addPage(FlatBufferBuilder builder, int pageOffset) { builder.addOffset(0, pageOffset, 0); }
   public static void addShortKey(FlatBufferBuilder builder, int shortKeyOffset) { builder.addOffset(1, shortKeyOffset, 0); }
   public static void addPasskey(FlatBufferBuilder builder, int passkeyOffset) { builder.addOffset(2, passkeyOffset, 0); }
   public static void addRemedy(FlatBufferBuilder builder, int remedyOffset) { builder.addOffset(3, remedyOffset, 0); }
+  public static void addExplanation(FlatBufferBuilder builder, int explanationOffset) { builder.addOffset(4, explanationOffset, 0); }
   public static int endInFeaturesMakingNow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // page

@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.bridge.CallConsent
 import io.cortexkit.alfonso.bridge.CallNumber
 import io.cortexkit.alfonso.bridge.CallPage
 import io.cortexkit.alfonso.bridge.ComputerKey
@@ -27,6 +28,23 @@ class CallWordsTest {
         camera = CameraPage.NotOffered, said = null, doing = null,
         isConnectingAgain = false, closesByItself = false, canTryAgain = true,
     )
+
+    private fun notice(provider: String, getsUpdates: Boolean) = CallConsent(CallNumber(1L, 2L), base.fonso, provider, getsUpdates)
+
+    @Test
+    fun `the notice before a call names its provider, and only one that the computer talks to has the sentence about updates`() {
+        val receives = "The provider can also receive the Fonso’s name, instructions, recent chat messages, work summaries, open board items and answers."
+        for ((provider, updates) in mapOf("OpenAI" to true, "Google" to false, "Quiet-harbour" to true)) {
+            val notice = notice(provider, updates)
+            assertEquals("Your voice goes to $provider", Finished.text(CallWords.consentTitle(notice)))
+            val paragraphs = listOf(
+                "Your phone sends your voice to $provider, the provider you chose on your computer. If you turn on the camera, it sends video too.",
+                if (updates) "$receives $provider can receive chat and board updates during the call." else receives,
+                "Your computer keeps a temporary copy of the call text. The parts that reach the Fonso stay in the chat.",
+            )
+            assertEquals(paragraphs, CallWords.consentBody(notice).map { it.joinToString(" ", transform = Finished::text) })
+        }
+    }
 
     @Test
     fun `a call page and its notification and bar get their words`() {
@@ -114,6 +132,12 @@ class CallWordsTest {
         out.show("Try again label", CallWords.tryAgainLabel())
         out.show("Close label", CallWords.closeLabel())
         out.show("Resume label", CallWords.resumeLabel())
+        for (notice in listOf(notice("OpenAI", getsUpdates = true), notice("Google", getsUpdates = false))) {
+            out.show("Consent title", CallWords.consentTitle(notice))
+            CallWords.consentBody(notice).forEachIndexed { at, all -> all.forEach { out.show("Consent, paragraph ${at + 1}", it) } }
+        }
+        out.show("Consent, no", CallWords.consentNotNow())
+        out.show("Consent, yes", CallWords.consentAgree())
 
         // Every Why of a call, with both wasRunning, with and without computer and name.
         val whys = listOf<CallWhy>(

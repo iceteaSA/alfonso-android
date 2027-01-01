@@ -1,0 +1,46 @@
+button “Geri”  14,38 44x44
+heading “CortexKit”  143.7,50 72.3x19.7
+    143.7,50 72.3x19.7 CortexKit
+text “CortexKit, Oak server bilgisayarında, 0.25.76”  16,92 328x63
+    32,104 68x21 CortexKit
+    32,125 144.7x18 Oak server bilgisayarında
+    280.7,114 47.3x19 0.25.76
+heading “Başka bir bilgisayarda daha yeni, BAŞKA BİR BİLGİSAYARDA DAHA YENİ”  22,183 261.7x18
+    22,183 261.7x18 BAŞKA BİR BİLGİSAYARDA DAHA YENİ
+text “Agent Coordination, Birch bilgisayarında sürüm 0.1.21, 0.1.20”  16,209 328x63
+    32,221 139.7x21 Agent Coordination
+    32,242 191.7x18 Birch bilgisayarında sürüm 0.1.21
+    288.7,231 39.3x19 0.1.20
+text “Agent Foundational Toolkit, Birch bilgisayarında sürüm 0.88.0, 0.87.0”  16,272 328x63
+    32,284 193.7x21 Agent Foundational Toolkit
+    32,305 191.7x18 Birch bilgisayarında sürüm 0.88.0
+    288.7,294 39.3x19 0.87.0
+heading “Diğer bölümler, DİĞER BÖLÜMLER”  22,363 124x18
+    22,363 124x18 DİĞER BÖLÜMLER
+text “AI Model Routing, 0.1.11”  16,389 328x50
+    32,403.7 124.3x21 AI Model Routing
+    288.7,404.7 39.3x19 0.1.11
+text “Approvals, 0.102.0”  16,439 328x50
+    32,453.7 72.3x21 Approvals
+    280.7,454.7 47.3x19 0.102.0
+text “Automations, 0.1.7”  16,489 328x50
+    32,503.7 92.7x21 Automations
+    296.7,504.7 31.3x19 0.1.7
+text “Backup and Restore, 0.1.8”  16,539 328x50
+    32,553.7 144.7x21 Backup and Restore
+    296.7,554.7 31.3x19 0.1.8
+text “Chat Views, 0.1.7”  16,589 328x50
+    32,603.7 80.7x21 Chat Views
+    296.7,604.7 31.3x19 0.1.7
+text “Connected Devices, 0.1.20”  16,639 328x50
+    32,653.7 138x21 Connected Devices
+    288.7,654.7 39.3x19 0.1.20
+text “Credential Vault, 0.14.0”  16,689 328x50
+    32,703.7 115.7x21 Credential Vault
+    288.7,704.7 39.3x19 0.14.0
+text “MCP Gateway, Service Connections ile birlikte”  16,739 328x64
+    32,751 100.7x21 MCP Gateway
+    32,772 189x19 Service Connections ile birlikte
+text “Model Runner, 0.4.305”  16,803 328x17
+    32,817.7 101x21 Model Runner
+    280.7,818.7 47.3x19 0.4.305

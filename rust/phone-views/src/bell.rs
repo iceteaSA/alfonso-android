@@ -6,6 +6,7 @@ use phone_merge::{
     ApprovalKey, ApprovalRow, ComputerKey, FonsoId, FonsoRow, Keyed, Merged, Millis, QuestionId,
     QuestionRow,
 };
+use review_news::News;
 
 use crate::{
     computers::{ComputerName, Computers, OneComputer},
@@ -13,6 +14,7 @@ use crate::{
     facts::{self, Facts, Words},
     input::{BellOrder, Older, Reach},
     page::Row,
+    review_news::ReviewSeen,
 };
 
 /// What a row of the bell is about.
@@ -57,6 +59,8 @@ pub struct NeedsRow {
     pub words: Words,
     /// The app's heading and headline for an approval, separate from the row's facts.
     pub approval_words: Option<approval_words::GlanceWords>,
+    /// What the asking Fonso changed or replied to, if it hasn't been seen on this phone.
+    pub review_news: Option<sentences::Sentence>,
     /// Whoever asks stands still until it's answered.
     pub stops: bool,
     /// The answer can hardly be taken back, or a wrong one does damage. Always `false` for a signed approval, because
@@ -96,6 +100,7 @@ impl Keyed for NeedsRow {
 impl Row for NeedsRow {
     fn for_a_tap(&self) -> Self {
         let mut row = self.clone();
+        row.review_news = None;
         if let Some(asker) = &mut row.fonso {
             asker.face = Face::default();
         }
@@ -136,7 +141,8 @@ pub struct BellFacts {
     /// How many things wait at other pages: the rows with a [`NeedsKey::Feature`].
     pub features: u32,
     /// How many notices are unread, by the last word of each computer. They have a page of their own, too. A computer that is away
-    /// counts with what it said before, and a notice that was read on this phone counts until its computer has heard of it.
+    /// counts with what it said before, and a single notice that was read on this phone counts until its computer has heard of it.
+    /// Those that were read all together don't count from then on, see [`Input::NoticesRead`](crate::Input::NoticesRead).
     pub notices: u32,
     /// The order that the person has chosen.
     pub order: BellOrder,
@@ -204,7 +210,7 @@ pub(crate) fn rows(
     fonso: impl Fn(&FonsoId) -> Option<usize>,
     computers: &Computers<'_>,
     faces: &Faces,
-    (order, language): (BellOrder, phone_causes::Language),
+    (order, language, seen): (BellOrder, phone_causes::Language, Option<&ReviewSeen>),
     real: Millis,
 ) -> Vec<NeedsRow> {
     let asker = |id: Option<&FonsoId>| {
@@ -228,7 +234,7 @@ pub(crate) fn rows(
     approvals.sort_by_cached_key(|row| place_in_order(row, order));
     rows.append(&mut approvals);
     let mut questions: Vec<NeedsRow> = (merged.questions.iter())
-        .map(|row| question(row, asker(row.fonso.as_ref()), computers))
+        .map(|row| question(row, asker(row.fonso.as_ref()), computers, seen, language))
         .collect();
     questions.sort_by_cached_key(|row| place_in_order(row, order));
     by_fonso(&mut questions);
@@ -269,9 +275,27 @@ fn question(
     from: &QuestionRow<Facts>,
     fonso: Option<Asker>,
     computers: &Computers<'_>,
+    seen: Option<&ReviewSeen>,
+    language: sentences::Language,
 ) -> NeedsRow {
     let facts = &from.carry;
     let computer = computers.find(&from.computer);
+    let review_news = seen
+        .zip(facts.review_facts.as_deref())
+        .and_then(|(seen, facts)| {
+            let name = fonso
+                .as_ref()
+                .and_then(|asker| asker.name.as_deref())
+                .unwrap_or_default();
+            seen.with_question(
+                from.fonso.as_ref(),
+                &from.question,
+                facts,
+                |files, reviews, until| {
+                    News::of_question(files, reviews, until).on_card(name, language)
+                },
+            )
+        });
     NeedsRow {
         key: NeedsKey::Question(from.question.clone()),
         computer: from.computer.clone(),
@@ -280,6 +304,7 @@ fn question(
         by_worker: facts.by_worker,
         words: facts.words.clone(),
         approval_words: None,
+        review_news,
         stops: from.stops,
         hard_to_undo: facts.hard_to_undo,
         draft: None,
@@ -330,6 +355,7 @@ fn approval(
         by_worker: facts.by_worker,
         words: facts.words.clone(),
         approval_words: Some(shown),
+        review_news: None,
         stops: from.stops,
         hard_to_undo: facts.hard_to_undo,
         draft: facts.draft.clone(),
@@ -356,6 +382,7 @@ fn at_a_feature(key: &WaitsKey, computers: &Computers<'_>) -> NeedsRow {
         by_worker: false,
         words: Words::Missing,
         approval_words: None,
+        review_news: None,
         stops: false,
         hard_to_undo: false,
         draft: None,

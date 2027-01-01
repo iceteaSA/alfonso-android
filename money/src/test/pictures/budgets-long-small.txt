@@ -1,0 +1,38 @@
+button “Back”  14,30 44x44
+button “How limits work”  262,30 44x44
+heading “Budgets”  128,42 63.7x19.7
+    128,42 63.7x19.7 Budgets
+text “Today, $1,234.56, of $1,000.00”  32,98 118x69
+    32,98 34.7x18 Today
+    32,120 74x21 $1,234.56
+    32,141 72.7x18 of $1,000.00
+text “This month, $98,765.43, of $100,000.00”  170,98 118x69
+    170,98 65x18 This month
+    170,120 83.3x21 $98,765.43
+    170,141 87.3x18 of $100,000.00
+text “Asks you first”  41,180 80x18
+    41,180 80x18 Asks you first
+text “1 call has no price yet”  32,211 124.7x18
+    32,211 124.7x18 1 call has no price yet
+heading “Computers, COMPUTERS”  22,271 86.7x18
+    22,271 86.7x18 COMPUTERS
+text “Today, Month”  146,271 152x18
+    179,271 35x18 Today
+    249.7,271 38.3x18 Month
+text “Today $1,234.56, This month $98,765.43, The computer in the boathouse, Last report Dec 21 at 6:32 AM, Its limits are different, Its rules are different, $1,234.56, $98,765.43, This report counts for this month but not for today.”  16,297 288x198.3
+    80,307 208x42 in 2 lines The computer in the boathouse
+    80,349 173x18 Last report Dec 21 at 6:32 AM
+    80,367 123.7x18 Its limits are different
+    80,385 120.7x18 Its rules are different
+    80,411 34.7x18 Today
+    80,429 63.3x16.3 $1,234.56
+    188,411 65x18 This month
+    188,429 71.3x16.3 $98,765.43
+    80,449.3 208x36 in 2 lines This report counts for this month but not for today.
+text “Today $0.00, This month <$0.01, Frachtschiffverwaltung, Not synced yet, $0.00, <$0.01”  16,495.3 288x96.7
+    80,505.3 166.7x21 Frachtschiffverwaltung
+    80,526.3 86x18 Not synced yet
+    80,552.3 34.7x18 Today
+    80,570.3 36x16.3 $0.00
+    188,552.3 65x18 This month
+    188,570.3 43x16.3 <$0.01

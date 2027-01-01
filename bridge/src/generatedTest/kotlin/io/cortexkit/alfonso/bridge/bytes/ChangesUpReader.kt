@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.Json
 import io.cortexkit.alfonso.bridge.changes.AgreeToPost as AgreeToPostOfChanges
+import io.cortexkit.alfonso.bridge.changes.AllRead as AllReadOfChanges
 import io.cortexkit.alfonso.bridge.changes.AnswerQuestion as AnswerQuestionOfChanges
 import io.cortexkit.alfonso.bridge.changes.Answers as AnswersOfChanges
 import io.cortexkit.alfonso.bridge.changes.Approve as ApproveOfChanges
@@ -14,6 +15,7 @@ import io.cortexkit.alfonso.bridge.changes.CreateRoom as CreateRoomOfChanges
 import io.cortexkit.alfonso.bridge.changes.Dismiss as DismissOfChanges
 import io.cortexkit.alfonso.bridge.changes.EndRoom as EndRoomOfChanges
 import io.cortexkit.alfonso.bridge.changes.FormAnswer as FormAnswerOfChanges
+import io.cortexkit.alfonso.bridge.changes.HowRead as HowReadOfChanges
 import io.cortexkit.alfonso.bridge.changes.Invite as InviteOfChanges
 import io.cortexkit.alfonso.bridge.changes.Keep as KeepOfChanges
 import io.cortexkit.alfonso.bridge.changes.KeepForLater as KeepForLaterOfChanges
@@ -35,6 +37,7 @@ import io.cortexkit.alfonso.bridge.changes.Unmute as UnmuteOfChanges
 import io.cortexkit.alfonso.bridge.changes.Whom as WhomOfChanges
 import io.cortexkit.alfonso.bridge.changes.Words as WordsOfChanges
 import io.cortexkit.alfonso.bridge.flat.InChangesAgreeToPost as FlatInChangesAgreeToPost
+import io.cortexkit.alfonso.bridge.flat.InChangesAllRead as FlatInChangesAllRead
 import io.cortexkit.alfonso.bridge.flat.InChangesAnswerQuestion as FlatInChangesAnswerQuestion
 import io.cortexkit.alfonso.bridge.flat.InChangesAnswers as FlatInChangesAnswers
 import io.cortexkit.alfonso.bridge.flat.InChangesAnswersVariant as FlatInChangesAnswersVariant
@@ -48,6 +51,8 @@ import io.cortexkit.alfonso.bridge.flat.InChangesDismiss as FlatInChangesDismiss
 import io.cortexkit.alfonso.bridge.flat.InChangesEndRoom as FlatInChangesEndRoom
 import io.cortexkit.alfonso.bridge.flat.InChangesFormAnswer as FlatInChangesFormAnswer
 import io.cortexkit.alfonso.bridge.flat.InChangesFormAnswerVariant as FlatInChangesFormAnswerVariant
+import io.cortexkit.alfonso.bridge.flat.InChangesHowRead as FlatInChangesHowRead
+import io.cortexkit.alfonso.bridge.flat.InChangesHowReadVariant as FlatInChangesHowReadVariant
 import io.cortexkit.alfonso.bridge.flat.InChangesInvite as FlatInChangesInvite
 import io.cortexkit.alfonso.bridge.flat.InChangesKeep as FlatInChangesKeep
 import io.cortexkit.alfonso.bridge.flat.InChangesKeepForLater as FlatInChangesKeepForLater
@@ -79,6 +84,7 @@ import io.cortexkit.alfonso.bridge.flat.VaultCode as FlatVaultCode
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class ChangesUpReader(private val all: UpReader) {
+    private val inChangesAllReadHow = FlatInChangesHowRead()
     private val inChangesAnswerQuestionAnswer = FlatInChangesAnswers()
     private val inChangesAnswerQuestionPhotos = FlatInChangesPhoto()
     private val inChangesAnswersFormAnswers = FlatPairOfTextAndInChangesFormAnswer()
@@ -92,6 +98,7 @@ internal class ChangesUpReader(private val all: UpReader) {
     private val inChangesNotGrantedCode = FlatVaultCode()
     private val inChangesOwedCardAllowedLeftOut = FlatInChangesNotGranted()
     private val inChangesOwedHerePerson = FlatPersonIs()
+    private val inChangesOwedNoticesReadAllRead = FlatInChangesAllRead()
     private val inChangesOwedSenderKeysSecretIds = FlatPairOfTextAndText()
     private val inChangesRemoveMember = FlatInChangesMember()
     private val inChangesSetDndWhom = FlatInChangesWhom()
@@ -116,6 +123,9 @@ internal class ChangesUpReader(private val all: UpReader) {
 
     fun inChangesOwed(from: FlatInChangesOwed): OwedOfChanges = when (val variant = from.variant()) {
         FlatInChangesOwedVariant.NoticeRead -> OwedOfChanges.NoticeRead(notice = from.notice())
+        FlatInChangesOwedVariant.NoticesRead -> OwedOfChanges.NoticesRead(
+            allRead = inChangesAllRead(from.allRead(inChangesOwedNoticesReadAllRead)),
+        )
         FlatInChangesOwedVariant.NoticeDismissed -> OwedOfChanges.NoticeDismissed(notice = from.notice())
         FlatInChangesOwedVariant.NoticeMuted -> OwedOfChanges.NoticeMuted(
             notice = from.notice(),
@@ -139,6 +149,21 @@ internal class ChangesUpReader(private val all: UpReader) {
         )
         FlatInChangesOwedVariant.Here -> OwedOfChanges.Here(person = all.wire.personIs(from.person(inChangesOwedHerePerson)))
         else -> throw BadBytes("OwedOfChanges $variant")
+    }
+
+    fun inChangesAllRead(from: FlatInChangesAllRead): AllReadOfChanges = AllReadOfChanges(
+        through = from.through(),
+        unread = list(from.unreadLength()) { from.unread(it) },
+        how = inChangesHowRead(from.how(inChangesAllReadHow)),
+    )
+
+    fun inChangesHowRead(from: FlatInChangesHowRead): HowReadOfChanges = when (val variant = from.variant()) {
+        FlatInChangesHowReadVariant.AtOnce -> HowReadOfChanges.AtOnce
+        FlatInChangesHowReadVariant.Unanswered -> HowReadOfChanges.Unanswered(number = from.number())
+        FlatInChangesHowReadVariant.NeedsNumbers -> HowReadOfChanges.NeedsNumbers
+        FlatInChangesHowReadVariant.OneByOne -> HowReadOfChanges.OneByOne
+        FlatInChangesHowReadVariant.Listed -> HowReadOfChanges.Listed
+        else -> throw BadBytes("HowReadOfChanges $variant")
     }
 
     fun inChangesMuteScope(number: Int): MuteScopeOfChanges = MuteScopeOfChanges.entries[number]

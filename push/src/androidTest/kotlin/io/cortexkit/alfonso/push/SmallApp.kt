@@ -22,7 +22,7 @@ class SmallApp : Application() {
     override fun onCreate() {
         super.onCreate()
         alerts = PhoneAlerts(this, VERSION, null, StartPage::class.java)
-        val sizes = Sizes(dock = 96, sheet = 72, list = 48, call = 250)
+        val sizes = Sizes(dock = 96, sheet = 72, list = 48, call = 250, look = 148)
         core = startCore(this, VERSION, alerts, sizes, "story") ?: return
         alerts.begin(core)
     }

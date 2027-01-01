@@ -28,40 +28,48 @@ public final class InFeaturesOnAutomations extends Table {
   public InFeaturesOnAutomations __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String computer() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public long seen() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public int action() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsView view() { return view(new io.cortexkit.alfonso.bridge.flat.InAutomationsView()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsView view(io.cortexkit.alfonso.bridge.flat.InAutomationsView obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String computer() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsView view(io.cortexkit.alfonso.bridge.flat.InAutomationsView obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey automation() { return automation(new io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey automation(io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int action() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public long question() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey automation(io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int pressAction() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public long question() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInFeaturesOnAutomations(FlatBufferBuilder builder,
       int variant,
-      int viewOffset,
       int computerOffset,
-      int automationOffset,
+      long seen,
       int action,
+      int viewOffset,
+      int automationOffset,
+      int pressAction,
       long question) {
-    builder.startTable(6);
+    builder.startTable(8);
     InFeaturesOnAutomations.addQuestion(builder, question);
+    InFeaturesOnAutomations.addSeen(builder, seen);
     InFeaturesOnAutomations.addAutomation(builder, automationOffset);
-    InFeaturesOnAutomations.addComputer(builder, computerOffset);
     InFeaturesOnAutomations.addView(builder, viewOffset);
+    InFeaturesOnAutomations.addComputer(builder, computerOffset);
+    InFeaturesOnAutomations.addPressAction(builder, pressAction);
     InFeaturesOnAutomations.addAction(builder, action);
     InFeaturesOnAutomations.addVariant(builder, variant);
     return InFeaturesOnAutomations.endInFeaturesOnAutomations(builder);
   }
 
-  public static void startInFeaturesOnAutomations(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInFeaturesOnAutomations(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addView(FlatBufferBuilder builder, int viewOffset) { builder.addOffset(1, viewOffset, 0); }
-  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(2, computerOffset, 0); }
-  public static void addAutomation(FlatBufferBuilder builder, int automationOffset) { builder.addOffset(3, automationOffset, 0); }
-  public static void addAction(FlatBufferBuilder builder, int action) { builder.addByte(4, (byte) action, (byte) 0); }
-  public static void addQuestion(FlatBufferBuilder builder, long question) { builder.addLong(5, question, 0L); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
+  public static void addSeen(FlatBufferBuilder builder, long seen) { builder.addLong(2, seen, 0L); }
+  public static void addAction(FlatBufferBuilder builder, int action) { builder.addByte(3, (byte) action, (byte) 0); }
+  public static void addView(FlatBufferBuilder builder, int viewOffset) { builder.addOffset(4, viewOffset, 0); }
+  public static void addAutomation(FlatBufferBuilder builder, int automationOffset) { builder.addOffset(5, automationOffset, 0); }
+  public static void addPressAction(FlatBufferBuilder builder, int pressAction) { builder.addByte(6, (byte) pressAction, (byte) 0); }
+  public static void addQuestion(FlatBufferBuilder builder, long question) { builder.addLong(7, question, 0L); }
   public static int endInFeaturesOnAutomations(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -103,10 +103,10 @@ private const val FIRST_LINES = 60L
 
 /** One line of it, as a piece of the page. */
 @Composable
-internal fun ComingLine(of: ComingCode, number: Long, isFirst: Boolean, isLast: Boolean) {
+internal fun ComingLine(of: ComingCode, number: Long, isFirst: Boolean, isLast: Boolean, onTap: (() -> Unit)?) {
     val made = of.made
-    if (made != null) return CodeLineOf(made, number, isFirst, isLast)
+    if (made != null) return CodeLineOf(made, number, isFirst, isLast, onTap = onTap)
     // The page has leapt to a place that nobody has come near to. For this one frame the line helps itself.
     LaunchedEffect(of) { of.isNear = true }
-    CodeLineOf(rememberCode(of.about, of.code, of.source), number, isFirst, isLast)
+    CodeLineOf(rememberCode(of.about, of.code, of.source), number, isFirst, isLast, onTap = onTap)
 }

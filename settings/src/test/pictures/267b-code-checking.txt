@@ -11,10 +11,10 @@ button “Sign in”, can't be pressed, under way  16,266 328x52
     155.3,281.7 49.7x21 Sign in
 text “No email yet?”  32,349 87.3x43
     32,361 87.3x19 No email yet?
-button “Send a new code, No email yet?, Send a new code”, can't be pressed  195,335 133x34
-    208,344 107x16.3 Send a new code
-text “Checking the code…”  195,382 115.3x18
-    195,382 115.3x18 Checking the code…
+button “Ask for a new code, No email yet?, Ask for a new code”, can't be pressed  182,335 146x34
+    195,344 120x16.3 Ask for a new code
+text “Checking the code…”  182,382 115.3x18
+    182,382 115.3x18 Checking the code…
 text “Wrong address?”  32,416.3 104x43
     32,428.3 104x19 Wrong address?
 button “Change it, Wrong address?, Change it”  241.7,421 86.3x34

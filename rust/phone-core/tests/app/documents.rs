@@ -140,6 +140,7 @@ fn a_text_crosses_only_in_windows_that_the_screen_asks_for() {
         count,
         section: 19_000..23_000,
         line: Some(20_000),
+        has_changed: false,
     };
     assert_eq!(page.news.text.as_ref().map(|text| &text.is), Some(&is));
     assert_eq!(page.lines.keys().next(), Some(&19_800));
@@ -334,6 +335,61 @@ fn an_end_of_the_app_at_any_step_leaves_no_file_that_nobody_knows() {
 // Questions and notes
 
 #[test]
+fn review_news_a_replacement_clears_only_after_its_own_document_is_shown() {
+    let mut world = World::new(1, 7);
+    world.features = std::sync::Arc::new(|| {
+        phone_all::all()
+            .into_iter()
+            .filter(|feature| feature.name == "artifacts")
+            .collect()
+    });
+    world.library.is_open = true;
+    let mut ask = String::new();
+    let old = "art_00000001";
+    let current = "art_00000002";
+    world.change_truth(|truth| {
+        let fonso = truth.hire(0);
+        ask = truth.ask(&fonso);
+        truth.asked.attachments.insert(ask.clone(), serde_json::json!([{
+            "kind": "file", "artifactId": current, "title": "Plan.txt", "earlier": [{"artifactId": old}],
+        }]));
+        truth.asked.review_facts.insert(ask.clone(), serde_json::json!([{"id": "rv_plan", "artifact": old}]));
+    });
+    world
+        .library
+        .has_artifact(0, old, Some("text/plain"), text(1, 900));
+    world
+        .library
+        .has_artifact(0, current, Some("text/plain"), text(2, 900));
+    world.open();
+    world.run(MINUTE);
+    for (artifact, changed) in [(old, true), (current, false)] {
+        world.open_question(&ask);
+        world.run(SECOND);
+        let mut attachment = world.question().about.as_ref().unwrap().attachments[0].clone();
+        assert_eq!(attachment.review_news.as_ref().unwrap().opens, current);
+        attachment.opens = Some(Leads::Artifact(artifact.into()));
+        world.open_document(OpenDocument::Attached {
+            question: ask.as_str().into(),
+            attachment: Box::new(attachment),
+        });
+        world.run(5 * SECOND);
+        assert_eq!(
+            world.shown_bytes(),
+            text(if artifact == old { 1 } else { 2 }, 900)
+        );
+        world.open_question(&ask);
+        world.run(SECOND);
+        assert_eq!(
+            world.question().about.as_ref().unwrap().attachments[0]
+                .review_news
+                .is_some(),
+            changed
+        );
+    }
+}
+
+#[test]
 fn what_hangs_on_a_question_opens_from_its_page() {
     let mut world = World::new(2, 7);
     world.library.is_open = true;
@@ -359,6 +415,7 @@ fn what_hangs_on_a_question_opens_from_its_page() {
         bytes: None,
         pixels: None,
         opens: Some(opens),
+        review_news: None,
     };
     let attached = |opens| OpenDocument::Attached {
         question: ask.as_str().into(),
@@ -609,7 +666,7 @@ fn everything_goes_when_the_phone_signs_out() {
     world.run(SECOND);
     world.command(Kind::Leave(OnLeaving::Ask));
     world.run(SECOND);
-    world.command(Kind::Leave(OnLeaving::Yes));
+    world.remove_phone();
     world.run(5 * MINUTE);
     assert_eq!(world.started_over, 1);
     assert!(
@@ -1389,6 +1446,9 @@ fn whatever_happens_to_files_the_promises_hold() {
         world.library.has(0, &page, text(case as usize, 900));
         let mut its_site = any_site(&mut world.random);
         (its_site.refusal, its_site.is_broken) = (None, false);
+        its_site
+            .beside
+            .push(("files/known.js".into(), b"/* A page resource. */".to_vec()));
         world.library.sites.insert((0, page.clone()), its_site);
         world.screens.document = None;
         world.open_document(file_at(0, &page, None));
@@ -1400,11 +1460,14 @@ fn whatever_happens_to_files_the_promises_hold() {
             let web = world.web().expect("it's there");
             web.files.all().iter().map(|file| file.number).collect()
         };
+        assert!(!files.is_empty());
         for file in &files {
             world.asks_for(number, *file);
         }
+        world.asks_for(number, u64::MAX);
         world.settle();
-        assert_eq!(world.library.ended, (had.0 + files.len() as u32, had.1));
+        assert_eq!(world.library.ended, (had.0 + files.len() as u32, had.1 + 1));
+        happened.insert("a page got a file");
         // With everything closed, nothing is on its way, and nothing half is left.
         for at in 0..world.computers.len() {
             world.chat_is_closed(&chat_at(at));
@@ -1433,9 +1496,6 @@ fn whatever_happens_to_files_the_promises_hold() {
         world.end_core();
         the_folder_is_as_its_notes_say(&world);
         happened.append(&mut world.library.seen_states);
-        if had.0 > 0 && had.1 > 0 {
-            happened.insert("a page got a file");
-        }
         all.lock()
             .expect("no other thread panicked")
             .extend(happened);

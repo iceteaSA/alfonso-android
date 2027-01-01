@@ -22,26 +22,37 @@
 //! waits for the next event at most until [`Calls::wake_at`], and then sends [`Event::Tick`]. When Android has stopped the app for
 //! a while, everything that waits is handled first and the `Tick` last.
 //!
+//! **Every call begins with a look at its route, and with nothing else.** The caller has said with [`Event::Agreed`] to which providers the
+//! person has agreed. When the route goes to another one, [`Calls::needs_consent`] has the notice, and [`Event::AgreeToProvider`] lets the
+//! call go on. The route is looked at once more after that, because the computer's setting can have changed below the notice.
+//!
 //! ```
-//! use phone_call::{Action, CallNumber, Calls, ComputerId, Event, Gate, How, Now, State, Why};
+//! use phone_call::{Action, Answer, CallNumber, Calls, ComputerId, Event, Gate, How, Now, Outcome, State, Why};
 //!
 //! let now = Now { steady: 0, real: 1_800_000_000_000 };
 //! let (mut calls, actions) = Calls::start(&[], now);
 //! assert!(actions.is_empty());
 //! let computer = ComputerId(1);
 //! calls.handle(Event::SessionUp(computer), now);
+//! calls.handle(Event::Agreed("OpenAI".into()), now);
 //!
-//! // Android comes first: the microphone's permission, and the service in the foreground.
+//! // The computer says first who would speak.
 //! let call = CallNumber(7);
-//! let actions = calls.handle(Event::Call { call, computer, fonso: "fonso-1".into() }, now);
+//! let actions = calls.handle(Event::Call { call, computer, fonso: "fonso-1".into(), language: None }, now);
+//! let [Action::Ask { ask, request, .. }] = &actions[..] else { panic!("only the route") };
+//! assert_eq!(request.operation, "route.select");
+//!
+//! // The person has agreed to that provider, so Android gets ready: the microphone's permission and the foreground service.
+//! let route = br#"{"result": {"decision_id": "d", "engine": {"provider": "openai", "module": "colliculus", "model": "m"}}}"#;
+//! let actions = calls.handle(Event::Ended(*ask, Outcome::Ran(Answer::Body(route.to_vec()))), now);
 //! assert_eq!(actions, [Action::Prepare(call)]);
 //!
-//! // Then the phone's offer, the permission and the engine, all at once.
+//! // Then the phone's offer and the permission, both at once.
 //! let actions = calls.handle(Event::Ready(call), now);
-//! let [Action::MakeOffer(..), Action::Ask { request: grant, .. }, Action::Ask { request: select, .. }] = &actions[..] else {
-//!     panic!("three things at once");
+//! let [Action::MakeOffer(..), Action::Ask { request: grant, .. }] = &actions[..] else {
+//!     panic!("two things at once");
 //! };
-//! assert_eq!((grant.operation, select.operation), ("head_reader.grant", "route.select"));
+//! assert_eq!(grant.operation, "head_reader.grant");
 //! assert_eq!(calls.gate(), Gate::SHUT);
 //!
 //! // The person has changed their mind. The computer hasn't been asked for the call yet, so there's no end to report. But the
@@ -92,12 +103,17 @@
 //! There are two kinds of calls, and the person sees no difference. With OpenAI's voices ([`Kind::OpenAi`]) the computer listens in,
 //! and the phone carries sound and pictures. With Google's ([`Kind::Google`]) only the phone is connected, so it also carries what
 //! the voice asks, what it's told, what was said and what it costs. The provider's name in the answer to `route.select` says which
-//! kind is asked for. If that was wrong, the computer names the right one, and it's asked once more.
+//! kind is asked for. If that was wrong, the computer names the right one. When this provider has it, it's asked once more. Otherwise the
+//! voice would go to somebody else, so the route is selected once more and looked at like the first one: with the person's yes to its
+//! provider the call goes on, and without one Android lets go of it and the notice comes. When it names the provider once more whose kind the
+//! computer has just contradicted, the call ends.
 //!
 //! | Step | It waits for | What ends it there |
 //! |---|---|---|
+//! | the route | the computer's choice | a refusal, 20 seconds, a computer that lacks what Google needs |
+//! | the notice, when the person hasn't agreed to this provider yet | [`Event::AgreeToProvider`], and then the route once more | [`Event::DiscardSelection`] |
 //! | Android gets ready | [`Event::Ready`] | the microphone isn't allowed, Android refuses |
-//! | permission, engine and an offer for OpenAI, at once | the first two, and the offer if it's needed | a refusal, 20 seconds, a computer that lacks what Google needs |
+//! | permission and an offer for OpenAI, at once | the first, and the offer if it's needed | a refusal, 20 seconds; the notice, when the first choice is over and the new one is for a provider without a yes |
 //! | the line of the end is written | [`Event::LineStored`] | the storage fails |
 //! | the token | OpenAI's answer, or a pass for Google | a refusal, three tries, 110 seconds |
 //! | **OpenAI:** the connection goes up | the provider's `session.started` | 15 seconds |
@@ -148,8 +164,8 @@ mod words;
 
 pub use events::{
     Action, Address, Answer, AskId, CallNumber, CameraId, CameraTrouble, CloseId, ComputerId,
-    EndLine, Event, Hindrance, How, Kind, Lens, Message, Millis, Note, Now, Outcome, PostId,
-    Request, SayId, Sdp, Side, WatchId,
+    EndLine, Event, Hindrance, How, Kind, Language, Lens, Message, Millis, Note, Notice, Now,
+    Outcome, PostId, Request, SayId, Sdp, Side, WatchId,
 };
 pub use gate::Gate;
 pub use limits::HEARD;

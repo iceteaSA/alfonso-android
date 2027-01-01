@@ -4,15 +4,13 @@ text “Sign in the same way you did on the computer. Another method can create 
     22,127 316x201.7 in 5 lines Sign in the same way you did on the computer. Another method can create a separate account.
 text “This phone: Pixel 9”  32,344.7 168.7x94
     32,356.7 168.7x70 in 2 lines This phone: Pixel 9
-button “Change, This phone: Pixel 9, Change”  212.7,370.3 115.3x42.3
+button “Change, This phone: Pixel 9, Change”  212.7,368.3 115.3x46.3
     225.7,376.3 89.3x30.3 Change
-button “Sign in with Google”  16,450.7 328x86
-    63,456.7 236x74 in 2 lines Sign in with Google
-button “Sign in with GitHub”  16,546.7 328x86
-    63,552.7 236x74 in 2 lines Sign in with GitHub
-button “Use a passkey”  16,642.7 328x52
-    104.3,650.3 179.7x37 Use a passkey
-button “Sign in with Apple”  16,704.7 328x52
-    73.3,712.3 225.7x37 Sign in with Apple
-button “Sign in with email”  16,766.7 328x52
-    76.7,774.3 222.3x37 Sign in with email
+button “Sign in with Google”  16,450.7 328x104
+    88,465.7 211x74 in 2 lines Sign in with Google
+button “Sign in with GitHub”  16,564.7 328x104
+    88,579.7 211x74 in 2 lines Sign in with GitHub
+button “Use a passkey”  16,678.7 328x67
+    104.3,693.7 179.7x37 Use a passkey
+button “Sign in with Apple”  16,755.7 328x64.3
+    73.3,770.7 225.7x37 Sign in with Apple

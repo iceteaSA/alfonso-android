@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.unit.dp
@@ -50,6 +51,24 @@ class LargerPictureTest : ScreenTest() {
             large.value = picture(25, Color.BLUE)
             waitForIdle()
             assertEquals(List(3) { Color.BLUE }, seen())
+        }
+    }
+
+    /** Also when it never comes, because its file can't be read. */
+    @Test
+    fun `a creature that isn't there yet has a quiet circle in its place`() {
+        val picture = mutableStateOf<ImageBitmap?>(null)
+        var quiet = 0
+        screen({
+            AlfonsoLook(moments(), Two(picture, picture)) {
+                quiet = colors.chosen.toArgb()
+                FaceIn(FaceOf("small"), Modifier.size(100.dp), "juniper")
+            }
+        }) {
+            assertEquals("in the middle", quiet, seen()[1])
+            picture.value = picture(9, Color.RED)
+            waitForIdle()
+            assertEquals(List(3) { Color.RED }, seen())
         }
     }
 

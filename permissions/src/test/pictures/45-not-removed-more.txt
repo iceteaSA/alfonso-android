@@ -1,11 +1,11 @@
 button “Back”  14,38 44x44
 heading “Juniper”  130.7,44 98.7x32
     170.7,50.3 58.7x19.7 Juniper
-text “Run “magick identify”, In the folder harbour-walk, studio, Nothing was changed. Verifying it’s you didn’t complete.”  32,106 211.3x95
+text “Run “magick identify”, In the folder harbour-walk, studio, studio: Nothing was changed. Verifying it’s you didn’t complete.”  32,106 211.3x95
     32,106 156.7x21 Run “magick identify”
     32,127 158.3x20 In the folder harbour-walk
     32,147 36.3x18 studio
-    32,165 211.3x36 in 2 lines Nothing was changed. Verifying it’s you didn’t complete.
+    32,165 211.3x36 in 2 lines studio: Nothing was changed. Verifying it’s you didn’t complete.
 button “Revoke, Run “magick identify”, Revoke”  255.3,136.3 72.7x34
     268.3,145.3 46.7x16.3 Revoke
 text “Run “magick identify”, In the folder harbour-walk, studio, studio can’t do that right now, so nothing was changed. Try again later.”  32,241 211.3x113

@@ -9,15 +9,23 @@ use phone_core::{
     Announced, Call, ChangeEnd, ChatOrder, ChatRefusal, ChatReport, Command, LibraryStore, LinkId,
     Millis, NotRun, Order, Refusal, Report, Said, SessionId, WatchEnd, WatchId,
 };
+use phone_wire::services::{
+    CLAUSTRUM, COLLICULUS, PREFRONTAL, SECRET_COPIES, ServiceWords, WORKER_CONTROL,
+};
 use serde_json::Value;
 
 use crate::account::{Account, Invented};
 use crate::computer::{Due, News, NoAnswer, State};
+use crate::model_changes::ModelChanges;
 #[cfg(feature = "test-world")]
 use crate::test_world::long::{Diary, Long};
+#[cfg(feature = "test-world")]
+use crate::test_world::{LeaveScript, RemovalScript};
 use crate::track::{Event, Track};
 use crate::worker::Worker;
 use crate::world::World;
+
+const PREPARE: &str = "media.prepare";
 
 /// How the world is played.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -107,6 +115,7 @@ struct Arrival {
 pub struct Player {
     world: World,
     worker: Option<Worker>,
+    model_changes: Option<ModelChanges>,
     way: Way,
     account: Box<dyn Account>,
     states: Vec<State>,
@@ -139,19 +148,44 @@ impl Player {
     /// The test world. It has an account's service that takes everybody.
     #[cfg(feature = "test-world")]
     pub fn test_world(way: Way) -> Self {
+        Self::test_world_with_leaving(way, Vec::new())
+    }
+
+    /// The test world with one script entry per fresh removal preparation, then ordinary successful reviews.
+    #[cfg(feature = "test-world")]
+    pub fn test_world_with_leaving(way: Way, leave: Vec<LeaveScript>) -> Self {
         if way == Way::Long {
             // For tests, which have no file for it and begin at a time of their own.
-            return Self::long(Diary::new(LONG_BEGINS), LONG_BEGINS);
+            return Self::long_with_leaving(Diary::new(LONG_BEGINS), LONG_BEGINS, leave);
         }
-        let account = crate::test_world::Entrance::new(way == Way::Empty);
-        Self::with(World::test_world(), way, Box::new(account))
+        Self::of_test_world(way, leave, Vec::new())
+    }
+
+    /// The test world with one script entry for each fresh question about removing a computer from the account. Behind them, everything
+    /// goes as [`RemovalScript::default`] says, except with the "Old laptop", whose first answer gets lost.
+    #[cfg(feature = "test-world")]
+    pub fn test_world_with_removals(way: Way, removals: Vec<RemovalScript>) -> Self {
+        Self::of_test_world(way, Vec::new(), removals)
+    }
+
+    #[cfg(feature = "test-world")]
+    fn of_test_world(way: Way, leave: Vec<LeaveScript>, removals: Vec<RemovalScript>) -> Self {
+        let world = World::test_world();
+        let is_empty = way == Way::Empty;
+        let account = crate::test_world::Entrance::new(is_empty, leave, removals, world.began);
+        Self::with(world, way, Box::new(account))
     }
 
     /// The world for measuring, as it was left when the app ended. `now` is the time of day.
     #[cfg(feature = "test-world")]
     pub fn long(diary: Diary, now: Millis) -> Self {
+        Self::long_with_leaving(diary, now, Vec::new())
+    }
+
+    #[cfg(feature = "test-world")]
+    fn long_with_leaving(diary: Diary, now: Millis, leave: Vec<LeaveScript>) -> Self {
         let (world, long) = Long::new(diary, now);
-        let account = crate::test_world::Entrance::new(false);
+        let account = crate::test_world::Entrance::new(false, leave, Vec::new(), world.began);
         let mut player = Self::with(world, Way::Long, Box::new(account));
         player.long = Some(long);
         player
@@ -198,6 +232,7 @@ impl Player {
             cut: vec![false; computers.len()],
             tracks: computers.map(|at| Track::new(&world, at, way)).collect(),
             worker: world.has_worker.then(|| Worker::new(world.began)),
+            model_changes: world.has_worker.then(|| ModelChanges::new(world.began)),
             world,
             way,
             account,
@@ -234,9 +269,12 @@ impl Player {
     /// account.
     pub fn begins(&mut self, library: Arc<LibraryStore>, now: Millis) {
         self.is_left();
-        let reports = self.account.begins(library, &self.world.membership());
+        let reports = self
+            .account
+            .begins(library.clone(), &self.world.membership());
         let is_paired = |report: &Report| matches!(report, Report::Membership(_));
         if reports.iter().any(is_paired) {
+            self.world.phone = library.own_fingerprint().ok().flatten();
             // The phone has to know its computers first.
             self.posts_at = Some(now + self.world.delay);
         }
@@ -287,27 +325,44 @@ impl Player {
             | Order::CheckAccount
             | Order::ForgetReading(_)
             | Order::ForgetLook(_)
+            | Order::WithdrawChange(_)
             | Order::ForgetWeb(_)
             | Order::Network { .. }
             | Order::AppVersion(_)
             | Order::Named(_)
-            | Order::SignLeaving(_) => {}
+            | Order::SignLeaving(..)
+            | Order::StopDeparting(_) => {}
+            // No computer was ever removed here.
+            Order::Depart(number) => self.reply(None, Report::Departed(number), now),
             // These computers have no vault, and none of their sessions is quantum-safe, so nobody orders it.
             Order::ReadSecrets { session, .. } => {
                 self.reply(None, Report::Secrets(session, None), now);
             }
             // Nothing is sent to anybody.
             Order::Post { post, .. } => self.reply(None, Report::Posted(post, None), now),
+            Order::ReportContent(order) => self.reply(
+                None,
+                Report::ContentReported(order.command, phone_core::ReportStatus::Failed),
+                now,
+            ),
             order @ (Order::Devices(_)
+            | Order::Removing(_)
+            | Order::Adding(_)
             | Order::Deleting(_)
             | Order::Route(_)
             | Order::Joining(_)
             | Order::Proof { .. }
             | Order::MembersChanged
-            | Order::Leave) => {
+            | Order::PrepareLeave(_)
+            | Order::ForgetLeave(_)
+            | Order::ConfirmLeave(_)) => {
                 let all = self.world.membership();
+                let had_vaults = self.account.has_vaults();
                 for report in self.account.take(order, &all, now) {
                     self.reply(None, report, now);
+                }
+                if self.account.has_vaults() != had_vaults {
+                    self.vaults_are_others(now);
                 }
             }
             Order::Chat(order) => self.take_for_a_page(Page::Chat, order, now),
@@ -332,6 +387,34 @@ impl Player {
                 };
                 self.reply(None, Report::ChangeEnded(change, end), now);
             }
+            Order::LookInSession {
+                look,
+                computer,
+                session,
+                call,
+                ..
+            } if (call.service, call.operation) == (COLLICULUS, PREPARE) => {
+                let here = self
+                    .computer_in(session)
+                    .is_some_and(|at| self.at(computer.as_str()) == Some(at));
+                let answer = here.then(|| Said::Body(b"{}".to_vec()));
+                self.reply(
+                    None,
+                    Report::Looked(look, answer, here.then_some(session)),
+                    now,
+                );
+            }
+            // A recorded reply cannot establish which authenticated session answered. A vault answers from its own state.
+            Order::LookInSession {
+                look,
+                session,
+                call,
+                ..
+            } => {
+                let body = self.vault_says(session, &call, now);
+                let from = body.is_some().then_some(session);
+                self.reply(None, Report::Looked(look, body.map(Said::Body), from), now);
+            }
             Order::Look {
                 look,
                 computer,
@@ -346,7 +429,7 @@ impl Player {
             } => {
                 let at = self.reached(computer.as_str());
                 let body = at.and_then(|at| self.is_called(at, &call, now).ok());
-                self.reply(None, Report::Looked(look, body.map(Said::Body)), now);
+                self.reply(None, Report::Looked(look, body.map(Said::Body), None), now);
             }
             Order::Connect { link, computer } => {
                 if let Some(computer) = self.at(computer.as_str()) {
@@ -405,10 +488,10 @@ impl Player {
                 let report = match bodies {
                     Ok(bodies) => Report::Answered(reading, bodies),
                     Err(NoAnswer::NotOffered) => {
-                        Report::Refused(reading, Refusal::NotAllowed, NOT_OFFERED.into())
+                        Report::Refused(reading, Refusal::NotAllowed, NOT_OFFERED.into(), None)
                     }
                     Err(NoAnswer::NotReady) => {
-                        Report::Refused(reading, Refusal::NotNow, NOT_READY.into())
+                        Report::Refused(reading, Refusal::NotNow, NOT_READY.into(), None)
                     }
                 };
                 self.reply(Some(session), report, now);
@@ -486,7 +569,12 @@ impl Player {
             self.tell(Some(session), stands, now);
         }
         let there = now + self.opening_takes();
-        for body in opening {
+        for mut body in opening {
+            if computer == 0
+                && let Some(models) = &self.model_changes
+            {
+                models.opening(&call, &mut body);
+            }
             self.tell(Some(session), watcher.notice(body), there);
         }
         self.watches.insert(watcher, Watch { session, call });
@@ -538,6 +626,7 @@ impl Player {
         self.links.clear();
         self.watches.clear();
         self.arrivals.clear();
+        self.world.phone = None;
         self.account.is_left();
     }
 
@@ -554,6 +643,17 @@ impl Player {
     fn is_called(&mut self, at: usize, call: &Call, now: Millis) -> Result<Vec<u8>, NoAnswer> {
         self.last_call += 1;
         let (time, number) = (self.time_of_day(now), self.last_call);
+        if at == 0
+            && let Some(models) = &mut self.model_changes
+            && let Some((answer, watch)) = models.call(call, time)
+        {
+            if let Some((watch, body)) =
+                watch.and_then(|watch| Some((watch, models.notice(watch, time)?)))
+            {
+                self.tell_the_watches(at, &vec![(watch.to_owned(), body)], now);
+            }
+            return Ok(answer);
+        }
         if at == 0
             && let Some(worker) = &mut self.worker
             && let Some(answer) = worker.call(call, time)
@@ -573,6 +673,12 @@ impl Player {
         {
             worker.add_to_details(&name, body);
         }
+        if at == 0
+            && let Some(models) = &self.model_changes
+            && let Ok(body) = &mut answer
+        {
+            models.details(&name, body);
+        }
         self.tell_the_watches(at, &news, now);
         if answer == Err(NoAnswer::NotOffered) {
             self.not_offered.insert(name);
@@ -584,6 +690,12 @@ impl Player {
     fn tell_the_watches(&mut self, at: usize, notices: &News, now: Millis) {
         let mut news = Vec::new();
         for (call, body) in notices {
+            let mut body = body.clone();
+            if at == 0
+                && let Some(models) = &mut self.model_changes
+            {
+                models.told(call, &mut body);
+            }
             for (watcher, its) in &self.watches {
                 if its.call == *call && self.computer_in(its.session) == Some(at) {
                     news.push((its.session, watcher.notice(body.clone())));
@@ -684,25 +796,74 @@ impl Player {
         }
         self.last_session += 1;
         let session = SessionId(self.last_session);
-        let offers = self.world.offers(its.computer);
-        let worker_control = self.world.has_worker && its.computer == 0;
+        let computer = its.computer;
         if let Some(its) = self.links.get_mut(&link) {
             its.session = Some(session);
         }
         self.reply(Some(session), Report::SessionUp(link, session), now);
+        self.announces(session, computer, now);
+        let words = self.words(computer);
+        if !words.is_empty() {
+            self.reply(Some(session), Report::ServiceWords(session, words), now);
+        }
+    }
+
+    /// What this computer offers the phone.
+    fn announces(&mut self, session: SessionId, computer: usize, now: Millis) {
+        #[cfg(not(feature = "test-world"))]
+        let vault: [&str; 0] = [];
+        #[cfg(feature = "test-world")]
+        let vault = crate::test_world::removing::VAULT_CALLS;
+        let vault = vault.into_iter().filter(|_| self.account.has_vaults());
         let announced = Announced {
-            offers,
+            offers: (self.world).offers(
+                computer,
+                vault
+                    .map(|call| (CLAUSTRUM, call))
+                    .chain([(COLLICULUS, PREPARE)]),
+            ),
             reviews_presence: false,
             marks_presence: false,
             words_presence: false,
             is_quantum_safe: false,
         };
         self.reply(Some(session), Report::Offers(session, announced), now);
-        if worker_control {
-            use phone_wire::services::{PREFRONTAL, WORKER_CONTROL};
-            let words = [(PREFRONTAL.into(), [WORKER_CONTROL.into()].into())].into();
-            self.reply(Some(session), Report::ServiceWords(session, words), now);
+    }
+
+    fn words(&self, computer: usize) -> ServiceWords {
+        let mut words = ServiceWords::new();
+        if self.world.has_worker && computer == 0 {
+            words.insert(PREFRONTAL.into(), [WORKER_CONTROL.into()].into());
         }
+        if self.account.has_vaults() {
+            words.insert(CLAUSTRUM.into(), [SECRET_COPIES.into()].into());
+        }
+        words
+    }
+
+    /// The computers have a vault from now on, or none any more.
+    fn vaults_are_others(&mut self, now: Millis) {
+        let links = self.links.values();
+        let sessions = links.filter_map(|link| Some((link.session?, link.computer)));
+        for (session, computer) in sessions.collect::<Vec<_>>() {
+            self.announces(session, computer, now);
+            let words = Report::ServiceWords(session, self.words(computer));
+            self.reply(Some(session), words, now);
+        }
+    }
+
+    /// The answer of a vault, if this computer has one and the phone has just this session with it.
+    #[cfg(feature = "test-world")]
+    fn vault_says(&self, session: SessionId, call: &Call, now: Millis) -> Option<Vec<u8>> {
+        let is_there = self.account.has_vaults() && self.computer_in(session).is_some();
+        let time = self.time_of_day(now);
+        (is_there && call.service == CLAUSTRUM)
+            .then(|| crate::test_world::removing::vault_says(call, time))?
+    }
+
+    #[cfg(not(feature = "test-world"))]
+    fn vault_says(&self, _: SessionId, _: &Call, _: Millis) -> Option<Vec<u8>> {
+        None
     }
 
     fn lose(&mut self, link: LinkId, now: Millis) {

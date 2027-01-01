@@ -14,7 +14,7 @@ use phone_documents::{Bytes as _, Lines, Markdown};
 use phone_words::{Align, Block, StyledText, TableRow};
 
 use super::reading::Bytes;
-use super::{RowsFrom, TextRows, TextStands};
+use super::{Begins, RowsFrom, TextRows, TextStands};
 
 /// So many blocks or rows go to the screen at a time, as with lines,
 const BLOCKS: usize = 200;
@@ -107,14 +107,17 @@ pub(crate) fn open_copy(copy: &RowCopy) -> io::Result<Opened> {
 /// Markdown in which one block is longer than what goes to the screen at a time is shown line by line: a program of half a
 /// megabyte would cross to the screen as a whole otherwise. The same holds for a file with bytes that are no text, and for one
 /// that the library can't lay out.
-pub(crate) fn open(bytes: &mut Bytes, is_markdown: bool, line: Option<u64>) -> io::Result<Opened> {
+pub(crate) fn open(bytes: &mut Bytes, is_markdown: bool, at: &Begins) -> io::Result<Opened> {
     let markdown = match is_markdown {
         true => markdown(bytes)?,
         false => None,
     };
     let laid = match markdown {
         Some(markdown) => Laid::Blocks(Arc::new(markdown)),
-        None => Laid::Lines(Lines::open(bytes, line)?),
+        None => Laid::Lines(match at.line {
+            Some(line) if at.is_of_a_call => Lines::open_found(bytes, line, at.found.as_deref())?,
+            line => Lines::open(bytes, line)?,
+        }),
     };
     let begins = match &laid {
         Laid::Lines(lines) => lines.line().unwrap_or(1),
@@ -161,6 +164,7 @@ impl Laid {
                 count: lines.count(),
                 section: lines.section(),
                 line: lines.line(),
+                has_changed: lines.has_changed(),
             },
             Self::Blocks(markdown) => TextStands::Blocks {
                 count: markdown.blocks().len() as u64,

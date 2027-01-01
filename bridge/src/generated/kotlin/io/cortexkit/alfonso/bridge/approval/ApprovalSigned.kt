@@ -43,7 +43,10 @@ data class Signed(
      * answer is on its way.
      */
     val yes: Yes?,
-    /** Why there's no such button. Of several reasons it's the one that the person can do least about. */
+    /**
+     * Why there's no such button. Of several reasons it's the one that the person can do least about. `null`, too,
+     * where [Page.keyNote] says that the computer takes no answer from this phone.
+     */
     val noYes: NoYes?,
     /** The vault that a yes goes to first. `null` if it goes only to the card, or if there's only the no. */
     val vault: VaultPlace?,

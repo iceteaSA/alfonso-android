@@ -53,6 +53,75 @@ fn is_ours(bench: &Bench) -> bool {
 }
 
 #[test]
+fn a_folder_choice_on_the_approval_page_does_not_answer() {
+    let mut card = json!({
+        "elicitationId": "el-1", "kind": "tool_permission", "state": "pending",
+        "createdAtMs": 1_799_999_000_000_i64, "title": "Fonso permission",
+        "prompt": "Juniper wants to change list.txt", "operation": "write", "tool": "write",
+        "home": "/home/example", "suggestedIs": "project",
+        "paths": ["/home/example/garden/plans/list.txt"], "pattern": "/home/example/garden/**",
+        "default": "deny",
+        "options": [
+            {"id": "allow_once", "label": "Allow once", "effect": "grant"},
+            {"id": "allow_scope_1", "label": "Plans", "effect": "grant", "folder": "/home/example/garden/plans"},
+            {"id": "allow_scope", "label": "Garden", "effect": "grant", "folder": "/home/example/garden"},
+            {"id": "deny", "label": "Don't allow", "effect": "decline"},
+        ],
+    });
+    let mut bench = Bench::new();
+    bench.lists_cards(std::slice::from_ref(&card));
+    let number = bench.opens_card("el-1");
+    while !bench.looks.is_empty() {
+        bench.look_ends(Some(&card));
+    }
+    bench.waits(SECOND);
+    let before = bench.card_page();
+    let choose = |bench: &mut Bench, version| {
+        let input = PageInput::Approval(OnApproval::ChooseFolder {
+            version,
+            option: "allow_scope_1".into(),
+        });
+        bench.does(|doing, now| doing.on_page(number, input, now));
+    };
+    let chosen = |bench: &Bench, folder: &str| {
+        let page = bench.card_page();
+        assert_eq!(
+            page.folder_choice
+                .as_ref()
+                .map(|one| one.chosen.folder.as_str()),
+            Some(folder),
+            "state: {:?}, options: {:?}",
+            page.state,
+            page.options.iter().map(|one| &one.id).collect::<Vec<_>>(),
+        );
+    };
+    chosen(&bench, "/home/example/garden");
+    choose(&mut bench, before.version);
+    chosen(&bench, "/home/example/garden/plans");
+    assert!(bench.changes.is_empty());
+
+    card["prompt"] = "May I review it?".into();
+    bench.does(|doing, now| doing.card_came(&STUDIO.into(), json(&card), now));
+    bench.waits(SECOND);
+    chosen(&bench, "/home/example/garden/plans");
+    card["options"][1]["folder"] = "/home/example/garden/reports".into();
+    bench.does(|doing, now| doing.card_came(&STUDIO.into(), json(&card), now));
+    bench.waits(SECOND);
+    chosen(&bench, "/home/example/garden");
+    assert_ne!(bench.card_page().version, before.version);
+    choose(&mut bench, before.version);
+    chosen(&bench, "/home/example/garden");
+    assert!(bench.changes.is_empty());
+
+    let version = bench.card_page().version;
+    choose(&mut bench, version);
+    bench.taps_option(number, "allow_scope_1");
+    let (_, _, answer) = bench.changes.last().expect("only confirmation answers");
+    assert_eq!(answer["choiceId"], "allow_scope_1");
+    assert!(answer.get("folder").is_none());
+}
+
+#[test]
 fn approval_phone_speech_changes_only_the_wording() {
     use crate::kotlin::{ApprovalCheck, Content, PhoneSpeech, View};
 
@@ -83,14 +152,17 @@ fn approval_phone_speech_changes_only_the_wording() {
     assert!(bench.doing.has_news(&View::Approval));
     let (after, named) = shown(&mut bench);
     assert_eq!(before, after);
-    assert_eq!(
-        neutral, named,
-        "a card that checks but doesn't sign has no device-specific option wording"
-    );
+    // Once the phone's check is known, its sign stands on the button, and the line that asks for the check goes. Nothing else changes.
+    assert!(neutral.options.iter().any(|option| option.hint.is_some()));
+    let mut without = neutral.clone();
+    for option in &mut without.options {
+        option.hint = None;
+    }
+    assert_eq!(without, named);
     assert!(
         bench
             .doing
-            .with_approval_words(|app| matches!(app.check, approval_words::CheckBy::Fingerprint))
+            .with_approval_words(|app| matches!(app.check, approval_words::CheckBy::Icon))
     );
     bench.doing.changes_phone_speech(fingerprint);
     assert!(!bench.doing.has_news(&View::Approval));
@@ -403,7 +475,7 @@ fn reads_project_names(bench: &mut Bench) -> bool {
 
 fn project_list(name: &str) -> Value {
     let mut sample: Value = serde_json::from_str(include_str!(
-        "../../../../phone-project/fixtures/projects-place-v1/list.json"
+        "../../../../phone-all/fixtures/projects-place-v1/list.json"
     ))
     .expect("a recorded project list");
     let list = &mut sample[0]["reply"]["result"];
@@ -423,6 +495,25 @@ fn project_titles(bench: &mut Bench) -> Vec<String> {
         .iter()
         .map(|one| sentences::text(&one.title))
         .collect()
+}
+
+#[test]
+fn device_management_requires_proof_for_the_current_computer_and_session() {
+    use phone_approval::AppProof;
+
+    let mut bench = Bench::new();
+    let key = bench.doing.key_of(1).unwrap();
+    assert!(!bench.doing.session_proven(&key));
+    bench.hear(Fact::AppProof(2, AppProof::Proven));
+    assert!(!bench.doing.session_proven(&key));
+    bench.hear(Fact::AppProof(1, AppProof::Proven));
+    assert!(bench.doing.session_proven(&key));
+    bench.hear(Fact::SessionDown(1));
+    bench.hear(Fact::SessionUp(1));
+    assert!(!bench.doing.session_proven(&key));
+    bench.hear(Fact::AppProof(1, AppProof::Proven));
+    bench.hear(Fact::AppProof(1, AppProof::NotProven));
+    assert!(!bench.doing.session_proven(&key));
 }
 
 #[test]
@@ -479,7 +570,13 @@ fn a_yes_leaves_after_its_line_and_ends_on_the_page() {
     assert_eq!(bench.said(), ["change consent.answer"]);
     let (_, _, params) = &bench.changes[0];
     assert_eq!(params["choiceId"], "allow");
-    let features = json!(phone_approval::CLIENT_FEATURES);
+    let features = json!(
+        [
+            phone_approval::CLIENT_FEATURES.as_slice(),
+            &["folder-choice"]
+        ]
+        .concat()
+    );
     assert_eq!(params["clientFeatures"], features);
     bench.stores = true;
     bench.change_ends(allowed());

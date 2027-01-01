@@ -1,0 +1,29 @@
+sheet “Remove this phone from your account?”  0,146 360x674
+heading “Remove this phone from your account?”  22,172 316x50
+    22,172 316x50 in 2 lines Remove this phone from your account?
+text “It stops getting asks and notifications until it’s added again.”  22,229 316x44
+    22,229 316x44 in 2 lines It stops getting asks and notifications until it’s added again.
+heading “Lost if you remove this phone”  30,301 173x18
+    30,301 173x18 Lost if you remove this phone
+text “To a room: The crane comes on Monday.”  30,324 252x20
+    30,324 252x20 To a room: The crane comes on Monday.
+text “To Moss: The bridge is closed until Friday, so please take the road along the river.”  30,349 300x20
+    30,349 300x20 To Moss: The bridge is closed until Friday, so please take the road along the river.
+text “To a Fonso: 2 files”  30,374 112.3x20
+    30,374 112.3x20 To a Fonso: 2 files
+text “To Moss: Please book the hall for the 9th.”  30,399 256.7x20
+    30,399 256.7x20 To Moss: Please book the hall for the 9th.
+text “To Moss: 3 notes not sent”  30,424 161x20
+    30,424 161x20 To Moss: 3 notes not sent
+text “An answer you had begun”  30,449 159.7x20
+    30,449 159.7x20 An answer you had begun
+text “1 voice message that isn’t text yet”  30,474 210x20
+    30,474 210x20 1 voice message that isn’t text yet
+text “Still on the way. This phone won’t hear what comes of it: 2 approvals, your answer to an ask, creating a room (2), 1 note to Moss.”  24,518 312x54
+    24,518 312x54 in 3 lines Still on the way. This phone won’t hear what comes of it: 2 approvals, your answer to an ask, creating a room (2), 1 note to Moss.
+text “After this, none of your devices can approve a new one.”  30,598 300x40
+    30,598 300x40 in 2 lines After this, none of your devices can approve a new one.
+button “Remove this phone”  16,662 328x52
+    111,677.7 138.3x21 Remove this phone
+button “Keep it”  16,724 328x52
+    155,739.7 50.3x21 Keep it

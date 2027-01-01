@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-merge/src/waiting.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-merge/src/waiting.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
 /** How many questions and approvals wait for the person at one Fonso, from all computers together. */

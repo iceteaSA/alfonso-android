@@ -2,6 +2,7 @@
 
 use std::{fmt::Write, fs, path::Path};
 
+use phone_causes::{Language, Piece, View};
 use phone_run::{
     Card, Detail, Event, Opens, Order, Over, Rect, Refusal, Run, Shown, Stands, WorkTime,
 };
@@ -25,6 +26,7 @@ fn recorded_graph_explains_failed_steps_only() {
         .find(|node| node["state"] == "running")
         .unwrap();
     running["failure"] = json!("This is not a failure.");
+    running["causes"] = json!([{"code":"no_model_available", "group":"other"}]);
     let running = running["id"].as_str().unwrap().to_owned();
     let phone = |reply: &Value| {
         let mut phone = Phone {
@@ -44,7 +46,23 @@ fn recorded_graph_explains_failed_steps_only() {
         phone.is_answered(ask_of(&orders), reply);
         phone
     };
-    let shown = phone(&sample["reply"]).shown();
+    let view = View {
+        module: "prefrontal",
+        computer: "studio",
+        computer_id: Some("computer-1"),
+        clock_ahead: None,
+        app_version: "1.2.3",
+        language: Language::English,
+        names: &(),
+        fonso: None,
+        may_unlock: false,
+        may_install: false,
+        changes: false,
+        same_again: false,
+    };
+    let shown = phone(&sample["reply"])
+        .shown()
+        .with_cause_words(&view, None);
     let card = shown
         .picture
         .cards
@@ -52,12 +70,65 @@ fn recorded_graph_explains_failed_steps_only() {
         .find(|card| card.id.as_ref() == running)
         .unwrap();
     assert_eq!(card.failure, None);
+    assert_eq!(card.cause, None);
     assert!(shown.picture.cards.iter().any(|card| {
         card.failure.as_ref().is_some_and(|failure| {
             failure.as_str()
                 == "Its model run ended with an error. provider code server_error; HTTP 500"
         })
     }));
+
+    let mut reply = sample["reply"].clone();
+    let index = reply["result"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|node| node["id"] == "execution:x_wg_s2a")
+        .unwrap();
+    let failure = reply["result"]["nodes"][index]["failure"].clone();
+    // The recording has one cause. Give its failed step a second reason to check that only the first is spoken.
+    let mut causes = json!([
+        {"code":"no_model_available", "group":"other"},
+        {"module":"striatum", "code":"project_provider_rule_unusable", "group":"settings"}
+    ]);
+    reply["result"]["nodes"][index]["causes"] = causes.clone();
+    let raw = phone(&reply).shown();
+    let shown = raw.with_cause_words(&view, None);
+    let card = shown.picture.card("execution:x_wg_s2a").unwrap() as usize;
+    let says = |shown: &Shown| shown.picture.cards[card].cause.as_ref().unwrap().clone();
+    assert_eq!(
+        says(&shown).pieces,
+        vec![Piece::Words("No model was available for this task.".into())]
+    );
+    let german = raw.with_cause_words(
+        &View {
+            language: Language::German,
+            ..view
+        },
+        Some(&shown),
+    );
+    assert_eq!(says(&german).language, Language::German);
+    assert_eq!(
+        shown.picture.cards[card].place,
+        german.picture.cards[card].place
+    );
+
+    causes[0]["code"] = json!("not_in_the_words");
+    for causes in [Some(causes), Some(json!(false)), None] {
+        let step = &mut reply["result"]["nodes"][index];
+        if let Some(causes) = causes {
+            step["causes"] = causes;
+        } else {
+            step.as_object_mut().unwrap().remove("causes");
+        }
+        let shown = phone(&reply).shown().with_cause_words(&view, None);
+        let step = &shown.picture.cards[card];
+        assert!(step.cause.is_none());
+        assert_eq!(
+            step.failure.as_ref().map(|it| it.as_str()),
+            failure.as_str()
+        );
+    }
 }
 
 /// `pages.txt` has the page of each recorded answer. After a change that is meant, `PHONE_RUN_PAGES=write` writes the file anew,

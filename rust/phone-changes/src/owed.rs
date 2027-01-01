@@ -22,6 +22,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::NotGranted;
+use crate::all_read::{AllRead, HowRead, Met};
 use crate::ends::Refused;
 use crate::events::{Action, Answer, Call, ChangeId, ComputerId, Millis, Outcome};
 use crate::lanes::Order;
@@ -39,6 +40,8 @@ pub enum Owed {
         /// The notice.
         notice: i64,
     },
+    /// The person has read every notice of this computer that they could see, with one tap.
+    NoticesRead(AllRead),
     /// The person has put a notice away.
     NoticeDismissed {
         /// The notice.
@@ -179,6 +182,7 @@ pub enum MuteTime {
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) enum Thing {
     Notice(i64),
+    Notices,
     Mute(i64, MuteScope),
     Room(String),
     Post(String, String),
@@ -233,6 +237,7 @@ impl Thing {
     pub(crate) fn key(&self) -> String {
         match self {
             Self::Notice(id) => format!("notice:{id}"),
+            Self::Notices => "notices".to_owned(),
             Self::Mute(id, MuteScope::Sender) => format!("mute:{id}:sender"),
             Self::Mute(id, MuteScope::Kind) => format!("mute:{id}:kind"),
             Self::Room(id) => format!("room:{id}"),
@@ -251,6 +256,7 @@ impl Owed {
             Self::NoticeRead { notice } | Self::NoticeDismissed { notice } => {
                 Thing::Notice(*notice)
             }
+            Self::NoticesRead(_) => Thing::Notices,
             Self::NoticeMuted { notice, scope, .. } => Thing::Mute(*notice, *scope),
             Self::RoomRead { room, .. } => Thing::Room(room.clone()),
             Self::PostSettled { room, post } => Thing::Post(room.clone(), post.clone()),
@@ -308,6 +314,7 @@ impl Owed {
                 };
             }
             Self::NoticeRead { notice } => ("notice.read", json!({ "noticeId": notice })),
+            Self::NoticesRead(all) => ("notice.read", all.params()),
             Self::NoticeDismissed { notice } => ("notice.dismiss", json!({ "noticeId": notice })),
             Self::NoticeMuted {
                 notice,
@@ -370,6 +377,14 @@ impl Owed {
             _ => false,
         }
     }
+
+    /// Whether it can be sent as it is. Otherwise it waits for a page to say something about it.
+    fn can_go(&self) -> bool {
+        match self {
+            Self::NoticesRead(all) => all.can_go(),
+            _ => true,
+        }
+    }
 }
 
 /// What an owed thing waits for.
@@ -382,7 +397,7 @@ enum Goes {
 }
 
 /// How an answer leaves an owed thing.
-enum Heard {
+pub(crate) enum Heard {
     Done,
     Refused(String),
     /// It's still owed, but not before this wait is over.
@@ -495,6 +510,8 @@ pub(crate) struct Debts {
 #[derive(Debug)]
 struct Debt {
     owed: Owed,
+    /// When the person did it, by the clock that also runs while the app doesn't.
+    since: Millis,
     /// It isn't sent any more after this moment.
     until: Millis,
     /// Not before this moment, because the computer has named a wait.
@@ -521,9 +538,19 @@ enum Step {
 }
 
 impl Debt {
+    /// How it's written down.
+    fn line(&self) -> OwedLine {
+        OwedLine {
+            key: self.owed.thing().key(),
+            // It has only numbers, words and names of its own, so it can always be written.
+            content: serde_json::to_string(&self.owed).unwrap_or_default(),
+            since: self.since,
+        }
+    }
+
     /// It waits for its turn, and is of this sort.
     fn is_ready(&self, goes: Goes) -> bool {
-        self.step == Step::Waits && self.owed.goes() == goes
+        self.step == Step::Waits && self.owed.goes() == goes && self.owed.can_go()
     }
 
     /// Gives it to the library, which sends it when its turn has come.
@@ -576,15 +603,28 @@ impl Debts {
         self.list.push(Debt {
             until: turn.after(life.saturating_sub(age)),
             owed,
+            since: line.since,
             not_before: None,
             vain: 0,
             step: Step::Waits,
             is_over: false,
         });
+        self.numbers_are_old(turn);
+    }
+
+    /// Notices can have changed since a page has said which of them are still as the person saw them.
+    fn numbers_are_old(&mut self, turn: &mut Turn) {
+        for debt in &mut self.list {
+            if let Owed::NoticesRead(all) = &mut debt.owed
+                && all.numbers_are_old()
+            {
+                turn.act(Action::StoreOwed(self.computer, debt.line()));
+            }
+        }
     }
 
     /// The person has done something, or the phone has new keys.
-    pub fn owe(&mut self, owed: Owed, turn: &mut Turn) {
+    pub fn owe(&mut self, mut owed: Owed, turn: &mut Turn) {
         if matches!(owed, Owed::CardAllowed { .. }) {
             return;
         }
@@ -597,19 +637,21 @@ impl Debts {
         {
             return;
         }
+        if let Owed::NoticesRead(new) = &owed {
+            match self.goes_on_reading_all(new, turn) {
+                Some(new) => owed = Owed::NoticesRead(new),
+                None => return,
+            }
+        }
         let thing = owed.thing();
         let until = turn.after(owed.life());
-        let line = (!owed.ends_with_the_session()).then(|| OwedLine {
-            key: thing.key(),
-            // It has only numbers, words and names of its own, so it can always be written.
-            content: serde_json::to_string(&owed).unwrap_or_default(),
-            since: turn.now.lasting,
-        });
         let older = (self.list.iter_mut()).find(|debt| debt.owed.thing() == thing);
-        match older {
+        let since = turn.now.lasting;
+        let debt = match older {
             Some(older) if older.owed.covers(&owed) && !older.is_over => return,
             Some(older) => {
                 older.owed = owed;
+                older.since = since;
                 older.until = until;
                 older.not_before = None;
                 older.vain = 0;
@@ -617,18 +659,58 @@ impl Debts {
                 if let Step::Out { replaced, .. } = &mut older.step {
                     *replaced = true;
                 }
+                older
             }
-            None => self.list.push(Debt {
-                owed,
-                until,
-                not_before: None,
-                vain: 0,
-                step: Step::Waits,
-                is_over: false,
-            }),
+            None => {
+                self.list.push(Debt {
+                    owed,
+                    since,
+                    until,
+                    not_before: None,
+                    vain: 0,
+                    step: Step::Waits,
+                    is_over: false,
+                });
+                let Some(debt) = self.list.last_mut() else {
+                    return;
+                };
+                debt
+            }
+        };
+        if !debt.owed.ends_with_the_session() {
+            turn.act(Action::StoreOwed(self.computer, debt.line()));
         }
-        if let Some(line) = line {
-            turn.act(Action::StoreOwed(self.computer, line));
+    }
+
+    /// The page has a word about all notices. What comes back is what is owed from now on, if this was a tap.
+    fn goes_on_reading_all(&mut self, new: &AllRead, turn: &mut Turn) -> Option<AllRead> {
+        let known = self
+            .list
+            .iter()
+            .position(|debt| debt.owed.thing() == Thing::Notices);
+        let Some((place, Owed::NoticesRead(all))) =
+            known.map(|place| (place, &self.list[place].owed))
+        else {
+            return Some(new.clone()).filter(|new| new.how == HowRead::AtOnce);
+        };
+        match all.meets(new) {
+            Met::Nothing => None,
+            Met::New(both) => Some(both),
+            Met::GoesOn(all) => {
+                let debt = &mut self.list[place];
+                debt.owed = Owed::NoticesRead(all);
+                if let Step::Out { replaced, .. } = &mut debt.step {
+                    *replaced = true;
+                }
+                let line = debt.line();
+                turn.act(Action::StoreOwed(self.computer, line));
+                None
+            }
+            Met::IsOver => {
+                let owed = self.list.remove(place).owed;
+                self.delete(owed.thing().key(), Gone::Done(owed), turn);
+                None
+            }
         }
     }
 
@@ -637,12 +719,13 @@ impl Debts {
         self.lost = 0;
     }
 
-    pub fn session_up(&mut self) {
+    pub fn session_up(&mut self, turn: &mut Turn) {
         self.rest = None;
         self.lost = 0;
         for debt in &mut self.list {
             debt.not_before = None;
         }
+        self.numbers_are_old(turn);
     }
 
     /// The session has ended.
@@ -682,7 +765,7 @@ impl Debts {
         let thing = debt.owed.thing();
         let was_replaced = matches!(debt.step, Step::Out { replaced: true, .. });
         debt.step = Step::Waits;
-        let heard = if debt.owed.ends_with_the_session() {
+        let mut heard = if debt.owed.ends_with_the_session() {
             let answer = KeysHeard::of(outcome, &debt.owed);
             if debt.is_over || (answer.is_some() && !was_replaced) {
                 let is_over = debt.is_over;
@@ -699,6 +782,20 @@ impl Debts {
         };
         if !matches!(heard, Heard::Lost) {
             self.lost = 0;
+        }
+        if let Owed::NoticesRead(all) = &mut debt.owed
+            && !was_replaced
+        {
+            let before = all.clone();
+            let end = all.hears(heard, matches!(outcome, Outcome::Unknown));
+            if *all != before && !matches!(end, Some(Heard::Done)) {
+                turn.act(Action::StoreOwed(self.computer, debt.line()));
+            }
+            let Some(end) = end else {
+                debt.vain = 0;
+                return;
+            };
+            heard = end;
         }
         match heard {
             Heard::Done if !was_replaced => {

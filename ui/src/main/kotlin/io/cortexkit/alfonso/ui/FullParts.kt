@@ -102,13 +102,14 @@ private fun Numbered(words: List<Words>, from: Int) = words.forEachIndexed { at,
 /**
  * The picture of the camera, with the frame in which a code belongs.
  *
+ * @param besides how much of the window's height the page needs for everything else.
  * @param camera what Android draws there. It can come later than the page.
  */
 @Composable
-fun Viewfinder(camera: @Composable () -> Unit) {
+fun Viewfinder(besides: Dp = 320.dp, camera: @Composable () -> Unit) {
     // Lower on a small phone, so that the button below it is in sight.
     val window = LocalWindowInfo.current.containerSize.height
-    val high = with(LocalDensity.current) { (window.toDp() - 320.dp).coerceIn(250.dp, 400.dp) }
+    val high = with(LocalDensity.current) { (window.toDp() - besides).coerceIn(250.dp, 400.dp) }
     Box(
         Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp).fillMaxWidth().height(high).clip(RoundedCornerShape(18.dp))
             .drawWithContent {

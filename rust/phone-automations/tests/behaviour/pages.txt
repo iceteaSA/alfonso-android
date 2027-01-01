@@ -109,6 +109,7 @@ SHEET
     hold: Hold { waits_for_computer: true, since: None }
     Offer { pause: false, resume: false, uninstall: false }
     came from NotKnown
+    Last run: All fine, last failure None
     runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
     changes: None
     explanation: Some("Exercises the declared trigger and grants for a test, without additional effects.")
@@ -123,6 +124,7 @@ SHEET
     hold: Hold { waits_for_computer: true, since: Some(1777593540000) }
     Offer { pause: false, resume: false, uninstall: false }
     came from NotKnown
+    Last run: All fine, last failure None
     runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
     changes: None
     explanation: Some("Exercises the declared trigger and grants for a test, without additional effects.")
@@ -161,6 +163,7 @@ SHEET
     last run Failed at 1777593600002
     Offer { pause: false, resume: false, uninstall: true }
     came from Installed { by: "agent_phone_owner", approved_at: Some(1777593600001) }
+    Last run: 1 failed, last failure Some(1777593600002)
     runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
     changes: None
     explanation: Some("Exercises the declared trigger and grants for a test, without additional effects.")
@@ -169,12 +172,19 @@ SHEET
     manifest: 32 lines
 
 == flows-phone-v1/overview-by-agent.json
-  * Synthetic flow (flow-phone-global) | - | A test flow.
-    Running, reaches EveryFonso, version Some(1)
-    Offer { pause: false, resume: false, uninstall: true }
+NEEDS YOU:
+Synthetic flow ! RunFailed
+RUNNING:
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (flow-phone-owned) | - | A test flow.
     LastRunFailed, reaches Fonso("agent_phone_owner"), version Some(1)
     last run Failed at 1777593600002
+    Offer { pause: false, resume: false, uninstall: true }
+  * Synthetic flow (flow-phone-global) | - | A test flow.
+    Running, reaches EveryFonso, version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
   * Synthetic flow (flow-phone-workspace) | - | A test flow.
     Running, reaches Workspace { id: Some("workspace_phone_synthetic"), name: Some(TheirWords("Synthetic workspace")) }, version Some(1)
@@ -203,6 +213,11 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-catalog-update-open.json
+NEEDS YOU:
+Catalog v3 ! UpdateApproval
+RUNNING:
+Catalog v3 | Review or install a catalog flow
+paused None, removed: false
   * Catalog v3 (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(3)
     update: WaitsForApproval { version: 4 }
@@ -217,6 +232,11 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-catalog-update-vault-failed.json
+NEEDS YOU:
+Catalog v3 ! Key
+RUNNING:
+Catalog v3 | Review or install a catalog flow
+paused None, removed: false
   * Catalog v3 (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(3)
     update: NeedsKey { version: 5 }
@@ -231,11 +251,15 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-copies-and-removed.json
-[phone-persona] 1 copies for 1 Fonsos, 0 failed, persona docs None | - | A test flow.
+RUNNING:
+[Phone template 2 | A test flow.]
+    Quick for Owner
+    Quick for Owner at <1777595400000>
+phone-persona_44946cad107a11de | A test flow.
+paused None, removed: true
   * phone-persona_44946cad107a11de (phone-persona_44946cad107a11de) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: false }
-[phone-template] 2 copies for 1 Fonsos, 0 failed | bell | A test flow.
   * Quick for Owner (phone-template_1232fc72ba51bed7) | bell | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
@@ -269,7 +293,9 @@ SHEET
 removed: ["studio: 1 of Some(2), Yes", "Synthetic flow"]
 
 == flows-phone-v1/overview-first-match.json
-[phone-first-match] 1 copies for 1 Fonsos, 0 failed | - | A test flow.
+RUNNING:
+Check for the first review | A test flow.
+paused None, removed: false
   * Check for the first review (phone-first-match_5b5f7cdcf40302d0) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
@@ -283,6 +309,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-held-no-since.json
+RUNNING:
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (flow-phone-held) | - | A test flow.
     Running, reaches Nobody, version Some(1)
     hold: Hold { waits_for_computer: true, since: None }
@@ -297,6 +326,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-held.json
+RUNNING:
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (flow-phone-held) | - | A test flow.
     Running, reaches Nobody, version Some(1)
     hold: Hold { waits_for_computer: true, since: Some(1777593540000) }
@@ -311,6 +343,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-managed-by-module.json
+RUNNING:
+File module notes | A test flow.
+paused None, removed: false
   * File module notes (module-notes_88ff8d5c0b603ca1) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: false }
@@ -324,7 +359,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-managed-by-persona.json
-[board-tidy] 1 copies for 1 Fonsos, 0 failed, persona alfonso Some("Alfonso") | - | A test flow.
+RUNNING:
+Tidy the board | A test flow.
+paused None, removed: false
   * Tidy the board (board-tidy_07c544b3a1b95f5e) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: false }
@@ -338,12 +375,18 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-membership-unavailable.json
-  * Synthetic flow (flow-phone-global) | - | A test flow.
-    Running, reaches EveryFonso, version Some(1)
-    Offer { pause: false, resume: false, uninstall: true }
+NEEDS YOU:
+Synthetic flow ! RunFailed
+RUNNING:
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (flow-phone-owned) | - | A test flow.
     LastRunFailed, reaches Fonso("agent_phone_owner"), version Some(1)
     last run Failed at 1777593600002
+    Offer { pause: false, resume: false, uninstall: true }
+  * Synthetic flow (flow-phone-global) | - | A test flow.
+    Running, reaches EveryFonso, version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
 SHEET
   * Synthetic flow (flow-phone-global) | - | A test flow.
@@ -362,6 +405,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-own-cron.json
+RUNNING:
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (phone-own-cron) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
@@ -374,7 +420,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-own-docs-proposals.json
-[docs-proposals] 1 copies for 1 Fonsos, 0 failed | - | A test flow.
+RUNNING:
+Review docs proposals | A test flow.
+paused None, removed: false
   * Review docs proposals (docs-proposals_a2d07d61b3922cc4) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
@@ -388,7 +436,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-own-remind-at.json
-[remind-at] 1 copies for 1 Fonsos, 0 failed | - | A test flow.
+RUNNING:
+Send a reminder | A test flow.
+paused None, removed: false
   * Send a reminder (remind-at_06b2bde9b081749c) | - | A test flow.
     Waiting, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
@@ -402,7 +452,7 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-persona-off.json
-[phone-persona] 2 copies for 2 Fonsos, 0 failed, persona docs None | - | A test flow.
+paused Some(2), removed: false
   * phone-persona_44946cad107a11de (phone-persona_44946cad107a11de) | - | A test flow.
     TurnedOff { fonso: Some("agent_phone_owner") }, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: false }
@@ -427,7 +477,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1/overview-persona-title.json
-[phone-persona] 1 copies for 1 Fonsos, 0 failed, persona docs Some("Docs Helper") | - | A test flow.
+RUNNING:
+phone-persona_44946cad107a11de | A test flow.
+paused None, removed: false
   * phone-persona_44946cad107a11de (phone-persona_44946cad107a11de) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: false }
@@ -442,32 +494,46 @@ SHEET
 
 == flows-phone-v1/overview-watch.json
 after "snapshot":
-[watch-synthetic-copy] 1 copies for 1 Fonsos, 0 failed | bell | A test flow.
+RUNNING:
+Synthetic watch flow | A test flow.
+Watch Synthetic agent (2) | A test flow.
+paused None, removed: false
+  * Synthetic watch flow (flow-watch-synthetic) | - | A test flow.
+    Running, reaches EveryFonso, version Some(1)
+    Offer { pause: false, resume: false, uninstall: true }
   * Watch Synthetic agent (2) (watch-synthetic-copy_d6ffc411bf932ad6) | bell | A test flow.
     Running, reaches Fonso("agent_watch"), version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
+after "snapshot":
+RUNNING:
+Synthetic watch flow | A test flow.
+Watching Synthetic agent (2) | A test flow.
+paused None, removed: false
   * Synthetic watch flow (flow-watch-synthetic) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
-after "snapshot":
-[watch-synthetic-copy] 1 copies for 1 Fonsos, 0 failed | eye | A test flow.
   * Watching Synthetic agent (2) (watch-synthetic-copy_d6ffc411bf932ad6) | eye | A test flow.
     Running, reaches Fonso("agent_watch"), version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
-  * Synthetic watch flow (flow-watch-synthetic) | - | A test flow.
-    Running, reaches EveryFonso, version Some(1)
-    Offer { pause: false, resume: false, uninstall: true }
 
 == flows-phone-v1/overview.json
+NEEDS YOU:
+Synthetic flow ! RunFailed
+RUNNING:
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+paused None, removed: false
+  * Synthetic flow (flow-phone-owned) | - | A test flow.
+    LastRunFailed, reaches Fonso("agent_phone_owner"), version Some(1)
+    last run Failed at 1777593600002
+    Offer { pause: false, resume: false, uninstall: true }
   * Synthetic flow (flow-phone-global) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
     Offer { pause: false, resume: false, uninstall: true }
   * Synthetic flow (flow-phone-other) | - | A test flow.
     Running, reaches Fonso("agent_phone_other"), version Some(1)
-    Offer { pause: false, resume: false, uninstall: true }
-  * Synthetic flow (flow-phone-owned) | - | A test flow.
-    LastRunFailed, reaches Fonso("agent_phone_owner"), version Some(1)
-    last run Failed at 1777593600002
     Offer { pause: false, resume: false, uninstall: true }
   * Synthetic flow (flow-phone-workspace) | - | A test flow.
     Running, reaches Workspace { id: Some("workspace_phone_synthetic"), name: Some(TheirWords("Synthetic workspace")) }, version Some(1)
@@ -670,6 +736,7 @@ SHEET
     hold: Hold { waits_for_computer: true, since: None }
     Offer { pause: true, resume: false, uninstall: false }
     came from NotKnown
+    Last run: All fine, last failure None
     runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
     changes: None
     explanation: Some("Exercises the declared trigger and grants for a test, without additional effects.")
@@ -684,6 +751,7 @@ SHEET
     hold: Hold { waits_for_computer: true, since: Some(1777593540000) }
     Offer { pause: true, resume: false, uninstall: false }
     came from NotKnown
+    Last run: All fine, last failure None
     runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
     changes: None
     explanation: Some("Exercises the declared trigger and grants for a test, without additional effects.")
@@ -746,6 +814,7 @@ SHEET
     last run Failed at 1777593600002
     Offer { pause: true, resume: false, uninstall: true }
     came from Installed { by: "agent_phone_owner", approved_at: Some(1777593600001) }
+    Last run: 1 failed, last failure Some(1777593600002)
     runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
     changes: None
     explanation: Some("Exercises the declared trigger and grants for a test, without additional effects.")
@@ -754,12 +823,19 @@ SHEET
     manifest: 32 lines
 
 == flows-phone-v1.13/overview-by-agent.json
-  * Synthetic flow (flow-phone-global) | - | A test flow.
-    Running, reaches EveryFonso, version Some(1)
-    Offer { pause: true, resume: false, uninstall: true }
+NEEDS YOU:
+Synthetic flow ! RunFailed
+RUNNING:
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (flow-phone-owned) | - | A test flow.
     LastRunFailed, reaches Fonso("agent_phone_owner"), version Some(1)
     last run Failed at 1777593600002
+    Offer { pause: true, resume: false, uninstall: true }
+  * Synthetic flow (flow-phone-global) | - | A test flow.
+    Running, reaches EveryFonso, version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
   * Synthetic flow (flow-phone-workspace) | - | A test flow.
     Running, reaches Workspace { id: Some("workspace_phone_synthetic"), name: Some(TheirWords("Synthetic workspace")) }, version Some(1)
@@ -788,6 +864,11 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-catalog-update-open.json
+NEEDS YOU:
+Catalog v3 ! UpdateApproval
+RUNNING:
+Catalog v3 | Review or install a catalog flow
+paused None, removed: false
   * Catalog v3 (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(3)
     update: WaitsForApproval { version: 4 }
@@ -802,6 +883,11 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-catalog-update-vault-failed.json
+NEEDS YOU:
+Catalog v3 ! Key
+RUNNING:
+Catalog v3 | Review or install a catalog flow
+paused None, removed: false
   * Catalog v3 (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(3)
     update: NeedsKey { version: 5 }
@@ -816,11 +902,15 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-copies-and-removed.json
-[phone-persona] 1 copies for 1 Fonsos, 0 failed, persona docs None | - | A test flow.
+RUNNING:
+[Phone template 2 | A test flow.]
+    Quick for Owner
+    Quick for Owner at <1777595400000>
+phone-persona_44946cad107a11de | A test flow.
+paused None, removed: true
   * phone-persona_44946cad107a11de (phone-persona_44946cad107a11de) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: true, resume: false, uninstall: false }
-[phone-template] 2 copies for 1 Fonsos, 0 failed | bell | A test flow.
   * Quick for Owner (phone-template_1232fc72ba51bed7) | bell | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
@@ -854,7 +944,9 @@ SHEET
 removed: ["studio: 1 of Some(2), Yes", "Synthetic flow"]
 
 == flows-phone-v1.13/overview-first-match.json
-[phone-first-match] 1 copies for 1 Fonsos, 0 failed | - | A test flow.
+RUNNING:
+Check for the first review | A test flow.
+paused None, removed: false
   * Check for the first review (phone-first-match_5b5f7cdcf40302d0) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
@@ -868,6 +960,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-held-no-since.json
+RUNNING:
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (flow-phone-held) | - | A test flow.
     Running, reaches Nobody, version Some(1)
     hold: Hold { waits_for_computer: true, since: None }
@@ -882,6 +977,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-held.json
+RUNNING:
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (flow-phone-held) | - | A test flow.
     Running, reaches Nobody, version Some(1)
     hold: Hold { waits_for_computer: true, since: Some(1777593540000) }
@@ -896,6 +994,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-managed-by-module.json
+RUNNING:
+File module notes | A test flow.
+paused None, removed: false
   * File module notes (module-notes_88ff8d5c0b603ca1) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: true, resume: false, uninstall: false }
@@ -909,7 +1010,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-managed-by-persona.json
-[board-tidy] 1 copies for 1 Fonsos, 0 failed, persona alfonso Some("Alfonso") | - | A test flow.
+RUNNING:
+Tidy the board | A test flow.
+paused None, removed: false
   * Tidy the board (board-tidy_07c544b3a1b95f5e) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: true, resume: false, uninstall: false }
@@ -923,12 +1026,18 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-membership-unavailable.json
-  * Synthetic flow (flow-phone-global) | - | A test flow.
-    Running, reaches EveryFonso, version Some(1)
-    Offer { pause: true, resume: false, uninstall: true }
+NEEDS YOU:
+Synthetic flow ! RunFailed
+RUNNING:
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (flow-phone-owned) | - | A test flow.
     LastRunFailed, reaches Fonso("agent_phone_owner"), version Some(1)
     last run Failed at 1777593600002
+    Offer { pause: true, resume: false, uninstall: true }
+  * Synthetic flow (flow-phone-global) | - | A test flow.
+    Running, reaches EveryFonso, version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
 SHEET
   * Synthetic flow (flow-phone-global) | - | A test flow.
@@ -947,6 +1056,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-own-cron.json
+RUNNING:
+Synthetic flow | A test flow.
+paused None, removed: false
   * Synthetic flow (phone-own-cron) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
@@ -959,7 +1071,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-own-docs-proposals.json
-[docs-proposals] 1 copies for 1 Fonsos, 0 failed | - | A test flow.
+RUNNING:
+Review docs proposals | A test flow.
+paused None, removed: false
   * Review docs proposals (docs-proposals_a2d07d61b3922cc4) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
@@ -973,7 +1087,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-own-remind-at.json
-[remind-at] 1 copies for 1 Fonsos, 0 failed | - | A test flow.
+RUNNING:
+Send a reminder | A test flow.
+paused None, removed: false
   * Send a reminder (remind-at_06b2bde9b081749c) | - | A test flow.
     Waiting, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
@@ -987,7 +1103,7 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-persona-off.json
-[phone-persona] 2 copies for 2 Fonsos, 0 failed, persona docs None | - | A test flow.
+paused Some(2), removed: false
   * phone-persona_44946cad107a11de (phone-persona_44946cad107a11de) | - | A test flow.
     TurnedOff { fonso: Some("agent_phone_owner") }, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: false, resume: false, uninstall: false }
@@ -1012,7 +1128,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1.13/overview-persona-title.json
-[phone-persona] 1 copies for 1 Fonsos, 0 failed, persona docs Some("Docs Helper") | - | A test flow.
+RUNNING:
+phone-persona_44946cad107a11de | A test flow.
+paused None, removed: false
   * phone-persona_44946cad107a11de (phone-persona_44946cad107a11de) | - | A test flow.
     Running, reaches Fonso("agent_phone_owner"), version Some(1)
     Offer { pause: true, resume: false, uninstall: false }
@@ -1027,32 +1145,46 @@ SHEET
 
 == flows-phone-v1.13/overview-watch.json
 after "snapshot":
-[watch-synthetic-copy] 1 copies for 1 Fonsos, 0 failed | bell | A test flow.
+RUNNING:
+Synthetic watch flow | A test flow.
+Watch Synthetic agent (2) | A test flow.
+paused None, removed: false
+  * Synthetic watch flow (flow-watch-synthetic) | - | A test flow.
+    Running, reaches EveryFonso, version Some(1)
+    Offer { pause: true, resume: false, uninstall: true }
   * Watch Synthetic agent (2) (watch-synthetic-copy_d6ffc411bf932ad6) | bell | A test flow.
     Running, reaches Fonso("agent_watch"), version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
+after "snapshot":
+RUNNING:
+Synthetic watch flow | A test flow.
+Watching Synthetic agent (2) | A test flow.
+paused None, removed: false
   * Synthetic watch flow (flow-watch-synthetic) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
-after "snapshot":
-[watch-synthetic-copy] 1 copies for 1 Fonsos, 0 failed | eye | A test flow.
   * Watching Synthetic agent (2) (watch-synthetic-copy_d6ffc411bf932ad6) | eye | A test flow.
     Running, reaches Fonso("agent_watch"), version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
-  * Synthetic watch flow (flow-watch-synthetic) | - | A test flow.
-    Running, reaches EveryFonso, version Some(1)
-    Offer { pause: true, resume: false, uninstall: true }
 
 == flows-phone-v1.13/overview.json
+NEEDS YOU:
+Synthetic flow ! RunFailed
+RUNNING:
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+Synthetic flow | A test flow.
+paused None, removed: false
+  * Synthetic flow (flow-phone-owned) | - | A test flow.
+    LastRunFailed, reaches Fonso("agent_phone_owner"), version Some(1)
+    last run Failed at 1777593600002
+    Offer { pause: true, resume: false, uninstall: true }
   * Synthetic flow (flow-phone-global) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
   * Synthetic flow (flow-phone-other) | - | A test flow.
     Running, reaches Fonso("agent_phone_other"), version Some(1)
-    Offer { pause: true, resume: false, uninstall: true }
-  * Synthetic flow (flow-phone-owned) | - | A test flow.
-    LastRunFailed, reaches Fonso("agent_phone_owner"), version Some(1)
-    last run Failed at 1777593600002
     Offer { pause: true, resume: false, uninstall: true }
   * Synthetic flow (flow-phone-workspace) | - | A test flow.
     Running, reaches Workspace { id: Some("workspace_phone_synthetic"), name: Some(TheirWords("Synthetic workspace")) }, version Some(1)
@@ -1173,6 +1305,9 @@ Running, None
     asks for Tone: Choice([TheirWords("Quick"), TheirWords("Detailed")])
     asks for Limit: Number { min: Some(1), max: Some(5) }
     asks for When: Moment { within: Some(86400) }
+  * Synthetic flow (synthetic-self) | - | A test flow.
+    version Some(1), 0 made, by EveryFonso
+    asks for Check every: Duration { min: DurationBound { count: 5, unit: Minutes }, max: DurationBound { count: 1, unit: Days } }
 
 == flows-phone-v1.13/uninstall-repeat.json
 Removed, None
@@ -1222,6 +1357,9 @@ SHEET
     manifest: 52 lines
 
 == flows-phone-v1-key-wait-pretag/overview-first-deadline.json
+NEEDS YOU:
+Review or install a catalog flow ! StoppedByComputer
+paused None, removed: false
   * Review or install a catalog flow (example--flow-watch_fa0c99df808d3088) | - | -
     NotInstalled(KeysTooLate), reaches Fonso("agent_0123456789abcdef"), version None
     Offer { pause: false, resume: false, uninstall: false }
@@ -1235,6 +1373,9 @@ SHEET
     details: NotYet
 
 == flows-phone-v1-key-wait-pretag/overview-first-ended.json
+NEEDS YOU:
+Review or install a catalog flow ! StoppedByComputer
+paused None, removed: false
   * Review or install a catalog flow (example--flow-watch_fa0c99df808d3088) | - | -
     NotInstalled(KeysRefused), reaches Fonso("agent_0123456789abcdef"), version None
     Offer { pause: false, resume: false, uninstall: false }
@@ -1248,6 +1389,9 @@ SHEET
     details: NotYet
 
 == flows-phone-v1-key-wait-pretag/overview-first-waiting.json
+NEEDS YOU:
+Review or install a catalog flow ! Key
+paused None, removed: false
   * Review or install a catalog flow (example--flow-watch_fa0c99df808d3088) | - | -
     WaitsForKey, reaches Fonso("agent_0123456789abcdef"), version None
     Offer { pause: false, resume: false, uninstall: false }
@@ -1261,6 +1405,9 @@ SHEET
     details: NotYet
 
 == flows-phone-v1-key-wait-pretag/overview-revoked-legacy-module.json
+NEEDS YOU:
+revoked-legacy_0c427ec7aab89ed4 ! Approval
+paused None, removed: false
   * revoked-legacy_0c427ec7aab89ed4 (revoked-legacy_0c427ec7aab89ed4) | - | -
     WaitsForApproval, reaches Fonso("agent_phone_owner"), version None
     Offer { pause: false, resume: false, uninstall: false }
@@ -1274,6 +1421,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1-key-wait-pretag/overview-update-deadline.json
+RUNNING:
+Catalog fixture | Review or install a catalog flow
+paused None, removed: false
   * Catalog fixture (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(1)
     update: NotInstalled(KeysTooLate)
@@ -1288,6 +1438,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1-key-wait-pretag/overview-update-ended.json
+RUNNING:
+Catalog fixture | Review or install a catalog flow
+paused None, removed: false
   * Catalog fixture (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(1)
     update: NotInstalled(KeysRefused)
@@ -1302,6 +1455,11 @@ SHEET
     details: Reading
 
 == flows-phone-v1-key-wait-pretag/overview-update-waiting.json
+NEEDS YOU:
+Catalog fixture ! Key
+RUNNING:
+Catalog fixture | Review or install a catalog flow
+paused None, removed: false
   * Catalog fixture (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(1)
     update: WaitsForKey { version: 2 }
@@ -1330,6 +1488,9 @@ SHEET
     manifest: 52 lines
 
 == flows-phone-v1-connect-needed-pretag/overview-bound-unavailable.json
+NEEDS YOU:
+Review or install a catalog flow ! Key
+paused None, removed: false
   * Review or install a catalog flow (example--flow-watch_fa0c99df808d3088) | - | -
     WaitsForKey, reaches Fonso("agent_0123456789abcdef"), version None
     Offer { pause: false, resume: false, uninstall: false }
@@ -1343,6 +1504,9 @@ SHEET
     details: NotYet
 
 == flows-phone-v1-connect-needed-pretag/overview-deadline.json
+RUNNING:
+Catalog fixture | Review or install a catalog flow
+paused None, removed: false
   * Catalog fixture (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(1)
     update: NotInstalled(KeysTooLate)
@@ -1357,6 +1521,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1-connect-needed-pretag/overview-first-waiting.json
+NEEDS YOU:
+Review or install a catalog flow ! Key
+paused None, removed: false
   * Review or install a catalog flow (example--flow-watch_fa0c99df808d3088) | - | -
     WaitsForKey, reaches Fonso("agent_0123456789abcdef"), version None
     Offer { pause: false, resume: false, uninstall: false }
@@ -1371,6 +1538,11 @@ SHEET
     details: NotYet
 
 == flows-phone-v1-connect-needed-pretag/overview-granted-mid-wait.json
+NEEDS YOU:
+Catalog fixture ! Key
+RUNNING:
+Catalog fixture | Review or install a catalog flow
+paused None, removed: false
   * Catalog fixture (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(1)
     update: WaitsForKey { version: 2 }
@@ -1385,6 +1557,9 @@ SHEET
     details: Reading
 
 == flows-phone-v1-connect-needed-pretag/overview-replacement-attempt.json
+NEEDS YOU:
+Review or install a catalog flow ! Key
+paused None, removed: false
   * Review or install a catalog flow (example--flow-watch_fa0c99df808d3088) | - | -
     WaitsForKey, reaches Fonso("agent_0123456789abcdef"), version None
     Offer { pause: false, resume: false, uninstall: false }
@@ -1399,6 +1574,9 @@ SHEET
     details: NotYet
 
 == flows-phone-v1-connect-needed-pretag/overview-two-connections-one-granted.json
+NEEDS YOU:
+Review or install a catalog flow ! Key
+paused None, removed: false
   * Review or install a catalog flow (example--flow-watch_fa0c99df808d3088) | - | -
     WaitsForKey, reaches Fonso("agent_0123456789abcdef"), version None
     Offer { pause: false, resume: false, uninstall: false }
@@ -1413,6 +1591,11 @@ SHEET
     details: NotYet
 
 == flows-phone-v1-connect-needed-pretag/overview-update-waiting.json
+NEEDS YOU:
+Catalog fixture ! Key
+RUNNING:
+Catalog fixture | Review or install a catalog flow
+paused None, removed: false
   * Catalog fixture (example--flow-watch_fa0c99df808d3088) | - | Review or install a catalog flow
     Running, reaches Fonso("agent_0123456789abcdef"), version Some(1)
     update: WaitsForKey { version: 2 }
@@ -1428,17 +1611,23 @@ SHEET
     details: Reading
 
 == flows-phone-v1-moved/overview-expired.json
+paused None, removed: true
 removed: ["studio: 1 of Some(1), No", "phone-template_1232fc72ba51bed7"]
 
 == flows-phone-v1-moved/overview-moved.json
-  * flow-phone-moved-declined (flow-phone-moved-declined) | - | A test flow.
-    AfterMove { says: TheirWords("It came along when its Fonso moved here and doesn't run yet, because you declined its approval. If you want it after all, ask its Fonso to install a new version of it.") }, reaches Fonso("agent_phone_owner"), version None
-    Offer { pause: false, resume: false, uninstall: true }
+NEEDS YOU:
+Synthetic flow ! Approval
+Synthetic flow ! Key
+flow-phone-moved-declined ! StoppedByMove
+paused None, removed: false
   * Synthetic flow (flow-phone-moved-card) | - | A test flow.
     WaitsAfterMove, reaches Fonso("agent_phone_owner"), version None
     Offer { pause: false, resume: false, uninstall: true }
   * Synthetic flow (flow-phone-moved-key) | - | A test flow.
     WaitsForKey, reaches Fonso("agent_phone_owner"), version None
+    Offer { pause: false, resume: false, uninstall: true }
+  * flow-phone-moved-declined (flow-phone-moved-declined) | - | A test flow.
+    AfterMove { says: TheirWords("It came along when its Fonso moved here and doesn't run yet, because you declined its approval. If you want it after all, ask its Fonso to install a new version of it.") }, reaches Fonso("agent_phone_owner"), version None
     Offer { pause: false, resume: false, uninstall: true }
 SHEET
   * Synthetic flow (flow-phone-moved-card) | - | A test flow.
@@ -1475,7 +1664,15 @@ SHEET
     manifest: 48 lines
 
 == flows-phone-v1-instance-titles-pretag/overview-instance-titles.json
-[cortexkit--flow-watch-github] 2 copies for 1 Fonsos, 0 failed | - | A test flow.
+RUNNING:
+[Flow watch github 2 | A test flow.]
+    example/lanterns issue #42
+    Watch a pull request, issue or release
+[Remind at 2 | A test flow.]
+    TODAY:
+    Email the team > 1 May
+    Order replacement filters > 1 May
+paused None, removed: false
   * example/lanterns issue #42 (cortexkit--flow-watch-github_c4ed096e23c9677c) | - | A test flow.
     Running, reaches Fonso("SYNAPSE"), version Some(1)
     words: A private watch note
@@ -1484,7 +1681,6 @@ SHEET
     Running, reaches Fonso("SYNAPSE"), version Some(1)
     words: Not a title
     Offer { pause: true, resume: false, uninstall: true }
-[remind-at] 2 copies for 1 Fonsos, 0 failed | bell | A test flow.
   * Email the team (remind-at_fb5bf3af5f431d37) | bell | A test flow.
     Waiting, reaches Fonso("SYNAPSE"), version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
@@ -1526,7 +1722,133 @@ SHEET
     ends at Some(1777680000000), with the first match: false
     details: Reading
 
+== flows-phone-v1-kind-summary-pretag/details-old-reminder.json
+SHEET
+  * Send the old reminder (remind-at_bf03e540e8593e4e) | - | Send a reminder using the old package.
+    Waiting, reaches Fonso("agent_phone_owner"), version Some(1)
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "remind-at", title: None, by: Some(Fonso("agent_phone_owner")) }
+    runs Once { at: 1777595400000 }, Some("at 2026-05-01 00:30:00 UTC")
+    ends at Some(1777597200000), with the first match: false
+    changes: None
+    explanation: Some("Exercises the declared trigger and grants for a test, without additional effects.")
+    manifest: 48 lines
+
+== flows-phone-v1-kind-summary-pretag/overview.json
+RUNNING:
+[Timed reminder 4 | Send a reminder at a chosen time.]
+    TODAY:
+    Check the report > 1 May
+    Email the team > 1 May
+    Order filters > 1 May
+    Send the old reminder > 1 May
+File board notes | A test flow.
+File module notes | A test flow.
+Summarize project changes | Summarize recent changes from every project and send the results to the owner…
+paused None, removed: false
+  * File board notes (persona-board-notes_761c7041935da933) | - | A test flow.
+    Running, reaches Fonso("agent_phone_owner"), version Some(1)
+    Offer { pause: true, resume: false, uninstall: false }
+  * File module notes (module-notes_88ff8d5c0b603ca1) | - | A test flow.
+    Running, reaches Fonso("agent_phone_owner"), version Some(1)
+    Offer { pause: true, resume: false, uninstall: false }
+  * Summarize project changes (phone-interval-notes) | - | Summarize recent changes from every project and send the results to the owner without repeating entries from the previous report.
+    Running, reaches Fonso("agent_phone_owner"), version Some(1)
+    Offer { pause: true, resume: false, uninstall: true }
+  * Check the report (cortexkit--flow-remind-at_b88339c255ded77d) | - | Remind the owner at the time they chose.
+    Waiting, reaches Fonso("agent_phone_target"), version Some(1)
+    words: Check the report
+    Offer { pause: true, resume: false, uninstall: true }
+  * Email the team (cortexkit--flow-remind-at_236eba6a924b22bb) | - | Remind the owner at the time they chose.
+    Waiting, reaches Fonso("agent_phone_owner"), version Some(1)
+    words: Email the team
+    Offer { pause: true, resume: false, uninstall: true }
+  * Order filters (cortexkit--flow-remind-at_48e67e2818ea63df) | - | Remind the owner at the time they chose.
+    Waiting, reaches Fonso("agent_phone_owner"), version Some(1)
+    words: Order filters
+    Offer { pause: true, resume: false, uninstall: true }
+  * Send the old reminder (remind-at_bf03e540e8593e4e) | - | Send a reminder using the old package.
+    Waiting, reaches Fonso("agent_phone_owner"), version Some(1)
+    Offer { pause: true, resume: false, uninstall: true }
+SHEET
+  * Email the team (cortexkit--flow-remind-at_236eba6a924b22bb) | - | Remind the owner at the time they chose.
+    Waiting, reaches Fonso("agent_phone_owner"), version Some(1)
+    words: Email the team
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "cortexkit--flow-remind-at", title: None, by: Some(Fonso("agent_phone_owner")) }
+    runs Once { at: 1777595400000 }, Some("at 2026-05-01 00:30:00 UTC")
+    ends at Some(1777597200000), with the first match: false
+    details: Reading
+SHEET
+  * Order filters (cortexkit--flow-remind-at_48e67e2818ea63df) | - | Remind the owner at the time they chose.
+    Waiting, reaches Fonso("agent_phone_owner"), version Some(1)
+    words: Order filters
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "cortexkit--flow-remind-at", title: None, by: Some(Fonso("agent_phone_owner")) }
+    runs Once { at: 1777595400000 }, Some("at 2026-05-01 00:30:00 UTC")
+    ends at Some(1777597200000), with the first match: false
+    details: Reading
+SHEET
+  * Check the report (cortexkit--flow-remind-at_b88339c255ded77d) | - | Remind the owner at the time they chose.
+    Waiting, reaches Fonso("agent_phone_target"), version Some(1)
+    words: Check the report
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "cortexkit--flow-remind-at", title: None, by: Some(Fonso("agent_phone_target")) }
+    runs Once { at: 1777595400000 }, Some("at 2026-05-01 00:30:00 UTC")
+    ends at Some(1777597200000), with the first match: false
+    details: Reading
+SHEET
+  * File module notes (module-notes_88ff8d5c0b603ca1) | - | A test flow.
+    Running, reaches Fonso("agent_phone_owner"), version Some(1)
+    Offer { pause: true, resume: false, uninstall: false }
+    came from Installed { by: "agent_phone_owner", approved_at: None }
+    runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
+    kept by Module("magic-context")
+    details: Reading
+SHEET
+  * File board notes (persona-board-notes_761c7041935da933) | - | A test flow.
+    Running, reaches Fonso("agent_phone_owner"), version Some(1)
+    Offer { pause: true, resume: false, uninstall: false }
+    came from Persona(PersonaName { id: "alfonso", title: None })
+    runs Event { module: "plexus", name: "pull_request_review" }, Some("on plexus pull_request_review")
+    kept by Persona(PersonaName { id: "alfonso", title: None })
+    details: Reading
+SHEET
+  * Summarize project changes (phone-interval-notes) | - | Summarize recent changes from every project and send the results to the owner without repeating entries from the previous report.
+    Running, reaches Fonso("agent_phone_owner"), version Some(1)
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Installed { by: "agent_phone_owner", approved_at: None }
+    runs Every { seconds: 900 }, Some("every 15 minutes")
+    details: Reading
+SHEET
+  * Send the old reminder (remind-at_bf03e540e8593e4e) | - | Send a reminder using the old package.
+    Waiting, reaches Fonso("agent_phone_owner"), version Some(1)
+    Offer { pause: true, resume: false, uninstall: true }
+    came from Template { name: "remind-at", title: None, by: Some(Fonso("agent_phone_owner")) }
+    runs Once { at: 1777595400000 }, Some("at 2026-05-01 00:30:00 UTC")
+    ends at Some(1777597200000), with the first match: false
+    details: Reading
+
+== flows-phone-v1-kind-summary-pretag/templates.json
+  * File board notes (persona-board-notes) | - | A test flow.
+    version Some(1), 1 made, by Personas([PersonaName { id: "alfonso", title: None }])
+  * File module notes (module-notes) | - | A test flow.
+    version Some(1), 1 made, by NoFonso
+  * Timed reminder (cortexkit--flow-remind-at) | - | Send a reminder at a chosen time. The owner picks the time.
+    version Some(2), 3 made, by EveryFonso
+    asks for at: Moment { within: Some(86400) }
+    asks for note: Other { word: Some("string") }
+
 == flows-overview-watch-v2/changes.json
+RUNNING:
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+paused None, removed: true
   * Synthetic watch flow (flow-a) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
@@ -1549,9 +1871,18 @@ SHEET
   * Synthetic watch flow (flow-z) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
-Groups { removed: 1 }
+All { links: Some(Links { paused: None, removed: Some(Sentence { language: English, pieces: [Words("Removed")] }), can_set_up: Sentence { language: English, pieces: [Words("What Fonsos can set up")] } }) }
 
 == flows-overview-watch-v2/fallback-snapshot.json
+RUNNING:
+Renamed synthetic flow | A test flow.
+Renamed synthetic flow | A test flow.
+Renamed synthetic flow | A test flow.
+Renamed synthetic flow | A test flow.
+Renamed synthetic flow | A test flow.
+Renamed synthetic flow | A test flow.
+Synthetic watch flow | A test flow.
+paused None, removed: true
   * Renamed synthetic flow (flow-a) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
@@ -1574,9 +1905,10 @@ Groups { removed: 1 }
     Running, reaches EveryFonso, version Some(1)
     last run Succeeded at 1777593601000
     Offer { pause: true, resume: false, uninstall: true }
-Groups { removed: 1 }
+All { links: Some(Links { paused: None, removed: Some(Sentence { language: English, pieces: [Words("Removed")] }), can_set_up: Sentence { language: English, pieces: [Words("What Fonsos can set up")] } }) }
 
 == flows-overview-watch-v2/overview-only-removed.json
+paused None, removed: true
 removed: ["studio: 1 of Some(2), Yes", "Renamed synthetic flow"]
 
 == flows-overview-watch-v2/refusal-changes-not-boolean.json
@@ -1592,6 +1924,15 @@ it's opened with {}, [NotYetRead { computer: ComputerName { key: "key-of-studio"
 the list is read, [NotYetRead { computer: ComputerName { key: "key-of-studio", name: "studio", mark: None } }]
 
 == flows-overview-watch-v2/snapshot.json
+RUNNING:
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+Synthetic watch flow | A test flow.
+paused None, removed: false
   * Synthetic watch flow (flow-a) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
@@ -1613,10 +1954,14 @@ the list is read, [NotYetRead { computer: ComputerName { key: "key-of-studio", n
   * Synthetic watch flow (flow-z) | - | A test flow.
     Running, reaches EveryFonso, version Some(1)
     Offer { pause: true, resume: false, uninstall: true }
-Groups { removed: 0 }
+All { links: Some(Links { paused: None, removed: None, can_set_up: Sentence { language: English, pieces: [Words("What Fonsos can set up")] } }) }
 
 == made-up/overview-watch-hint.json
 after "hint":
+RUNNING:
+Harbor watch | It watches the harbor.
+Tide table | It watches the harbor.
+paused None, removed: false
   * Harbor watch (made-up-a) | - | It watches the harbor.
     Running, reaches Fonso("agent_made_up"), version Some(1)
     Offer { pause: true, resume: false, uninstall: true }

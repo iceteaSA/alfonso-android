@@ -6,14 +6,17 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class OnCallVariant {
   private OnCallVariant() { }
   public static final int Begin = 0;
-  public static final int HangUp = 1;
-  public static final int Mute = 2;
-  public static final int Resume = 3;
-  public static final int Camera = 4;
-  public static final int TurnCamera = 5;
-  public static final int Close = 6;
+  public static final int Agree = 1;
+  public static final int Decline = 2;
+  public static final int NotNow = 3;
+  public static final int HangUp = 4;
+  public static final int Mute = 5;
+  public static final int Resume = 6;
+  public static final int Camera = 7;
+  public static final int TurnCamera = 8;
+  public static final int Close = 9;
 
-  public static final String[] names = { "Begin", "HangUp", "Mute", "Resume", "Camera", "TurnCamera", "Close", };
+  public static final String[] names = { "Begin", "Agree", "Decline", "NotNow", "HangUp", "Mute", "Resume", "Camera", "TurnCamera", "Close", };
 
   public static String name(int e) { return names[e]; }
 }

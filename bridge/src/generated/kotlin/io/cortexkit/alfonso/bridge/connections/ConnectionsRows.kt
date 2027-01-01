@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.connections
 import io.cortexkit.alfonso.bridge.Bytes
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** What the person calls a computer. */
 data class ComputerName(
@@ -158,6 +159,14 @@ enum class LinkedStatus {
 
 /** Something that the person has to know about what the list shows. */
 sealed interface Note {
+    /** This isn't a connection the person can open or a failed read that they can retry. */
+    data class GithubEnded(
+        /** The computer reporting the change, when the list includes more than one computer. */
+        val computer: ComputerName?,
+        /** The account and the reason its notices stopped, in the person's language. */
+        val explanation: Sentence,
+    ) : Note
+
     /** The computer doesn't answer, and its connections aren't in the list. */
     data class NotAnswering(
         /** The computer. */
@@ -175,7 +184,7 @@ sealed interface Note {
 data class ListPage(
     /** In the order of pairing, and then in the order of the computer. */
     val rows: List<ListRow>,
-    /** What isn't known, in the order of pairing. */
+    /** Ended accounts and incomplete readings, in the order of pairing. */
     val notes: List<Note>,
     /** Whether the page may say that there are no connections. Only when every computer has answered completely. */
     val nothing: Boolean,

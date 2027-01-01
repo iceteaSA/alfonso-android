@@ -1,31 +1,31 @@
 button “Back”  14,38 44x44
-heading “Projects and workspaces”  83.7,50 192.7x19.7
-    83.7,50 192.7x19.7 Projects and workspaces
+heading “Folder approvals”  116,50 128x19.7
+    116,50 128x19.7 Folder approvals
 text “On studio”  22,92 316x20
     22,92 316x20 On studio
 text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,120 312x36
     24,120 312x36 in 2 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
-text “Couldn’t read the folders.”  32,184 155x20
-    32,184 155x20 Couldn’t read the folders.
-button “Try again”  32,217 85x34
-    45,226 59x16.3 Try again
-heading “Workspaces, WORKSPACES”  22,300 96.3x18
-    22,300 96.3x18 WORKSPACES
-text “/Users/mila/harbour, Harbour, Approved”  16,326 328x63
-    66,338 59x21 Harbour
-    66,359 118x18 /Users/mila/harbour
-    268.3,348 59.7x19 Approved
-heading “Projects, PROJECTS”  22,417 72x18
-    22,417 72x18 PROJECTS
-text “/Users/mila/harbour/walk, Harbour walk, Approved”  16,443 328x63
-    66,455 96.3x21 Harbour walk
-    66,476 149.7x18 /Users/mila/harbour/walk
-    268.3,465 59.7x19 Approved
-button “/Users/mila/garden, Garden, Approve…”  16,506 328x63
-    66,518 52.3x21 Garden
-    66,539 113.7x18 /Users/mila/garden
-    267,528 61x19 Approve…
-text “/Volumes/Backup/maps, Old maps, Can’t verify this folder.”  16,569 328x81
-    66,581 68.3x21 Old maps
-    66,602 142.3x18 /Volumes/Backup/maps
-    66,620 127.7x18 Can’t verify this folder.
+text “Couldn’t read the folders on studio, so what’s shown here may be out of date.”  32,184 296x40
+    32,184 296x40 in 2 lines Couldn’t read the folders on studio, so what’s shown here may be out of date.
+button “Try again”  32,237 85x34
+    45,246 59x16.3 Try again
+heading “Workspaces, WORKSPACES”  22,320 96.3x18
+    22,320 96.3x18 WORKSPACES
+text “/Users/mila/harbour, Harbour, Approved”  16,346 328x63
+    66,358 59x21 Harbour
+    66,379 118x18 /Users/mila/harbour
+    268.3,368 59.7x19 Approved
+heading “Projects, PROJECTS”  22,437 72x18
+    22,437 72x18 PROJECTS
+text “/Users/mila/harbour/walk, Harbour walk, Approved”  16,463 328x63
+    66,475 96.3x21 Harbour walk
+    66,496 149.7x18 /Users/mila/harbour/walk
+    268.3,485 59.7x19 Approved
+button “/Users/mila/garden, Garden, Approve…”  16,526 328x63
+    66,538 52.3x21 Garden
+    66,559 113.7x18 /Users/mila/garden
+    267,548 61x19 Approve…
+text “/Volumes/Backup/maps, Old maps, Can’t verify this folder, so it isn’t known whether it’s approved on studio.”  16,589 328x99
+    66,601 68.3x21 Old maps
+    66,622 142.3x18 /Volumes/Backup/maps
+    66,640 262x36 in 2 lines Can’t verify this folder, so it isn’t known whether it’s approved on studio.

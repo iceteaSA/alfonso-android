@@ -39,31 +39,39 @@ public final class InNoticesPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InNoticesRow.Vector firstUnreadVector() { return firstUnreadVector(new io.cortexkit.alfonso.bridge.flat.InNoticesRow.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InNoticesRow.Vector firstUnreadVector(io.cortexkit.alfonso.bridge.flat.InNoticesRow.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean firstUnreadSame() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean more() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean loading() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo readAll(int j) { return readAll(new io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo readAll(io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int readAllLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo.Vector readAllVector() { return readAllVector(new io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo.Vector readAllVector(io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean readAllSame() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean more() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean loading() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InNoticesMuted muted(int j) { return muted(new io.cortexkit.alfonso.bridge.flat.InNoticesMuted(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InNoticesMuted muted(io.cortexkit.alfonso.bridge.flat.InNoticesMuted obj, int j) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int mutedLength() { int o = __offset(16); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesMuted muted(io.cortexkit.alfonso.bridge.flat.InNoticesMuted obj, int j) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int mutedLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InNoticesMuted.Vector mutedVector() { return mutedVector(new io.cortexkit.alfonso.bridge.flat.InNoticesMuted.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InNoticesMuted.Vector mutedVector(io.cortexkit.alfonso.bridge.flat.InNoticesMuted.Vector obj) { int o = __offset(16); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean mutedSame() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesMuted.Vector mutedVector(io.cortexkit.alfonso.bridge.flat.InNoticesMuted.Vector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean mutedSame() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.ComputerName unreadFrom(int j) { return unreadFrom(new io.cortexkit.alfonso.bridge.flat.ComputerName(), j); }
-  public io.cortexkit.alfonso.bridge.flat.ComputerName unreadFrom(io.cortexkit.alfonso.bridge.flat.ComputerName obj, int j) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int unreadFromLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.ComputerName unreadFrom(io.cortexkit.alfonso.bridge.flat.ComputerName obj, int j) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int unreadFromLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.ComputerName.Vector unreadFromVector() { return unreadFromVector(new io.cortexkit.alfonso.bridge.flat.ComputerName.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.ComputerName.Vector unreadFromVector(io.cortexkit.alfonso.bridge.flat.ComputerName.Vector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean unreadFromSame() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean empty() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.ComputerName.Vector unreadFromVector(io.cortexkit.alfonso.bridge.flat.ComputerName.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean unreadFromSame() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean empty() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InNoticesOpened open() { return open(new io.cortexkit.alfonso.bridge.flat.InNoticesOpened()); }
-  public io.cortexkit.alfonso.bridge.flat.InNoticesOpened open(io.cortexkit.alfonso.bridge.flat.InNoticesOpened obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesOpened open(io.cortexkit.alfonso.bridge.flat.InNoticesOpened obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InNoticesTold told() { return told(new io.cortexkit.alfonso.bridge.flat.InNoticesTold()); }
-  public io.cortexkit.alfonso.bridge.flat.InNoticesTold told(io.cortexkit.alfonso.bridge.flat.InNoticesTold obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesTold told(io.cortexkit.alfonso.bridge.flat.InNoticesTold obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInNoticesPage(FlatBufferBuilder builder,
       int rowsOffset,
       boolean rowsSame,
       int firstUnreadOffset,
       boolean firstUnreadSame,
+      int readAllOffset,
+      boolean readAllSame,
       boolean more,
       boolean loading,
       int mutedOffset,
@@ -73,11 +81,12 @@ public final class InNoticesPage extends Table {
       boolean empty,
       int openOffset,
       int toldOffset) {
-    builder.startTable(13);
+    builder.startTable(15);
     InNoticesPage.addTold(builder, toldOffset);
     InNoticesPage.addOpen(builder, openOffset);
     InNoticesPage.addUnreadFrom(builder, unreadFromOffset);
     InNoticesPage.addMuted(builder, mutedOffset);
+    InNoticesPage.addReadAll(builder, readAllOffset);
     InNoticesPage.addFirstUnread(builder, firstUnreadOffset);
     InNoticesPage.addRows(builder, rowsOffset);
     InNoticesPage.addEmpty(builder, empty);
@@ -85,12 +94,13 @@ public final class InNoticesPage extends Table {
     InNoticesPage.addMutedSame(builder, mutedSame);
     InNoticesPage.addLoading(builder, loading);
     InNoticesPage.addMore(builder, more);
+    InNoticesPage.addReadAllSame(builder, readAllSame);
     InNoticesPage.addFirstUnreadSame(builder, firstUnreadSame);
     InNoticesPage.addRowsSame(builder, rowsSame);
     return InNoticesPage.endInNoticesPage(builder);
   }
 
-  public static void startInNoticesPage(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startInNoticesPage(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addRows(FlatBufferBuilder builder, int rowsOffset) { builder.addOffset(0, rowsOffset, 0); }
   public static int createRowsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRowsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
@@ -99,19 +109,23 @@ public final class InNoticesPage extends Table {
   public static int createFirstUnreadVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFirstUnreadVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addFirstUnreadSame(FlatBufferBuilder builder, boolean firstUnreadSame) { builder.addBoolean(3, firstUnreadSame, false); }
-  public static void addMore(FlatBufferBuilder builder, boolean more) { builder.addBoolean(4, more, false); }
-  public static void addLoading(FlatBufferBuilder builder, boolean loading) { builder.addBoolean(5, loading, false); }
-  public static void addMuted(FlatBufferBuilder builder, int mutedOffset) { builder.addOffset(6, mutedOffset, 0); }
+  public static void addReadAll(FlatBufferBuilder builder, int readAllOffset) { builder.addOffset(4, readAllOffset, 0); }
+  public static int createReadAllVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startReadAllVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addReadAllSame(FlatBufferBuilder builder, boolean readAllSame) { builder.addBoolean(5, readAllSame, false); }
+  public static void addMore(FlatBufferBuilder builder, boolean more) { builder.addBoolean(6, more, false); }
+  public static void addLoading(FlatBufferBuilder builder, boolean loading) { builder.addBoolean(7, loading, false); }
+  public static void addMuted(FlatBufferBuilder builder, int mutedOffset) { builder.addOffset(8, mutedOffset, 0); }
   public static int createMutedVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startMutedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addMutedSame(FlatBufferBuilder builder, boolean mutedSame) { builder.addBoolean(7, mutedSame, false); }
-  public static void addUnreadFrom(FlatBufferBuilder builder, int unreadFromOffset) { builder.addOffset(8, unreadFromOffset, 0); }
+  public static void addMutedSame(FlatBufferBuilder builder, boolean mutedSame) { builder.addBoolean(9, mutedSame, false); }
+  public static void addUnreadFrom(FlatBufferBuilder builder, int unreadFromOffset) { builder.addOffset(10, unreadFromOffset, 0); }
   public static int createUnreadFromVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startUnreadFromVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addUnreadFromSame(FlatBufferBuilder builder, boolean unreadFromSame) { builder.addBoolean(9, unreadFromSame, false); }
-  public static void addEmpty(FlatBufferBuilder builder, boolean empty) { builder.addBoolean(10, empty, false); }
-  public static void addOpen(FlatBufferBuilder builder, int openOffset) { builder.addOffset(11, openOffset, 0); }
-  public static void addTold(FlatBufferBuilder builder, int toldOffset) { builder.addOffset(12, toldOffset, 0); }
+  public static void addUnreadFromSame(FlatBufferBuilder builder, boolean unreadFromSame) { builder.addBoolean(11, unreadFromSame, false); }
+  public static void addEmpty(FlatBufferBuilder builder, boolean empty) { builder.addBoolean(12, empty, false); }
+  public static void addOpen(FlatBufferBuilder builder, int openOffset) { builder.addOffset(13, openOffset, 0); }
+  public static void addTold(FlatBufferBuilder builder, int toldOffset) { builder.addOffset(14, toldOffset, 0); }
   public static int endInNoticesPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

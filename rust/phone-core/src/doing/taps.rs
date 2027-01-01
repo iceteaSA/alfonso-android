@@ -37,8 +37,11 @@ pub(super) enum Owner {
     Revoke(phone_permissions::CallId, ComputerKey),
     /// The commands of a chat. The number of the tap is that of the press.
     Run,
-    /// A feature, by the number that its tap has there.
-    Feature(u64),
+    /// A feature, by its global tap number. Only its own calls can be rechecked before dispatch.
+    Feature {
+        number: u64,
+        recheck: bool,
+    },
 }
 
 /// What a tap settles when it's done, and with which version.
@@ -432,7 +435,7 @@ impl Doing {
                     photos,
                 } => self.brings_photos(id.0, computer.0, &photos, now),
                 Action::Untold(untold) => self.has_untold(&untold),
-                Action::YourTurn(ticket) => self.ticket_goes(ticket, now),
+                Action::YourTurn(ticket) => self.ticket_is_granted(ticket, now),
                 Action::DidNotGo(ticket) => self.ticket_did_not_go(ticket, now),
                 Action::StoreOwed(computer, line) => self.owes(computer.0, line, now),
                 Action::DeleteOwed {
@@ -515,7 +518,7 @@ impl Doing {
             && matches!(call.operation, "consent.answer" | "fleet.record_publish");
         let out = match is_signed {
             true => Out::Signed(change),
-            false if call.operation == PRESENCE_REPORT => Out::Here(change),
+            false if command.is_none() && call.operation == PRESENCE_REPORT => Out::Here(change),
             false => Out::Tap(change, command),
         };
         self.taps.out.insert(number, out);
@@ -523,6 +526,8 @@ impl Doing {
             self.is_asked_for_the_time(number, to, now);
         }
         self.act(Do::Order(Order::Change {
+            report_handoff: false,
+            session: None,
             change: number,
             computer,
             sequence,
@@ -532,7 +537,52 @@ impl Doing {
         }));
     }
 
-    pub(super) fn next_change(&mut self) -> ChangeNumber {
+    /// The feature tap that can still stop this change, if it is a call of the feature's own.
+    pub fn feature_call_of(&self, change: ChangeNumber) -> Option<u64> {
+        let Out::Tap(_, Some(command)) = self.taps.out.get(&change)? else {
+            return None;
+        };
+        match self.taps.open.get(command)?.owner {
+            Owner::Feature {
+                number,
+                recheck: true,
+            } => Some(number),
+            _ => None,
+        }
+    }
+
+    pub fn change_of_feature_tap(&self, number: u64) -> Option<ChangeNumber> {
+        self.taps
+            .out
+            .keys()
+            .copied()
+            .find(|change| self.feature_call_of(*change) == Some(number))
+    }
+
+    pub fn withdraw_waiting_feature_tap(&mut self, number: u64, now: Now) {
+        self.takes_back(
+            &Owner::Feature {
+                number,
+                recheck: true,
+            },
+            now,
+        );
+    }
+
+    /// Ends a feature's held call without asking the driver to run it.
+    pub fn reject_feature_call(&mut self, number: ChangeNumber, now: Now) {
+        let Some(Out::Tap(change, command)) = self.taps.out.remove(&number) else {
+            return;
+        };
+        self.change_says_the_time(number, None, now);
+        if let Some(tap) = command.and_then(|id| self.taps.open.get_mut(&id)) {
+            tap.is_out = false;
+        }
+        let end = Outcome::DidNotRun(WhyNot::NotDispatched);
+        self.tell_changes(Event::Ended(change, end), None, now);
+    }
+
+    pub(crate) fn next_change(&mut self) -> ChangeNumber {
         self.taps.last += 1;
         ChangeNumber(self.taps.last)
     }
@@ -550,6 +600,8 @@ impl Doing {
         let number = self.next_change();
         self.taps.out.insert(number, Out::Ticket(ticket));
         self.act(Do::Order(Order::Change {
+            report_handoff: false,
+            session: None,
             change: number,
             computer,
             sequence,
@@ -570,6 +622,8 @@ impl Doing {
         let change = self.next_change();
         self.taps.out.insert(change, Out::Chat(number));
         self.act(Do::Order(Order::Change {
+            report_handoff: false,
+            session: None,
             change,
             computer,
             sequence: phone_changes::Order::Now,
@@ -591,7 +645,7 @@ impl Doing {
 
     /// A change at the driver has ended.
     pub fn change_ended(&mut self, change: ChangeNumber, end: ChangeEnd, now: Now) {
-        self.change_says_the_time(change, &end, now);
+        self.change_says_the_time(change, Some(&end), now);
         // Each has one end. Another one for the same finds nothing.
         match self.taps.out.remove(&change) {
             None => {}
@@ -675,7 +729,7 @@ impl Doing {
             }
             Owner::Revoke(call, computer) => self.revoke_ended(call, computer, &end, answer),
             Owner::Run => self.run_ended(id, end, answer),
-            Owner::Feature(number) => {
+            Owner::Feature { number, .. } => {
                 let answer = answer.filter(|_| !self.taps.is_a_look);
                 self.feature_tap_ended(number, &end, answer);
             }

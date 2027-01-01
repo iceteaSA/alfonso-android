@@ -1,11 +1,11 @@
-sheet “Confirm this permission?”  0,270.7 360x549.3
-heading “Confirm this permission?”  22,296.7 316x84.7
-    22,296.7 316x84.7 in 2 lines Confirm this permission?
-text “Juniper may send email with Gmail to anna@harbour-print.example.”  32,411.3 296x149.3
-    32,411.3 296x149.3 in 4 lines Juniper may send email with Gmail to anna@harbour-print.example.
-text “On studio and home-pc”  32,566.7 276.7x35.3
-    32,566.7 276.7x35.3 On studio and home-pc
-button “Confirm with your fingerprint”  16,628 328x86
-    64,634 235x74 in 2 lines Confirm with your fingerprint
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+sheet “Confirm this permission?”  0,274.7 360x545.3
+heading “Confirm this permission?”  22,300.7 316x84.7
+    22,300.7 316x84.7 in 2 lines Confirm this permission?
+text “Juniper may send email with Gmail to anna@harbour-print.example.”  32,415.3 296x149.3
+    32,415.3 296x149.3 in 4 lines Juniper may send email with Gmail to anna@harbour-print.example.
+text “On studio and home-pc”  32,570.7 276.7x35.3
+    32,570.7 276.7x35.3 On studio and home-pc
+button “Confirm, with your fingerprint, Confirm”  16,632 328x67
+    143.3,647 101.7x37 Confirm
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

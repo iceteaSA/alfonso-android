@@ -14,10 +14,11 @@ public final class InApprovalGlanceLineVariant {
   public static final int Settings = 6;
   public static final int Install = 7;
   public static final int VaultAccess = 8;
-  public static final int RecoveryFile = 9;
-  public static final int Unreadable = 10;
+  public static final int RecoveryTransfer = 9;
+  public static final int RecoveryFile = 10;
+  public static final int Unreadable = 11;
 
-  public static final String[] names = { "Question", "Sandbox", "Spending", "Media", "Permission", "Secret", "Settings", "Install", "VaultAccess", "RecoveryFile", "Unreadable", };
+  public static final String[] names = { "Question", "Sandbox", "Spending", "Media", "Permission", "Secret", "Settings", "Install", "VaultAccess", "RecoveryTransfer", "RecoveryFile", "Unreadable", };
 
   public static String name(int e) { return names[e]; }
 }

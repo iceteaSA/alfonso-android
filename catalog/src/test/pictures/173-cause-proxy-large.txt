@@ -1,0 +1,21 @@
+button “Back”  14,38 44x44
+heading “Gmail”  153,47.7 53.7x24.3
+    153,47.7 53.7x24.3 Gmail
+text “mila@harbour.example”  22,92 316x37.3
+    22,92 316x37.3 mila@harbour.example
+text “On studio”  22,129.3 316x37.3
+    22,129.3 316x37.3 On studio
+heading “Not working right now”  30,184.7 247.3x34.7
+    30,184.7 247.3x34.7 Not working right now
+text “Your network’s proxy doesn’t answer, so there’s no connection. / Check its address in the network settings of studio, or ask whoever runs your network.”  30,224.3 300x265.3
+    30,224.3 300x112 in 3 lines Your network’s proxy doesn’t answer, so there’s no connection.
+    30,340.3 300x149.3 in 4 lines Check its address in the network settings of studio, or ask whoever runs your network.
+button “Copy details”  30,499 144.3x37.3
+    30,499 144.3x37.3 Copy details
+text “Ask me when a Fonso needs more access”  32,565.7 236x135
+    32,577.7 236x111 in 3 lines Ask me when a Fonso needs more access
+switch “Ask me when a Fonso needs more access”, on  281,619.3 46x27
+heading “What Fonsos may do, WHAT FONSOS MAY DO”  22,728.7 316x67.3
+    22,728.7 316x67.3 in 2 lines WHAT FONSOS MAY DO
+button “Read mail, Default, Allow”  16,804 328x16
+    32,816 124.7x37 Read mail

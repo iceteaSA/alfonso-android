@@ -1,11 +1,11 @@
 button “Back”  14,38 44x44
 heading “Juniper”  130.7,44 98.7x32
     170.7,50.3 58.7x19.7 Juniper
-text “Send mail as Mila, Broad access, Account: mila@harbour.example, To: anyone at harbour.example, home-pc”  32,106 202x103
+text “Send mail as Mila, Broad access, Account: mila@harbour.example, To: Anyone at harbour.example, home-pc”  32,106 202x103
     32,106 128.3x21 Send mail as Mila
     41,130 80x18 Broad access
     32,151 202x20 Account: mila@harbour.example
-    32,171 190.7x20 To: anyone at harbour.example
+    32,171 192x20 To: Anyone at harbour.example
     32,191 52.7x18 home-pc
 button “Revoke, Send mail as Mila, Revoke”  255.3,140.3 72.7x34
     268.3,149.3 46.7x16.3 Revoke
@@ -15,15 +15,15 @@ text “The key for the printer’s website, Use it to order prints, home-pc, st
     32,311 95.7x18 home-pc, studio
 button “Revoke, The key for the printer’s website, Revoke”  255.3,272 72.7x34
     268.3,281 46.7x16.3 Revoke
-text “GitHub: harbour-walk, Read and write files, home-pc · Ends tomorrow”  32,369 155x59
+text “GitHub: harbour-walk, Read and write files, home-pc · Until Thu 10:06 AM”  32,369 170.3x59
     32,369 155x21 GitHub: harbour-walk
     32,390 121.3x20 Read and write files
-    32,410 151.3x18 home-pc · Ends tomorrow
+    32,410 170.3x18 home-pc · Until Thu 10:06 AM
 button “Revoke, GitHub: harbour-walk, Revoke”  255.3,381.3 72.7x34
     268.3,390.3 46.7x16.3 Revoke
-text “Run “magick identify”, In the folder harbour-walk, studio, Revoke pending. Access may still be allowed., It still counts on studio until the change is confirmed there.”  32,468 296x113
+text “Run “magick identify”, In the folder harbour-walk, studio, studio: Revoke pending. Access may still be allowed., It still counts on studio until the change is confirmed there.”  32,468 296x131
     32,468 156.7x21 Run “magick identify”
     32,489 158.3x20 In the folder harbour-walk
     32,509 36.3x18 studio
-    32,527 260.3x18 Revoke pending. Access may still be allowed.
-    32,545 296x36 in 2 lines It still counts on studio until the change is confirmed there.
+    32,527 296x36 in 2 lines studio: Revoke pending. Access may still be allowed.
+    32,563 296x36 in 2 lines It still counts on studio until the change is confirmed there.

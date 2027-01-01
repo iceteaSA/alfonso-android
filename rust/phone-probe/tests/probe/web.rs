@@ -9,7 +9,7 @@ use crate::world::{PAGE, World};
 
 #[test]
 fn a_page_says_its_files_and_gives_them_by_their_paths() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.has_a_page();
     let mut script = Script::starts(&folder);
     script.does("open", json!({"folder": folder.path(), "check": "yes"}));

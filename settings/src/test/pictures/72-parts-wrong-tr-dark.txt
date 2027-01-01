@@ -1,0 +1,44 @@
+button “Geri”  14,38 44x44
+heading “CortexKit”  143.7,50 72.3x19.7
+    143.7,50 72.3x19.7 CortexKit
+text “CortexKit, Birch bilgisayarında, 0.25.79”  16,92 328x63
+    32,104 68x21 CortexKit
+    32,125 112x18 Birch bilgisayarında
+    280.7,114 47.3x19 0.25.79
+heading “İlgilenilecek bölümler, İLGİLENİLECEK BÖLÜMLER”  22,183 185.3x18
+    22,183 185.3x18 İLGİLENİLECEK BÖLÜMLER
+text “Backup and Restore, Çalışmıyor., Yedek almak için Birch bilgisayarında yeterli yer yok., 0.1.8”  16,209 328x99
+    32,221 144.7x21 Backup and Restore
+    32,242 63.3x18 Çalışmıyor.
+    32,260 252.7x36 in 2 lines Yedek almak için Birch bilgisayarında yeterli yer yok.
+    296.7,249 31.3x19 0.1.8
+text “Model Runner, Çalışmıyor., “No health report for 40 seconds.”, 0.4.305”  16,308 328x81
+    32,320 101x21 Model Runner
+    32,341 63.3x18 Çalışmıyor.
+    32,359 195.3x18 “No health report for 40 seconds.”
+    280.7,339 47.3x19 0.4.305
+text “Chat Views, Oak server bilgisayarında sürüm 0.1.7, “Replies are slow right now.”, 0.1.6”  16,389 328x81
+    32,401 80.7x21 Chat Views
+    32,422 217x18 Oak server bilgisayarında sürüm 0.1.7
+    32,440 161.7x18 “Replies are slow right now.”
+    296.7,420 31.3x19 0.1.6
+heading “Diğer bölümler, DİĞER BÖLÜMLER”  22,498 124x18
+    22,498 124x18 DİĞER BÖLÜMLER
+text “AI Model Routing, 0.1.11”  16,524 328x50
+    32,538.7 124.3x21 AI Model Routing
+    288.7,539.7 39.3x19 0.1.11
+text “Approvals, 0.102.0”  16,574 328x50
+    32,588.7 72.3x21 Approvals
+    280.7,589.7 47.3x19 0.102.0
+text “Automations, 0.1.7”  16,624 328x50
+    32,638.7 92.7x21 Automations
+    296.7,639.7 31.3x19 0.1.7
+text “Connected Devices, 0.1.20”  16,674 328x50
+    32,688.7 138x21 Connected Devices
+    288.7,689.7 39.3x19 0.1.20
+text “Credential Vault, 0.14.0”  16,724 328x50
+    32,738.7 115.7x21 Credential Vault
+    288.7,739.7 39.3x19 0.14.0
+text “MCP Gateway, Service Connections ile birlikte”  16,774 328x46
+    32,786 100.7x21 MCP Gateway
+    32,807 189x19 Service Connections ile birlikte

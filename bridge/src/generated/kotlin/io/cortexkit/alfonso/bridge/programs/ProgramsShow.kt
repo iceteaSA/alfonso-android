@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.programs
 
 import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /**
  * Words of a computer, limited to a single line.
@@ -235,7 +236,29 @@ data class Line(
     val button: OpenWith?,
     /** Why there is no button, if that has to be said. */
     val noInstall: NoInstall?,
+    /** What the service's known cause explains. */
+    val explanation: Explanation?,
 )
+
+/** A known cause and the words it replaces. */
+data class Explanation(
+    /** Where the sentence belongs. */
+    val place: ExplanationPlace,
+    /** The shared words, and the original prose for copying if there was any. */
+    val trouble: Trouble,
+)
+
+/** Which part of the existing program notice the explanation replaces. */
+enum class ExplanationPlace {
+    /** The whole reason, in place of its original heading or a general refusal. */
+    Heading,
+
+    /** The service's prose below a heading that stays. */
+    Reason,
+
+    /** There's already a sentence for the cause. Only advice or copyable details may be shown. */
+    Advice,
+}
 
 /** Why a model picker has no choices, including the program's installation state. */
 sealed interface ModelsWhy {
@@ -304,6 +327,8 @@ data class Sheet(
     val buttons: List<Button>,
     /** There is a session with the computer. Without one, nothing here goes on until it's back. */
     val isConnected: Boolean,
+    /** What the service's known cause explains. */
+    val explanation: Explanation?,
 )
 
 /** A page of the sheet. */

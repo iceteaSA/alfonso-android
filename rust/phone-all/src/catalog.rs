@@ -10,15 +10,15 @@
 
 mod installing;
 mod pictures;
+pub(crate) mod words;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use phone_catalog::{
-    AskId, Body, Button, Call as TheirCall, CallId, Came, Catalog as Rules, Computer as Told,
-    Event as Its, FetchId, Fetched as Got, Kept, List, Names, Now as TheirNow, Offers, OnComputer,
-    Order as Wants, Package, PackageId, Seen, State, SwitchChange, SwitchEnd, SwitchId, View,
-    WatchId,
+    AskId, Body, Call as TheirCall, CallId, Came, Catalog as Rules, Computer as Told, Event as Its,
+    FetchId, Fetched as Got, Kept, List, Names, Now as TheirNow, Offers, Order as Wants, Package,
+    PackageId, SwitchChange, SwitchEnd, SwitchId, View, WatchId,
 };
 use phone_feature::{
     Call, Change, Computer, ComputerId, ComputerKey, ComputerName, Event, Face, Facts, Failure,
@@ -26,9 +26,9 @@ use phone_feature::{
     PageNumber, Portrait, PortraitSize, Random, Session, Tap, TapEnd, Whose,
 };
 use phone_install::{
-    ApplyId, AskId as QuestionId, Asked, ChoiceKind, ChoicesVersion, Event as OfSheet, Here,
-    Installed, InstalledPackage, PackageKind, Page as Sheet, RecordText, RowsId, SignId, Text,
-    UnderWay, Version, What,
+    ApplyId, AskId as QuestionId, Asked, ChoiceKind, ChoicesVersion, Event as OfSheet, Installed,
+    PackageKind, Page as Sheet, RecordText, RowsId, SignId, Text, UnderWay, Version,
+    catalog::{approvals_of, installed_on, review_of},
 };
 use phone_wire::services::ENTORHINAL;
 use serde_json::json;
@@ -36,6 +36,7 @@ use serde_json::json;
 use installing::Installing;
 pub use pictures::Picture;
 use pictures::Pictures;
+pub use words::{CatalogWords, PluginTopic, RowWords};
 
 const INSTALLED: &str = "catalog.installed";
 const SWITCH: &str = "catalog.auto_updates_set";
@@ -173,6 +174,8 @@ pub struct CatalogPage {
     pub faces: Arc<[(FonsoId, Face)]>,
     /// What the computers are called, in the order of pairing. The sheet only has their keys and names.
     pub computers: Arc<[(ComputerKey, Arc<ComputerName>)]>,
+    /// Words made from the same facts as the controls and the rows.
+    pub words: Arc<CatalogWords>,
 }
 
 /// The page of one package.
@@ -184,7 +187,7 @@ pub struct PackagePage {
     pub its: Option<Package>,
     /// What the [button](Package::button) asks for, if there is one.
     pub review: Option<Asked>,
-    /// What can be approved, for each computer where that's [needed](OnComputer::approve).
+    /// What can be approved, for each computer where that's [needed](phone_catalog::OnComputer::approve).
     pub approvals: Vec<(ComputerKey, Asked)>,
     /// The requests for this package that aren't over. One for an approval is only about its computer.
     pub under_way: Vec<UnderWay>,
@@ -225,6 +228,7 @@ impl Turn<'_> {
             number,
             computer,
             change: Change::Call {
+                expects: &[],
                 call,
                 // The computer asks the person before each of them, and it has one such question open at a time.
                 lane: Lane::InTurn("asks-the-person".to_owned()),
@@ -277,6 +281,7 @@ struct Known {
 #[derive(Debug)]
 struct Opened {
     number: PageNumber,
+    view: View,
     package: Option<PackageId>,
     in_sight: Vec<PackageId>,
     /// What the rules have to show, as of their last event.
@@ -284,6 +289,7 @@ struct Opened {
     portraits: Vec<Portrait>,
     /// What the screen has got last.
     shown: Option<CatalogPage>,
+    words: words::Inputs,
 }
 
 #[derive(Clone, Debug)]
@@ -372,65 +378,6 @@ fn package_of(asked: &Asked) -> PackageId {
         kind: asked.kind.word().into(),
         name: asked.name.as_str().into(),
     }
-}
-
-/// What a computer has of a package, for the sheet of its installation.
-fn held_there(id: &PackageId, computer: &OnComputer) -> Vec<InstalledPackage> {
-    let state = |state: &State| match state {
-        State::Ready { .. } => Here::Ready,
-        State::NeedsApproval => Here::NeedsApproval,
-        State::NotReady { waits_for } => Here::Waiting {
-            modules: waits_for.iter().map(|its| its.id.to_string()).collect(),
-        },
-        State::NotAvailable => Here::NotAvailable,
-        State::NotInstalled | State::Unknown => Here::NotKnown,
-        State::Offline => Here::Offline,
-    };
-    let versions = computer.versions.iter().map(|its| InstalledPackage {
-        kind: PackageKind::from_word(&id.kind),
-        name: id.name.to_string(),
-        version: its.version.to_string(),
-        is_selected: its.is_chosen == Some(true),
-        state: state(&its.state),
-    });
-    versions.collect()
-}
-
-/// What a tap on this page can ask for. The names and versions are those of the page.
-fn asked_on(package: &Package, computer: &ComputerKey, what: What, version: &str) -> Asked {
-    let row = &package.row;
-    Asked {
-        computer: computer.as_str().to_owned(),
-        what,
-        kind: PackageKind::from_word(&row.id.kind),
-        name: row.id.name.to_string(),
-        version: version.to_owned(),
-        // Only for a skill from GitHub, and the catalog never offers a review of one.
-        content: None,
-        title: Some(row.title.text.to_string()),
-    }
-}
-
-fn review_of(package: &Package) -> Option<Asked> {
-    match &package.button {
-        Button::Install { computer, version } => {
-            Some(asked_on(package, &computer.key, What::Add, version))
-        }
-        Button::Update { computer, from, to } => {
-            let from = Some(from.to_string());
-            Some(asked_on(package, &computer.key, What::Update { from }, to))
-        }
-        Button::None(_) => None,
-    }
-}
-
-fn approvals_of(package: &Package) -> Vec<(ComputerKey, Asked)> {
-    let computers = package.computers.iter().filter_map(|its| {
-        let key = &its.computer.key;
-        let asked = asked_on(package, key, What::ApproveHere, its.approve.as_ref()?);
-        Some((key.clone(), asked))
-    });
-    computers.collect()
 }
 
 /// Every Fonso that the open pages name, each once.
@@ -664,9 +611,8 @@ impl Catalog {
         orders: &mut Orders,
     ) {
         self.told.clone_from(&told);
-        let names = Installing::computers(&told);
+        self.installs(Installing::computers(&told), facts, now, orders);
         self.tells(Its::Computers(told), facts, now, orders);
-        self.installs(names, facts, now, orders);
     }
 
     /// **A session counts from the moment when the computer has said whether it tells what is installed.** In the first seconds, while
@@ -783,10 +729,11 @@ impl Catalog {
         orders: &mut Orders,
     ) {
         // It reaches the rules also before what was kept is there: it only says what of the list is to be seen.
-        self.tells(Its::Looks(open.view), facts, now, orders);
+        self.tells(Its::Looks(open.view.clone()), facts, now, orders);
         self.installing.opens(open.sheet);
         self.page = Some(Opened {
             number,
+            view: open.view,
             package: open.package,
             in_sight: Vec::new(),
             made: Made {
@@ -798,6 +745,7 @@ impl Catalog {
             },
             portraits: Vec::new(),
             shown: None,
+            words: words::Inputs::default(),
         });
         self.looks_around(facts, now, orders);
     }
@@ -831,6 +779,9 @@ impl Catalog {
     fn input(&mut self, input: OnCatalog, facts: &Facts, now: Now, orders: &mut Orders) {
         let its = match input {
             OnCatalog::Looks(view) => {
+                if let Some(page) = &mut self.page {
+                    page.view = view.clone();
+                }
                 return self.tells(Its::Looks(view), facts, now, orders);
             }
             OnCatalog::TapSwitch { seen, on } => {
@@ -947,15 +898,7 @@ impl Catalog {
         for id in &about {
             let page = self.rules.package(id);
             let Some(page) = page else { continue };
-            let its = page
-                .computers
-                .iter()
-                .find(|its| its.computer.key == *computer)?;
-            // It has sent something that nobody can read, or the next reading is due already.
-            if its.seen != Seen::Now {
-                return None;
-            }
-            packages.extend(held_there(id, its));
+            packages.extend(installed_on(&page, computer)?);
         }
         // Also when it has none of them: one that was there can be gone.
         (!about.is_empty()).then(|| Installed {
@@ -1050,7 +993,19 @@ impl Catalog {
             orders.push(Order::Portraits(page.number, portraits));
         }
         let faces = made.fonsos.iter();
-        let computers = facts.computers.iter();
+        let computers: Arc<[(ComputerKey, Arc<ComputerName>)]> = facts
+            .computers
+            .iter()
+            .map(|its| (its.key.clone(), its.name.clone()))
+            .collect();
+        let words = page.words.make(
+            made,
+            &page.view,
+            facts,
+            &self.named,
+            &computers,
+            page.shown.as_ref(),
+        );
         let new = CatalogPage {
             list: made.list.clone(),
             package: made.package.clone(),
@@ -1060,9 +1015,8 @@ impl Catalog {
             faces: faces
                 .map(|fonso| (fonso.clone(), facts.face(&portrait(fonso))))
                 .collect(),
-            computers: computers
-                .map(|its| (its.key.clone(), its.name.clone()))
-                .collect(),
+            computers,
+            words,
         };
         if page.shown.as_ref() != Some(&new) {
             page.shown = Some(new.clone());
@@ -1229,7 +1183,10 @@ impl Feature for Catalog {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
-            | Event::DepositKey(..) => {}
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
+            | Event::DepositKey(..)
+            | Event::Said(..) => {}
         }
         self.opens_the_sheet(facts, now, orders);
         self.shows(facts, now, orders);

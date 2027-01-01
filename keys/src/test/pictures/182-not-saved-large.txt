@@ -12,5 +12,5 @@ text “Sealing the file on studio”, Done  32,317.3 296x74
     62,317.3 266x74 in 2 lines Sealing the file on studio
 text “Not saved yet. The file is only on this screen until you save it.”  24,417.3 312x104
     24,417.3 312x104 in 3 lines Not saved yet. The file is only on this screen until you save it.
-button “Save the file”  16,728 328x52
-    102.7,735.7 154.7x37 Save the file
+button “Save the file”  16,713 328x67
+    102.7,728 154.7x37 Save the file

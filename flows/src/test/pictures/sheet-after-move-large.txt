@@ -2,19 +2,24 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x42.3
     22,100 270x42.3 harbour-walk #14
 button “Close”  302,92 44x44
-text “github-watch_1d40e2f9a7b3”  22,150.3 316x74.7
-    22,150.3 316x74.7 in 2 lines github-watch_1d40e2f9a7b3
-text “Doesn’t run here”  22,233 210.7x35.3
-    38,233 194.7x35.3 Doesn’t run here
-text “Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.”  22,276.3 316x112
-    22,276.3 316x112 in 3 lines Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.
-text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,396.3 316x149.3
-    22,396.3 316x149.3 in 4 lines Wakes Juniper when somebody comments on the pull request or its checks end.
-text “Came from, Made from GitHub watches by Juniper”  32,573.7 296x114
-    32,573.7 125x34.7 Came from
-    32,608.3 296x79.3 in 2 lines Made from GitHub watches by Juniper
-text “Reaches, Juniper”  32,694.7 296x74.3
-    32,694.7 95.3x34.7 Reaches
-    32,729.3 90x39.7 Juniper
-text “Runs on, A pull request gets feedback”  32,776 296x10
-    32,776 90x34.7 Runs on
+text “Doesn’t run here”  22,150.3 210.7x35.3
+    38,150.3 194.7x35.3 Doesn’t run here
+text “Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.”  22,193.7 316x112
+    22,193.7 316x112 in 3 lines Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.
+button “Wakes Juniper when somebody comments on the pull request or its checks end., More”  22,313.7 316x112
+    22,313.7 316x74.7 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+    22,388.3 60.7x37.3 More
+text “Wakes, Juniper”  16,439.7 328x62
+    32,452.3 76.7x37.3 Wakes
+    232.7,451.7 95.3x37 Juniper
+text “When, A pull request gets feedback”  16,501.7 328x98
+    32,514.3 65.3x37.3 When
+    109.3,513.7 218.7x74 in 2 lines A pull request gets feedback
+text “Set up by, Juniper”  16,599.7 328x62
+    32,612.3 106.3x37.3 Set up by
+    232.7,611.7 95.3x37 Juniper
+text “Computer, home-pc”  16,661.7 328x62
+    32,674.3 114.3x37.3 Computer
+    215.7,673.7 112.3x37 home-pc
+text “Its runs show here once it’s installed.”  24,735.7 312x50.3
+    24,735.7 312x69.3 in 2 lines Its runs show here once it’s installed.

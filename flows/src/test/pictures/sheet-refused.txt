@@ -2,35 +2,35 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x25
     22,100 270x25 harbour-walk #14
 button “Close”  302,92 44x44
-text “Reaches, Juniper”  32,138 296x9
-    32,127 49.3x18 Reaches
-    142,125 50x22 Juniper
-text “Runs on, A pull request gets feedback”  32,154 296x44
-    32,156 47.3x18 Runs on
-    142,154 186x44 in 2 lines A pull request gets feedback
-text “Computer, home-pc”  32,205 296x22
-    32,207 57.3x18 Computer
-    142,205 58.3x22 home-pc
-text “Current version, 3”  32,234 296x22
-    32,236 88.3x18 Current version
-    142,234 8.3x22 3
-heading “Recent runs, RECENT RUNS”  22,298 96.7x18
-    22,298 96.7x18 RECENT RUNS
-text “pull_request, Succeeded, 4m ago”  16,324 328x64
-    32,336 79.7x21 Succeeded
-    32,357 88x19 pull_request
-    280.7,346.3 47.3x19 4m ago
-text “check_run, Failed, 2h ago”  16,388 328x64
-    32,400 43.7x21 Failed
-    32,421 66x19 check_run
-    285.3,410.3 42.7x19 2h ago
-button “Manifest”  16,464 328x50
-    32,478.7 64x21 Manifest
-text “Comes with a Fonso’s persona or a package, so it can’t be uninstalled here. Change the persona or the package on home-pc instead.”  58,538 272x80
-    58,538 272x80 in 4 lines Comes with a Fonso’s persona or a package, so it can’t be uninstalled here. Change the persona or the package on home-pc instead.
-button “Pause”  16,642 328x52
-    157.7,657.7 45x21 Pause
-text “Pausing also stops a run that’s under way.”  24,704 312x18
-    24,704 312x18 Pausing also stops a run that’s under way.
-button “Uninstall”  16,734 328x52
-    148,749.7 64x21 Uninstall
+text “Running”  22,138 63.7x8
+    38,128 47.7x18 Running
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,154 316x40
+    22,154 316x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Wakes, Juniper”  16,208 328x50
+    32,224 41.3x20 Wakes
+    273,222.7 55x21 Juniper
+text “When, A pull request gets feedback”  16,258 328x50
+    32,273.7 35x20 When
+    122,272.3 206x21 A pull request gets feedback
+text “Set up by, Juniper”  16,308 328x50
+    32,324 57.3x20 Set up by
+    273,322.7 55x21 Juniper
+text “Computer, home-pc”  16,358 328x50
+    32,373.7 61.7x20 Computer
+    263.7,372.3 64.3x21 home-pc
+heading “RUNS”  22,436 37.7x18
+    22,436 37.7x18 RUNS
+text “Last 20 runs, 1 failed”  16,462 328x50
+    32,477.7 77.3x20 Last 20 runs
+    274,476.3 54x21 1 failed
+text “Last failure, Today at 12:06 PM”  16,512 328x50
+    32,527.7 69.7x20 Last failure
+    192.7,526.3 135.3x21 Today at 12:06 PM
+button “All runs”  16,562 328x50
+    32,576.7 55.7x21 All runs
+text “Comes with a Fonso’s persona or a package, so it can’t be removed here. Change the persona or the package on home-pc instead.”  58,636 272x80
+    58,636 272x80 in 4 lines Comes with a Fonso’s persona or a package, so it can’t be removed here. Change the persona or the package on home-pc instead.
+button “Pause”  16,742 159x44
+    74.7,754 41.7x20 Pause
+button “Remove…”  185,742 159x44
+    231.7,754 65.7x20 Remove…

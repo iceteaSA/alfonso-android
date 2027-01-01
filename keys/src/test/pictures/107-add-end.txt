@@ -3,37 +3,39 @@ button “Cancel”  16,103.3 61x21
     22,103.3 49x21 Cancel
 button “Save”  275,92 69x44
     293,104 33x20 Save
-one of several “API key”, chosen  16,152.3 72x34
-    29,159.7 46x19.3 API key
-one of several “Site login”, not chosen  95,152.3 84.7x34
-    108,159.7 58.7x19.3 Site login
-one of several “Password for sudo”, not chosen  186.7,152.3 142.3x34
-    199.7,159.7 116.3x19.3 Password for sudo
-field “Name, Fonsos ask for it by this name., printer-api”  16,193.3 328x95
-    16,193.3 113.3x21 printer-api
-    22,193.3 34.7x18 Name
-    22,270.3 177x18 Fonsos ask for it by this name.
-field “Where it’s used, api.harbour-print.example”  16,323.3 328x48
-    16,323.3 182.3x21 api.harbour-print.example
-field “Path prefix (optional), such as /v1, /v1”  16,372 328x48
-    16,372 113.3x21 /v1
-button “Add another host”  22,446 109x20
-    22,446 109x20 Add another host
-heading “Where the key goes”  22,480 115x18
-    22,480 115x18 Where the key goes
-one of several “Authorization: Bearer”, not chosen  16,510 161.7x34
-    29,517.3 135.7x19.3 Authorization: Bearer
-one of several “Sign in with this token”, not chosen  16,558 165x34
-    29,565.3 139x19.3 Sign in with this token
-one of several “A named header”, chosen  188,558 130.7x34
-    201,565.3 104.7x19.3 A named header
-one of several “A query parameter”, not chosen  16,606 145.7x34
-    29,613.3 119.7x19.3 A query parameter
-one of several “A field in a JSON body”, not chosen  168.7,606 166.3x34
-    181.7,613.3 140.3x19.3 A field in a JSON body
-field “Header name, such as X-Api-Key, X-Api-Key”  16,655 328x48
-    16,655 113.3x21 X-Api-Key
-field “Key, ••••••••••••••••••••••”  16,715 328x71
-    16,715 117.3x21 ••••••••••••••••••••••
-    22,715 22x18 Key
-button “Show”  310,752 20x20
+one of several “API key”, chosen  16,138 72x24.3
+    29,135.7 46x19.3 API key
+one of several “Site login”, not chosen  95,138 84.7x24.3
+    108,135.7 58.7x19.3 Site login
+one of several “Password for sudo”, not chosen  186.7,138 142.3x24.3
+    199.7,135.7 116.3x19.3 Password for sudo
+field “Name, Fonsos ask for it by this name., printer-api”  16,169.3 328x95
+    16,169.3 113.3x21 printer-api
+    22,169.3 34.7x18 Name
+    22,246.3 177x18 Fonsos ask for it by this name.
+field “Where it’s used, api.harbour-print.example”  16,299.3 328x48
+    16,299.3 182.3x21 api.harbour-print.example
+field “Path prefix (optional), such as /v1, /v1”  16,348 328x48
+    16,348 113.3x21 /v1
+button “Add another host”  22,422 109x20
+    22,422 109x20 Add another host
+heading “Where the key goes”  22,456 115x18
+    22,456 115x18 Where the key goes
+one of several “Authorization: Bearer”, not chosen  16,486 161.7x34
+    29,493.3 135.7x19.3 Authorization: Bearer
+one of several “Sign in with this token”, not chosen  16,534 165x34
+    29,541.3 139x19.3 Sign in with this token
+one of several “A named header”, chosen  188,534 130.7x34
+    201,541.3 104.7x19.3 A named header
+one of several “A query parameter”, not chosen  16,582 145.7x34
+    29,589.3 119.7x19.3 A query parameter
+one of several “A field in a JSON body”, not chosen  168.7,582 166.3x34
+    181.7,589.3 140.3x19.3 A field in a JSON body
+field “Header name, such as X-Api-Key, X-Api-Key”  16,631 328x48
+    16,631 113.3x21 X-Api-Key
+field “Key, ••••••••••••••••••••••”  16,691 328x71
+    16,691 117.3x21 ••••••••••••••••••••••
+    22,691 22x18 Key
+button “Show”  310,728 20x20
+text “Sealed on this phone. Only your computers can open it, and Fonsos never see it.”  24,774 312x12
+    24,774 312x36 in 2 lines Sealed on this phone. Only your computers can open it, and Fonsos never see it.

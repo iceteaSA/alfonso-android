@@ -1,0 +1,7 @@
+sheet “This permission can’t be confirmed. It’s too long, or it took the place of too many earlier ones.”  0,324 320x316
+heading “This permission can’t be confirmed. It’s too long, or it took the place of too many earlier ones.”  22,350 276x100
+    22,350 276x100 in 4 lines This permission can’t be confirmed. It’s too long, or it took the place of too many earlier ones.
+text “Revoke it and allow it again, with less in it if you can.”  22,466 276x40
+    22,466 276x40 in 2 lines Revoke it and allow it again, with less in it if you can.
+button “Done”  16,520 288x52
+    141.7,535.7 37x21 Done

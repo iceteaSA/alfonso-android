@@ -1,0 +1,19 @@
+button “Back”  14,38 44x44
+heading “Assign to Mira”  124.3,50 111.3x19.7
+    124.3,50 111.3x19.7 Assign to Mira
+heading “billing@example.com”  22,92 234.7x38
+    72,98.7 184.7x25 billing@example.com
+heading “Receiving”  22,153.3 70.7x21
+    22,153.3 70.7x21 Receiving
+button “What counts?”  251.7,154 86.3x20
+    251.7,154 86.3x20 What counts?
+text “Add a rule”  32,205 58.3x18
+    32,205 58.3x18 Add a rule
+button “From, Add a rule, From”  32,230 84.3x34
+    71,239 32.3x16.3 From
+button “Subject contains, Add a rule, Subject contains”  124.3,230 158x34
+    163.3,239 106x16.3 Subject contains
+text “When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.”  24,287 312x36
+    24,287 312x36 in 2 lines When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+button “Assign”  16,728 328x52
+    155.3,743.7 49.7x21 Assign

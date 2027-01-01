@@ -14,7 +14,7 @@ import io.cortexkit.alfonso.bridge.chat.Says
 import io.cortexkit.alfonso.bridge.chat.Shows
 import io.cortexkit.alfonso.bridge.chat.Stands
 import io.cortexkit.alfonso.bridge.chat.Why
-import io.cortexkit.alfonso.bridge.outbox.State
+import io.cortexkit.alfonso.bridge.causes.MessageLook
 import io.cortexkit.alfonso.bridge.words.Block
 import io.cortexkit.alfonso.bridge.words.Numbered
 import io.cortexkit.alfonso.bridge.words.StyledText
@@ -116,6 +116,9 @@ internal class ChatList(
 ) {
     /** The first piece of a row, by the core's key for it. */
     fun of(row: String): Piece? = pieces.firstOrNull { it.row.key == row && !it.what.isBetween }
+
+    /** The row whose words these are, by the key that [texts] has for them. */
+    fun rowOfText(key: String): Row? = pieces.firstOrNull { (it.what as? What.Text)?.part?.key == key }?.row
 
     /** The keys of the lines between the rows. They come and go with the rows around them, so no place in the chat can be named by one. */
     val between: Set<String> by lazy(LazyThreadSafetyMode.NONE) { pieces.filter { it.what.isBetween }.mapTo(HashSet()) { it.key } }
@@ -403,8 +406,10 @@ internal const val BESIDE_SIGN = 24f
 
 /** Whether there's something to say below it. A message that waits for longer or has stopped has a mark beside it, and that one says why. */
 internal fun saysHowItStands(says: Says): Boolean = when (says) {
-    is Says.Own -> says.own.takingBack != null || says.own.state.hasWaitStrip() ||
-        says.own.showsState && (says.own.accountWait != null || says.own.state == State.OnItsWay || (says.own.state as? State.Taken)?.awaits != null)
+    is Says.Own -> says.own.takingBack != null || says.own.showsWaitStrip || says.own.showsState && (
+        says.own.showsWaitSummary || says.own.accountWait != null || says.own.standing.stands == MessageLook.OnItsWay ||
+            says.own.standing.stands == MessageLook.Taken && says.own.standing.says != null
+        )
     is Says.Person -> says.person.isTakenBack || says.person.stays != null || says.person.showsStands && says.person.stands == Stands.Waiting
     else -> false
 }

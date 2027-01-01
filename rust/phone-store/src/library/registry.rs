@@ -19,8 +19,8 @@ impl RegistryStore for LibraryStore {
         _local_key: PublicKey,
         update: RegistryUpdate,
     ) -> Result<(), StoreError> {
-        self.apply_unverified(account_binding, &update.into_view())
-            .map_err(failed)
+        self.apply_verified_registry(account_binding, update)
+            .map(|_| ())
     }
 
     fn registry_row(
@@ -49,6 +49,23 @@ impl RegistryStore for LibraryStore {
 }
 
 impl LibraryStore {
+    /// Applies a verified update. Says whether a snapshot was complete, or `None` for an increment.
+    /// Only a complete snapshot can establish that a device is absent.
+    pub fn apply_verified_registry(
+        &self,
+        account_binding: &str,
+        update: RegistryUpdate,
+    ) -> Result<Option<bool>, StoreError> {
+        // A signed removal has the same storage effect whether or not it names its requester.
+        let view = update.into_view();
+        self.apply_unverified(account_binding, &view)
+            .map_err(failed)?;
+        Ok(match view {
+            RegistryUpdateView::Snapshot { retained, .. } => Some(retained.is_empty()),
+            _ => None,
+        })
+    }
+
     /// Every device in the account's list, this phone included, in the order of their keys.
     pub fn listed_devices(&self, account_binding: &str) -> Result<Vec<RegistryRow>, Error> {
         self.sent.file.read(|connection| {
@@ -239,6 +256,7 @@ fn take_tombstone(
         // the first time. One that contradicts the first changes nothing either: the first one counts.
         return Ok(());
     }
+    super::departures::retire(transaction, computer)?;
     computers::end_pairing(transaction, computer)?;
     // The row under which the computer has joined again can come before the tombstone of its old one. Then it stays.
     if is_removed(transaction, computer)? {

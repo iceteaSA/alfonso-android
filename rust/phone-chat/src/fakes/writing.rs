@@ -34,11 +34,16 @@ impl Chat {
     pub fn person(&mut self, text: &str) -> String {
         let id = self.name();
         self.store(&id, "user", vec![text_part(0, text)]);
+        self.goes_on();
+        id
+    }
+
+    /// The Fonso begins to work, unless it does. A notice can wake it, too, which the chat may not show.
+    pub fn goes_on(&mut self) {
         if !self.busy {
             self.busy = true;
             self.run += 1;
         }
-        id
     }
 
     /// Another Fonso writes to this one.

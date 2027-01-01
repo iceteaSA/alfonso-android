@@ -44,11 +44,12 @@ public final class InFeaturesOnConnections extends Table {
   public ByteBuffer cardInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsEdit edit() { return edit(new io.cortexkit.alfonso.bridge.flat.InConnectionsEdit()); }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsEdit edit(io.cortexkit.alfonso.bridge.flat.InConnectionsEdit obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long question() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsToolKey tool() { return tool(new io.cortexkit.alfonso.bridge.flat.InConnectionsToolKey()); }
-  public io.cortexkit.alfonso.bridge.flat.InConnectionsToolKey tool(io.cortexkit.alfonso.bridge.flat.InConnectionsToolKey obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasUseIt() { return 0 != __offset(24); }
-  public long useIt() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public long openUseUseIt() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsToolKey tool(io.cortexkit.alfonso.bridge.flat.InConnectionsToolKey obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasUseIt() { return 0 != __offset(26); }
+  public long useIt() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public long openUseUseIt() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInFeaturesOnConnections(FlatBufferBuilder builder,
       int variant,
@@ -60,12 +61,14 @@ public final class InFeaturesOnConnections extends Table {
       boolean on,
       int cardOffset,
       int editOffset,
+      long question,
       int toolOffset,
       long useIt,
       long openUseUseIt) {
-    builder.startTable(12);
+    builder.startTable(13);
     InFeaturesOnConnections.addOpenUseUseIt(builder, openUseUseIt);
     InFeaturesOnConnections.addUseIt(builder, useIt);
+    InFeaturesOnConnections.addQuestion(builder, question);
     InFeaturesOnConnections.addStamp(builder, stamp);
     InFeaturesOnConnections.addTool(builder, toolOffset);
     InFeaturesOnConnections.addEdit(builder, editOffset);
@@ -79,7 +82,7 @@ public final class InFeaturesOnConnections extends Table {
     return InFeaturesOnConnections.endInFeaturesOnConnections(builder);
   }
 
-  public static void startInFeaturesOnConnections(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInFeaturesOnConnections(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addConnectionsAt(FlatBufferBuilder builder, int connectionsAtOffset) { builder.addOffset(1, connectionsAtOffset, 0); }
   public static void addAction(FlatBufferBuilder builder, int actionOffset) { builder.addOffset(2, actionOffset, 0); }
@@ -89,9 +92,10 @@ public final class InFeaturesOnConnections extends Table {
   public static void addOn(FlatBufferBuilder builder, boolean on) { builder.addBoolean(6, on, false); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(7, cardOffset, 0); }
   public static void addEdit(FlatBufferBuilder builder, int editOffset) { builder.addOffset(8, editOffset, 0); }
-  public static void addTool(FlatBufferBuilder builder, int toolOffset) { builder.addOffset(9, toolOffset, 0); }
-  public static void addUseIt(FlatBufferBuilder builder, long useIt) { builder.addLong(10, useIt, 0L); }
-  public static void addOpenUseUseIt(FlatBufferBuilder builder, long openUseUseIt) { builder.addLong(11, openUseUseIt, 0L); }
+  public static void addQuestion(FlatBufferBuilder builder, long question) { builder.addLong(9, question, 0L); }
+  public static void addTool(FlatBufferBuilder builder, int toolOffset) { builder.addOffset(10, toolOffset, 0); }
+  public static void addUseIt(FlatBufferBuilder builder, long useIt) { builder.addLong(11, useIt, 0L); }
+  public static void addOpenUseUseIt(FlatBufferBuilder builder, long openUseUseIt) { builder.addLong(12, openUseUseIt, 0L); }
   public static int endInFeaturesOnConnections(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

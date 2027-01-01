@@ -3,7 +3,7 @@
 
 use std::borrow::Cow;
 
-use phone_core::chat_outbox::{State, TakingBack, WaitsFor, Why};
+use phone_core::chat_outbox::{Command, State, TakingBack, WaitsFor, Why};
 use phone_core::phone_chat::{Change, Facts, File, Letter, Row, Says, Shows, Stands};
 use phone_core::phone_documents::{Target, links};
 use phone_core::phone_words::{Style, Written};
@@ -103,7 +103,6 @@ fn taking_back(row: &Row) -> Option<&'static str> {
         Says::Own(own) => own.taking_back.map(|what| match what {
             TakingBack::Edit => "take_back",
             TakingBack::Delete => "delete",
-            TakingBack::SendAgain => "send_again",
         }),
         Says::Person(person) => person.is_taken_back.then_some("delete"),
         _ => None,
@@ -114,11 +113,10 @@ fn taking_back(row: &Row) -> Option<&'static str> {
 fn can(row: &Row) -> Vec<&'static str> {
     match &row.says {
         Says::Own(own) => {
-            let offers = own.offers;
             let all = [
-                (offers.edit, "take_back"),
-                (offers.send_again, "send_again"),
-                (offers.delete, "delete"),
+                (own.offers(Command::Edit), "take_back"),
+                (own.offers(Command::SendAgain), "send_again"),
+                (own.offers(Command::Delete), "delete"),
             ];
             let offered = all.into_iter().filter(|(is_offered, _)| *is_offered);
             offered.map(|(_, name)| name).collect()

@@ -6,19 +6,20 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 
 /**
- * For which computers something waits, and from when on it can go to each.
+ * What calls for the one job: messages with their times and, separately, a departure that can go now.
  *
  * @property computers each under a name that says nothing to a reader, with the time of day in milliseconds. It's in the past when something
  *   could go at once.
  */
-internal data class Content(val computers: Map<String, Long>) {
-    val earliest get() = computers.values.minOrNull() ?: 0
+internal data class Content(val computers: Map<String, Long>, val departure: Boolean = false) {
+    val earliest get() = if (departure) 0 else computers.values.minOrNull() ?: 0
 
-    /** Whether a job for this one is as good as a job for the other: the same computers, and the same times as far as they are still to come. */
-    fun isTheSameAs(other: Content, now: Long) = computers.keys == other.computers.keys && computers.all { (computer, time) ->
-        val its = other.computers.getValue(computer)
-        time <= now && its <= now || abs(time - its) <= SAME
-    }
+    /** Whether the existing job can do the same work, without resetting its retry delay. */
+    fun isTheSameAs(other: Content, now: Long) =
+        departure == other.departure && computers.keys == other.computers.keys && computers.all { (computer, time) ->
+            val its = other.computers.getValue(computer)
+            time <= now && its <= now || abs(time - its) <= SAME
+        }
 
     private companion object {
         /** Android begins a job later than asked for anyway, so a smaller difference isn't worth a new one. */

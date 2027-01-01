@@ -288,31 +288,74 @@ impl Phone {
         self.goes_on();
     }
 
+    /// Somebody in Greenwich who reads English.
+    pub fn reader(&self) -> Reader {
+        Reader {
+            now: self.now,
+            zone: Zone::Utc,
+            language: Language::English,
+        }
+    }
+
+    /// What is new on the page.
+    pub fn takes_page(&mut self) -> Option<News> {
+        self.all.take(self.reader())
+    }
+
     /// The whole page as it is now, whatever the screen has.
     pub fn page(&self, view: View) -> (Vec<Line>, Facts) {
         let mut all = self.all.clone();
         all.look(view);
         all.start_over();
-        let News { lines, facts } = all.take().expect("a page");
+        let News { lines, facts } = all.take(self.reader()).expect("a page");
         let ListChange::Fresh(lines) = lines else {
             panic!("all lines");
         };
         (lines, facts)
     }
 
-    /// Every card of an automation.
+    /// The card of each automation that somebody finds from the first page on, by going through every row that leads further. A number has to
+    /// say how many there are behind it.
     pub fn cards(&self) -> Vec<Arc<Card>> {
-        let mut cards = Vec::new();
-        for line in self.page(home()).0 {
-            match line.shows {
-                Shows::Group(group) => {
-                    let lines = self.page(View::Group(group.key.clone())).0;
-                    assert_eq!(lines.len(), group.copies as usize);
-                    cards.extend(lines.iter().map(|line| card_of(line).clone()));
+        let mut cards: Vec<Arc<Card>> = Vec::new();
+        let mut finds = |lines: &[Line]| {
+            for line in lines {
+                if let Shows::Automation(card, _) = &line.shows
+                    && !cards.iter().any(|one| one.key == card.key)
+                {
+                    cards.push(card.clone());
                 }
-                _ => cards.push(card_of(&line).clone()),
             }
+        };
+        let (lines, facts) = self.page(home());
+        finds(&lines);
+        for line in &lines {
+            let Shows::Kind(kind) = &line.shows else {
+                continue;
+            };
+            let view = View::Kind {
+                id: kind.id.clone(),
+                filter: Filter::default(),
+            };
+            let (inside, _) = self.page(view);
+            if let Some(count) = kind.count {
+                let on = inside.iter().filter(|line| match &line.shows {
+                    Shows::Automation(card, _) => is_on(card),
+                    _ => false,
+                });
+                assert_eq!(on.count(), count as usize, "{kind:?}");
+            }
+            finds(&inside);
         }
+        let Head::All { links: Some(links) } = facts.head else {
+            panic!("the first page: {:?}", facts.head);
+        };
+        let (paused, _) = self.page(View::Paused {
+            filter: Filter::default(),
+        });
+        let count = links.paused.map_or(0, |link| link.count);
+        assert_eq!(paused.len(), count as usize);
+        finds(&paused);
         cards
     }
 
@@ -343,7 +386,7 @@ impl Phone {
     }
 
     pub fn sheet(&self) -> Sheet {
-        self.all.clone().sheet().expect("a sheet")
+        self.all.clone().sheet(Language::English).expect("a sheet")
     }
 }
 
@@ -353,10 +396,29 @@ pub fn home() -> View {
 }
 
 pub fn search(words: &str, filter: Filter) -> View {
-    View::Groups {
+    View::All {
         search: words.to_owned(),
         filter,
     }
+}
+
+/// Everything of one kind.
+pub fn kind(id: &str) -> View {
+    View::Kind {
+        id: id.into(),
+        filter: Filter::default(),
+    }
+}
+
+/// Whether the card says that it runs. What its persona has turned off doesn't, although its computer calls it enabled.
+fn is_on(card: &Card) -> bool {
+    matches!(
+        card.standing,
+        Standing::Running
+            | Standing::Waiting
+            | Standing::LastRunFailed
+            | Standing::NeedsReconciling
+    )
 }
 
 pub fn card_of(line: &Line) -> &Arc<Card> {
@@ -375,14 +437,50 @@ pub fn name_of(name: &Name) -> String {
     name.parts.iter().map(part).collect()
 }
 
-/// What a line is, in a few words: the title of a group with its number, or the name of an automation.
+/// What a sentence says, with a time of day as a phone writes it that is set to 24 hours and UTC.
+pub fn said(sentence: &Sentence) -> String {
+    let mut text = sentences::text(sentence);
+    while let Some((before, rest)) = text.split_once("<clock at ") {
+        let (at, after) = rest.split_once('>').expect("the end of a time");
+        let minutes = at.parse::<i64>().expect("a time") / MINUTE % (24 * 60);
+        text = format!("{before}{:02}:{:02}{after}", minutes / 60, minutes % 60);
+    }
+    text
+}
+
+/// What a line is, in a few words.
 pub fn told(lines: &[Line]) -> Vec<String> {
     let line = |line: &Line| match &line.shows {
-        Shows::Group(group) => format!("[{} {}]", group.title.as_str(), group.copies),
-        Shows::Heading(one) => {
-            format!("{} {}/{}:", one.title.as_str(), one.found, one.copies)
+        Shows::Heading(words) => format!("{}:", said(words)),
+        Shows::Kind(kind) => {
+            let below = kind.below.as_ref().map(|below| match below {
+                Below::Theirs(words) => words.as_str().to_owned(),
+                Below::Ours(words) => said(words),
+            });
+            let mut text = format!("[{}", kind.title.as_str());
+            if let Some(count) = kind.count {
+                text += &format!(" {count}");
+            }
+            if let Some(below) = below {
+                text += &format!(" | {below}");
+            }
+            text + "]"
         }
-        Shows::Automation(card, _) => name_of(&card.name),
+        Shows::Automation(card, beside) => {
+            let mut text = name_of(&card.name);
+            if let Some(need) = beside.need {
+                text += &format!(" ! {need:?}");
+            }
+            if let Some(below) = &beside.below {
+                text += &format!(" | {}", below.as_str());
+            }
+            match &beside.end {
+                Some(AtEnd::Ran { at }) => text += &format!(" > ran at {at}"),
+                Some(AtEnd::Says(words)) => text += &format!(" > {}", said(words)),
+                None => {}
+            }
+            text
+        }
         Shows::Template(card, _) => format!("{} ({})", card.title.as_str(), card.made),
         Shows::Removed(on) => format!(
             "{}: {} of {:?}, {:?}",
@@ -390,6 +488,15 @@ pub fn told(lines: &[Line]) -> Vec<String> {
         ),
     };
     lines.iter().map(line).collect()
+}
+
+/// Only the names of the automations, in their order.
+pub fn names(lines: &[Line]) -> Vec<String> {
+    let name = |line: &Line| match &line.shows {
+        Shows::Automation(card, _) => Some(name_of(&card.name)),
+        _ => None,
+    };
+    lines.iter().filter_map(name).collect()
 }
 
 /// What a screen has after it has done what it was told.

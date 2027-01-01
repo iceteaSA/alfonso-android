@@ -6,13 +6,14 @@
 //! How far a room was read isn't said there. It shows in the numbers of the list of rooms, and those are the pages' matter: they
 //! hear here what the computer has answered.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use phone_alerts::Acknowledgement;
 use phone_changes::{Answer, ComputerId, Event, Gone, Owed, OwedLine, PersonIs};
 use phone_feature::{NotOwed, OwedThere, REFUSALS_KEPT, is_about_a_notice};
 use phone_store::OwedThing;
-use phone_views::{ComputerKey, Input, Now};
+use phone_views::{ComputerKey, Input, NoticesRead, Now};
 
 use super::{Do, Doing, Number};
 use crate::kotlin::{CommandId, End, Note, Refused, SigningNote};
@@ -26,6 +27,9 @@ pub(super) struct Owing {
     for_features: Arc<[OwedThere]>,
     refused: Arc<[NotOwed]>,
     refusals: u64,
+    /// The computers whose notices were all read here and that haven't heard it yet, each with the moment up to which. The numbers of the
+    /// lists were told of them.
+    reading_all: BTreeMap<ComputerKey, i64>,
 }
 
 impl Owing {
@@ -36,6 +40,10 @@ impl Owing {
             Owed::NoticeRead { notice } | Owed::NoticeDismissed { notice } => Some(*notice),
             _ => None,
         };
+        if matches!(owed, Owed::NoticesRead(_)) {
+            self.done
+                .retain(|(its, what)| its != computer || !matches!(what, Owed::NoticesRead(_)));
+        }
         if let Some(notice) = of(owed) {
             let is_older =
                 |(its, what): &(ComputerKey, Owed)| its == computer && of(what) == Some(notice);
@@ -187,6 +195,7 @@ impl Doing {
         }
         // Those behind this place were heard.
         let waiting = done.len();
+        self.numbers_hear_of_all_that_was_read(&done);
         let there = |(at, (computer, what)): (usize, &(ComputerKey, Owed))| OwedThere {
             computer: computer.clone(),
             what: what.clone(),
@@ -203,6 +212,35 @@ impl Doing {
         if done != self.app.done {
             self.app.done = done;
             self.app.has_news = true;
+        }
+    }
+
+    /// The numbers of the lists count what a computer calls unread, and it says so only after it has heard that all were read. `owed` has
+    /// what no computer has heard yet.
+    fn numbers_hear_of_all_that_was_read(&mut self, owed: &[(ComputerKey, Owed)]) {
+        let through = owed.iter().filter_map(|(computer, what)| match what {
+            Owed::NoticesRead(all) => Some((computer.clone(), all.through)),
+            _ => None,
+        });
+        let now: BTreeMap<ComputerKey, i64> = through.collect();
+        let before = std::mem::replace(&mut self.owing.reading_all, now.clone());
+        for (computer, through) in &now {
+            if before.get(computer) != Some(through) {
+                let how = NoticesRead::Here;
+                self.act(Do::Show(Input::NoticesRead(computer.clone(), how)));
+            }
+        }
+        for computer in before.into_keys().filter(|its| !now.contains_key(its)) {
+            let is_heard = self
+                .owing
+                .done
+                .iter()
+                .any(|(its, what)| *its == computer && matches!(what, Owed::NoticesRead(_)));
+            let how = match is_heard {
+                true => NoticesRead::Heard,
+                false => NoticesRead::NotAtAll,
+            };
+            self.act(Do::Show(Input::NoticesRead(computer, how)));
         }
     }
 }

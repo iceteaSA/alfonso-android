@@ -15,9 +15,10 @@ use phone_feature::{
     Portrait, PortraitSize, Random, Session, Tap, TapEnd, Told, ToldKind, Whose,
 };
 use phone_setup::{
-    ApplyButton, Came, End, Event as Its, Fonso, Front, Model, ModelList, MoveSheet, OPERATIONS,
-    Order as Does, Page, Place, QuestionId, QuietKind, ReadId, Refusal, Refused, ReportsTo,
-    Setup as Rules, Standing, Tap as Wish, TapId, Team, Until, WatchId, When, Zone,
+    ApplyButton, Came, End, Event as Its, Fonso, Front, Model, ModelList, MoveExplanation,
+    MoveSheet, MoveState, OPERATIONS, Order as Does, Page, Place, QuestionId, QuietKind, ReadId,
+    Refusal, Refused, ReportsTo, Setup as Rules, Standing, Tap as Wish, TapId, Team, Until,
+    WatchId, When, Zone,
 };
 use phone_wire::OnAMove;
 use phone_wire::services::PREFRONTAL;
@@ -132,6 +133,8 @@ pub struct SetupPage {
     pub models_trouble: Option<Box<Trouble>>,
     /// More about refused taps on the page, where it says only that they didn't work and the computer has said why.
     pub refused: Arc<[SetupRefused]>,
+    /// Why the chat move on the Setup tab stopped, if there are words for its cause.
+    pub stopped_explanation: Option<MoveExplanation>,
 }
 
 /// Why a tap was refused.
@@ -168,6 +171,7 @@ pub struct Setup {
     installations: models::Installations,
     portraits: Vec<Portrait>,
     shown: Option<SetupPage>,
+    outbox_model_names: Arc<causes::outbox::ModelNames>,
     personas: Arc<[PersonaDetails]>,
 }
 
@@ -601,14 +605,49 @@ impl Setup {
             });
             refused.collect()
         };
+        let mut its = self.its.clone();
+        if let Some(page) = &mut its
+            && let Some(MoveSheet::Models {
+                models: Some(ModelList::NothingToChoose(phone_programs::ModelsWhy::Program(line))),
+                ..
+            }) = &page.setup.move_sheet
+            && let Some(explanation) = self.installations.explains(line, facts)
+            && let Some(MoveSheet::Models {
+                models: Some(ModelList::NothingToChoose(phone_programs::ModelsWhy::Program(line))),
+                ..
+            }) = &mut Arc::make_mut(page).setup.move_sheet
+        {
+            line.explanation = Some(explanation);
+        }
+        let stopped_explanation = its.as_mut().and_then(|page| {
+            if open.place != Place::Setup {
+                return None;
+            }
+            let reasons = self.rules.stopped_move_reasons(page)?;
+            let names = causes::KnownNames::new(facts, page.computer.as_ref()?);
+            let mut view = names.view(PREFRONTAL);
+            view.fonso = Some(page.fonso.as_str());
+            view.changes = true;
+            let Trouble { says, help, .. } = reasons.show_explanation(&view, None)?;
+            if let Some(card) = &page.setup.card
+                && matches!(card.state, MoveState::Stopped { says: Some(_), .. })
+                && let Some(card) = &mut Arc::make_mut(page).setup.card
+                && let MoveState::Stopped { says, .. } = &mut card.state
+            {
+                // The shared explanation belongs below the normal stopped heading, not alongside service prose.
+                *says = None;
+            }
+            Some(MoveExplanation { says, help })
+        });
         let page = SetupPage {
             refused: self.its.as_ref().map(say).unwrap_or_default().into(),
+            stopped_explanation,
             place: open.place,
             name: fonso.and_then(|its| its.name.clone()),
             face: facts.face(&head),
             on: on.map(|its| its.name.clone()),
             is_starting: on.is_some_and(|its| its.session.is_some() && standing_of(its).is_none()),
-            its: self.its.clone(),
+            its,
             models_trouble: self
                 .models_reasons
                 .as_ref()
@@ -633,6 +672,18 @@ impl Setup {
             .into(),
         };
         if self.shown.as_ref() != Some(&page) {
+            if self
+                .shown
+                .as_ref()
+                .is_none_or(|old| old.models != page.models)
+            {
+                self.outbox_model_names = Arc::new(
+                    page.models
+                        .iter()
+                        .map(|it| (it.id.clone(), it.name.clone()))
+                        .collect(),
+                );
+            }
             orders.push(Order::Shows(*number, page.clone()));
             self.shown = Some(page);
         }
@@ -836,8 +887,11 @@ impl Feature for Setup {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Found(..)
+            | Event::Said(..)
             | Event::Fetched(..) => None,
         };
         // The facts can be newer than the last word about them, so the rules hear of them before everything else.
@@ -873,6 +927,11 @@ impl Feature for Setup {
     fn wake_at(&self) -> Option<Millis> {
         let names = self.names.wake_at().filter(|_| self.page.is_some());
         self.rules.wake_at().into_iter().chain(names).min()
+    }
+
+    fn outbox_model_names(&self) -> Option<&Arc<causes::outbox::ModelNames>> {
+        self.shown.as_ref()?;
+        Some(&self.outbox_model_names)
     }
 }
 

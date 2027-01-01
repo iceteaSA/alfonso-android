@@ -8,8 +8,8 @@ use std::sync::Arc;
 
 use phone_all::{Automations, AutomationsPage, OnAutomations};
 use phone_automations::{
-    self as rules, Action, AutomationKey, Card, Details, Filter, GroupKey, Head, InWorkspace, Line,
-    LineKey, ListChange, More, Note, Sheet, Shows, Standing, Tapped, View, Which,
+    self as rules, Action, AutomationKey, Card, Details, Filter, Head, InWorkspace, Line, LineKey,
+    ListChange, More, Note, Sheet, Shows, Standing, Tapped, View,
 };
 use phone_feature::world::{Dice, Said, Toy, run};
 use phone_feature::{
@@ -96,6 +96,7 @@ impl There {
     fn answers(&self, operation: &str, params: &str) -> Result<Value, &'static str> {
         let params = json(params);
         match operation {
+            "flow.restore_status" if params == json!({}) => Ok(json!({"restore":null})),
             "flow.templates" => Ok(json(TEMPLATES)),
             "flow.details" => {
                 let id = params["flow_id"].as_str().expect("it names one");
@@ -267,28 +268,35 @@ impl Computers {
             }
             row["owner"] = fonso.into();
         }
+        if row["when"]["repeats"] == false {
+            // In the year 9000, so that its words and its place are the same whenever somebody looks.
+            row["next_run_at_ms"] = 221_845_392_000_000_i64.into();
+        }
         row
     }
 
     /// What the page is about, by chance.
     fn view(&self, dice: &mut Dice) -> View {
-        let which = [Which::All, Which::Running, Which::Paused, Which::Failed];
         let search = dice.one_of(&["", "synthetic", "Fonso 1", "nobody"]);
         let search = search.copied().unwrap_or_default().to_owned();
+        let some = dice.once_in(2);
+        let filter = Filter {
+            fonsos: (some
+                .then(|| format!("fonso-{}", dice.below(4)).into())
+                .into_iter())
+            .collect(),
+            workspaces: Vec::new(),
+        };
         match dice.below(9) {
             0 | 7 => View::Removed,
             1 => View::Templates { search },
             2 => View::Template("phone-template".into()),
-            3 => View::Group(GroupKey::Template("phone-template".into())),
-            4 | 5 => View::Groups {
-                search,
-                filter: Filter {
-                    which: dice.one_of(&which).copied().unwrap_or_default(),
-                    fonso: dice
-                        .once_in(2)
-                        .then(|| format!("fonso-{}", dice.below(4)).into()),
-                },
+            3 => View::Kind {
+                id: "phone-template".into(),
+                filter,
             },
+            4 => View::All { search, filter },
+            5 => View::Paused { filter },
             _ => whole_list(),
         }
     }
@@ -359,20 +367,23 @@ impl Toy for Computers {
         }
         let cards = cards(&page.lines);
         let card = dice.one_of(&cards);
-        let group = |line: &Line| match &line.shows {
-            Shows::Group(group) => Some(group.key.clone()),
+        let kind = |line: &Line| match &line.shows {
+            Shows::Kind(kind) => Some(kind.id.clone()),
             _ => None,
         };
-        let groups: Vec<GroupKey> = page.lines.iter().filter_map(group).collect();
+        let kinds: Vec<Arc<str>> = page.lines.iter().filter_map(kind).collect();
         // From a page without anything on it the person mostly goes back to the whole list.
         if page.lines.is_empty() && page.view != whole_list() && !dice.once_in(3) {
             self.looks[1] = Some(whole_list());
             return Some(OnAutomations::Look(whole_list()));
         }
-        if let Some(group) = dice.one_of(&groups)
+        if let Some(id) = dice.one_of(&kinds)
             && dice.once_in(2)
         {
-            let view = View::Group(group.clone());
+            let view = View::Kind {
+                id: id.clone(),
+                filter: Filter::default(),
+            };
             self.looks[1] = Some(view.clone());
             return Some(OnAutomations::Look(view));
         }
@@ -498,15 +509,23 @@ impl Computers {
             }
         }
         let is_whole = page.view == whole_list();
-        let copies = |line: &Line| match &line.shows {
-            Shows::Group(group) => group.copies as usize,
-            _ => 1,
+        // Everything that runs is in a row or in a number, and what needs the person stands there once more.
+        let runs = |line: &Line| match (&line.key, &line.shows) {
+            (LineKey::Kind(_), Shows::Kind(kind)) => kind.count.unwrap_or(0) as usize,
+            (LineKey::Automation(_), _) => 1,
+            _ => 0,
         };
-        let count: usize = page.lines.iter().map(copies).sum();
+        let count: usize = page.lines.iter().map(runs).sum();
+        let is_on = |row: &&Value| {
+            let is_off = matches!(row["state"].as_str(), Some("disabled" | "pending_approval"));
+            !is_off && row["persona"]["off"] != true
+        };
         let paired = facts.computers.iter().map(|its| &self.all[&its.key]);
-        let there: usize = paired.map(|there| there.flows.len()).sum();
+        let there: usize = paired
+            .map(|there| there.flows.values().filter(is_on).count())
+            .sum();
         match is_whole && count != there {
-            true => Err(format!("{there} are there, and the page has {count}")),
+            true => Err(format!("{there} run, and the page has {count}")),
             false => Ok(()),
         }
     }
@@ -548,14 +567,19 @@ impl Truth {
             all.open(&sheet.card.key);
         }
         Self::reads(computers, &mut all, now);
-        let news = all.take().expect("everything is new");
+        let reader = rules::Reader {
+            now,
+            zone: rules::Zone::Local,
+            language: rules::Language::English,
+        };
+        let news = all.take(reader).expect("everything is new");
         let ListChange::Fresh(lines) = news.lines else {
             panic!("everything is new");
         };
         Self {
             lines,
             facts: news.facts,
-            sheet: all.sheet(),
+            sheet: all.sheet(rules::Language::English),
         }
     }
 
@@ -571,7 +595,7 @@ impl Truth {
                         let there = &computers.all[&ask.computer];
                         match there.answers(ask.operation, &ask.params) {
                             Ok(body) => all.heard(ask.id, rules::Came::Answer(&bytes(&body)), now),
-                            Err(code) => all.heard(ask.id, rules::Came::Refused(code), now),
+                            Err(code) => all.heard(ask.id, rules::Came::Refused(code, None), now),
                         };
                     }
                     rules::Order::OpenWatch { id, computer, .. } => {
@@ -603,7 +627,7 @@ impl Truth {
             return Err(format!("the page says {its:?} and not {ours:?}"));
         }
         let shown: Vec<Line> = page.lines.iter().map(untapped).collect();
-        if !matches!(page.facts.head, Head::Removed) {
+        if !matches!(page.facts.head, Head::Removed { .. }) {
             return match shown == self.lines {
                 true => Ok(()),
                 false => Err(format!("the lines are {shown:?} and not {:?}", self.lines)),
@@ -680,6 +704,7 @@ impl Truth {
         };
         if shown.details == Details::NotRead {
             truth.details = Details::NotRead;
+            truth.runs = None;
             truth.came_from = shown.came_from.clone();
         }
         match shown == *truth {
@@ -692,12 +717,12 @@ impl Truth {
 /// A line without what became of the last tap. The computers don't know that.
 fn untapped(line: &Line) -> Line {
     let shows = match &line.shows {
-        Shows::Automation(card, marks) => {
+        Shows::Automation(card, beside) => {
             let card = Card {
                 tapped: None,
                 ..Card::clone(card)
             };
-            Shows::Automation(Arc::new(card), marks.clone())
+            Shows::Automation(Arc::new(card), beside.clone())
         }
         other => other.clone(),
     };
@@ -808,10 +833,53 @@ impl Bench {
 }
 
 fn whole_list() -> View {
-    View::Groups {
+    View::All {
         search: String::new(),
         filter: Filter::default(),
     }
+}
+
+#[test]
+fn removed_explanations_reach_the_page_with_the_matching_key() {
+    let recording = json(recorded!("flows-causes-v1-pretag4/phone-undo-automation"));
+    let mut bench = Bench::new(whole_list());
+    let watch = bench.watches.pop().expect("the list is watched");
+    let snapshot = json!({
+        "frame": "snapshot",
+        "digest": "d1",
+        "body": {"flows": [], "removed_count": 1},
+    });
+    bench.hears(Event::Frame(watch, bytes(&snapshot)));
+    assert!(bench.page().row_explanations.is_empty());
+
+    bench.hears(Event::Input(7, OnAutomations::Look(View::Removed)));
+    let last_ask = |bench: &Bench, operation| {
+        bench
+            .asks
+            .iter()
+            .rev()
+            .find(|ask| ask.1 == operation)
+            .unwrap()
+            .0
+    };
+    let ask = last_ask(&bench, "flow.overview");
+    bench.hears(Event::Answered(ask, Ok(bytes(&recording["overview"]))));
+    let key = cards(&bench.page().lines)[0].key.clone();
+    let [explanation] = bench.page().row_explanations.as_slice() else {
+        panic!("the removed row needs its explanation");
+    };
+    assert_eq!(explanation.key, key);
+    let reason = explanation.trouble.says.clone();
+
+    bench.hears(Event::Input(7, OnAutomations::OpenSheet(key)));
+    let ask = last_ask(&bench, "flow.details");
+    bench.hears(Event::Answered(ask, Ok(bytes(&recording["details"]))));
+    let page = bench.page();
+    assert!(matches!(
+        page.sheet.as_ref().unwrap().details,
+        Details::Here(_)
+    ));
+    assert_eq!(page.standing_explanation.as_ref().unwrap().says, reason);
 }
 
 /// The phone takes 4 MB. A longer answer never arrives, however often it's asked for.
@@ -890,15 +958,25 @@ fn a_pause_and_a_resume_never_overtake_each_other() {
         steady: 1_000,
         real: 1_000,
     };
-    let _ = feature.hears(Event::Opened(7, whole_list()), &bench.facts, now);
+    let opening = feature.hears(Event::Opened(7, whole_list()), &bench.facts, now);
     let orders = feature.hears(Event::Facts, &bench.facts, now);
     assert!(orders.is_empty(), "nothing is new: {orders:?}");
     let mut there = There::default();
     let row = json(LISTS[0])["flows"][0].clone();
     there.put(row.clone());
     there.put(with(row, json!({"flow_id": "another"})));
-    // Its first order was the watch.
-    let watch = Number(1);
+    let watches: Vec<_> = opening
+        .iter()
+        .filter_map(|order| match order {
+            Order::Watch { number, call, .. } if call.operation == "flow.overview_watch" => {
+                Some(*number)
+            }
+            _ => None,
+        })
+        .collect();
+    let [watch] = watches[..] else {
+        panic!("expected one overview watch: {opening:?}")
+    };
     let orders = feature.hears(
         Event::Frame(watch, bytes(&there.frame())),
         &bench.facts,

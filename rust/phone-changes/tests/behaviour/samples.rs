@@ -117,6 +117,10 @@ pub fn all() -> Vec<Sample> {
 }
 
 fn keep(name: String, method: &str, params: &Value, answer: &Value, samples: &mut Vec<Sample>) {
+    // The cutoff form has its own replay in owed.rs; it is not an individual notice change.
+    if method == "notice.read" && params.get("throughMs").is_some() {
+        return;
+    }
     if TAPPED.contains(&method) || NOTICES.contains(&method) || LOOKS.contains(&method) {
         samples.push(Sample {
             name,

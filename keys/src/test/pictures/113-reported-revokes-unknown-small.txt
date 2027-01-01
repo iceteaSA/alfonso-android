@@ -1,0 +1,21 @@
+button “Back”  14,30 44x44
+button “Add a secret”  262,30 44x44
+heading “Sign-ins & keys”  100,42 119.7x19.7
+    100,42 119.7x19.7 Sign-ins & keys
+field “Search secrets, ”  16,80 288x34
+    16,66 113.3x21 
+    60,78.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,124 272x90
+    24,124 272x90 in 5 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “Reported by Laptop, REPORTED BY LAPTOP”  22,244 155x18
+    22,244 155x18 REPORTED BY LAPTOP
+text “Laptop says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.”  24,270 272x54
+    24,270 272x54 in 3 lines Laptop says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.
+heading “deploy-key”  32,351 94x25
+    32,351 94x25 deploy-key
+text “Cedar, Until revoked, Revoking… Access may still work on Laptop.”  16,389 288x99
+    82,401 42.7x21 Cedar
+    82,422 75x18 Until revoked
+    82,440 206x36 in 2 lines Revoking… Access may still work on Laptop.
+text “Some requests to revoke access may still be waiting for another computer. This page can’t say which ones right now.”  24,500 272x54
+    24,500 272x54 in 3 lines Some requests to revoke access may still be waiting for another computer. This page can’t say which ones right now.

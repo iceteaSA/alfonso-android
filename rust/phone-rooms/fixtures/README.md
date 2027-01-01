@@ -11,7 +11,7 @@ invented, and what differs in each run is a placeholder such as `<shared-room-id
 | `phone-watch-v1/rooms.posts_watch` | a notice with a post, and one about an event that is too large |
 | `room-repair-v1` | rooms that don't come together with their copies |
 | `room-verified-words-v1`, `-v2` | posts that quote the person: an answer, a part of a message, a clarification, a form |
-| `rooms-operator-hub-v1` | lists, readings and notices while the hub can't be reached |
+| `rooms-operator-hub-v1` | lists, readings and notices while the hub can't be reached, from `prefrontal` commit `ed4373fd1def74a2b53b48b72f4e5d9e80fcc490` |
 | `rooms-operator-read-v1` | the marks of what was read, the lists before and after, and a post that names the person |
 | `rooms-operator-v1` | readings of a channel, a meeting and an ended room; members who come; an agreement; rooms being made |
 

@@ -28,10 +28,11 @@ text “Computer, studio”  32,545 296x22
     142,545 41.7x22 studio
 heading “Newest copies, NEWEST COPIES”  22,609 113.3x18
     22,609 113.3x18 NEWEST COPIES
-button “Remind Juniper at 6:00 PM, Ask the printer whether the handout is ready., Waiting · Reaches Juniper”  16,635 328x113
-    73,648 257x21 Remind Juniper at 6:00 PM
-    73,671 257x40 in 2 lines Ask the printer whether the handout is ready.
-    89,717 150x18 Waiting · Reaches Juniper
-button “Remind Harbour at 7:30 AM tomorrow, Check the wind before the walk., Waiting · Reaches Harbour”  16,758 328x62
-    73,771 257x42 in 2 lines Remind Harbour at 7:30 AM tomorrow
-    73,815 196.7x20 Check the wind before the walk.
+button “Remind Juniper at 6:00 PM, Ask the printer whether the handout is ready.”  16,635 328x57
+    76,644 197.3x21 Remind Juniper at 6:00 PM
+    76,665 227x18 Ask the printer whether the handout is ready.
+button “Remind Harbour at 7:30 AM tomorrow, Check the wind before the walk.”  16,692 328x78
+    76,701 227x42 in 2 lines Remind Harbour at 7:30 AM tomorrow
+    76,743 183.7x18 Check the wind before the walk.
+button “Remind Moss at 9:00 AM on Dec 27, Order the paper for the new signs., Paused by Moss”  16,770 328x50
+    76,779 227x42 in 2 lines Remind Moss at 9:00 AM on Dec 27

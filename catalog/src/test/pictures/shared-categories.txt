@@ -1,0 +1,33 @@
+button “Back”  14,38 44x44
+heading “Catalog”  150.7,50 58.7x19.7
+    150.7,50 58.7x19.7 Catalog
+field “Search the catalog, ”  16,92 328x48
+    16,92 113.3x21 
+    60,104.7 132.3x23 Search the catalog
+text “Automatic package updates, Setting unavailable”  16,150 328x63
+    32,162 201.7x21 Automatic package updates
+    32,183 109.7x18 Setting unavailable
+text “Applies to all computers. Updates can install 24 hours after publication.”  32,225 296x36
+    32,225 296x36 in 2 lines Applies to all computers. Updates can install 24 hours after publication.
+text “CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.”  32,269 296x54
+    32,269 296x54 in 3 lines CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.
+one of several “All”, not chosen  16,354 48x34
+    32,361.3 16x19.3 All
+one of several “Plugins”, chosen  71,354 71.3x34
+    84,361.3 45.3x19.3 Plugins
+one of several “Skills”, not chosen  149.3,354 57.3x34
+    162.3,361.3 31.3x19.3 Skills
+one of several “Automations”, not chosen  213.7,354 108x34
+    226.7,361.3 82x19.3 Automations
+one of several “Personas”, not chosen  328.7,354 31.3x34
+    341.7,361.3 57.3x19.3 Personas
+heading “Find a plugin, FIND A PLUGIN”  22,415 104.3x18
+    22,415 104.3x18 FIND A PLUGIN
+button “Tasks and projects, @cortexkit/plugin-browse-counted, 1”  16,441 328x63
+    66,453 136.3x21 Tasks and projects
+    66,474 199.7x18 @cortexkit/plugin-browse-counted
+    295,463 8x19 1
+button “Other, @cortexkit/plugin-browse-mcp, @vendor/plugin-browse-bundle, 2”  16,504 328x81
+    66,516 40x21 Other
+    66,537 217x36 in 2 lines @cortexkit/plugin-browse-mcp, @vendor/plugin-browse-bundle
+    295,535 8x19 2

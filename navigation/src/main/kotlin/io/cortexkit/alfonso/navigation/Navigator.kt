@@ -2,8 +2,10 @@ package io.cortexkit.alfonso.navigation
 
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.SetupRequest
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.alerts.Ticket
+import io.cortexkit.alfonso.bridge.devices.CardId
 import io.cortexkit.alfonso.bridge.join.Page as JoinPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +36,13 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
     private var isReady = false
     private var withoutComputer = false
     private var canOpenSetupSettings = false
+    private var canOpenSetupRequest = false
+    private var setupIsWaiting = false
+    private var setupRequest: SetupRequest? = null
+    private var setupAccountPage: Destination? = null
+    private var shownSetupHandle: Long? = null
+    private var setupVisit: Long? = null
+    private var newSetupVisit = false
 
     /** Whether a page was opened since the start. Then the page from before the start comes too late. */
     private var hasMoved = false
@@ -110,6 +119,51 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
         if (canOpenSetupSettings && now.above.isEmpty() && now.sheet == null) open(Destination.Settings(SettingsPage.All))
     }
 
+    /** The setup page itself knows when the camera or pairing-code comparison is in front. */
+    fun setupWaits(isWaiting: Boolean) {
+        if (setupIsWaiting == isWaiting) return
+        setupIsWaiting = isWaiting
+        opensNext()
+    }
+
+    /** Android's own pages and a window being recreated aren't new visits to setup. */
+    fun setupWentBehind(hasLeftApp: Boolean) {
+        if (!hasLeftApp || !withoutComputer || newSetupVisit) return
+        setupVisit = (setupVisit ?: 0L) + 1
+        newSetupVisit = true
+        setupRequest = null
+    }
+
+    /** Asks for a fresh account list only after a real return. */
+    fun returnsToSetup(): Long? {
+        if (!newSetupVisit) return null
+        newSetupVisit = false
+        return setupVisit
+    }
+
+    /** A pairing that finishes while the request is open doesn't change the page's layout. */
+    val isOverSetup: Boolean get() = setupAccountPage != null
+
+    private fun opensSetupRequest() {
+        val request = setupRequest ?: return
+        if (!canOpenSetupRequest || !setupIsWaiting || where.value.above.isNotEmpty() || request.handle == shownSetupHandle) return
+        shownSetupHandle = request.handle
+        val page = Destination.Device(request.card, request.handle)
+        setupAccountPage = page
+        open(page)
+    }
+
+    /** A reply to a tapped alert must not reopen its page after the person has gone back. */
+    fun finishesSetupAlert(card: CardId) {
+        if (setupAccountPage != Destination.SetupArrival || where.value.above.lastOrNull() != Destination.SetupArrival) return
+        val page = Destination.Device(card, overSetup = true)
+        setupAccountPage = page
+        turnsInto(page)
+    }
+
+    /** An in-place refresh of an alert page is only due once the tap is no longer waiting. */
+    fun isWaiting(ticket: Ticket) = waiting?.ticket == ticket.text
+
     /** Opens a sheet. There is never more than one. */
     fun open(sheet: Sheet) = goes(where.value.copy(sheet = sheet, notices = null, program = null))
 
@@ -134,6 +188,7 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
     fun back(): Boolean {
         val behind = where.value.back(desk == true) ?: return false
         goes(behind)
+        opensNext()
         return true
     }
 
@@ -182,22 +237,50 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
      * @param isAsked Android is showing a page of its own that waits for the person, see `Core.sheets`. A page that opened now would
      *   take away from under it what the person is asked about.
      */
-    fun stands(app: AppFacts?, isAsked: Boolean) {
+    fun stands(
+        app: AppFacts?, isAsked: Boolean, isDeleting: Boolean = false, isSetupCovered: Boolean = false, request: SetupRequest? = null, visit: Long? = null,
+    ) {
         withoutComputer = app?.stage == Stage.NoComputer
         canOpenSetupSettings = app != null && withoutComputer && app.joining is JoinPage.NoComputer && app.leaving == null && !isAsked
+        canOpenSetupRequest = canOpenSetupSettings && !isDeleting && !isSetupCovered
+        // A list delivered while the app was away can still describe the previous visit.
+        setupRequest = request.takeIf { visit == setupVisit }
+        val leftSetupAccount = app?.stage == Stage.SignedOut || app?.leaving != null || isDeleting
+        if (leftSetupAccount) {
+            setupAccountPage?.let { page -> whereNow.value = where.value.copy(above = where.value.above.takeWhile { it != page }) }
+            setupAccountPage = null
+            if ((withoutComputer || app?.stage == Stage.SignedOut) && waiting?.isAccountAlert == true) {
+                val old = waiting
+                waiting = null
+                old?.alert?.let { uses(it.text); wasOpened(it) }
+            }
+        }
         if (withoutComputer) whereNow.value = where.value.beforePairing()
-        isReady = app != null && app.stage == Stage.Ready && app.joining == null && app.leaving == null && !isAsked
+        isReady = app != null && app.stage == Stage.Ready && app.joining == null && app.leaving == null && app.removal.page == null && app.adding.page == null && !isAsked
+        opensNext()
+    }
+
+    private val Ticketed.isAccountAlert get() = target == Target.Page(Destination.Arrived)
+
+    private fun opensNext() {
         opensWhatWaits()
+        opensSetupRequest()
     }
 
     private fun opensWhatWaits() {
-        val next = waiting?.takeIf { isReady } ?: return
+        val next = waiting ?: return
+        val isSetupArrival = setupAccountPage == Destination.SetupArrival
+        val setupAlert = canOpenSetupRequest && setupIsWaiting && next.isAccountAlert &&
+            (where.value.above.isEmpty() || isSetupArrival)
+        val refresh = isSetupArrival && next.isAccountAlert && (setupAlert || isReady)
+        if (!setupAlert && !refresh && (!isReady || setupAccountPage != null)) return
         waiting = null
         uses(next.ticket)
+        if (setupAlert || refresh) setupAccountPage = Destination.SetupArrival
         when (val target = next.target) {
             is Target.Page -> {
                 messageNow.value = null
-                goes(Where(above = listOf(target.page)))
+                goes(Where(above = listOf(if (setupAlert || refresh) Destination.SetupArrival else target.page)))
             }
             is Target.Message -> {
                 choose(target.fonso)
@@ -222,12 +305,13 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
 
     private fun goes(where: Where) {
         hasMoved = true
+        if (setupAccountPage !in where.above) setupAccountPage = null
         whereNow.value = if (withoutComputer) where.beforePairing() else if (where.hasBell) where else where.copy(notices = null)
     }
 
     /** A restored stack can have pages of a computer whose last pairing has ended. */
     private fun Where.beforePairing() = Where(
-        above = above.filter { it is Destination.Settings && it.page != SettingsPage.Personalization }, isAll = isAll,
+        above = above.filter { it == setupAccountPage || it is Destination.Settings && it.page != SettingsPage.Personalization }, isAll = isAll,
     )
 
     // ---- Across the end of the process ----
@@ -262,7 +346,15 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
     fun startsOver() {
         waiting = null
         messageNow.value = null
+        isReady = false
         canOpenSetupSettings = false
+        canOpenSetupRequest = false
+        setupIsWaiting = false
+        setupRequest = null
+        setupAccountPage = null
+        shownSetupHandle = null
+        setupVisit = null
+        newSetupVisit = false
         whereNow.value = Where(isAll = desk == true)
     }
 

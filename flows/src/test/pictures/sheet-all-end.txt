@@ -2,34 +2,37 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x25
     22,100 270x25 harbour-walk #14
 button “Close”  302,92 44x44
-text “Running, On its schedule, 1d ago”  16,138 328x13
-    32,121 89x18 On its schedule
-text “Needs reconciling, Started by hand, the reply of plexus was lost, 1d ago”  16,151 328x81
-    32,163 130.3x21 Needs reconciling
-    32,184 91x18 Started by hand
-    32,202 157x18 the reply of plexus was lost
-    285,182 43x19 1d ago
-heading “Installs, INSTALLS”  22,260 66x18
-    22,260 66x18 INSTALLS
-text “Version 3 · Waiting, Asked by Juniper, 1h ago”  16,286 328x63
-    32,298 136x21 Version 3 · Waiting
-    32,319 99.7x18 Asked by Juniper
-    285.3,308 42.7x19 1h ago
-text “Version 2 · Approved, Asked by Juniper · on an approval card, 9d ago”  16,349 328x63
-    32,361 150x21 Version 2 · Approved
-    32,382 223.3x18 Asked by Juniper · on an approval card
-    285,371 43x19 9d ago
-text “Version 1 · Replaced by a newer version, Asked by you · on an earlier approval card, 30d ago”  16,412 328x102
-    32,424 233x42 in 2 lines Version 1 · Replaced by a newer version
-    32,466 233x36 in 2 lines Asked by you · on an earlier approval card
-    277,453.3 51x19 30d ago
-text “2 runs or installs can’t be shown.”  24,526 189x18
-    24,526 189x18 2 runs or installs can’t be shown.
-button “Manifest”  16,558 328x50
-    32,572.7 64x21 Manifest
-button “Pause”  16,620 328x52
-    157.7,635.7 45x21 Pause
-text “Pausing also stops a run that’s under way.”  24,682 312x18
-    24,682 312x18 Pausing also stops a run that’s under way.
-button “Uninstall”  16,712 328x52
-    148,727.7 64x21 Uninstall
+button “Add key…, Key for “openai”, Add key…”  58,138 85.7x13
+    71,126 59.7x16.3 Add key…
+text “An update is waiting for approval.”  24,182 193.3x18
+    24,182 193.3x18 An update is waiting for approval.
+text “Wakes, Juniper”  16,214 328x50
+    32,230 41.3x20 Wakes
+    273,228.7 55x21 Juniper
+text “When, A pull request gets feedback”  16,264 328x50
+    32,279.7 35x20 When
+    122,278.3 206x21 A pull request gets feedback
+text “Set up by, Juniper”  16,314 328x50
+    32,330 57.3x20 Set up by
+    273,328.7 55x21 Juniper
+text “Computer, home-pc”  16,364 328x50
+    32,379.7 61.7x20 Computer
+    263.7,378.3 64.3x21 home-pc
+heading “RUNS”  22,442 37.7x18
+    22,442 37.7x18 RUNS
+text “Last 20 runs, 1 failed”  16,468 328x50
+    32,483.7 77.3x20 Last 20 runs
+    274,482.3 54x21 1 failed
+text “Last failure, Today at 12:06 PM”  16,518 328x50
+    32,533.7 69.7x20 Last failure
+    192.7,532.3 135.3x21 Today at 12:06 PM
+button “All runs”  16,568 328x50
+    32,582.7 55.7x21 All runs
+button “Pause”  16,632 159x44
+    74.7,644 41.7x20 Pause
+button “Remove…”  185,632 159x44
+    231.7,644 65.7x20 Remove…
+text “Pausing also stops a run that’s under way.”  24,686 312x18
+    24,686 312x18 Pausing also stops a run that’s under way.
+button “Details”  24,730 43.7x20
+    24,730 43.7x20 Details

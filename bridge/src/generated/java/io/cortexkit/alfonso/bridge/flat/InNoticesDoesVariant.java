@@ -7,12 +7,13 @@ public final class InNoticesDoesVariant {
   private InNoticesDoesVariant() { }
   public static final int Open = 0;
   public static final int Back = 1;
-  public static final int Dismiss = 2;
-  public static final int Mute = 3;
-  public static final int Unmute = 4;
-  public static final int More = 5;
+  public static final int ReadAll = 2;
+  public static final int Dismiss = 3;
+  public static final int Mute = 4;
+  public static final int Unmute = 5;
+  public static final int More = 6;
 
-  public static final String[] names = { "Open", "Back", "Dismiss", "Mute", "Unmute", "More", };
+  public static final String[] names = { "Open", "Back", "ReadAll", "Dismiss", "Mute", "Unmute", "More", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Catalog”  144.3,47.7 71.3x24.3
+    144.3,47.7 71.3x24.3 Catalog
+field “Search the catalog, ”  16,88 328x4
+    16,44 200x37 
+    60,48 232.3x40.3 Search the catalog
+text “Automatic package updates, Setting unavailable”  16,102 328x132.7
+    32,114 296x74 in 2 lines Automatic package updates
+    32,188 210.3x34.7 Setting unavailable
+text “Applies to all computers. Updates can install 24 hours after publication.”  32,246.7 296x104
+    32,246.7 296x104 in 3 lines Applies to all computers. Updates can install 24 hours after publication.
+text “CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.”  32,358.7 296x173.3
+    32,358.7 296x173.3 in 5 lines CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.
+one of several “All”, not chosen  16,556 56.3x50.7
+    29,563 30.3x36.7 All
+one of several “Plugins”, chosen  79.3,556 113.7x50.7
+    92.3,563 87.7x36.7 Plugins
+one of several “Skills”, not chosen  200,556 86.7x50.7
+    213,563 60.7x36.7 Skills
+one of several “Automations”, not chosen  293.7,556 66.3x50.7
+    306.7,563 157x36.7 Automations
+heading “No packages to show.”  24,726.7 312x93.3
+    24,726.7 312x93.3 in 2 lines No packages to show.

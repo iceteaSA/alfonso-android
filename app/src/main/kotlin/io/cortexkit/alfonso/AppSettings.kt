@@ -17,6 +17,7 @@ import io.cortexkit.alfonso.settings.LookFacts
 import io.cortexkit.alfonso.settings.NotificationFacts
 import io.cortexkit.alfonso.settings.OnLook
 import io.cortexkit.alfonso.settings.readLicenses
+import io.cortexkit.alfonso.ui.WaysOut
 import java.util.concurrent.Executor
 
 /**
@@ -90,6 +91,8 @@ internal class AppSettings(private val app: AlfonsoApplication, private val work
     }
 
     private fun shows(appearance: Appearance, hasFailed: Boolean) {
+        // The icon belongs to the phone and not to the demo, so nobody chooses it there.
+        if (!WaysOut.areOpen) return main.execute { look = LookFacts(appearance, vibrates = null, icon = null) }
         val chosen = app.icon.present
         val offered = app.icon.choices.map { color -> IconLook.entries.first { it.id == color.id } }
         val icon = IconFacts(IconLook.entries.first { it.id == chosen.id }, offered, isWaiting = app.icon.aliasThatIsOn() != chosen.alias, hasFailed)

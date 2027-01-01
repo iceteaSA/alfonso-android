@@ -6,10 +6,11 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class PromptVariant {
   private PromptVariant() { }
   public static final int Account = 0;
-  public static final int Card = 1;
-  public static final int Feature = 2;
+  public static final int Adding = 1;
+  public static final int Card = 2;
+  public static final int Feature = 3;
 
-  public static final String[] names = { "Account", "Card", "Feature", };
+  public static final String[] names = { "Account", "Adding", "Card", "Feature", };
 
   public static String name(int e) { return names[e]; }
 }

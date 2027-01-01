@@ -18,6 +18,7 @@ import io.cortexkit.alfonso.bridge.budgets.Note
 import io.cortexkit.alfonso.bridge.budgets.Outcome
 import io.cortexkit.alfonso.bridge.budgets.Per
 import io.cortexkit.alfonso.bridge.budgets.Reported
+import io.cortexkit.alfonso.bridge.budgets.Row
 import io.cortexkit.alfonso.bridge.budgets.Section
 import io.cortexkit.alfonso.bridge.budgets.Shown
 import io.cortexkit.alfonso.bridge.budgets.SignInName
@@ -28,6 +29,12 @@ import io.cortexkit.alfonso.bridge.budgets.WhichComputer
 import io.cortexkit.alfonso.bridge.budgets.Who
 import io.cortexkit.alfonso.bridge.budgets.Why
 import io.cortexkit.alfonso.bridge.ComputerName as PairedName
+
+/** @property values more than one where a day and a month have limits of their own. */
+class BudgetRule(val name: Sentence, val values: List<Sentence>)
+
+/** One paragraph about how limits work: what it's about, and what is so on the computer whose reply is shown. */
+class Explained(val title: Sentence, val lines: List<Sentence>)
 
 /**
  * The words for the money that was really spent, and for its limits. The page is only to look at.
@@ -64,92 +71,65 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
         }
     }
 
-    /** "Read 4 min ago". Null in the first minute, so a screen asks again when the reply is one minute old. */
+    /** "Read 4 min ago". Null in the first minute. [now] is on the steady clock. */
     fun read(shown: Shown, now: Long): Timed? =
-        if (between(shown.readAt, now) < MINUTE) null else Ages.spelled(shown.readAt, now).inside { say(R.string.budgets_read, it) }
+        if (between(shown.readAtSteady, now) < MINUTE) null else Ages.spelled(shown.readAtSteady, now).inside { say(R.string.budgets_read, it) }
 
-    /** The heading over the rows of a section. Null for the two at the top, which have none. */
+    /** The heading over the rows of a section. Null for those that stand without one. */
     fun section(section: Section): Sentence? = when (section) {
-        Section.About, Section.Uncounted -> null
-        Section.Overall -> say(R.string.budgets_overall)
+        Section.About, Section.Uncounted, Section.Overall -> null
         Section.Computers -> say(R.string.budgets_by_computer)
         Section.Fonsos -> say(R.string.budgets_fonsos)
         Section.Projects -> say(R.string.budgets_projects)
-        Section.SignIns -> say(R.string.budgets_sign_ins)
+        Section.SignIns -> say(R.string.budgets_per_use)
         Section.Media -> say(R.string.budgets_media)
-        Section.AtLimit -> say(R.string.budgets_at_limit)
+        Section.AtLimit -> say(R.string.budgets_rules)
         Section.Reached -> say(R.string.budgets_reached)
     }
 
+    /** One line for each computer on which something is set differently and that has no row to say so. */
+    fun differ(shown: Shown): List<Sentence> =
+        unlisted(shown).map { reportedName(it)?.let { name -> say(R.string.budgets_differ, name) } ?: say(R.string.budgets_differ_unknown) }
+
+    /** The page lists the computers only when there are several, and one alone can be another one than the one that has replied. */
+    private fun unlisted(shown: Shown): List<WhichComputer> {
+        val whats = shown.rows.map { it.what }
+        return whats.filterIsInstance<What.About>().flatMap { it.differ } - whats.filterIsInstance<What.Computer>().map { it.computer }.toSet()
+    }
+
+    /** Below a computer that has other limits or rules than the one that has replied. What they are stands in [explained]. */
+    fun differ(computer: What.Computer): List<Sentence> = listOfNotNull(
+        if (Difference.Limits in computer.differs) say(R.string.budget_limits_differ) else null,
+        if (computer.differs.any { it != Difference.Limits }) say(R.string.budget_rules_differ) else null,
+    )
+
     // ---- One row ----
 
-    /** The first line of a row. Null for [What.About] and [What.AboutMedia], which are only [text]. */
+    /** The first line of a row. Null for what has none: a card, a [rule], or something that is only in [explained]. */
     fun title(what: What, shown: Shown): Sentence? = when (what) {
-        is What.About, is What.AboutMedia -> null
+        is What.About, is What.AboutMedia, What.Overall, What.EveryFonso, What.NoMediaRule, is What.AtLimit, is What.WhenUnreachable -> null
         is What.Uncounted -> key(what.name)?.let { say(R.string.name_alone, it) } ?: say(R.string.budget_another_key)
-        What.Overall -> say(R.string.budget_all_usage)
-        is What.Computer -> reportedName(what.computer)?.let { say(R.string.name_alone, it) } ?: say(R.string.another_computer_title)
-        What.EveryFonso -> say(R.string.budget_every_fonso)
+        is What.Computer -> calledSo(what.computer)
         is What.Fonso -> nameOf(what.name)?.let { say(R.string.name_alone, it) } ?: say(R.string.another_fonso_title)
         is What.Project -> say(R.string.name_alone, calledProject(what.name))
         is What.SignIn -> say(R.string.name_alone, nameOf(what.name?.name) ?: words(R.string.budget_another_sign_in))
         is What.More -> count(R.plurals.budget_folded, what.count)
-        What.NoMediaRule -> say(R.string.budget_media_default)
         is What.MediaRule -> subject(what.mediaRule)
-        is What.AtLimit -> say(if (what.atLimit == AtLimit.Refuses) R.string.budget_refuses else R.string.budget_asks)
-        is What.WhenUnreachable -> say(
-            when (what.does) {
-                WhenUnreachable.KeepsGoing -> R.string.budget_goes_on
-                WhenUnreachable.StopsPaidWork -> R.string.budget_stops
-            },
-            named(shown.computer).calledComputer(),
-        )
         is What.Reached -> reached(what)
     }
 
-    /** What stands below the title, one sentence for each line. */
-    fun text(what: What, shown: Shown, now: Long): List<Timed> {
-        val on = named(shown.computer)
-        return when (what) {
-            is What.About -> about(what, on).map(Sentence::always)
-            is What.Uncounted -> listOf(count(R.plurals.budget_calls, what.calls).always())
-            What.Overall -> listOf(say(R.string.budget_all_usage_text).always())
-            is What.Computer -> listOf(reported(what.report, now)) + what.differs.map { differs(it).always() }
-            What.EveryFonso -> listOf(say(R.string.budget_every_fonso_text).always())
-            is What.Fonso ->
-                if (what.folded) emptyList() else listOf(say(if (what.ownLimits) R.string.budget_own_limits else R.string.budget_uses_default).always())
-            is What.Project -> listOfNotNull(if (what.folded) null else nameOf(what.workspace)?.let { say(R.string.name_alone, it) }?.always())
-            is What.SignIn -> if (what.folded) emptyList() else
-                listOf((nameOf(what.name?.label)?.let { say(R.string.budget_api_key_named, it) } ?: say(R.string.budget_api_key)).always())
-            is What.More -> emptyList()
-            is What.AboutMedia -> aboutMedia(what, on).map(Sentence::always)
-            What.NoMediaRule -> listOf(say(R.string.budget_media_default_text).always())
-            is What.MediaRule -> listOf(allows(what.mediaRule.allowance).always())
-            is What.AtLimit -> when (what.atLimit) {
-                AtLimit.Refuses -> listOf(say(R.string.budget_refuses_text))
-                AtLimit.AsksFirst -> listOf(say(R.string.budget_asks_text), say(R.string.budget_asks_extra))
-            }.map(Sentence::always)
-            is What.WhenUnreachable -> when (what.does) {
-                WhenUnreachable.KeepsGoing -> listOf(say(R.string.budget_goes_on_text))
-                WhenUnreachable.StopsPaidWork ->
-                    listOfNotNull(say(R.string.budget_stops_text, on.calledComputer()), if (what.mediaGoesOn) say(R.string.budget_stops_media) else null)
-            }.map(Sentence::always)
-            is What.Reached -> listOf(at(what, now))
-        }
+    /** What tells two spenders with the same name apart: the workspace of a project, the label of a key. */
+    fun second(what: What): Sentence? = when (what) {
+        is What.Project -> if (what.folded) null else nameOf(what.workspace)?.let { say(R.string.name_alone, it) }
+        is What.SignIn -> if (what.folded) null else nameOf(what.name?.label)?.let { say(R.string.budget_api_key_named, it) } ?: say(R.string.budget_api_key)
+        else -> null
     }
 
-    private fun about(about: What.About, on: PairedName?): List<Sentence> = buildList {
-        if (about.noLimits) add(say(R.string.budgets_no_limits, on.calledComputer()))
-        add(say(R.string.budgets_apply_on, on.calledComputer()))
-        zone(about.timeZone, R.string.budgets_zone, R.string.budgets_zone_id)?.let(::add)
-        about.differ.forEach { add(reportedName(it)?.let { name -> say(R.string.budgets_differ, name) } ?: say(R.string.budgets_differ_unknown)) }
-    }
-
-    private fun zone(id: String, known: Int, unknown: Int): Sentence? =
-        clock.zoneName(id)?.let { say(known, it) } ?: quoted(id)?.let { say(unknown, it) }
+    /** How often a key without a price was used, below its name. */
+    fun calls(uncounted: What.Uncounted): Sentence = count(R.plurals.budget_calls, uncounted.calls)
 
     /** A single key that no limit counts, in one sentence. Several stand as rows below a heading of their own. */
-    fun uncounted(uncounted: What.Uncounted): Sentence = 
+    fun uncounted(uncounted: What.Uncounted): Sentence =
         key(uncounted.name)?.let { count(R.plurals.budget_uncounted, uncounted.calls, it) } ?: count(R.plurals.budget_uncounted_unknown, uncounted.calls)
 
     private fun key(name: SignInName?): Filling? {
@@ -157,10 +137,14 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
         return nameOf(name?.label)?.let { words(R.string.parts, provider, it) } ?: provider
     }
 
-    private fun reported(report: Reported, now: Long): Timed = when (report) {
+    private fun zone(id: String, known: Int, unknown: Int): Sentence? =
+        clock.zoneName(id)?.let { say(known, it) } ?: quoted(id)?.let { say(unknown, it) }
+
+    /** Below a computer whose amounts may lack something. Null for a report that is up to date. */
+    fun outOfDate(report: Reported, now: Long): Timed? = when (report) {
+        is Reported.At -> null
         Reported.NotSynced -> say(R.string.budget_not_synced).always()
-        is Reported.At -> clock.dayAndTimeInside(report.at, now).let { Timed(say(R.string.budget_reported, it.filling), it.changesAt) }
-        is Reported.OutOfDate -> clock.dayAndTimeInside(report.at, now).let { Timed(say(R.string.budget_out_of_date, it.filling), it.changesAt) }
+        is Reported.OutOfDate -> clock.dayAndTimeInside(report.at, now).let { Timed(say(R.string.budget_last_report, it.filling), it.changesAt) }
         Reported.Nothing -> say(R.string.budget_no_report).always()
     }
 
@@ -202,7 +186,7 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
     private fun marked(name: String?): Filling? = quoted(name)?.let { words(R.string.quoted, it) }
 
     /** "Today 14:02 · Waiting for your answer". */
-    private fun at(reached: What.Reached, now: Long): Timed {
+    fun at(reached: What.Reached, now: Long): Timed {
         val day = clock.dayOf(reached.at, now)
         val how = when (reached.outcome) {
             Outcome.Refused -> say(R.string.budget_refused)
@@ -214,16 +198,13 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     // ---- The two columns ----
 
-    /** What was spent, or a dash. In the row for every Fonso, which has only limits, it's the limit. */
-    fun amount(amount: Amount, what: What): Sentence =
-        if (what == What.EveryFonso) amount.limit?.let(::dollars) ?: say(R.string.budget_no_limit)
-        else amount.spent?.let(::dollars) ?: say(R.string.budget_no_amount)
+    /** What was spent, or a dash. */
+    fun spent(amount: Amount): Sentence = amount.spent?.let(::dollars) ?: say(R.string.budget_no_amount)
 
-    /** "of $25.00", behind it. Null where no limit can be: beside the part of one computer, and where [amount] is the limit. */
-    fun limit(amount: Amount, what: What): Sentence? = when (what) {
-        is What.Computer, What.EveryFonso -> null
-        else -> amount.limit?.let { say(R.string.budget_of, inDollars(it)) } ?: say(R.string.budget_no_limit)
-    }
+    /** "of $25.00", beside or below it. Null without a limit: only for all together that is worth saying, see [noLimit]. */
+    fun limitOf(amount: Amount): Sentence? = amount.limit?.let { say(R.string.budget_of, inDollars(it)) }
+
+    fun noLimit(): Sentence = say(R.string.budget_no_limit_line)
 
     /** Beside a name whose limit is reached. */
     fun mark(mark: AtLimit): Sentence = when (mark) {
@@ -231,37 +212,120 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
         AtLimit.AsksFirst -> say(R.string.budget_mark_asks)
     }
 
-    /** What stands below the amounts. */
-    fun note(note: Note): Sentence = when (note) {
-        is Note.HeldToday -> say(R.string.budget_held, inDollars(note.nanoUsd))
-        is Note.NotPriced -> count(R.plurals.budget_not_priced, note.calls)
-        is Note.Parts -> say(R.string.budget_parts, inDollars(note.charged), inDollars(note.held), inDollars(note.estimated))
+    /** What may be wrong with the amounts. Null for what only says how they come about, which is always so and stands in [explained]. */
+    fun note(note: Note): Sentence? = when (note) {
+        is Note.NotPriced -> count(R.plurals.budget_no_price, note.calls)
         is Note.CountsOnlyFor -> when (note.span) {
             Span.Day -> say(R.string.budget_only_today)
             Span.Month -> say(R.string.budget_only_month)
         }
         Note.CountsForNothing -> say(R.string.budget_counts_nothing)
-        Note.IncludesLastReport -> say(R.string.budget_includes_last)
+        is Note.HeldToday, is Note.Parts, Note.IncludesLastReport -> null
     }
 
-    /** Below what happens at a limit: where one changes it. */
-    fun change(shown: Shown): Sentence = say(R.string.budget_change_on, named(shown.computer).calledComputer())
+    // ---- The rules ----
+
+    /** A setting and how it is. Null for a row that is none. */
+    fun rule(row: Row, shown: Shown): BudgetRule? = when (val what = row.what) {
+        What.EveryFonso -> {
+            val limits = listOfNotNull(
+                row.amounts?.today?.limit?.let { say(R.string.budget_a_day, inDollars(it)) }, row.amounts?.month?.limit?.let { say(R.string.budget_a_month, inDollars(it)) },
+            )
+            BudgetRule(
+                say(if (shown.rows.any { (it.what as? What.Fonso)?.ownLimits == true }) R.string.budget_each_other_fonso else R.string.budget_each_fonso),
+                limits.ifEmpty { listOf(say(R.string.budget_none)) },
+            )
+        }
+        // The core says when nobody has set a rule. Beside a rule it stands for the rest.
+        What.NoMediaRule -> BudgetRule(
+            say(if (shown.rows.any { it.what is What.MediaRule }) R.string.budget_media_else else R.string.budget_all_media), listOf(say(R.string.budget_asks_always)),
+        )
+        is What.AtLimit -> BudgetRule(
+            say(R.string.budget_at_limit),
+            listOf(
+                say(
+                    when (what.atLimit) {
+                        AtLimit.Refuses -> R.string.budget_work_refused
+                        AtLimit.AsksFirst -> R.string.budget_mark_asks
+                    },
+                ),
+            ),
+        )
+        is What.WhenUnreachable -> BudgetRule(
+            say(R.string.budget_out_of_contact),
+            listOf(
+                say(
+                    when (what.does) {
+                        WhenUnreachable.KeepsGoing -> R.string.budget_work_goes_on
+                        WhenUnreachable.StopsPaidWork -> R.string.budget_work_stops
+                    },
+                ),
+            ),
+        )
+        else -> null
+    }
+
+    /** How limits work, with the settings of the computer whose reply this is. What the reply says nothing about isn't there. */
+    fun explained(shown: Shown): List<Explained> = buildList {
+        val on = named(shown.computer)
+        val whats = shown.rows.map { it.what }
+        val about = whats.firstNotNullOfOrNull { it as? What.About }
+        add(Explained(say(R.string.budget_what_counts), listOf(say(R.string.budget_what_counts_text), say(R.string.budget_what_counts_extras))))
+        add(
+            Explained(
+                say(R.string.budget_whose),
+                listOfNotNull(
+                    say(R.string.budgets_no_limits, on.calledComputer()).takeIf { about?.noLimits == true },
+                    say(R.string.budgets_apply_on, on.calledComputer()),
+                    about?.let { zone(it.timeZone, R.string.budgets_zone, R.string.budgets_zone_id) ?: say(R.string.budgets_zone_unknown) },
+                ),
+            ),
+        )
+        for (what in whats) if (what is What.AtLimit) add(
+            Explained(
+                say(R.string.budget_at_limit),
+                when (what.atLimit) {
+                    AtLimit.Refuses -> listOf(say(R.string.budget_refuses_text))
+                    AtLimit.AsksFirst -> listOf(say(R.string.budget_asks_text), say(R.string.budget_asks_extra))
+                },
+            ),
+        )
+        for (what in whats) if (what is What.WhenUnreachable) add(
+            Explained(
+                say(R.string.budget_unreachable),
+                when (what.does) {
+                    WhenUnreachable.KeepsGoing -> listOf(say(R.string.budget_goes_on_text))
+                    WhenUnreachable.StopsPaidWork ->
+                        listOfNotNull(say(R.string.budget_stops_text, on.calledComputer()), if (what.mediaGoesOn) say(R.string.budget_stops_media) else null)
+                },
+            ),
+        )
+        add(Explained(say(R.string.budget_why_changes), listOf(say(R.string.budget_why_changes_text))))
+        val differences = whats.filterIsInstance<What.Computer>().flatMap { one -> one.differs.map { calledSo(one.computer).then(differs(it)) } } +
+            unlisted(shown).map { calledSo(it).then(say(R.string.budget_differs_something)) }
+        if (differences.isNotEmpty()) add(Explained(say(R.string.budget_differences), differences))
+        for (what in whats) if (what is What.AboutMedia) add(Explained(say(R.string.budgets_media), listOf(aboutMedia(what, on))))
+        add(Explained(say(R.string.budget_changing), listOf(say(R.string.budget_changing_text, on.calledComputer()))))
+    }
+
+    private fun calledSo(which: WhichComputer): Sentence = reportedName(which)?.let { say(R.string.name_alone, it) } ?: say(R.string.another_computer_title)
 
     // ---- Generated media ----
 
-    private fun aboutMedia(about: What.AboutMedia, on: PairedName?): List<Sentence> = buildList {
-        add(
-            say(
-                when (about.acrossComputers) {
-                    true -> R.string.budget_media_across
-                    false -> R.string.budget_media_alone
-                    null -> R.string.budget_media_on
-                },
-                on.calledComputer(),
-            ),
-        )
-        if (about.isUnreadable) add(say(R.string.budget_media_unreadable))
-        else if (about.unreadable > 0) add(count(R.plurals.budget_media_hidden, about.unreadable))
+    private fun aboutMedia(about: What.AboutMedia, on: PairedName?): Sentence = say(
+        when (about.acrossComputers) {
+            true -> R.string.budget_media_across
+            false -> R.string.budget_media_alone
+            null -> R.string.budget_media_on
+        },
+        on.calledComputer(),
+    )
+
+    /** Null when this version of the app can show all of the rules. */
+    fun hidden(about: What.AboutMedia): Sentence? = when {
+        about.isUnreadable -> say(R.string.budget_media_unreadable)
+        about.unreadable > 0 -> count(R.plurals.budget_media_hidden, about.unreadable)
+        else -> null
     }
 
     /** "Juniper · Images". */
@@ -291,7 +355,7 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
     }
 
     /** "$5.00 a day · $1.20 left". */
-    private fun allows(allowance: Allowance): Sentence = when (allowance) {
+    fun allows(allowance: Allowance): Sentence = when (allowance) {
         Allowance.AsksEveryTime -> say(R.string.budget_ask_every_time)
         is Allowance.Limit -> limit(allowance).then(left(allowance))
         Allowance.Unreadable -> say(R.string.budget_unshown)

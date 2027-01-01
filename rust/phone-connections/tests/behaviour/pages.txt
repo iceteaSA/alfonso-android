@@ -1,17 +1,17 @@
 == connections-app-v1.25/development-phone-tools-approve.json
--- 
+--
   ApproveTools -> Some(Refused(NotAllowedHere))
 
 == connections-app-v1.25/development-phone-tools-set.json
--- 
+--
   SetTool -> Some(Refused(NotAllowedHere))
 
 == connections-app-v1.25/mcp-overview-row.json
--- 
+--
   plugin-added__teamdocs: Team docs | NeedsSignIn, added https://Docs.Example.test:443/MCP?team=dev, for 0 Fonsos
 
 == connections-app-v1.25/overview-enabled-for.json
--- 
+--
   brave: brave_rest · work | Active
   disabled-connection: example | SwitchedOff
   needs-key: example | NeedsSignIn
@@ -22,7 +22,7 @@
   plugin-ck__notes: Notes | Active, for 3 Fonsos
 
 == connections-app-v1.25/overview-github-app.json
--- 
+--
   brave: brave_rest · work | Active
   disabled-connection: example | SwitchedOff
   needs-key: example | NeedsSignIn
@@ -30,7 +30,7 @@
   plugin-ck__linear: Linear | Active, for 0 Fonsos
 
 == connections-app-v1.25/overview-github-purposes.json
--- 
+--
   conn-github: GitHub · Issues | Active
   conn-github-actions: GitHub Actions | Active
   conn-github-comments: GitHub · Issue comments | Active
@@ -39,7 +39,7 @@
   conn-github-releases: GitHub · Releases | Active
 
 == connections-app-v1.25/overview-problems.json
--- 
+--
   brave: brave_rest · work | Active
   disabled-connection: example | SwitchedOff
   needs-key: example | NeedsSignIn
@@ -48,24 +48,24 @@
   plugin-ck__mcp: Demo MCP | NotWorking, for 0 Fonsos, "The certificate of this connection isn't trusted. If your network or an antivirus program inspects connections, its certificate has to be on this computer's list."
 
 == connections-app-v1.25/overview-tools-changed.json
--- 
+--
   plugin-ck__demo_mcp: Demo MCP · demo | Active, 135 tools to use, may ask for access: true, for 0 Fonsos
 
 == connections-app-v1.25/overview-tools-held.json
--- 
+--
   server-demo: Linear | Active, 135 new tools wait, 0 tools to use
 
 == connections-app-v1.25/overview-tools-none-held.json
--- 
+--
   server-demo: Linear | Active, 135 tools to use
 
 == connections-app-v1.25/overview-two-addresses.json
--- 
+--
   plugin-ck__mcp_team_a: Team A · team-a | Active, may ask for access: true, for 0 Fonsos
   plugin-ck__mcp_team_b: Team B | NeedsSignIn, for 0 Fonsos
 
 == connections-app-v1.25/overview.json
--- 
+--
   brave: brave_rest · work | Active
   disabled-connection: example | SwitchedOff
   needs-key: example | NeedsSignIn
@@ -78,7 +78,7 @@
 as above
 
 == connections-app-v1.25/phone-tools-approve.json
--- 
+--
   ApproveTools -> Some(Saving { asks_the_person: false })
 
 == connections-app-v1.25/phone-tools-held.json
@@ -94,11 +94,11 @@ as above
   Search | Reads | Usable | switches Off | "Search in the demo service"
 
 == connections-app-v1.25/phone-tools-set.json
--- 
+--
   SetTool -> Some(Saving { asks_the_person: false })
 
 == connections-app-v1.25/phone-tools-stale-revision.json
--- 
+--
   ApproveTools -> Some(Refused(ToolChanged { tool: Some(TheirWords("remove")) }))
 
 == connections-app-v1.25/phone-watch.json
@@ -132,11 +132,11 @@ as above
   Failed, approve 0
 
 == connections-app-v1.25/tools-approve-many.json
--- 
+--
 as above
 
 == connections-app-v1.25/tools-approve.json
--- 
+--
 as above
 
 == connections-app-v1.25/tools-not-offered.json
@@ -150,11 +150,11 @@ as above
   search | Reads | Usable | switches Off
 
 == connections-app-v1.25/tools-set.json
--- 
+--
 as above
 
 == connections-app-v1.25/tools-stale-revision.json
--- 
+--
 as above
 
 == connections-app-v1.25/tools.json
@@ -162,6 +162,11 @@ as above
   Listed, approve 1
   Remove an item | Changes { destroys: true } | Waits { because: New, can_be_approved: true, chosen: true, is_new_here: false } | "Remove an item in the demo service"
   Search | Reads | Usable | switches Off | "Search in the demo service"
+
+== connections-app-v1.27/overview-github-app-ended.json
+--
+  NOTE GithubEnded { computer: None, explanation: Sentence { language: English, pieces: [Words("CortexKit’s GitHub app is no longer connected to "), Name { text: "example-org", of: Other, id: None }, Words(", because you are no longer an administrator there. An administrator of "), Name { text: "example-org", of: Other, id: None }, Words(" can connect it.")] } }
+  NOTE GithubEnded { computer: None, explanation: Sentence { language: English, pieces: [Words("CortexKit’s GitHub app is no longer connected to "), Name { text: "sample-team", of: Other, id: None }, Words(".")] } }
 
 == connections-local-mcp-v1.6/accept-change.json
 -- /accepted_program_does_not_start/row
@@ -216,7 +221,7 @@ as above
 as above
 
 == connections-local-mcp-v1.6/overview.json
--- 
+--
 as above
 
 == connections-local-mcp-v1.6/rehold.json
@@ -256,7 +261,7 @@ as above
 as above
 
 == connections-missing-scopes-v1/overview.json
--- 
+--
   plugin-cortexkit__google_calendar: Google Calendar | Active, 2 tools to use, may ask for access: true, for 2 Fonsos
   plugin-cortexkit__google_gmail: Gmail | Active, 2 tools to use, may ask for access: true, LACKS ["Read and change your email, and send email", "See and change your email settings and filters"], for 2 Fonsos
 
@@ -356,23 +361,23 @@ as above
 as above
 
 == plugin-more-access-v1.2/ask-for-access-set.json
--- 
+--
   AskForAccess -> Some(Saving { asks_the_person: false })
 
 == plugin-more-access-v1.2/overview-hidden-tool.json
--- 
+--
   plugin-cortexkit__sentry: Sentry | Active, 2 tools to use, may ask for access: true, a Fonso needs: Triage Issues (card el_1), for 2 Fonsos
 
 == plugin-more-access-v1.2/overview-nothing-open.json
--- 
+--
   plugin-cortexkit__cloudflare: Cloudflare · mcp.example.test | Active, may ask for access: true, for 2 Fonsos
 
 == plugin-more-access-v1.2/overview-open-request.json
--- 
+--
   plugin-cortexkit__cloudflare: Cloudflare · mcp.example.test | Active, may ask for access: true, a Fonso needs: workers:write (card el_1), for 2 Fonsos
 
 == plugin-more-access-v1.2/overview-switched-off.json
--- 
+--
   plugin-cortexkit__cloudflare: Cloudflare · mcp.example.test | Active, may ask for access: false, for 2 Fonsos
 
 == reasons-v1.1/install-refusal-legacy.json
@@ -380,20 +385,20 @@ as above
 == reasons-v1.1/install-refusal-with-causes.json
 
 == reasons-v1.1/overview-certificate.json
--- 
+--
 as above
 
 == reasons-v1.1/plugin-access-refusal.json
 
 == reasons-v1.1/rules-add-check-incomplete.json
--- 
+--
 as above
 
 == reasons-v1.1/rules-add-disk-full.json
--- 
+--
   AddRule -> Some(Refused(Other { code: Some("store_failure") }))
 
 == reasons-v1.1/rules-add-stopped.json
--- 
+--
 as above
 

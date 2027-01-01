@@ -12,9 +12,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.HorizontalAlignmentLine
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measured
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
@@ -38,9 +41,9 @@ internal fun BesideOrBelow(modifier: Modifier, first: @Composable () -> Unit, se
             val width = widths?.get(at) ?: constraints.maxWidth
             one.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = 0))
         }
-        layout(constraints.maxWidth, if (widths != null) both.maxOf { it.height } else both.sumOf { it.height }) {
+        layout(constraints.maxWidth, if (widths != null) both.maxOf { it.height } else both.sumOf { it.height } + gap) {
             both[0].placeRelative(0, 0)
-            if (widths != null) both[1].placeRelative(widths[0] + gap, 0) else both[1].placeRelative(0, both[0].height)
+            if (widths != null) both[1].placeRelative(widths[0] + gap, 0) else both[1].placeRelative(0, both[0].height + gap)
         }
     }
 }
@@ -69,12 +72,24 @@ internal fun EqualOrBelow(content: @Composable () -> Unit) {
     }
 }
 
-/** One below the other. Unlike a Column, it hands on how wide they have to be at least. */
+/**
+ * The middle of a button that can have words below it. Whoever puts such a button into one line with something else goes by this and not by the
+ * middle of all of it, or the two would no longer stand at one height as soon as the words are there.
+ */
+internal val MiddleOfButton = HorizontalAlignmentLine { one, other -> minOf(one, other) }
+
+/**
+ * Twice as far down as the line that this one shares with what stands beside it: [MiddleOfButton], and the middle of anything else. The half of it is
+ * only taken at the end, or something with an odd height would be off by a pixel.
+ */
+internal val Measured.twiceInLine: Int get() = this[MiddleOfButton].let { if (it == AlignmentLine.Unspecified) measuredHeight else 2 * it }
+
+/** One below the other, and the first one is a button, see [MiddleOfButton]. Unlike a Column, it hands on how wide they have to be at least. */
 @Composable
 internal fun Below(isAtEnd: Boolean = false, content: @Composable () -> Unit) = Layout(content) { measurables, constraints ->
     val all = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
     val width = maxOf(constraints.minWidth, all.maxOfOrNull { it.width } ?: 0)
-    layout(width, all.sumOf { it.height }) {
+    layout(width, all.sumOf { it.height }, mapOf(MiddleOfButton to (all.firstOrNull()?.height ?: 0) / 2)) {
         var y = 0
         for (one in all) {
             one.placeRelative(if (isAtEnd) width - one.width else 0, y)
@@ -123,10 +138,12 @@ internal fun WordsAndEnd(words: @Composable () -> Unit, end: @Composable () -> U
 /**
  * Words in a [Card] with something to press at their end, such as a permission with "Revoke". For TalkBack that's two things: what stands
  * there, and what can be done with it. The button goes below the words when both don't fit beside each other.
+ *
+ * @param isAtTop the button stands beside the first line, for the first of several things on one card.
  */
 @Composable
-fun Beside(end: @Composable () -> Unit, words: @Composable ColumnScope.() -> Unit) =
-    WordsAndEnd(words = { Column(Modifier.semantics(mergeDescendants = true) {}, content = words) }, end = end)
+fun Beside(end: @Composable () -> Unit, isAtTop: Boolean = false, words: @Composable ColumnScope.() -> Unit) =
+    WordsAndEnd(words = { Column(Modifier.semantics(mergeDescendants = true) {}, content = words) }, end = end, isAtTop = isAtTop)
 
 /**
  * A quiet name at the left and its value at the right edge. Unlike in [WordsAndEnd] the value may break into lines beside the name, as long as at
@@ -154,9 +171,12 @@ internal fun NameAndValue(name: @Composable () -> Unit, isOneWord: Boolean, valu
 }
 
 @Composable
-internal fun Linked(words: Words, isAddress: Boolean, look: TextLook = TextLook.second, tone: Tone = Tone.Link) = BasicText(
+internal fun Linked(words: Words, isAddress: Boolean, look: TextLook = TextLook.second, tone: Tone = Tone.Link, isCentered: Boolean = false) = BasicText(
     words.shown, Modifier.says(words),
     style = LocalLook.current.style(look).merge(
-        TextStyle(color = tone.color(colors), fontWeight = strong, textDirection = words.direction, textDecoration = if (isAddress) TextDecoration.Underline else null),
+        TextStyle(
+            color = tone.color(colors), fontWeight = strong, textDirection = words.direction, textDecoration = if (isAddress) TextDecoration.Underline else null,
+            textAlign = if (isCentered) TextAlign.Center else TextAlign.Unspecified,
+        ),
     ),
 )

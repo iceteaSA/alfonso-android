@@ -2,6 +2,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
+use phone_causes::Reasons;
 use phone_details::OwnWords;
 
 use crate::{
@@ -34,6 +35,7 @@ pub struct Picture {
     /// [`opens`](Self::opens) says.
     pub whats_running: Vec<Point>,
     by_id: HashMap<Arc<str>, u32>,
+    causes: Vec<(usize, Reasons)>,
 }
 
 /// Where a page opens.
@@ -111,6 +113,7 @@ impl Picture {
                     time: step.time,
                     paused_reason: step.paused_reason.clone(),
                     failure: step.failure.clone(),
+                    cause: None,
                     detail: step.detail.clone(),
                     opens: step.opens.clone(),
                     after: Vec::new(),
@@ -165,6 +168,16 @@ impl Picture {
                 .zip(&cards)
                 .map(|(at, card)| (card.id.clone(), at))
                 .collect(),
+            causes: read
+                .iter()
+                .enumerate()
+                .filter_map(|(card, step)| {
+                    let step = &steps[*step];
+                    (step.state == crate::State::Failed)
+                        .then(|| Some((card, step.causes.clone()?)))
+                        .flatten()
+                })
+                .collect(),
             whats_running: (busy.iter())
                 .map(|at| cards[*at as usize].place.middle())
                 .collect(),
@@ -174,6 +187,10 @@ impl Picture {
             width: places.size.0,
             height: places.size.1,
         }
+    }
+
+    pub(crate) fn causes(&self) -> impl Iterator<Item = (usize, &Reasons)> {
+        self.causes.iter().map(|(card, cause)| (*card, cause))
     }
 
     /// The card of a step, if the picture has it.

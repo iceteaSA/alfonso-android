@@ -3,7 +3,7 @@
 
 use cortexkit_fed_client::proof::PairingProofOutcome;
 use fed_core::identity::PublicKey;
-use rusqlite::{OptionalExtension as _, Transaction, params};
+use rusqlite::{Connection, OptionalExtension as _, Transaction, params};
 
 use super::{LibraryStore, computers};
 use crate::error::Error;
@@ -64,6 +64,23 @@ impl LibraryStore {
         Ok(format!("{}{number}", self.beginning()))
     }
 
+    /// An addition proof is never used by an existing session while it is merely offered.
+    pub fn offer_add_proof_key(
+        &self,
+        account: &str,
+        computer: PublicKey,
+        challenge: &[u8; 32],
+    ) -> Result<String, Error> {
+        let number = self.sent.with_key(|key| self.sent.write_isolated(|transaction| {
+            super::adding::check_account(transaction, key, account)?;
+            transaction.execute("INSERT INTO release_keys (computer, challenge, standing) VALUES (?1, ?2, 'offered')", params![computer.to_hex(), challenge])?;
+            let number = transaction.last_insert_rowid();
+            transaction.execute("INSERT INTO add_proof_offers (proof, account) VALUES (?1, ?2)", params![number, account])?;
+            Ok(number)
+        }))?;
+        Ok(format!("{}{number}", self.beginning()))
+    }
+
     /// Takes in what became of the pairing whose key was made for this challenge. `Accepted` keeps this key and gives up the
     /// older ones for its computer. Says whether there is a key now that Android may delete.
     ///
@@ -87,6 +104,9 @@ impl LibraryStore {
         self.sent.write(|transaction| {
             let query = "UPDATE release_keys SET standing = ?2
                          WHERE challenge = ?1 AND standing <> 'to_delete'
+                             AND NOT EXISTS (SELECT 1 FROM add_proof_offers WHERE proof = release_keys.number)
+                             AND NOT EXISTS (SELECT 1 FROM departures WHERE computer = release_keys.computer
+                                             AND proof_key = release_keys.number)
                          RETURNING number, computer";
             let key: Option<(i64, String)> = transaction
                 .query_row(query, params![challenge, standing.name()], |row| {
@@ -103,7 +123,9 @@ impl LibraryStore {
             let given_up = transaction.execute(
                 "UPDATE release_keys SET standing = 'to_delete'
                  WHERE computer = ?1
-                     AND (standing = 'kept' AND number <> ?2 OR standing = 'offered' AND number < ?2)",
+                     AND (standing = 'kept' AND number <> ?2 OR standing = 'offered' AND number < ?2)
+                     AND NOT EXISTS (SELECT 1 FROM departures WHERE computer = release_keys.computer
+                                     AND proof_key = release_keys.number)",
                 params![computer, number],
             )?;
             Ok(given_up > 0)
@@ -113,13 +135,10 @@ impl LibraryStore {
     /// The name of the key that signs a session with a computer. It is the kept one. When there is none, the end of the
     /// pairing was never heard, and it's the newest that was offered.
     pub fn proof_key(&self, computer: PublicKey) -> Result<Option<String>, Error> {
-        let number: Option<i64> = self.sent.file.read(|connection| {
-            let query = "SELECT number FROM release_keys
-                         WHERE computer = ?1 AND standing <> 'to_delete'
-                         ORDER BY standing = 'kept' DESC, number DESC LIMIT 1";
-            let number = connection.query_row(query, [computer.to_hex()], |row| row.get(0));
-            Ok(number.optional()?)
-        })?;
+        let number = self
+            .sent
+            .file
+            .read(|connection| available_number(connection, &computer.to_hex()))?;
         Ok(number.map(|number| format!("{}{number}", self.beginning())))
     }
 
@@ -157,6 +176,7 @@ impl LibraryStore {
             return Ok(());
         };
         self.sent.write(|transaction| {
+            transaction.execute("DELETE FROM add_proof_offers WHERE proof = ?1 AND EXISTS (SELECT 1 FROM release_keys WHERE number = ?1 AND standing = 'to_delete')", [number])?;
             let query = "DELETE FROM release_keys WHERE number = ?1 AND standing = 'to_delete'";
             transaction.execute(query, [number])?;
             Ok(())
@@ -164,20 +184,39 @@ impl LibraryStore {
     }
 
     /// How the names of this file's keys begin.
-    fn beginning(&self) -> String {
+    pub(super) fn beginning(&self) -> String {
         let file = self.sent.identity().name;
         format!("release-{}-", file.get(..8).unwrap_or(&file))
     }
 
-    fn number_of(&self, name: &str) -> Option<i64> {
+    pub(super) fn number_of(&self, name: &str) -> Option<i64> {
         name.strip_prefix(&self.beginning())?.parse().ok()
     }
 }
 
-/// Marks all keys for a computer whose pairing has ended.
+/// A kept key takes precedence. An offered key is usable when the result of its pairing never arrived.
+pub(super) fn available_number(
+    connection: &Connection,
+    computer: &str,
+) -> Result<Option<i64>, Error> {
+    let query = "SELECT number FROM release_keys
+                 WHERE computer = ?1 AND standing IN ('kept', 'offered')
+                     AND (standing = 'kept' OR NOT EXISTS (SELECT 1 FROM add_proof_offers WHERE proof = release_keys.number))
+                     AND NOT EXISTS (SELECT 1 FROM departures WHERE computer = release_keys.computer
+                                     AND proof_key = release_keys.number)
+                 ORDER BY standing = 'kept' DESC, number DESC LIMIT 1";
+    Ok(connection
+        .query_row(query, [computer], |row| row.get(0))
+        .optional()?)
+}
+
+/// Marks keys for a computer whose pairing has ended, except a key that a departure still needs.
 pub(super) fn give_up(transaction: &Transaction, computer: PublicKey) -> Result<(), Error> {
     transaction.execute(
-        "UPDATE release_keys SET standing = 'to_delete' WHERE computer = ?1 AND standing <> 'to_delete'",
+        "UPDATE release_keys SET standing = 'to_delete'
+         WHERE computer = ?1 AND standing <> 'to_delete'
+             AND NOT EXISTS (SELECT 1 FROM departures WHERE computer = release_keys.computer
+                             AND proof_key = release_keys.number)",
         [computer.to_hex()],
     )?;
     Ok(())

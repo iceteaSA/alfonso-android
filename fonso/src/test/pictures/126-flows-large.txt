@@ -21,10 +21,9 @@ button “Tidy the board, Waiting · Reaches Juniper · last run succeeded 2h ag
 heading “Ready to add, READY TO ADD, 1”  22,641.7 222.7x35.3
     22,641.7 207x35.3 READY TO ADD
     235,641.7 9.7x32 1
-box “Tide warnings, Wakes Juniper before a very high tide.”, off  16,685 328x8
-text “1 change”  22,695 115x37
-    22,695 115x37 1 change
-button “Cancel”  16,736 118.7x48
-    34,742 82.7x36 Cancel
-button “Save”  143.7,736 200.3x48
-    214.3,742 59x36 Save
+text “1 change”  22,683 115x37
+    22,683 115x37 1 change
+button “Cancel”  16,724 118.7x60
+    34,736 82.7x36 Cancel
+button “Save”  143.7,724 200.3x60
+    214.3,736 59x36 Save

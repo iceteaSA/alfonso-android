@@ -1,0 +1,24 @@
+button “Back”  14,38 44x44
+heading “Automations”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Automations
+field “Search, ”  16,92 328x48
+    16,92 200x37 
+    60,96 86.3x40.3 Search
+button “Filter”  18,142 44x44
+heading “NEEDS YOU”  22,214 158.3x35.3
+    22,214 158.3x35.3 NEEDS YOU
+button “Nightly backup check, studio, Failed at 2:00 AM. The server didn’t answer.”, Needs you  16,257.3 328x230.7
+    76,266.3 227x74 in 2 lines Nightly backup check
+    76,340.3 69.3x34.7 studio
+    76,375 227x104 in 3 lines Failed at 2:00 AM. The server didn’t answer.
+heading “RUNNING”  22,516 131.3x35.3
+    22,516 131.3x35.3 RUNNING
+button “Processor watches, Wakes the owner when a program works too hard for five minutes, 24”  16,559.3 328x126.7
+    76,568.3 185.7x74 in 2 lines Processor watches
+    76,642.3 185.7x34.7 Wakes the owner when a program works too hard for five minutes
+    273.7,605 29.3x35.3 24
+button “Morning note, home-pc · Writes what’s on today and which letters wait”  16,686 328x89.7
+    76,695 168.7x37 Morning note
+    76,732 227x34.7 home-pc · Writes what’s on today and which letters wait
+button “Prices for Saturday’s cake, studio · Compares three bakeries every evening”  16,775.7 328x44.3
+    76,784.7 227x74 in 2 lines Prices for Saturday’s cake

@@ -33,22 +33,31 @@ public final class InFeaturesJourneyPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InJourneyPage its() { return its(new io.cortexkit.alfonso.bridge.flat.InJourneyPage()); }
   public io.cortexkit.alfonso.bridge.flat.InJourneyPage its(io.cortexkit.alfonso.bridge.flat.InJourneyPage obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean itsSame() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble stoppedExplanation() { return stoppedExplanation(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble stoppedExplanation(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean stoppedExplanationSame() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesJourneyPage(FlatBufferBuilder builder,
       int nameOffset,
       int itsOffset,
-      boolean itsSame) {
-    builder.startTable(3);
+      boolean itsSame,
+      int stoppedExplanationOffset,
+      boolean stoppedExplanationSame) {
+    builder.startTable(5);
+    InFeaturesJourneyPage.addStoppedExplanation(builder, stoppedExplanationOffset);
     InFeaturesJourneyPage.addIts(builder, itsOffset);
     InFeaturesJourneyPage.addName(builder, nameOffset);
+    InFeaturesJourneyPage.addStoppedExplanationSame(builder, stoppedExplanationSame);
     InFeaturesJourneyPage.addItsSame(builder, itsSame);
     return InFeaturesJourneyPage.endInFeaturesJourneyPage(builder);
   }
 
-  public static void startInFeaturesJourneyPage(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInFeaturesJourneyPage(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(0, nameOffset, 0); }
   public static void addIts(FlatBufferBuilder builder, int itsOffset) { builder.addOffset(1, itsOffset, 0); }
   public static void addItsSame(FlatBufferBuilder builder, boolean itsSame) { builder.addBoolean(2, itsSame, false); }
+  public static void addStoppedExplanation(FlatBufferBuilder builder, int stoppedExplanationOffset) { builder.addOffset(3, stoppedExplanationOffset, 0); }
+  public static void addStoppedExplanationSame(FlatBufferBuilder builder, boolean stoppedExplanationSame) { builder.addBoolean(4, stoppedExplanationSame, false); }
   public static int endInFeaturesJourneyPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

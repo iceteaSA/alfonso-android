@@ -22,6 +22,7 @@ import io.cortexkit.alfonso.bridge.notices.LeadsTo
 import io.cortexkit.alfonso.bridge.notices.Muted
 import io.cortexkit.alfonso.bridge.notices.NoticeKey
 import io.cortexkit.alfonso.bridge.notices.Opened
+import io.cortexkit.alfonso.bridge.notices.Resolved
 import io.cortexkit.alfonso.bridge.notices.Row
 import io.cortexkit.alfonso.bridge.notices.Who
 import io.cortexkit.alfonso.ui.Action
@@ -113,10 +114,16 @@ private fun PageScope.all(on: OnNotices) {
 /** What became of the last tap. */
 private fun PageScope.told(on: OnNotices) = item("told") { Failure(on.its.told?.let { say(NoticeWords.told(it)) }) }
 
+@Composable
+private fun said(resolved: Resolved): Words? {
+    val clock = clock()
+    return timed { now -> NoticeWords.resolved(resolved, now, clock) }
+}
+
 /** A notice in a list. */
 @Composable
 internal fun ANotice(on: OnNotices, row: Row, opens: () -> Unit) = NoticeCard(
-    sentBy(on.page, row, isWhole = false), noticeTitle(row), noticeBody(row, row.text, excerpt = true), opens, row.resolved?.let { say(NoticeWords.resolved(it)) }, along(on, row.attachments),
+    sentBy(on.page, row, isWhole = false), noticeTitle(row), noticeBody(row, row.text, excerpt = true), opens, row.resolved?.let { said(it) }, along(on, row.attachments),
 )
 
 @Composable
@@ -168,7 +175,7 @@ private fun PageScope.opened(on: OnNotices, open: Opened) {
 private fun Whole(on: OnNotices, full: Full) {
     val row = full.row
     WholeNotice(
-        sentBy(on.page, row, isWhole = true), noticeTitle(row), noticeBody(row, full.body ?: row.text, excerpt = false), row.resolved?.let { say(NoticeWords.resolved(it)) },
+        sentBy(on.page, row, isWhole = true), noticeTitle(row), noticeBody(row, full.body ?: row.text, excerpt = false), row.resolved?.let { said(it) },
         timed { NoticeWords.times(full, it) }, along(on, row.attachments),
     ) {
         MainButton(say(R.string.notices_dismiss), { on.taps { on.does(Does.Dismiss(row.key)) } }, look = ButtonLook.Plain)

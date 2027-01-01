@@ -13,12 +13,12 @@ use phone_all::{
     Artifacts, ArtifactsPage, Input, Journey, JourneyPage, OnArtifacts, OnJourney, Open,
     OpenArtifacts, OpenJourney, Page as Any,
 };
+use phone_core::chat_files::File as Attached;
 use phone_core::phone_alerts::Alerts;
 use phone_core::phone_approval::{Checked, NoCheck};
 use phone_core::phone_chat::Aim;
 use phone_core::phone_documents::Stored;
 use phone_core::phone_feature::{AndroidEnd, Feature as _};
-use phone_core::phone_files::File as Attached;
 use phone_core::phone_join::{self, Page, Refusal as No, Trouble};
 use phone_core::phone_question::DecimalMark;
 use phone_core::phone_record::Computer;
@@ -57,6 +57,7 @@ const SIZES: Sizes = Sizes {
     sheet: 48,
     list: 48,
     call: 48,
+    look: 48,
 };
 
 /// What the one loop hears.
@@ -90,6 +91,7 @@ pub struct Phone {
     core: Handle,
     happens: Sender<Happens>,
     log: Log,
+    trust: Option<crate::proof::AlternateTrust>,
     check: Check,
     /// The folder. `None` until the script has named it.
     pub kept: Option<Kept>,
@@ -145,12 +147,17 @@ pub struct Phone {
 }
 
 impl Phone {
-    pub fn new(happens: Sender<Happens>, log: Log) -> Self {
+    pub fn new(
+        happens: Sender<Happens>,
+        log: Log,
+        trust: Option<crate::proof::AlternateTrust>,
+    ) -> Self {
         Self {
             cores: Arc::new(Cores::new()),
             core: 0,
             happens,
             log,
+            trust,
             check: Check::default(),
             kept: None,
             store: Arc::default(),
@@ -192,6 +199,19 @@ impl Phone {
             let message = "\"control_url\" isn't the https address of a service";
             Refusal::new("bad_request", message)
         })?;
+        let signing_keys = if phone_net::SigningKeys::is_cortexkit_service(&kept.control_url) {
+            phone_net::SigningKeys::default()
+        } else {
+            self.trust
+                .as_ref()
+                .and_then(|trust| trust.for_service(&kept.control_url))
+                .ok_or_else(|| {
+                    Refusal::new(
+                        "account_key_trust_required",
+                        "this service needs its own --root and --keys",
+                    )
+                })?
+        };
         let seed = random().map_err(|_| folder_failed())?;
         self.cores.close(self.core);
         *lock(&self.store) = Weak::new();
@@ -240,6 +260,7 @@ impl Phone {
             Parts {
                 store: its,
                 service: service.clone(),
+                signing_keys: signing_keys.clone(),
                 // Nobody signs in there, see `pass`.
                 sign_in: String::new(),
                 more_addresses: Arc::new(move || lock(&addresses).clone()),
@@ -269,6 +290,7 @@ impl Phone {
             recorder,
             alerts: Arc::new(Alerts::new(&kept.alerts(), env!("CARGO_PKG_VERSION"))),
             features: Arc::new(wanted),
+            removes_computers: true,
         };
         self.pages = Pages::default();
         self.features.clear();
@@ -394,6 +416,7 @@ impl Phone {
                 | Given::Alert { .. }
                 | Given::Show(_)
                 | Given::GoTo(_)
+                | Given::AddingPlace { .. }
                 | Given::Opens { .. }
                 | Given::TakeBack(_)
                 | Given::Nothing
@@ -415,7 +438,7 @@ impl Phone {
                 key.map_or(Answer::Gone, Answer::Key)
             }
             Ask::ForAFeature(_) => Answer::ForAFeature(AndroidEnd::Cancelled),
-            Ask::Check { .. } | Ask::CheckFor(_) | Ask::CheckToRun(_) => {
+            Ask::Check { .. } | Ask::CheckFor(_) | Ask::CheckAdding(_) | Ask::CheckToRun(_) => {
                 Answer::Checked(match self.check {
                     Check::Yes => Checked::Verified,
                     Check::No => Checked::NotPossible(NoCheck::Other),

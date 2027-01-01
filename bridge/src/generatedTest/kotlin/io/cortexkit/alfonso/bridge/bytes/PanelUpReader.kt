@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.flat.InPanelOnPanel as FlatInPanelOnPanel
 import io.cortexkit.alfonso.bridge.flat.InPanelOnPanelVariant as FlatInPanelOnPanelVariant
 import io.cortexkit.alfonso.bridge.flat.InPanelSpeed as FlatInPanelSpeed
 import io.cortexkit.alfonso.bridge.flat.InPanelSpeedVariant as FlatInPanelSpeedVariant
+import io.cortexkit.alfonso.bridge.panel.DecisionId as DecisionIdOfPanel
 import io.cortexkit.alfonso.bridge.panel.OnPanel as OnPanelOfPanel
 import io.cortexkit.alfonso.bridge.panel.Speed as SpeedOfPanel
 
@@ -39,6 +40,10 @@ internal class PanelUpReader(private val all: UpReader) {
             speed = inPanelSpeed(from.speed(inPanelOnPanelTapsSpeedSpeed)),
         )
         FlatInPanelOnPanelVariant.TriesAgain -> OnPanelOfPanel.TriesAgain
+        FlatInPanelOnPanelVariant.OpensChange -> OnPanelOfPanel.OpensChange(seen = DecisionIdOfPanel(from.seen()))
+        FlatInPanelOnPanelVariant.KeepsModel -> OnPanelOfPanel.KeepsModel(seen = DecisionIdOfPanel(from.seen()))
+        FlatInPanelOnPanelVariant.PressesChange -> OnPanelOfPanel.PressesChange(seen = DecisionIdOfPanel(from.seen()), button = from.button())
+        FlatInPanelOnPanelVariant.ClosesChange -> OnPanelOfPanel.ClosesChange
         else -> throw BadBytes("OnPanelOfPanel $variant")
     }
 }

@@ -27,7 +27,7 @@ class DocumentPageTest {
     private fun said(text: String) = Block.Paragraph(StyledText(text, emptyList()))
 
     private fun DocumentPage?.then(rows: List<TextRows> = emptyList(), colors: List<TextColors> = emptyList(), text: Long = 1, copied: Copied? = null): DocumentPage {
-        val news = DocumentNews(7, this == null, page, null, CopyIs.None, DocumentText(text, TextStands.Blocks(9), rows, colors), copied)
+        val news = DocumentNews(7, this == null, page, null, null, CopyIs.None, DocumentText(text, TextStands.Blocks(9), rows, colors), copied)
         val content = Content.Document(news)
         return documentPageAfter(this, Made(1, Batch(View.Document, ++revision, content), null), content)
     }

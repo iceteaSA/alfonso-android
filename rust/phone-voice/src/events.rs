@@ -3,8 +3,9 @@
 use std::fmt;
 
 use chat_outbox::{ComputerId, FonsoId, Outcome, Standing};
-use phone_pieces::Piece;
 use serde::{Deserialize, Serialize};
+use speech_hints::Context;
+use upload_pieces::Piece;
 
 use crate::failure::Failure;
 
@@ -58,7 +59,7 @@ pub struct WriteId(pub(crate) u64);
 ///
 /// An event about something that is over changes nothing. Nothing else than the events for it ends a recording: a page that
 /// is drawn anew or a message that is just being sent doesn't.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug)]
 pub enum Event {
     /// The person holds the button, or has chosen its action with TalkBack. The microphone may be used, and no call is on.
     Begin {
@@ -70,6 +71,19 @@ pub enum Event {
         /// names one of its Fonsos.
         fonso: FonsoId,
         /// The computer where this Fonso is.
+        computer: ComputerId,
+        /// Spelling clues for the exact field being recorded into, used only in this process.
+        hints: Option<Context>,
+    },
+    /// Begin on a form whose snapshot can be older than the recording. Keep the finished text for replay and keep the original home.
+    BeginRetained {
+        /// The new recording.
+        id: RecordingId,
+        /// The field that owns it until the form ends.
+        field: Field,
+        /// The Fonso whose word list helps to understand it.
+        fonso: FonsoId,
+        /// Where the recording began and whose settings it follows.
         computer: ComputerId,
     },
     /// The microphone couldn't begin, and there is nothing in the file.
@@ -112,6 +126,10 @@ pub enum Event {
     Sent(Field),
     /// There is no such field any more, for example because the question was answered on another device.
     FieldGone(Field),
+    /// Delete all recordings of these fields together when their form ends.
+    FieldsGone(Vec<Field>),
+    /// Limit a form's replay history after the feature has been given these transcripts.
+    ForgetRetained(Vec<RecordingId>),
 
     /// A chat was opened, or another page with such a field. Its Fonso's word list is read then.
     Opened {
@@ -183,6 +201,17 @@ pub enum Action {
     Write(Write),
     /// Send this to the computer, once, with a deadline of 30 seconds, and answer with [`Event::Ended`].
     Call(Call),
+    /// Ask once in the current session if the computer may offer it. Nothing waits for the answer, so don't report it back.
+    Query {
+        /// The computer.
+        computer: ComputerId,
+        /// The service to ask.
+        service: &'static str,
+        /// The operation to call.
+        operation: &'static str,
+        /// The JSON parameters.
+        params: String,
+    },
     /// Put these words into the draft of this field, with [`Spoken::insert`](crate::Spoken::insert): where the cursor is when
     /// the field is on the screen, and otherwise at the end. Store the draft together with its [`Spoken`](crate::Spoken), and
     /// answer with [`Event::Placed`]. **If its [`Spoken`](crate::Spoken) names the recording already, the words are there,**

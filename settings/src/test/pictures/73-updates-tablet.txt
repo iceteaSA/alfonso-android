@@ -1,0 +1,36 @@
+button “Back”  14,30 44x44
+heading “Updates”  568.3,42 63.3x19.7
+    568.3,42 63.3x19.7 Updates
+heading “Your computers, YOUR COMPUTERS”  322,100 130x18
+    322,100 130x18 YOUR COMPUTERS
+text “Birch, 2 updates”  316,126 568x50
+    352,140.7 38x21 Birch
+    806,141.7 62x19 2 updates
+text “Oak server, 4 updates”  316,176 568x50
+    352,190.7 78.3x21 Oak server
+    806,191.7 62x19 4 updates
+text “Willow, Not answering · last seen 21h ago, 9 updates”  316,226 568x63
+    352,238 47.7x21 Willow
+    352,259 196.3x18 Not answering · last seen 21h ago
+    806,248 62x19 9 updates
+heading “What’s new, WHAT’S NEW”  322,317 90.3x18
+    322,317 90.3x18 WHAT’S NEW
+button “CortexKit, 0.25.73 → 0.25.80”, folded  316,343 568x50
+    332,357.7 68x21 CortexKit
+    727.7,358.7 115.3x19 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, folded  316,393 568x50
+    332,407.7 139.7x21 Agent Coordination
+    743.7,408.7 99.3x19 0.1.18 → 0.1.22
+button “Agent Foundational Toolkit, 0.86.0 → 0.88.0”, folded  316,443 568x50
+    332,457.7 193.7x21 Agent Foundational Toolkit
+    743.7,458.7 99.3x19 0.86.0 → 0.88.0
+button “Model Runner, 0.4.304 → 0.4.306”, folded  316,493 568x50
+    332,507.7 101x21 Model Runner
+    727.7,508.7 115.3x19 0.4.304 → 0.4.306
+text “Local MCP Servers, Released with CortexKit., 1.0.0 → 2.0.0”  316,543 568x63
+    332,555 137.7x21 Local MCP Servers
+    332,576 140.3x18 Released with CortexKit.
+    784.7,565 83.3x19 1.0.0 → 2.0.0
+text “Service Connections, 0.1.5 → 0.1.6”  316,606 568x50
+    332,620.7 148.7x21 Service Connections
+    784.7,621.7 83.3x19 0.1.5 → 0.1.6

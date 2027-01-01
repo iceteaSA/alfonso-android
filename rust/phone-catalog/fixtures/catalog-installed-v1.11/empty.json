@@ -1,3 +1,0 @@
-[
-  {"op":"catalog.installed","request":{},"principal":{"kind":"reserved","moduleId":"phone"},"reply":{"result":{"packages":[]}}}
-]

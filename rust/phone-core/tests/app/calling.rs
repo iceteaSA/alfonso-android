@@ -8,26 +8,44 @@ use phone_core::phone_call::{State, Why};
 use phone_core::phone_voice::{Stopped, Strip};
 use phone_core::{
     ApprovalKey, CallNumber, CallOrder, CallReport, End, Kind, Mood, OnCall, OnLeaving, OnVoice,
-    OpenPage, Refused, Signal, View,
+    OpenPage, Order, Refused, Report, Signal, View,
 };
+use phone_wire::services::{COLLICULUS, PREFRONTAL};
 use serde_json::json;
 
 use crate::caller::SECRET;
 use crate::changing::Manner;
-use crate::chats::talking;
+use crate::chats::about_to_talk;
+use crate::consent;
 use crate::paintings::{Painting, is_whole};
 use crate::support::{DAY, HOUR, MINUTE, SECOND, cases};
 use crate::truth::{Doing, key_of};
 use crate::world::World;
 
-/// A phone whose Fonsos can be called. The chat of the first one is open.
+/// A phone whose Fonsos can be called. The chat of the first one is open, and the person has agreed to where their voice goes long ago.
 pub fn with_calls(
     computers: usize,
     fonsos: usize,
     is_google: bool,
     case: u64,
 ) -> (World, Vec<String>) {
-    let (mut world, ids) = talking(computers, fonsos, 9_000 + case);
+    let kept = Some(consent::AGREED);
+    with_kept_consent(kept, (computers, fonsos), is_google, case)
+}
+
+/// The same with this in the place of the person's yes. With `None` nobody has been asked yet.
+pub fn with_kept_consent(
+    kept: Option<&[u8]>,
+    (computers, fonsos): (usize, usize),
+    is_google: bool,
+    case: u64,
+) -> (World, Vec<String>) {
+    let (mut world, ids) = about_to_talk(computers, fonsos, 9_000 + case);
+    if let Some(value) = kept {
+        consent::keeps(&world, value);
+    }
+    world.open();
+    world.run(10 * SECOND);
     world.speaks_with(1);
     world.caller.offers = true;
     world.caller.is_google = is_google;
@@ -38,7 +56,7 @@ pub fn with_calls(
     (world, ids)
 }
 
-fn goes_on(world: &mut World, seconds: i64) {
+pub fn goes_on(world: &mut World, seconds: i64) {
     for _ in 0..seconds {
         world.run(SECOND);
         world.screens_follow();
@@ -108,6 +126,150 @@ fn there_is_no_button_to_speak_where_the_computer_turns_no_speech_into_text() {
     world.break_sessions(0);
     goes_on(&mut world, 5);
     assert!(has_a_button_to_speak(&world));
+}
+
+#[test]
+fn call_language_needs_the_word_from_voice_and_media_on_the_target_session() {
+    for is_google in [false, true] {
+        for service in [None, Some(PREFRONTAL), Some(COLLICULUS)] {
+            let (mut world, ids) = with_calls(1, 1, is_google, 6);
+            let session = world.living_session(0).expect("the computer is online");
+            if let Some(service) = service {
+                world.report(Report::ServiceWords(
+                    session,
+                    [(service.into(), ["realtime-languages/v1".into()].into())].into(),
+                ));
+                world.run(0);
+            }
+            world.orders = Some(Vec::new());
+            let (call, command) = world.calls_in(&ids[0], Some("zh-Hant-TW"));
+            goes_on(&mut world, 5);
+            assert_eq!(world.screens.ends.get(&command), Some(&End::Done));
+            assert!(
+                world.is_on_a_call(),
+                "a missing catalog word does not delay a call"
+            );
+
+            let token = world
+                .caller
+                .requests
+                .iter()
+                .find(|call| call.operation == "realtime.token")
+                .unwrap();
+            let protocol = if is_google {
+                "gemini_live"
+            } else {
+                "openai_live"
+            };
+            let mut expected = json!({
+                "agent_id": ids[0],
+                "call_id": format!("phone-call-{:016x}{:016x}", call.high, call.low),
+                "decision_id": "d1",
+                "model": "voices-1",
+                "protocols": [protocol],
+                "purpose": "voice_front",
+            });
+            if !is_google {
+                expected["offer_sdp"] = json!(
+                    "v=0\r\ns=phone\r\nc=IN IP4 192.0.2.77\r\nm=audio 9 X 111\r\na=sendrecv\r\nm=video 9 X 96\r\na=recvonly\r\n"
+                );
+            }
+            if service == Some(COLLICULUS) {
+                expected["languages"] = json!(["zh-Hant"]);
+            }
+            assert_eq!(token.service, COLLICULUS);
+            assert_eq!(token.params, expected.to_string());
+            assert!(!format!("{token:?}").contains("zh-Hant"));
+            assert_eq!(
+                world
+                    .orders
+                    .as_ref()
+                    .unwrap()
+                    .iter()
+                    .find_map(|order| match order {
+                        Order::LookInSession { session, call, .. }
+                            if call.operation == "realtime.token" =>
+                            Some(*session),
+                        _ => None,
+                    }),
+                (service == Some(COLLICULUS)).then_some(session)
+            );
+        }
+    }
+}
+
+#[test]
+fn call_language_is_rechecked_if_the_token_session_is_gone_before_send() {
+    let (mut world, ids) = with_calls(1, 1, false, 8);
+    let old = world.living_session(0).expect("the computer is online");
+    world.report(Report::ServiceWords(
+        old,
+        [(COLLICULUS.into(), ["realtime-languages/v1".into()].into())].into(),
+    ));
+    world.run(0);
+    world.orders = Some(Vec::new());
+    world.caller.loses_token_session = true;
+
+    world.calls_in(&ids[0], Some("tr-TR"));
+    goes_on(&mut world, 5);
+    assert!(
+        world.is_on_a_call(),
+        "losing the token before send should not end the call"
+    );
+    assert_ne!(world.living_session(0), Some(old));
+    let orders = world.orders.as_ref().unwrap();
+    assert!(orders.iter().any(|order| matches!(order, Order::LookInSession { session, call, .. }
+        if *session == old && call.operation == "realtime.token" && call.params.contains(r#""languages":["tr"]"#))));
+    let tokens: Vec<_> = world
+        .caller
+        .requests
+        .iter()
+        .filter(|call| call.operation == "realtime.token")
+        .collect();
+    assert_eq!(tokens.len(), 1);
+    assert!(!tokens[0].params.contains("languages"));
+}
+
+#[test]
+fn call_language_does_not_change_after_the_token_may_have_reached_the_computer() {
+    for began_with_language in [false, true] {
+        let (mut world, ids) = with_calls(1, 1, false, 9);
+        let old = world.living_session(0).expect("the computer is online");
+        let words = || [(COLLICULUS.into(), ["realtime-languages/v1".into()].into())].into();
+        if began_with_language {
+            world.report(Report::ServiceWords(old, words()));
+            world.run(0);
+        } else {
+            // Only the replacement session advertises support.
+            world.truth.service_words.insert(0, words());
+        }
+        world.caller.loses_token_answer = true;
+
+        world.calls_in(&ids[0], Some("tr-TR"));
+        goes_on(&mut world, 5);
+        assert_ne!(world.living_session(0), Some(old));
+        let params: Vec<_> = world
+            .caller
+            .requests
+            .iter()
+            .filter(|call| call.operation == "realtime.token")
+            .map(|call| &call.params)
+            .collect();
+        if began_with_language {
+            assert_eq!(
+                params.len(),
+                1,
+                "the older replacement must not receive the token"
+            );
+            assert!(params[0].contains(r#""languages":["tr"]"#));
+            assert_eq!(why(&world), Some(Why::CouldNotStart));
+        } else {
+            assert_eq!(params.len(), 2);
+            assert_eq!(params[0], params[1]);
+            assert!(!params[0].contains("languages"));
+            assert!(world.is_on_a_call());
+        }
+    }
 }
 
 #[test]
@@ -416,7 +578,11 @@ fn removing_the_computer_and_signing_out_hang_up() {
         says(&mut world, OnLeaving::Ask);
         world.run(0);
         assert!(world.is_on_a_call(), "nothing is decided yet");
-        says(&mut world, OnLeaving::Yes);
+        if signs_out {
+            world.remove_phone();
+        } else {
+            says(&mut world, OnLeaving::Yes);
+        }
         world.run(5 * SECOND);
         assert!(world.caller.line.is_none());
         world.run(MINUTE);
@@ -639,8 +805,8 @@ fn a_spend_limits_card_on_the_page_opens_its_approval_at_the_calls_computer() {
                 panic!("ended at a spending limit: {:?}", page.state);
             };
             assert_eq!(card.as_deref(), *expected_id);
-            // A card to approve keeps the page waiting for the person; without one, a running call's end closes by itself.
-            assert_eq!(page.closes_by_itself, expected_id.is_none());
+            // It says why the call has ended, so it stays until the person has read it.
+            assert!(!page.closes_by_itself);
 
             if let Some(key) = expected_key {
                 let command = world.open_page(OpenPage::Approval(key.clone()));

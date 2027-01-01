@@ -11,13 +11,12 @@ import io.cortexkit.alfonso.bridge.automations.Card
 import io.cortexkit.alfonso.bridge.automations.ComputerName
 import io.cortexkit.alfonso.bridge.automations.Decline
 import io.cortexkit.alfonso.bridge.automations.Details
+import io.cortexkit.alfonso.bridge.automations.DurationBound
+import io.cortexkit.alfonso.bridge.automations.DurationUnit
 import io.cortexkit.alfonso.bridge.automations.Empty
-import io.cortexkit.alfonso.bridge.automations.Filter
 import io.cortexkit.alfonso.bridge.automations.Fires
 import io.cortexkit.alfonso.bridge.automations.FiresOn
 import io.cortexkit.alfonso.bridge.automations.Full
-import io.cortexkit.alfonso.bridge.automations.GroupCard
-import io.cortexkit.alfonso.bridge.automations.GroupKey
 import io.cortexkit.alfonso.bridge.automations.Hold
 import io.cortexkit.alfonso.bridge.automations.Install
 import io.cortexkit.alfonso.bridge.automations.InstallState
@@ -29,6 +28,7 @@ import io.cortexkit.alfonso.bridge.automations.Makers
 import io.cortexkit.alfonso.bridge.automations.More
 import io.cortexkit.alfonso.bridge.automations.Name
 import io.cortexkit.alfonso.bridge.automations.NamePart
+import io.cortexkit.alfonso.bridge.automations.Need
 import io.cortexkit.alfonso.bridge.automations.Note
 import io.cortexkit.alfonso.bridge.automations.Outcome
 import io.cortexkit.alfonso.bridge.automations.ParamKind
@@ -44,12 +44,10 @@ import io.cortexkit.alfonso.bridge.automations.Tapped
 import io.cortexkit.alfonso.bridge.automations.TemplateCard
 import io.cortexkit.alfonso.bridge.automations.Update
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import java.time.DateTimeException
 import java.time.DayOfWeek
 import java.time.ZoneId
 import io.cortexkit.alfonso.bridge.ComputerName as PairedName
-import io.cortexkit.alfonso.bridge.automations.Heading as GroupHeading
 
 /**
  * The words for the pages of the flows: what runs in the person's name on their computers. The core calls them automations.
@@ -124,8 +122,52 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         Standing.LastRunFailed -> say(R.string.flow_last_failed)
         Standing.Waiting -> say(R.string.flow_waiting)
         Standing.Running -> say(R.string.flow_running)
-        Standing.NeedsReconciling -> say(R.string.flow_reconcile)
+        Standing.NeedsReconciling -> say(R.string.flow_decision)
         is Standing.Other -> say(R.string.doing_unknown)
+    }
+
+    /**
+     * Why an automation stands among those that need the person: "Failed at 02:00.". The computer's own reason stands behind it, if it has said
+     * one. No version is named here, because somebody who only looks through a list has no use for its number.
+     */
+    fun need(card: Card, need: Need, now: Long): Timed = when (need) {
+        Need.RunFailed -> card.lastRun?.let { failed(it.at, now) } ?: say(R.string.flow_last_failed).always()
+        Need.UpdateApproval, Need.Key -> (card.update?.let(::updateWaits) ?: standing(card)).always()
+        Need.Decision -> say(R.string.flow_decision).always()
+        // The person can have asked already for it to go on. Then it's off, and that waits for a yes.
+        Need.Approval -> say(if (card.standing == Standing.WaitsAfterMove) R.string.flow_waits_after_move else R.string.flow_waits_approval).always()
+        Need.StoppedByComputer, Need.StoppedByMove -> when (card.standing) {
+            is Standing.Paused -> say(R.string.flow_turned_off)
+            else -> standing(card)
+        }.always()
+    }
+
+    /** "Failed 3 min ago." within the hour, "Failed at 02:00." earlier today, and "Failed 3 d ago." on the days before. */
+    private fun failed(at: Long, now: Long): Timed =
+        if (between(at, now) < HOUR || !clock.isToday(at, now)) Ages.spelled(at, now).inside { say(R.string.flow_failed_ago, it) }
+        else clock.near(at, now).let { Timed(say(R.string.flow_failed_at, Filling.Time(it.text)), it.changesAt) }
+
+    /** What an update waits for, without its number. Null when it waits for nobody. */
+    private fun updateWaits(update: Update): Sentence? = when (update) {
+        is Update.WaitsForApproval -> say(R.string.flow_update_approval)
+        is Update.WaitsForKey -> say(R.string.flow_update_key)
+        is Update.NeedsKey -> say(R.string.flow_update_key_vault)
+        is Update.NotAsked, is Update.NotInstalled -> null
+    }
+
+    /** The line about a newer version on the sheet, without its number. Null when only the page with the details says it, because there the number stands beside it. */
+    fun updateInShort(update: Update): Sentence? = updateWaits(update) ?: if (update is Update.NotInstalled) update(update) else null
+
+    /** Below [standing] on the sheet: that nobody knows how a run has ended. Null for all others. */
+    fun whyDecision(card: Card): Sentence? = if (card.standing == Standing.NeedsReconciling) say(R.string.flow_decision_why) else null
+
+    /** "Running · last run 2 min ago". One that has failed says it in its state already, so only the age stands behind that. */
+    fun inShort(card: Card, now: Long): Timed {
+        val stands = standing(card)
+        val run = card.lastRun ?: return stands.always()
+        val age = Ages.spelled(run.at, now)
+        val ran = if (card.standing == Standing.LastRunFailed) age else age.inside { say(R.string.flow_ran_somehow, it) }
+        return Timed(stands.then(ran.words), ran.changesAt)
     }
 
     /** Below [standing] on the sheet: what a move changed about running it, with the way back where one is offered. Null for all others. */
@@ -165,7 +207,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
             Outcome.Succeeded -> R.string.flow_last_run_succeeded
             Outcome.Failed -> R.string.flow_last_run_failed
             Outcome.Cancelled -> R.string.flow_last_run_cancelled
-            Outcome.NeedsReconciling -> R.string.flow_last_run_reconcile
+            Outcome.NeedsReconciling -> R.string.flow_last_run_decision
             Outcome.Pending, is Outcome.Other -> R.string.flow_ran_somehow
         }
         say(how, age)
@@ -207,8 +249,11 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     fun action(action: Action): Sentence = when (action) {
         Action.Pause -> say(R.string.flow_pause)
         Action.Resume -> say(R.string.flow_resume)
-        Action.Uninstall -> say(R.string.flow_uninstall)
+        Action.Uninstall -> say(R.string.flow_remove)
     }
+
+    /** The button that says yes to [question]. */
+    val removes: Sentence get() = say(R.string.flow_remove_yes)
 
     /** The line below a button. Null for [Action.Uninstall], which asks first. */
     fun note(action: Action): Sentence? = when (action) {
@@ -222,13 +267,13 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         is Tapped.UnderWay -> when (tapped.action) {
             Action.Pause -> say(R.string.flow_pausing)
             Action.Resume -> say(R.string.flow_resuming)
-            Action.Uninstall -> say(R.string.flow_uninstalling)
+            Action.Uninstall -> say(R.string.flow_removing)
         }
         is Tapped.NotKnown -> say(
             when (tapped.action) {
                 Action.Pause -> R.string.flow_unsure_pause
                 Action.Resume -> R.string.flow_unsure_resume
-                Action.Uninstall -> R.string.flow_unsure_uninstall
+                Action.Uninstall -> R.string.flow_unsure_remove
             },
             computer(on).calledComputer(),
         )
@@ -253,36 +298,18 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         is Refusal.Other -> say(R.string.flow_refused_other, computer.calledComputer())
     }
 
-    /** The question before something is uninstalled. The yes is [action], the no is "Cancel". */
+    /** The question before something is removed. The yes is [removes], the no is "Cancel". */
     fun question(question: Question, now: Long): Heading {
         val (name, changesAt) = named(question.name, now, isInside = true)
-        val stops = if (question.forEveryFonso) R.string.flow_uninstall_stops_every else R.string.flow_uninstall_stops
-        val ask = name?.let { say(R.string.flow_uninstall_ask, it) } ?: say(R.string.flow_uninstall_ask_unknown)
+        val stops = if (question.forEveryFonso) R.string.flow_remove_stops_every else R.string.flow_remove_stops
+        val ask = name?.let { say(R.string.flow_remove_ask, it) } ?: say(R.string.flow_remove_ask_unknown)
         return Heading(ask, say(stops, called(question.computer)), changesAt)
     }
 
-    // ---- Groups and templates ----
+    // ---- Templates, and who has made something ----
 
-    /** The small mark on the card of a group: "Alfonso persona", "Template". Null for a flow that stands alone. */
-    fun kind(group: GroupCard): Sentence? = when (group.key) {
-        is GroupKey.Persona -> nameOf(group.persona?.text)?.let { say(R.string.flow_persona, it) } ?: say(R.string.flow_a_persona)
-        is GroupKey.Template -> say(R.string.flow_template)
-        is GroupKey.Single -> null
-    }
-
-    /** The same mark on a flow that stands alone: "Installed by Harbour". Null when nobody has a name for whoever did it, and for all others. */
+    /** The small mark on a flow that a Fonso has installed on its own: "Installed by Harbour". Null when nobody has a name for whoever did it, and for all others. */
     fun installedBy(card: Card): Sentence? = nameOf(card.installerName)?.let { say(R.string.flow_installed_by, it) }
-
-    /** Beside [kind]: "7 Fonsos" for what comes with a persona, and otherwise only the number of copies. */
-    fun count(group: GroupCard): Sentence =
-        if (group.key is GroupKey.Persona) count(R.plurals.computer_fonsos, group.fonsos) else say(R.string.name_alone, number(group.copies))
-
-    /** "1 failed". Null when none has. */
-    fun failed(group: GroupCard): Sentence? = if (group.failed > 0) say(R.string.flows_failed, number(group.failed)) else null
-
-    /** "2 of 5 failed", over what was found in a group. Only for the filter that shows those that have failed. */
-    fun found(heading: GroupHeading, filter: Filter): Sentence? =
-        if (filter.which == Which.Failed) say(R.string.flows_failed_of, number(heading.found), number(heading.copies)) else null
 
     /** "12 made". */
     fun made(template: TemplateCard): Sentence =
@@ -308,6 +335,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         is ParamKind.Choice -> Labelled(say(R.string.template_one_of), kind.list.map { it.text })
         is ParamKind.Number -> Labelled(wholeNumber(kind.min, kind.max), emptyList())
         is ParamKind.Moment -> Labelled(kind.within?.let(::within) ?: say(R.string.template_moment), emptyList())
+        is ParamKind.Duration -> Labelled(say(R.string.template_duration_between, durationBound(kind.min), durationBound(kind.max)), emptyList())
         is ParamKind.Other -> Labelled(say(R.string.template_something), emptyList())
     }
 
@@ -316,6 +344,16 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         min != null -> say(R.string.template_number_least, number(min))
         max != null -> say(R.string.template_number_most, number(max))
         else -> say(R.string.template_number)
+    }
+
+    private fun durationBound(bound: DurationBound): Filling.Span {
+        val unit = when (bound.unit) {
+            DurationUnit.Seconds -> R.plurals.span_seconds
+            DurationUnit.Minutes -> R.plurals.span_minutes
+            DurationUnit.Hours -> R.plurals.span_hours
+            DurationUnit.Days -> R.plurals.span_days
+        }
+        return Filling.Span(count(unit, bound.count))
     }
 
     private fun within(seconds: Long): Sentence {
@@ -327,9 +365,6 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
     fun optional(asks: AsksFor): Sentence? = if (asks.required) null else say(R.string.template_optional)
 
     // ---- What the page can't show ----
-
-    /** "Removed · 369", the last row of the list. Null when there are none. */
-    fun removedRow(removed: Long): Sentence? = if (removed > 0) say(R.string.flows_removed, number(removed)) else null
 
     /** What stands under the removed flows of one computer. Null when all of them are there. */
     fun removed(on: RemovedOn): Sentence? =
@@ -343,11 +378,11 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         More.NotRead -> say(R.string.flows_removed_unread)
     }
 
-    /** "Checked 3 min ago". Null in the first minute, so a screen asks again when the lists are one minute old. */
-    fun checked(at: Long, now: Long): Timed? = if (between(at, now) < MINUTE) null else PermissionWords.checked(at, now)
+    /** "Checked 10 min ago". Null as long as the list is newer, because nobody needs to know that then. Both moments are on the steady clock. */
+    fun checked(at: Long, now: Long): Timed? = if (between(at, now) < OLD) null else PermissionWords.checked(at, now)
 
-    /** Something that the person has to know about the list. @param filter the Fonso of the filter, for [Note.MayReach]. */
-    fun note(note: Note, filter: FonsoId?, now: Long): Heading = when (note) {
+    /** Something that the person has to know about the list. */
+    fun note(note: Note, now: Long): Heading = when (note) {
         is Note.NotYetRead -> Heading(say(R.string.perm_note_not_yet, called(note.computer)))
         is Note.Silent -> note.since?.let { clock.near(it, now) }?.let {
             Heading(say(R.string.bell_computer_silent, called(note.computer)), say(R.string.flow_note_from, Filling.Time(it.text)), it.changesAt)
@@ -364,43 +399,28 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         is Note.Unreadable -> Heading(say(R.string.flow_note_unreadable, number(note.count), called(note.computer)))
         is Note.NoTemplates -> Heading(say(R.string.flow_note_no_templates, called(note.computer)))
         is Note.TemplatesUnreadable -> Heading(count(R.plurals.flow_note_templates, note.count, called(note.computer)))
-        is Note.MayReach -> Heading(
-            filter?.let { nameOf(fonso(it)) }?.let { count(R.plurals.flow_note_may_reach, note.count, it) } ?: count(R.plurals.flow_note_may_reach_this, note.count),
-        )
     }
 
-    /** What stands in place of the lines. */
-    fun empty(empty: Empty, view: View): Sentence = when (empty) {
+    /** What stands in place of the lines. Null when the core gives the sentence itself. */
+    fun empty(empty: Empty, view: View): Sentence? = when (empty) {
+        is Empty.NothingYet -> null
         Empty.Reading -> say(R.string.flows_reading)
-        Empty.Nothing -> when (view) {
-            is View.Groups -> say(R.string.flows_none)
-            is View.Templates -> say(R.string.flows_no_templates)
-            is View.Group, is View.Template, View.Removed -> say(R.string.flows_none_here)
-        }
+        Empty.Nothing -> say(if (view is View.Templates) R.string.flows_no_templates else R.string.flows_none_here)
         Empty.NoHits -> noHits(view)
+        Empty.Hidden -> say(R.string.flows_none_fit)
         Empty.NotKnown -> say(R.string.flows_unread)
     }
 
     private fun noHits(view: View): Sentence = when (view) {
-        is View.Groups -> quoted(view.search)?.let { say(R.string.flows_no_match, it) }
-            ?: say(if (view.filter.which == Which.All && view.filter.fonso != null) R.string.flows_none_reach else R.string.flows_none_fit)
-        is View.Templates -> quoted(view.search)?.let { say(R.string.flows_no_template_match, it) } ?: say(R.string.flows_none_fit)
-        is View.Group, is View.Template, View.Removed -> say(R.string.flows_none_fit)
-    }
+        is View.All -> quoted(view.search)?.let { say(R.string.flows_no_match, it) }
+        is View.Templates -> quoted(view.search)?.let { say(R.string.flows_no_template_match, it) }
+        is View.Kind, is View.Paused, is View.Template, View.Removed -> null
+    } ?: say(R.string.flows_none_fit)
 
-    /** One line in the choice of the filter. */
-    fun which(which: Which): Sentence = when (which) {
-        Which.All -> say(R.string.flows_filter_all)
-        Which.Running -> say(R.string.flows_filter_running)
-        Which.Paused -> say(R.string.flows_filter_paused)
-        Which.Failed -> say(R.string.flows_filter_failed)
-    }
-
-    /** What stands on the button of the filter: "All flows", "Failed · Juniper". */
-    fun filter(filter: Filter): Sentence {
-        val who = filter.fonso?.let { say(R.string.name_alone, calledFonso(fonso(it))) }
-        return if (filter.which == Which.All) who ?: say(R.string.flows_all) else which(filter.which).then(who)
-    }
+    /** What the filter lets through, for whoever can't see that its button is on: "Juniper · Harbour". */
+    fun filter(fonsos: List<String?>, workspaces: List<String>): Sentence? =
+        (fonsos.map { say(R.string.name_alone, calledFonso(it)) } + workspaces.mapNotNull { nameOf(it) }.map { say(R.string.name_alone, it) })
+            .reduceOrNull { all, next -> all.then(next) }
 
     // ---- The sheet of one flow ----
 
@@ -423,8 +443,31 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
 
     private fun persona(persona: PersonaName): Filling? = nameOf(persona.title?.text)
 
-    /** The label beside [fires]. */
-    fun firesLabel(fires: Fires): Sentence = say(if (fires.on is FiresOn.Once) R.string.flow_fires else R.string.flow_runs_on)
+    /** Who has set it up, beside "Set up by". Null when nobody has recorded it. */
+    fun setUpBy(sheet: Sheet): SetUpBy? {
+        val by = when (val from = sheet.cameFrom) {
+            is CameFrom.Template -> from.by
+            is CameFrom.Installed -> Maker.Fonso(from.by)
+            is CameFrom.Persona, CameFrom.NotKnown -> null
+        }
+        val kept = sheet.keptBy
+        return when {
+            by is Maker.Fonso -> SetUpBy(say(R.string.name_alone, calledFonso(fonso(by.fonso))), by.fonso)
+            by == Maker.You -> SetUpBy(say(R.string.talk_you), null)
+            kept is KeptBy.Module -> SetUpBy(say(R.string.name_alone, part(kept.text)), null)
+            else -> ((sheet.cameFrom as? CameFrom.Persona)?.personaName ?: (kept as? KeptBy.Persona)?.personaName)
+                ?.let { its -> SetUpBy(persona(its)?.let { say(R.string.flow_persona, it) } ?: say(R.string.flow_a_persona), null) }
+        }
+    }
+
+    /** @property fonso whose face stands before the name. Null when it's nobody with a face. */
+    data class SetUpBy(val name: Sentence, val fonso: FonsoId?)
+
+    /** The label beside [reaches]. One Fonso is woken, and everything else is only for somebody. */
+    fun reachesLabel(reaches: Reaches): Sentence = say(if (reaches is Reaches.Fonso) R.string.flow_wakes else R.string.flow_reaches)
+
+    /** When the last one of the runs failed, beside "Last failure". */
+    fun lastFailure(at: Long, now: Long): Timed = clock.dayAndTime(at, now)
 
     /** When or on what it runs. Null when only the computer's own line says it; then that line stands there as it is. */
     fun fires(fires: Fires, now: Long): Timed? = when (val on = fires.on) {
@@ -507,9 +550,6 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         is Details.Here -> null
     }
 
-    /** Below the runs: that there are none. */
-    fun noRuns(full: Full): Sentence? = if (full.runs.isEmpty()) say(R.string.flow_no_runs) else null
-
     /** How many runs and installs can't be shown. Null when all are there. */
     fun unreadable(full: Full): Sentence? = if (full.unreadable > 0) count(R.plurals.flow_unreadable, full.unreadable) else null
 
@@ -518,7 +558,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         Outcome.Succeeded -> say(R.string.flow_run_succeeded)
         Outcome.Failed -> say(R.string.flow_run_failed)
         Outcome.Cancelled -> say(R.string.flow_run_cancelled)
-        Outcome.NeedsReconciling -> say(R.string.flow_run_reconcile)
+        Outcome.NeedsReconciling -> say(R.string.flow_decision)
         Outcome.Pending -> say(R.string.flow_run_pending)
         is Outcome.Other -> say(R.string.flow_run_unknown)
         null -> say(if (run.endedAt == null) R.string.flow_run_running else R.string.flow_run_ended)
@@ -576,3 +616,6 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
 
     private fun called(computer: ComputerName) = PairedName(computer.name, computer.mark).calledComputer()
 }
+
+/** From this age on, the list of a computer counts as old. It's read every half minute, so one of this age has missed many readings. */
+private const val OLD = 10 * MINUTE

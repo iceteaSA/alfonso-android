@@ -109,6 +109,40 @@ fn a_new_version_of_the_app_keeps_what_lasts() {
     );
 }
 
+#[test]
+fn old_deposits_are_deleted_on_start_and_after_an_update() {
+    for (app_version, operation) in [("1.0", "Secret"), ("2.0", "Service")] {
+        let folder = Folder::new();
+        let memory = kept(
+            "secrets",
+            "memory",
+            None,
+            r#"{"format":1,"vault":"studio","removals":[]}"#,
+        );
+        let other = kept("another-feature", "savings", None, "a preference");
+        {
+            let store = folder.open();
+            // The old version stored both deposit methods in one value, keyed by their deposit ids.
+            let body = format!(
+                r#"{{"01HF7YAT000000000000000001":"{{\"format\":1,\"vault\":\"studio\",\"name\":\"example\",\"operation\":\"{operation}\",\"params\":\"illustrative sealed bytes\",\"since\":1700000000000}}"}}"#
+            );
+            store
+                .sent
+                .keep_for_a_feature(&kept("secrets", "savings", None, &body))
+                .unwrap();
+            store.sent.keep_for_a_feature(&memory).unwrap();
+            store.sent.keep_for_a_feature(&other).unwrap();
+        }
+        let store = phone_store::open(phone_store::Opening {
+            folder: folder.path(),
+            app_version,
+            fresh_cache: false,
+        })
+        .unwrap();
+        assert_eq!(store.sent.kept_for_features(), Ok(vec![memory, other]));
+    }
+}
+
 /// What was sealed is there after the next start, and one whose seal is broken is still known to have been there.
 #[test]
 fn what_is_sealed_is_read_by_nobody_else_and_a_broken_seal_is_not_nothing() {

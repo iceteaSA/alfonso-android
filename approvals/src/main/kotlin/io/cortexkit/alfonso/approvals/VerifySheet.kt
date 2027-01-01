@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
  * @param wasSaid the last word was on the screen for its moment and is gone.
  */
 @Composable
-fun VerifySheet(page: VerifyPage, means: Means, does: (OnVerify) -> Unit, lockSettings: () -> Unit, wasSaid: () -> Unit) {
+fun VerifySheet(page: VerifyPage, means: Means?, does: (OnVerify) -> Unit, lockSettings: () -> Unit, wasSaid: () -> Unit) {
     val sheet = page.sheet
     if (sheet != null) {
         OnlyThisWindow()
@@ -84,7 +84,7 @@ fun VerifySheet(page: VerifyPage, means: Means, does: (OnVerify) -> Unit, lockSe
 }
 
 @Composable
-private fun Asked(sheet: Sheet, computer: ComputerName?, means: Means, touches: (Touch) -> Unit, wasRead: () -> Unit, lockSettings: () -> Unit) {
+private fun Asked(sheet: Sheet, computer: ComputerName?, means: Means?, touches: (Touch) -> Unit, wasRead: () -> Unit, lockSettings: () -> Unit) {
     val state = rememberSheet()
     // Beside a request that only this phone can answer, a tap does nothing until there's a way out without an answer.
     val isHeld = sheet.scope == Scope.ThisDevice && sheet.close == null
@@ -114,7 +114,7 @@ private fun Reviewed(review: Review) {
 }
 
 @Composable
-private fun Buttons(sheet: Sheet, computer: ComputerName?, means: Means, state: SheetState, touches: (Touch) -> Unit, lockSettings: () -> Unit) {
+private fun Buttons(sheet: Sheet, computer: ComputerName?, means: Means?, state: SheetState, touches: (Touch) -> Unit, lockSettings: () -> Unit) {
     val scope = rememberCoroutineScope()
     val code = VerifyWords.checkCode(sheet)
     val time = timed(isSteady = true) { VerifyWords.expires(sheet, it) }
@@ -122,22 +122,26 @@ private fun Buttons(sheet: Sheet, computer: ComputerName?, means: Means, state: 
         if (code != null) Paragraph(say(code), Letters.Small)
         if (time != null) Paragraph(time, Letters.Small)
     }
+    sheet.keyNote?.let { note ->
+        ApprovalKeyNote(note)
+        return MainButton(say(R.string.verify_close), { touches(Touch.Close) }, look = ButtonLook.Plain)
+    }
     sheet.failure?.let { Failed(it, computer) }
     VerifyWords.cannotApprove(sheet, computer)?.let { Because(say(it)) }
     if ((sheet.approve as? Approve.NotHere)?.why == NotHere.NoScreenLock) MainButton(say(R.string.open_settings), lockSettings, look = ButtonLook.Plain)
     // The computer has to say something first, and that's one reason for both buttons.
     val waits = VerifyWords.waits(sheet, computer)
     if (waits != null) News { Inset { Paragraph(say(waits), Letters.Small) } }
-    VerifyWords.approve(sheet, means)?.let { words ->
+    VerifyWords.approve(sheet)?.let { words ->
         // Another button than the yes, so a finger that went down on it can't be lifted on the yes.
         if (sheet.approve == Approve.ReadFirst) key("goes on") { MainButton(say(words), { scope.launch { state.goOn() } }, look = ButtonLook.Quiet) }
         else key("yes") {
-            val press = if (sheet.approve == Approve.Works) Press.Yes else if (sheet.approve == Approve.GettingReady) Press.UnderWay else pressOf(sheet, means, isYes = true)
-            MainButton(say(words), { touches(Touch.Approve) }, press, sign = Sign.Finger)
+            val press = if (sheet.approve == Approve.Works) Press.Yes else if (sheet.approve == Approve.GettingReady) Press.UnderWay else pressOf(sheet, isYes = true)
+            MainButton(say(words), { touches(Touch.Approve) }, press, check = means)
         }
     }
     VerifyWords.decline(sheet)?.let {
-        val press = if (sheet.decline == Decline.Works) Press.Yes else pressOf(sheet, means, isYes = false)
+        val press = if (sheet.decline == Decline.Works) Press.Yes else pressOf(sheet, isYes = false)
         MainButton(say(it), { touches(Touch.Decline) }, press, ButtonLook.Plain)
     }
     VerifyWords.close(sheet)?.let { way ->
@@ -149,9 +153,9 @@ private fun Buttons(sheet: Sheet, computer: ComputerName?, means: Means, state: 
 
 /** How it stands with a button that can't be pressed now: its own answer is under way, or something else is, and that stands below it. */
 @Composable
-private fun pressOf(sheet: Sheet, means: Means, isYes: Boolean): Press = when (sheet.stage) {
+private fun pressOf(sheet: Sheet, isYes: Boolean): Press = when (sheet.stage) {
     Stage.Connecting, Stage.Over -> Press.UnderWay
-    Stage.Approving, Stage.Checking -> if (isYes) Press.UnderWay else VerifyWords.approve(sheet, means)?.let { Press.Not(say(it)) } ?: Press.UnderWay
+    Stage.Approving, Stage.Checking -> if (isYes) Press.UnderWay else VerifyWords.approve(sheet)?.let { Press.Not(say(it)) } ?: Press.UnderWay
     Stage.Declining -> if (isYes) VerifyWords.decline(sheet)?.let { Press.Not(say(it)) } ?: Press.UnderWay else Press.UnderWay
     // Android's check is open for something else.
     Stage.Open -> Press.Not(say(R.string.approval_verifying))

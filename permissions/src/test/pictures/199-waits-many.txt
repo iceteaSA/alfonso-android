@@ -1,10 +1,10 @@
 button “Back”  14,38 44x44
 heading “Juniper”  130.7,44 98.7x32
     170.7,50.3 58.7x19.7 Juniper
-text “Needs your confirmation on home-pc, 2 permissions”  32,92 178.3x80
-    32,104 178.3x38 in 2 lines Needs your confirmation on home-pc
+text “Needs your confirmation for home-pc, 2 permissions”  32,92 178.3x80
+    32,104 178.3x38 in 2 lines Needs your confirmation for home-pc
     32,142 81.3x18 2 permissions
-button “Confirm all…, Needs your confirmation on home-pc, Confirm all…”  222.3,115 105.7x34
+button “Confirm all…, Needs your confirmation for home-pc, Confirm all…”  222.3,115 105.7x34
     235.3,124 79.7x16.3 Confirm all…
 text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio”  32,198 203x79
     32,198 128.3x21 Send mail as Mila
@@ -13,8 +13,8 @@ text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print
     32,259 36.3x18 studio
 button “Revoke, Send mail as Mila, Revoke”  255.3,220.3 72.7x34
     268.3,229.3 46.7x16.3 Revoke
-text “Needs your confirmation on home-pc”  32,292 214x18
-    32,292 214x18 Needs your confirmation on home-pc
+text “Needs your confirmation for home-pc”  32,292 215.7x18
+    32,292 215.7x18 Needs your confirmation for home-pc
 button “Confirm…, Send mail as Mila, Confirm…”  266.7,291 61.3x20
     266.7,291 61.3x20 Confirm…
 text “Send mail as Mila, Account: mila@harbour.example, To: bo@harbour.example, studio”  32,365 202x79
@@ -24,7 +24,7 @@ text “Send mail as Mila, Account: mila@harbour.example, To: bo@harbour.example
     32,426 36.3x18 studio
 button “Revoke, Send mail as Mila, Revoke”  255.3,387.3 72.7x34
     268.3,396.3 46.7x16.3 Revoke
-text “Needs your confirmation on home-pc”  32,459 214x18
-    32,459 214x18 Needs your confirmation on home-pc
+text “Needs your confirmation for home-pc”  32,459 215.7x18
+    32,459 215.7x18 Needs your confirmation for home-pc
 button “Confirm…, Send mail as Mila, Confirm…”  266.7,458 61.3x20
     266.7,458 61.3x20 Confirm…

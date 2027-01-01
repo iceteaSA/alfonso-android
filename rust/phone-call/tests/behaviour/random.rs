@@ -82,6 +82,8 @@ struct Current {
 
 struct World {
     calls: Calls,
+    /// The providers with a yes on the storage.
+    agreed: BTreeSet<String>,
     now: Now,
     random: Random,
     /// How often the app has started.
@@ -101,6 +103,11 @@ struct World {
     writes: VecDeque<Write>,
 
     current: Option<Current>,
+    /// The permission of a call that Android has let go of, and until when it holds.
+    lease: Option<(CallNumber, Millis)>,
+    /// Whether the person has silenced a call that Android doesn't have.
+    muted: Option<(CallNumber, bool)>,
+    routes: BTreeSet<AskId>,
     is_seen: bool,
     /// When each request for a permission left.
     grants: BTreeMap<AskId, (CallNumber, Millis)>,
@@ -148,16 +155,29 @@ struct Count {
     google: google::Count,
 }
 
+fn yes_to(provider: &str) -> Event {
+    Event::Agreed(provider.to_owned())
+}
+
 impl World {
     fn new(case: u64, has_google: bool) -> Self {
         let now = Now {
             steady: 10_000,
             real: START,
         };
-        let (calls, actions) = Calls::start(&[], now);
+        let (mut calls, actions) = Calls::start(&[], now);
         assert!(actions.is_empty());
+        // Most people have agreed to both long ago.
+        let mut agreed = BTreeSet::from(["OpenAI".to_owned()]);
+        if !case.is_multiple_of(4) {
+            agreed.insert("Google".to_owned());
+        }
+        for provider in &agreed {
+            assert!(calls.handle(yes_to(provider), now).is_empty());
+        }
         Self {
             calls,
+            agreed,
             now,
             random: Random::new(case),
             life: 0,
@@ -171,6 +191,9 @@ impl World {
             disk: BTreeMap::new(),
             writes: VecDeque::new(),
             current: None,
+            lease: None,
+            muted: None,
+            routes: BTreeSet::new(),
             is_seen: false,
             grants: BTreeMap::new(),
             open: BTreeSet::new(),
@@ -241,9 +264,20 @@ impl World {
 
     /// What the world knows from the news that the phone gets.
     fn learn(&mut self, event: &Event) {
+        if let Event::Ended(ask, Outcome::Ran(Answer::Body(bytes))) = event
+            && self.current.is_none()
+            && let Some((call, sent)) = self.grants.get(ask)
+            && let Some((_, until)) = self.lease.as_mut().filter(|(its, _)| its == call)
+            && String::from_utf8_lossy(bytes).contains("lease_id")
+        {
+            *until = sent + PERMISSION;
+        }
         let Some(current) = &mut self.current else {
-            if let Event::Seen(is_seen) = event {
-                self.is_seen = *is_seen;
+            match event {
+                Event::Seen(is_seen) => self.is_seen = *is_seen,
+                // It counts as soon as Android has the call.
+                Event::Mute(call, is_muted) => self.muted = Some((*call, *is_muted)),
+                _ => {}
             }
             return;
         };
@@ -294,14 +328,16 @@ impl World {
             Action::Gate(gate) => assert_eq!(gate.call.is_some(), gate != Gate::SHUT),
             Action::Prepare(call) => {
                 assert!(self.current.is_none(), "one call at a time{}", self.story());
+                let lease = self.lease.take().filter(|(its, _)| *its == call);
+                let muted = self.muted.take().filter(|(its, _)| *its == call);
                 self.current = Some(Current {
                     call,
                     computer: self.computers[&call],
                     is_connected: false,
                     is_running: false,
                     is_active: false,
-                    is_muted: false,
-                    permission: Millis::MIN,
+                    is_muted: muted.is_some_and(|(_, is_muted)| is_muted),
+                    permission: lease.map_or(Millis::MIN, |(_, until)| until),
                     camera: None,
                     is_camera_on: false,
                     is_google: false,
@@ -382,7 +418,11 @@ impl World {
                 self.googles_is_over(call);
                 self.google.peer.take_if(|peer| peer.call == call);
                 self.open.remove(&call);
-                self.current.take_if(|current| current.call == call);
+                if let Some(its) = self.current.take_if(|current| current.call == call) {
+                    // It can be prepared once more, after a notice about another provider, and then with the same permission.
+                    self.lease = Some((call, its.permission));
+                    self.muted = Some((call, its.is_muted));
+                }
             }
             Action::Ask {
                 ask,
@@ -393,8 +433,10 @@ impl World {
             } => self.ask(ask, computer, request, how),
             Action::Forget(ask) => {
                 assert!(
-                    self.tokens.remove(&ask).is_some() || self.given_up.remove(&ask),
-                    "only a question can be forgotten"
+                    self.tokens.remove(&ask).is_some()
+                        || self.given_up.remove(&ask)
+                        || self.routes.contains(&ask),
+                    "only a question and a route can be forgotten"
                 );
             }
             Action::OpenWatch {
@@ -427,6 +469,9 @@ impl World {
         let asked = params(&request);
         let number = asked["call_id"].as_str().map(number);
         match request.operation {
+            "route.select" => {
+                self.routes.insert(ask);
+            }
             "head_reader.grant" => {
                 self.grants.insert(ask, (number.unwrap(), now));
             }
@@ -448,10 +493,8 @@ impl World {
                 });
                 let again = self.may_have_begun.insert(call, request.params.clone());
                 let is_new = again.is_none();
-                if let Some(before) = again.filter(|before| *before != request.params) {
-                    // The computer has named the other kind. That happens once.
-                    let before: Value = serde_json::from_str(&before).unwrap();
-                    assert!(before["protocols"] != asked["protocols"]);
+                if again.is_some_and(|before| before != request.params) {
+                    // The computer has named the other kind, and then it has chosen once more. That happens once.
                     assert!(self.has_google && self.changed.insert(call));
                     self.count.google.changed_kind += 1;
                 }
@@ -552,10 +595,10 @@ impl World {
             "route.select" => match self.one_in(20) {
                 true => refused("no_route", &transient),
                 false if self.has_google => {
-                    // Now and then the provider has a name that this app doesn't know.
+                    // Now and then the name is that of the other provider.
                     let model = self.random.of(&[MODEL, GOOGLES_MODEL, GOOGLES_MODEL]);
                     let is_google = (model == GOOGLES_MODEL) != self.one_in(8);
-                    let provider = if is_google { "google" } else { "x" };
+                    let provider = if is_google { "google" } else { "openai" };
                     body(&json!({
                         "decision_id": "decision-1", "expires_at_ms": 5,
                         "engine": { "model": model, "module": "colliculus", "provider": provider },
@@ -756,8 +799,24 @@ impl World {
         self.does(event);
     }
 
+    /// Whoever hears about another provider agrees to it, now and then for good, or doesn't want it.
+    fn answers_the_notice(&mut self) {
+        let Some(notice) = self.calls.needs_consent() else {
+            return;
+        };
+        if self.one_in(5) {
+            return self.does(Event::DiscardSelection(notice.call));
+        }
+        if self.random.one_in(2) {
+            self.agreed.insert(notice.provider.clone());
+            self.does(yes_to(&notice.provider));
+        }
+        self.does(Event::AgreeToProvider(notice.call, notice.provider));
+    }
+
     fn step(&mut self) {
         self.google_acts();
+        self.answers_the_notice();
         let running = self.calls.page().map(|page| page.call);
         let call = running.unwrap_or(CallNumber(0));
         // Without a call there's not much to see.
@@ -783,6 +842,7 @@ impl World {
                     call: new,
                     computer: self.computers[&new],
                     fonso: FONSO.to_owned(),
+                    language: None,
                 });
             }
             3 => self.does(Event::HangUp(call)),
@@ -926,6 +986,9 @@ impl World {
         self.tokens.clear();
         self.ends.clear();
         self.is_seen = false;
+        self.lease = None;
+        self.muted = None;
+        self.routes.clear();
         self.left_a_line = self.disk.keys().copied().collect();
         // An end that was taken and whose line is still there is told once more. The next start can't know it.
         self.taken.retain(|call| !self.left_a_line.contains(call));
@@ -938,6 +1001,9 @@ impl World {
         let (calls, actions) = Calls::start(&lines, self.now);
         self.calls = calls;
         self.act(actions);
+        for provider in self.agreed.clone() {
+            self.does(yes_to(&provider));
+        }
         assert!(self.open.is_subset(&BTreeSet::new()) || !self.is_well);
         self.open.clear();
     }
@@ -1017,6 +1083,13 @@ impl World {
         assert_eq!(open, self.allowed(), "sound and pictures{}", self.story());
         assert!(self.open.len() <= 1, "at most one call{}", self.story());
         let running = self.current.as_ref();
+        if self.calls.is_routing() {
+            // Android has no call as long as nobody knows who would hear the person, or the person hasn't agreed to it.
+            assert!(running.is_none() && gate == Gate::SHUT, "{}", self.story());
+            let page = self.calls.page().expect("a call has a page");
+            assert_eq!(page.state, State::Connecting);
+            return;
+        }
         assert_eq!(
             self.calls.talks_over(),
             running.map(|current| current.computer)
@@ -1049,6 +1122,7 @@ impl World {
         }
         let mut quiet = 0;
         for _ in 0..200 {
+            self.answers_the_notice();
             self.passes(MINUTE);
             quiet = if self.calls.wake_at().is_none() && self.ways.is_empty() {
                 quiet + 1
@@ -1160,7 +1234,8 @@ fn the_random_world_is_lively() {
 #[test]
 fn a_random_world_with_both_kinds() {
     let all = Mutex::new((0, google::Count::default(), 0));
-    cases("random::a_random_world_with_both_kinds", 1_000, |case| {
+    // Each call looks at its route first, so a life has fewer of them than it has time for, and the rarest things need many lives.
+    cases("random::a_random_world_with_both_kinds", 2_000, |case| {
         let count = run_with(case, true).count;
         let mut all = all.lock().unwrap();
         all.0 += 1;

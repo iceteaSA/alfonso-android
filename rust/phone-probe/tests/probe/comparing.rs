@@ -43,7 +43,7 @@ fn names(page: &Value) -> Vec<&str> {
 
 #[test]
 fn a_code_is_compared_and_the_computer_is_paired() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, home, phone) = paired(&world, &folder);
     let app = script.does("state", json!({"page": "app"}));
     assert_eq!(names(&app), ["home-pc"]);
@@ -78,7 +78,7 @@ fn a_code_is_compared_and_the_computer_is_paired() {
 
 #[test]
 fn a_lost_answer_is_asked_for_after_a_start() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, home, phone) = paired(&world, &folder);
     home.loses_the_answer(true);
     let (id, code) = begins(&world, &mut script, &home, phone);
@@ -102,7 +102,7 @@ fn a_lost_answer_is_asked_for_after_a_start() {
 
 #[test]
 fn an_offer_is_declined_and_then_taken() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, home, phone) = paired(&world, &folder);
     let offered = [Offered::new(&home, "home-pc")];
     world.computer.offers_to_pair(phone, &offered);

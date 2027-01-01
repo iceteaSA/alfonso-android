@@ -31,22 +31,28 @@ public final class InFeaturesOpenAnswer extends Table {
   public io.cortexkit.alfonso.bridge.flat.InHistoryAnswer its(io.cortexkit.alfonso.bridge.flat.InHistoryAnswer obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.Face face() { return face(new io.cortexkit.alfonso.bridge.flat.Face()); }
   public io.cortexkit.alfonso.bridge.flat.Face face(io.cortexkit.alfonso.bridge.flat.Face obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesAnswerWords words() { return words(new io.cortexkit.alfonso.bridge.flat.InFeaturesAnswerWords()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesAnswerWords words(io.cortexkit.alfonso.bridge.flat.InFeaturesAnswerWords obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesOpenAnswer(FlatBufferBuilder builder,
       int itsOffset,
-      int faceOffset) {
-    builder.startTable(2);
+      int faceOffset,
+      int wordsOffset) {
+    builder.startTable(3);
+    InFeaturesOpenAnswer.addWords(builder, wordsOffset);
     InFeaturesOpenAnswer.addFace(builder, faceOffset);
     InFeaturesOpenAnswer.addIts(builder, itsOffset);
     return InFeaturesOpenAnswer.endInFeaturesOpenAnswer(builder);
   }
 
-  public static void startInFeaturesOpenAnswer(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInFeaturesOpenAnswer(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addIts(FlatBufferBuilder builder, int itsOffset) { builder.addOffset(0, itsOffset, 0); }
   public static void addFace(FlatBufferBuilder builder, int faceOffset) { builder.addOffset(1, faceOffset, 0); }
+  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(2, wordsOffset, 0); }
   public static int endInFeaturesOpenAnswer(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // its
+    builder.required(o, 8);  // words
     return o;
   }
 

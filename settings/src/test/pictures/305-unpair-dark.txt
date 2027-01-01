@@ -1,0 +1,9 @@
+sheet “Unpair Laptop from studio?”  0,539 360x281
+heading “Unpair Laptop from studio?”  22,565 232x25
+    22,565 232x25 Unpair Laptop from studio?
+text “The two devices won’t be able to reach each other until you pair them again.”  22,606 316x40
+    22,606 316x40 in 2 lines The two devices won’t be able to reach each other until you pair them again.
+button “Unpair”  16,662 328x52
+    156.3,677.7 47.7x21 Unpair
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

@@ -1,9 +1,12 @@
-sheet “Persona”  0,64 360x756
+sheet “Kind”  0,64 360x756
 button “Close”  302,96 44x44
-heading “Persona”  141.3,105.7 77.3x24.3
-    141.3,105.7 77.3x24.3 Persona
+heading “Kind”  159,105.7 41.7x24.3
+    159,105.7 41.7x24.3 Kind
 one of several “Sign writer”, not chosen  16,150 328x61
     64,162 136.3x37 Sign writer
 one of several “SWE head, Built in.”, chosen  16,211 328x95.7
     64,223 126x37 SWE head
     64,260 82.3x34.7 Built in.
+text “Made of, 24 capabilities, 3 automations, 2 skills”  16,306.7 328x130.3
+    32,318.7 103.3x37 Made of
+    32,355.7 296x69.3 in 2 lines 24 capabilities, 3 automations, 2 skills

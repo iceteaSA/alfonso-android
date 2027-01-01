@@ -26,7 +26,7 @@ text “Covers the Fonso and all its workers.”  20,532 320x28
     47,536 293x20 Covers the Fonso and all its workers.
 text “Only on home-pc”  20,560 320x28
     47,564 293x20 Only on home-pc
-button “Allow once with your fingerprint”  16,666 328x52
-    69.7,681.7 229.3x21 Allow once with your fingerprint
+button “Allow once, with your fingerprint, Allow once”  16,666 328x52
+    154.7,681.7 79x21 Allow once
 button “Decline”  16,728 328x52
     153.3,743.7 53.7x21 Decline

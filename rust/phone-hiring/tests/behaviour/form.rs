@@ -1,13 +1,13 @@
 //! The form: its fields, its choices, and what a press sends.
 
 use phone_hiring::{
-    Action, Event, Field, From, Heard, MadeOf, Mark, NotYet, Reason, Said, Stage, Standing,
+    Action, Event, Field, From, Heard, MadeOf, Mark, NotYet, Reason, Said, Stage, Standing, Where,
 };
 use serde_json::json;
 
 use crate::support::{
-    APP, HIRING, PERSONA, Phone, bytes, change_first, model, opening, params, personas, project,
-    sample, workspace,
+    APP, HIRING, PERSONA, Phone, bytes, change_first, chosen, model, opening, params, personas,
+    project, sample, studio, workspace,
 };
 
 fn refused(code: &str) -> Stage {
@@ -24,6 +24,105 @@ fn full() -> Phone {
 }
 
 #[test]
+fn dictated_purpose_blocks_hire_and_stale_edits_until_the_words_are_there() {
+    let mut phone = full();
+    let edition = phone.hiring.page().purpose.number;
+    let old_page = phone.hiring.page().number;
+    phone.hiring.waits_for_purpose(true);
+    assert_eq!(phone.hiring.page().can, Err(NotYet::Checking));
+    assert!(phone.presses().is_none());
+
+    phone.hiring.spoken_purpose("one".into(), "new", Some(10));
+    phone.hiring.waits_for_purpose(false);
+    phone.does(Event::Typed {
+        field: Field::Purpose,
+        number: edition,
+        text: "A stale edit".into(),
+    });
+    phone.does(Event::Hire { page: old_page });
+    assert!(phone.actions.is_empty());
+    assert_eq!(
+        phone.hiring.page().purpose.text.as_str(),
+        "The signs new along the harbour."
+    );
+    let sent = phone
+        .presses()
+        .expect("only the completed purpose can be sent");
+    assert!(sent.params.contains("The signs new along the harbour."));
+}
+
+#[test]
+fn earlier_snapshots_replay_each_recording_once_and_never_undo_a_deletion() {
+    let mut phone = full();
+    let before = phone.hiring.save();
+    phone.hiring.waits_for_purpose(true);
+    let during = phone.hiring.save();
+    phone
+        .hiring
+        .spoken_purpose("one".into(), "Look twice.", None);
+    let after_one = phone.hiring.save();
+    phone
+        .hiring
+        .spoken_purpose("two".into(), "Write clearly.", None);
+    let after_both = phone.hiring.save();
+    phone.types(
+        Field::Purpose,
+        "The signs along the harbour. Write clearly.",
+    );
+    let after_edit = phone.hiring.save();
+
+    for (saved, wanted) in [
+        (before, true),
+        (during, true),
+        (after_one, true),
+        (after_both, true),
+        (after_edit, false),
+    ] {
+        let (mut restored, _) = phone_hiring::Hiring::restore(&saved).expect("the same form");
+        assert_eq!(restored.id(), phone.hiring.id());
+        for _ in 0..2 {
+            restored.spoken_purpose("one".into(), "Look twice.", None);
+            restored.spoken_purpose("two".into(), "Write clearly.", None);
+        }
+        let purpose = restored.page().purpose.text.as_str();
+        assert_eq!(purpose.matches("Look twice.").count(), usize::from(wanted));
+        assert_eq!(purpose.matches("Write clearly.").count(), 1);
+    }
+}
+
+#[test]
+fn a_long_transcript_stays_whole_and_can_be_shortened_until_the_hire_fits() {
+    let mut phone = full();
+    let at_the_limit = "🌊".repeat(500);
+    phone.types(Field::Purpose, &at_the_limit);
+    assert_eq!(phone.hiring.page().can, Ok(()));
+    assert!(!phone.hiring.purpose_is_too_long());
+
+    // At 250 words per minute, ten minutes of quick speech can reach this length.
+    let words = "water ".repeat(2500);
+    let expected = format!("{at_the_limit} {}", words.trim());
+    phone.hiring.spoken_purpose("long".into(), &words, None);
+    assert_eq!(phone.hiring.page().purpose.text.as_str(), expected);
+    assert_eq!(phone.hiring.page().can, Err(NotYet::PurposeTooLong));
+    assert!(phone.presses().is_none());
+
+    let saved = phone.hiring.save();
+    let (restored, _) =
+        phone_hiring::Hiring::restore(&saved).expect("the complete long text is kept");
+    assert_eq!(restored.page().purpose.text.as_str(), expected);
+    assert!(restored.purpose_is_too_long());
+
+    let still_too_long = "🌊".repeat(501);
+    phone.types(Field::Purpose, &still_too_long);
+    assert_eq!(phone.hiring.page().purpose.text.as_str(), still_too_long);
+    assert_eq!(phone.hiring.page().can, Err(NotYet::PurposeTooLong));
+    phone.types(Field::Purpose, &"🌊".repeat(502));
+    assert_eq!(phone.hiring.page().purpose.text.as_str(), still_too_long);
+    phone.types(Field::Purpose, &at_the_limit);
+    assert_eq!(phone.hiring.page().can, Ok(()));
+}
+
+#[test]
 fn it_needs_a_name_a_purpose_a_model_and_a_picture() {
     let mut phone = Phone::opens(opening(project()));
     assert_eq!(phone.hiring.page().name.text.as_str(), "Juniper-2");
@@ -34,6 +133,7 @@ fn it_needs_a_name_a_purpose_a_model_and_a_picture() {
     assert_eq!(phone.hiring.page().can, Err(NotYet::ModelMissing));
     let models = Some(vec![model("small")]);
     phone.does(Event::Models {
+        computer: studio(),
         harness: "opencode2".into(),
         models,
         why: None,
@@ -74,8 +174,10 @@ fn a_workspace_head_has_no_name_yet_and_needs_no_purpose() {
 
 #[test]
 fn a_workspace_head_can_report_to_one_that_is_there() {
+    let mut here = chosen(workspace(), "studio");
+    here.reports_to = Some("agent_00000003".into());
     let mut start = opening(workspace());
-    start.reports_to = Some("agent_00000003".into());
+    start.at = Where::Here(Box::new(here));
     let mut phone = Phone::ready(start);
     phone.types(Field::Name, "Kestrel");
     let reports_to = |phone: &Phone| {
@@ -97,14 +199,19 @@ fn a_workspace_head_can_report_to_one_that_is_there() {
 
 #[test]
 fn the_next_free_number_fits_into_the_name() {
+    let mut here = chosen(project(), "studio");
+    here.taken_names = vec!["JUNIPER-2".into(), "juniper-3".into(), "x".into()];
     let mut start = opening(project());
-    start.taken_names = vec!["JUNIPER-2".into(), "juniper-3".into(), "x".into()];
+    start.at = Where::Here(Box::new(here));
     assert_eq!(
         Phone::opens(start).hiring.page().name.text.as_str(),
         "Juniper-4"
     );
     let mut place = project();
-    if let phone_hiring::PlaceKind::Project { head, .. } = &mut place.kind {
+    if let phone_hiring::PlaceKind::Project {
+        head: Some(head), ..
+    } = &mut place.kind
+    {
         head.name = Some("Abcdefghijklmnopqrstuvwx".into());
     }
     let phone = Phone::opens(opening(place));
@@ -156,9 +263,15 @@ fn the_default_persona_is_chosen_and_another_one_can_be() {
             .map(str::to_owned)
     };
     assert_eq!(persona(&phone), None);
-    phone.does(Event::Personas(None));
+    phone.does(Event::Personas {
+        computer: studio(),
+        body: None,
+    });
     assert_eq!(persona(&phone), None, "the one that every computer has");
-    phone.does(Event::Personas(Some(personas())));
+    phone.does(Event::Personas {
+        computer: studio(),
+        body: Some(personas()),
+    });
     assert_eq!(persona(&phone).as_deref(), Some("SWE head"));
     let rows = &phone.hiring.page().personas;
     let titles: Vec<_> = rows
@@ -189,6 +302,7 @@ fn the_default_persona_is_chosen_and_another_one_can_be() {
     assert_eq!(
         phone.actions,
         [Action::ReadMadeOf {
+            computer: studio(),
             persona: "@example/diver".into()
         }]
     );
@@ -199,12 +313,14 @@ fn the_default_persona_is_chosen_and_another_one_can_be() {
     });
     // What comes about the one before says nothing about this one.
     phone.does(Event::MadeOf {
+        computer: studio(),
         persona: "@cortexkit/persona-swe-head".into(),
         made_of,
     });
     assert_eq!(phone.hiring.page().made_of, None);
     assert_eq!(phone.hiring.page().preview, None);
     phone.does(Event::MadeOf {
+        computer: studio(),
         persona: "@example/diver".into(),
         made_of,
     });
@@ -229,6 +345,7 @@ fn another_runner_brings_its_own_first_model() {
     assert_eq!(
         phone.actions,
         [Action::ReadModels {
+            computer: studio(),
             harness: "broca".into()
         }]
     );
@@ -236,12 +353,14 @@ fn another_runner_brings_its_own_first_model() {
     let models = |name: &str| Some(vec![model(name)]);
     // An answer for the runner before.
     phone.does(Event::Models {
+        computer: studio(),
         harness: "opencode2".into(),
         models: models("late"),
         why: None,
     });
     assert_eq!(phone.hiring.page().model, None);
     phone.does(Event::Models {
+        computer: studio(),
         harness: "broca".into(),
         models: models("tiny"),
         why: None,
@@ -260,6 +379,7 @@ fn a_press_on_an_older_page_sends_nothing_that_wasnt_on_it() {
     phone.does(Event::Runner("broca".into()));
     let seen = phone.hiring.page().number;
     phone.does(Event::Models {
+        computer: studio(),
         harness: "broca".into(),
         models: Some(vec![model("tiny")]),
         why: None,
@@ -465,6 +585,7 @@ fn after_a_refused_model_the_list_is_read_again() {
     phone.actions.clear();
     phone.does(Event::Back);
     assert!(phone.actions.contains(&Action::ReadModels {
+        computer: studio(),
         harness: "opencode2".into()
     }));
     assert_eq!(
@@ -602,6 +723,7 @@ fn an_empty_list_carries_its_reason_only_for_a_named_program_without_models() {
         (None, None),
     ] {
         phone.does(Event::Models {
+            computer: studio(),
             harness: "opencode2".into(),
             models: Some(Vec::new()),
             why: why.clone(),
@@ -612,6 +734,7 @@ fn an_empty_list_carries_its_reason_only_for_a_named_program_without_models() {
 
     // An answer with models never has a reason, whatever `why` came with it.
     phone.does(Event::Models {
+        computer: studio(),
         harness: "opencode2".into(),
         models: Some(vec![model("small")]),
         why: Some(ModelsWhy::Pending),
@@ -620,13 +743,16 @@ fn an_empty_list_carries_its_reason_only_for_a_named_program_without_models() {
     assert_eq!(phone.hiring.page().models.len(), 1);
 
     // A program whose runner row has no name shows no reason either.
-    let mut unnamed = opening(project());
-    unnamed.runners = vec![Runner {
+    let mut here = chosen(project(), "studio");
+    here.runners = vec![Runner {
         harness: "mystery".into(),
         name: "  ".into(),
     }];
+    let mut unnamed = opening(project());
+    unnamed.at = Where::Here(Box::new(here));
     let mut unnamed_phone = Phone::opens(unnamed);
     unnamed_phone.does(Event::Models {
+        computer: studio(),
         harness: "mystery".into(),
         models: Some(Vec::new()),
         why: Some(ModelsWhy::Pending),
@@ -637,6 +763,7 @@ fn an_empty_list_carries_its_reason_only_for_a_named_program_without_models() {
     phone.does(Event::Runner("broca".into()));
     assert_eq!(phone.hiring.page().models_empty, None);
     phone.does(Event::Models {
+        computer: studio(),
         harness: "opencode2".into(),
         models: Some(Vec::new()),
         why: Some(ModelsWhy::NoLoginFits),
@@ -651,6 +778,7 @@ fn models_that_come_after_pending_keep_the_persons_choices() {
 
     let mut phone = Phone::opens(opening(project()));
     phone.does(Event::Models {
+        computer: studio(),
         harness: "opencode2".into(),
         models: Some(Vec::new()),
         why: Some(ModelsWhy::Pending),
@@ -659,7 +787,10 @@ fn models_that_come_after_pending_keep_the_persons_choices() {
     phone.types(Field::Purpose, "Count the harbour seals.");
     phone.types(Field::Name, "Nereid");
 
-    phone.does(Event::Personas(Some(personas())));
+    phone.does(Event::Personas {
+        computer: studio(),
+        body: Some(personas()),
+    });
     let other_persona = phone
         .hiring
         .page()
@@ -679,6 +810,7 @@ fn models_that_come_after_pending_keep_the_persons_choices() {
         .map(|row| row.persona.id.clone());
 
     phone.does(Event::Models {
+        computer: studio(),
         harness: "opencode2".into(),
         models: Some(vec![model("small")]),
         why: Some(ModelsWhy::Pending),
@@ -699,6 +831,7 @@ fn models_that_come_after_pending_keep_the_persons_choices() {
 
     // A later refresh of the list doesn't replace the model or the text either.
     phone.does(Event::Models {
+        computer: studio(),
         harness: "opencode2".into(),
         models: Some(vec![model("other-one"), model("small")]),
         why: None,

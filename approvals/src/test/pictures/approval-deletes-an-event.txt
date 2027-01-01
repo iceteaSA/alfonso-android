@@ -1,0 +1,25 @@
+heading “Cedar asks, On studio, agent-cedar”  16,36 282x58
+    64,36 80.7x21 Cedar asks
+    83,57 55.7x18 On studio
+    64,75 80.7x19 agent-cedar
+button “Close”  300,43 44x44
+heading “Delete an event”  30,114 132.3x25
+    30,114 132.3x25 Delete an event
+text “Delete this event?”  30,144 109.3x20
+    30,144 109.3x20 Delete this event?
+text “Expires in 10 min”  30,169 300x28
+    57,173 273x20 Expires in 10 min
+text “If you don’t answer: “Don't allow””  30,202 188x18
+    30,202 188x18 If you don’t answer: “Don't allow”
+text “Calendar”  32,254 296x28
+    59,258 269x20 Calendar
+heading “Change · Shown only here, CHANGE · SHOWN ONLY HERE”  22,320 209x18
+    22,320 209x18 CHANGE · SHOWN ONLY HERE
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the ”  32,360 296x76
+    32,360 296x76 in 4 lines Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the 
+text “From Browser and Computer Use”  24,462 191.7x18
+    24,462 191.7x18 From Browser and Computer Use
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
+button “Don't allow”  16,728 328x52
+    141,743.7 78x21 Don't allow

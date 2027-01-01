@@ -128,7 +128,7 @@ class DeletingTest : ScreenTest() {
         }
         taps(Step.Overview, "Continue", OnAccount.Delete(OnDeleting.Continue))
         taps(signIn(), "Sign in with GitHub", OnAccount.Delete(OnDeleting.SignIn(SignInWith.GitHub)))
-        taps(signIn(code), "Send a new code", OnAccount.Delete(OnDeleting.SendAgain))
+        taps(signIn(code), "Ask for a new code", OnAccount.Delete(OnDeleting.SendAgain))
         taps(signIn(code), "Change it", back)
         taps(Step.Unsure(false), "Check again", OnAccount.Delete(OnDeleting.LookAgain))
         taps(Step.OnlyAdmin, "OK", back)

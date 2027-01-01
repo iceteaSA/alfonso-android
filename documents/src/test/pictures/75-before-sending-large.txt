@@ -1,23 +1,23 @@
 sheet “Comment”  0,64 360x756
-button “Close”  16,92 85x44
-    34,101 49x26 Close
-button “Reopen”  242.3,92 101.7x44
-    260.3,101 65.7x26 Reopen
-heading “Comment”  114,99 98.3x30
-    114,99 98.3x30 Comment
-text “Bicycles must be walked through the boatyard arch.”  30,173 300x119
-    30,173 300x119 in 3 lines Bicycles must be walked through the boatyard arch.
-text “Done · not sent · 1 answer”  20,315 251x69.3
-    20,315 251x69.3 in 2 lines Done · not sent · 1 answer
-button “Undo”  283,331 61x37.3
-    283,331 61x37.3 Undo
-button “Show where this was”  20,397.7 244.3x37.3
-    20,397.7 244.3x37.3 Show where this was
-text “You · 1:20 PM”  30,452.3 151.7x35.3
-    30,452.3 151.7x35.3 You · 1:20 PM
-text “Visitors asked if they can cycle through here.”  30,489.7 300x80.7
-    30,489.7 300x80.7 in 2 lines Visitors asked if they can cycle through here.
-text “Juniper · 1:31 PM”  30,604.3 191x35.3
-    30,604.3 191x35.3 Juniper · 1:31 PM
-text “The arch is closed for bicycles now, so I took the sentence out.”  30,641.7 300x121
-    30,641.7 300x121 in 3 lines The arch is closed for bicycles now, so I took the sentence out.
+button “Close”  16,90 85x50
+    34,102 49x26 Close
+button “Reopen”  242.3,90 101.7x50
+    260.3,102 65.7x26 Reopen
+heading “Comment”  114,100 98.3x30
+    114,100 98.3x30 Comment
+text “Bicycles must be walked through the boatyard arch.”  30,175 300x119
+    30,175 300x119 in 3 lines Bicycles must be walked through the boatyard arch.
+text “Done · not sent · 1 answer”  20,317 251x69.3
+    20,317 251x69.3 in 2 lines Done · not sent · 1 answer
+button “Undo”  283,333 61x37.3
+    283,333 61x37.3 Undo
+button “Show where this was”  20,399.7 244.3x37.3
+    20,399.7 244.3x37.3 Show where this was
+text “You · 1:20 PM”  30,454.3 151.7x35.3
+    30,454.3 151.7x35.3 You · 1:20 PM
+text “Visitors asked if they can cycle through here.”  30,491.7 300x80.7
+    30,491.7 300x80.7 in 2 lines Visitors asked if they can cycle through here.
+text “Juniper · 1:31 PM”  30,606.3 191x35.3
+    30,606.3 191x35.3 Juniper · 1:31 PM
+text “The arch is closed for bicycles now, so I took the sentence out.”  30,643.7 300x121
+    30,643.7 300x121 in 3 lines The arch is closed for bicycles now, so I took the sentence out.

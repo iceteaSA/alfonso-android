@@ -1,7 +1,8 @@
 // Made by rust/phone-mirror from rust/phone-views/src/room.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
-import io.cortexkit.alfonso.bridge.outbox.Message
+import io.cortexkit.alfonso.bridge.causes.MessageStanding
+import io.cortexkit.alfonso.bridge.outbox.MessageId
 import io.cortexkit.alfonso.bridge.rooms.Answers
 import io.cortexkit.alfonso.bridge.rooms.Fault
 import io.cortexkit.alfonso.bridge.rooms.HubTrouble
@@ -35,22 +36,34 @@ sealed interface RoomPageRow : Keyed {
         val agreement: OwnAgreement,
     ) : RoomPageRow
 
-    /**
-     * A post of the person that the room doesn't show yet.
-     * [Message.state][io.cortexkit.alfonso.bridge.outbox.Message.state] says why, and
-     * [Message.offers][io.cortexkit.alfonso.bridge.outbox.Message.offers] what can be done about it.
-     */
+    /** A post of the person that the room doesn't show yet. */
     data class Waits(
         /** Its key in the room. */
         val place: RowKey,
         /** The post. */
-        val post: Message,
+        val post: RoomPost,
         /** Its words as they are drawn, the same as when the room has it. */
         val written: Written,
         /** The post that it answers, by the same rule as when the room has it. */
         val answers: Answers?,
     ) : RoomPageRow
 }
+
+/** A pending post as it appears in its room and below its room in the list. */
+data class RoomPost(
+    /** The post, for its buttons and links. */
+    val id: MessageId,
+    /** The room that the post is for. */
+    val room: RoomId,
+    /** The words, which can still be copied. */
+    val text: String,
+    /** When it was written. */
+    val written: Long,
+    /** What it says and the actions that it offers now. */
+    val standing: MessageStanding,
+    /** The computer where the reason's action would be taken. */
+    val helpOn: ComputerKey?,
+)
 
 /** Whether the person agrees to a post. */
 enum class OwnAgreement {

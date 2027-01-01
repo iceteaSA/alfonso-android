@@ -1,5 +1,0 @@
-sheet “It isn’t known what became of this hire.”  0,597.3 360x222.7
-heading “It isn’t known what became of this hire.”  22,623.3 316x84.7
-    22,623.3 316x84.7 in 2 lines It isn’t known what became of this hire.
-button “Close”  16,724 328x52
-    144.7,731.7 71x37 Close

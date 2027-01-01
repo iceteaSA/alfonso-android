@@ -7,6 +7,7 @@ publish.workspace = true
 
 [dependencies]
 cortexkit-fed-core.workspace = true
+cortexkit-trust.workspace = true
 # For the features that a script can open.
 phone-all = { path = "../phone-all" }
 phone-artifacts = { path = "../phone-artifacts" }
@@ -20,6 +21,7 @@ serde_json.workspace = true
 zeroize = "1.9"
 
 [dev-dependencies]
+chat-files-fakes.workspace = true
 # A computer and an account's service on this machine. The program itself is built without them.
 phone-net = { path = "../phone-net", features = ["fakes"] }
 tokio = { version = "1", features = ["rt-multi-thread"] }

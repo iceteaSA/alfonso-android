@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import io.cortexkit.alfonso.bridge.display.Changes
 import io.cortexkit.alfonso.bridge.display.Copies
 import io.cortexkit.alfonso.bridge.display.How
+import io.cortexkit.alfonso.bridge.display.InFile
 import io.cortexkit.alfonso.bridge.display.LineKind
 import io.cortexkit.alfonso.bridge.display.Lines
 import io.cortexkit.alfonso.bridge.display.Matches
@@ -13,6 +14,7 @@ import io.cortexkit.alfonso.bridge.display.Output
 import io.cortexkit.alfonso.bridge.display.Shows
 import io.cortexkit.alfonso.bridge.display.Source
 import io.cortexkit.alfonso.bridge.display.SourceKind
+import io.cortexkit.alfonso.bridge.display.Spot
 import io.cortexkit.alfonso.bridge.documents.Picture
 import io.cortexkit.alfonso.bridge.documents.PictureKey
 import io.cortexkit.alfonso.words.Line
@@ -23,9 +25,9 @@ import io.cortexkit.alfonso.written.LineGround
 // Changes, files, what a search has found and what a command has printed all come down to the same on the page of a tool's maker: some words, and below them
 // cards with lines of code. The functions here turn each of those parts into such words and cards, and draw nothing.
 
-/** One line of code. @property marks what of it is marked, from one letter up to another. */
+/** One line of code. @property marks what of it is marked, from one letter up to another. @property spot where a tap on it opens the file of its card. */
 @Immutable
-internal data class CodeLine(val text: String, val old: Long? = null, val new: Long? = null, val ground: LineGround = LineGround.None, val marks: List<Pair<Long, Long>> = emptyList())
+internal data class CodeLine(val text: String, val old: Long? = null, val new: Long? = null, val ground: LineGround = LineGround.None, val marks: List<Pair<Long, Long>> = emptyList(), val spot: Spot? = null)
 
 /** A piece of such a part. */
 @Immutable
@@ -40,8 +42,12 @@ internal sealed interface Chunk {
     /** Some small words. */
     data class Small(val words: Line, val isWrong: Boolean = false) : Chunk
 
-    /** A card with some of the lines, by their numbers in [Code.lines] counted from one. The [title] stands in it above them, and a tap on it opens something. */
-    data class ACard(val title: String, val detail: String, val opens: Opens?, val lines: LongRange) : Chunk
+    /**
+     * A card with some of the lines, by their numbers in [Code.lines] counted from one. The [title] stands in it above them, and a tap on it opens something.
+     *
+     * @property file set when the lines are from a file. Then the title is its name, and a button beside it opens it.
+     */
+    data class ACard(val title: String, val detail: String, val opens: Opens?, val lines: LongRange, val file: InFile? = null) : Chunk
 }
 
 /** @property columns how many numbers stand before each line. */
@@ -66,11 +72,11 @@ private class Making(private val columns: Int) {
         if (words.isNotBlank()) chunks += Chunk.Small(Line.Own(words))
     }
 
-    fun card(new: List<CodeLine>, title: String = "", detail: String = "", opens: Opens? = null) {
+    fun card(new: List<CodeLine>, title: String = "", detail: String = "", opens: Opens? = null, file: InFile? = null) {
         if (new.isEmpty() && title.isEmpty()) return
         val from = lines.size + 1L
         lines += new
-        chunks += Chunk.ACard(title, detail, opens, from..lines.size)
+        chunks += Chunk.ACard(title, detail, opens, from..lines.size, file)
     }
 
     fun made() = Code(columns, lines, chunks)
@@ -125,10 +131,10 @@ private fun List<NumberedLine>.together(): List<List<NumberedLine>> {
     return all
 }
 
-private fun numbered(line: NumberedLine) = CodeLine(line.text, new = line.number, marks = line.marks)
+private fun numbered(line: NumberedLine) = CodeLine(line.text, new = line.number, marks = line.marks, spot = line.spot)
 
 private fun of(matches: Matches): Code = Making(if (matches.groups.any { group -> group.lines.any { it.number != null } }) 1 else 0).apply {
-    for (group in matches.groups) card(group.lines.map(::numbered), group.title, group.detail, group.opens)
+    for (group in matches.groups) card(group.lines.map(::numbered), group.title, group.detail, group.opens, group.file)
     small(StepWords.showing(matches.shown, matches.total))
     small(StepWords.moreLines(matches.leftOut))
 }.made()

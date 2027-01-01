@@ -35,8 +35,11 @@ public final class InFeaturesOpenVariant {
   public static final int Members = 27;
   public static final int Worker = 28;
   public static final int Restore = 29;
+  public static final int ComputerDevices = 30;
+  public static final int Mail = 31;
+  public static final int AllComputers = 32;
 
-  public static final String[] names = { "Programs", "Run", "Budgets", "SignIns", "Secrets", "Shells", "Verify", "Folders", "History", "Profile", "Reach", "Hiring", "Setup", "Journey", "Automations", "Project", "Makeup", "MakeupPreview", "Context", "Notices", "Quotas", "Panel", "Catalog", "Connections", "Recovery", "Threads", "Artifacts", "Members", "Worker", "Restore", };
+  public static final String[] names = { "Programs", "Run", "Budgets", "SignIns", "Secrets", "Shells", "Verify", "Folders", "History", "Profile", "Reach", "Hiring", "Setup", "Journey", "Automations", "Project", "Makeup", "MakeupPreview", "Context", "Notices", "Quotas", "Panel", "Catalog", "Connections", "Recovery", "Threads", "Artifacts", "Members", "Worker", "Restore", "ComputerDevices", "Mail", "AllComputers", };
 
   public static String name(int e) { return names[e]; }
 }

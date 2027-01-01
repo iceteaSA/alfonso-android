@@ -16,7 +16,7 @@ text “To: office@harbour-print.example”  32,347 234.7x19
     32,347 234.7x19 To: office@harbour-print.example
 text “Please pay \u202efdp.eciovni today.”  32,385 256.7x19
     32,385 256.7x19 Please pay \u202efdp.eciovni today.
-button “Send it, Verify it’s you to approve”  16,655 328x63
+button “Send it, with your fingerprint, Send it, Verify it’s you to approve”  16,655 328x63
     169,666 50.3x21 Send it
     123.7,689 141x18 Verify it’s you to approve
 button “Don’t send”  16,728 328x52

@@ -1,0 +1,9 @@
+button “Back”  14,78 44x44
+heading “Rooms”  153,90 53.7x19.7
+    153,90 53.7x19.7 Rooms
+text “This is a demo. Nothing leaves this phone.”  18,43 243.7x18
+    18,43 243.7x18 This is a demo. Nothing leaves this phone.
+button “Leave”  295.3,32 58.7x40
+    307.3,43 34.7x18 Leave
+text “Opening weekend”  32,146 110.3x20
+    32,146 110.3x20 Opening weekend

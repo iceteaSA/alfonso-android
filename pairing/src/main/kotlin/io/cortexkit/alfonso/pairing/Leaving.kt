@@ -1,6 +1,7 @@
 package io.cortexkit.alfonso.pairing
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -14,8 +15,10 @@ import io.cortexkit.alfonso.ui.MainButton
 import io.cortexkit.alfonso.ui.ManyLines
 import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.OneLine
+import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.Press
 import io.cortexkit.alfonso.ui.Sheet
+import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.AppWords
@@ -34,15 +37,26 @@ fun LeavingSheet(leaving: LeavingFacts, computers: (ComputerKey) -> ComputerName
     Sheet(
         { does(OnLeaving.Keep) }, say(heading.title), heading.text?.let { say(it) }, isHeld = isUnderWay,
         foot = {
-            val press = if (isUnderWay) Press.UnderWay else Press.Yes
+            val review = leaving.step as? LeavingStep.Reviewed
+            val checking = leaving.step == LeavingStep.Checking
+            val press = if (isUnderWay || checking) Press.UnderWay else Press.Yes
             Failure(if (anyway == null) null else AppWords.leavingStep(leaving, computers)?.let { say(it) }, anyway?.takeIf { leaving.what == Leaves.Phone }?.let { say(it) })
-            // After a no of the account the same can be tried again, or done without it.
-            if (anyway == null) MainButton(say(AppWords.leave(leaving.what)), { does(OnLeaving.Yes) }, press, ButtonLook.Danger)
-            else {
-                MainButton(say(R.string.try_again), { does(OnLeaving.Yes) })
-                if (leaving.what == Leaves.Phone) MainButton(say(R.string.leave_anyway), { does(OnLeaving.Anyway) }, look = ButtonLook.DangerPlain)
+            // A press that began before the warning changed must not finish on the new question.
+            key(leaving.what, leaving.step, leaving.anyway) {
+                if (leaving.what == Leaves.Phone && review?.warned == true) {
+                    Wash(null) { Paragraph(say(R.string.leave_last_approver), tone = Tone.Ink) }
+                }
+                if (anyway == null) MainButton(say(AppWords.leave(leaving.what)), { does(OnLeaving.Yes) }, press, ButtonLook.Danger)
+                else {
+                    MainButton(say(R.string.try_again), { does(OnLeaving.Yes) })
+                    if (leaving.what == Leaves.Phone) {
+                        val offer = leaving.anyway
+                        // The offer counts once, and only for the losses that stand here. Without one, nothing would happen.
+                        MainButton(say(R.string.leave_anyway), { if (offer != null) does(OnLeaving.Anyway(offer)) }, if (offer != null) Press.Yes else Press.Not(), ButtonLook.DangerPlain)
+                    }
+                }
+                if (!isUnderWay) MainButton(say(R.string.leave_keep), { does(OnLeaving.Keep) }, look = ButtonLook.Plain)
             }
-            if (!isUnderWay) MainButton(say(R.string.leave_keep), { does(OnLeaving.Keep) }, look = ButtonLook.Plain)
         },
     ) {
         val lost = AppWords.lost(leaving.lost, fonsos)

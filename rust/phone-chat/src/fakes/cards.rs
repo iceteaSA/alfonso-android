@@ -112,6 +112,24 @@ pub fn with_a_live_page(makers: &mut Makers) {
     makers.views.insert(BASH.into(), view);
 }
 
+/// The page of a read file that also names the file, as its maker exports it. What it names is in the record of the call: the folder of the
+/// project and the computer.
+pub fn with_a_page_that_names_its_file(makers: &mut Makers) {
+    // The checksum of the template in the form in which the service sends it.
+    const DIGEST: &str = "sha256:1e6c7dc7929681525a70a9841c5905f0fcd0d83c27dfc760022c62793165bc58";
+    let export = sample!(
+        "file-pages-v1/tool-views-check/tp2_read_0da9a959f3b60fb7c692d98564ebf8b4733370abdf713150f07b46afecca2cfe_1"
+    );
+    let mut export = serde_json::from_str::<Value>(export).expect("a recorded view");
+    let page = export["view"]["template"]["page"].take();
+    let view = makers.views.get_mut(READ).expect("the view of a read file");
+    view["page"] = DIGEST.into();
+    view["templateRevision"] = export["view"]["template_revision"].take();
+    makers
+        .templates
+        .insert(DIGEST.into(), json!({ "template": page }));
+}
+
 impl Chat {
     /// What the maker has kept for the page of this call.
     fn detail_of(&self, call: &str) -> Option<Value> {

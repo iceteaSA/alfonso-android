@@ -20,7 +20,7 @@ text “Until you revoke it”  32,357 296x28
     59,361 269x20 Until you revoke it
 text “Only on studio”  20,411 320x28
     47,415 293x20 Only on studio
-button “Allow with your fingerprint”  16,666 328x52
-    99,681.7 190.3x21 Allow with your fingerprint
+button “Allow, with your fingerprint, Allow”  16,666 328x52
+    174,681.7 40x21 Allow
 button “Decline”  16,728 328x52
     153.3,743.7 53.7x21 Decline

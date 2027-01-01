@@ -1,0 +1,22 @@
+button “Menu”  14,30 44x44
+button “Filter”  262,30 44x44
+text “Fonsos”  133.7,42.7 52.3x19
+    133.7,42.7 52.3x19 Fonsos
+sheet “Fonsos”  0,0 320x640
+button “Harbour”, 2 waiting for you  0,84 320x56
+    72,101.7 59x21 Harbour
+    289,104 6x16 2
+button “Tally”, 1 waiting for you  0,140 320x56
+    72,157.7 34.3x21 Tally
+    290,160 4.3x16 1
+button “Ember”  0,196 320x56
+    72,213.7 46.7x21 Ember
+button “Juniper”  0,252 320x56
+    72,269.7 55x21 Juniper
+button “Moss”  0,308 320x56
+    72,325.7 39.7x21 Moss
+button “Plum”  0,364 320x56
+    72,381.7 37.7x21 Plum
+button “Wren”  0,420 320x56
+    72,437.7 37.7x21 Wren
+button “Close the list”  138,522 44x44

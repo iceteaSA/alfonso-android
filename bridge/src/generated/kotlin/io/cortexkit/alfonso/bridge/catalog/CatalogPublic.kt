@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-catalog/src/public.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-catalog/src/public.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.catalog
 
 /** What a memory pack is for. */

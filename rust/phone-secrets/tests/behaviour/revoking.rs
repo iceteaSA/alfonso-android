@@ -80,7 +80,7 @@ fn one_on_another_computer_is_remembered_until_that_has_heard_of_it() {
 
     let mut all = Secrets::new();
     all.set_computers(vec![computer(0), computer(1)], NOW);
-    all.restore(Some(&memory), Vec::new(), NOW);
+    all.restore(Some(&memory));
     all.session(&key(0), true, NOW);
     all.open(NOW);
     let _ = calls(&all.orders(), "secret.home")

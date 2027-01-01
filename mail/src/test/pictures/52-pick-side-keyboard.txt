@@ -1,0 +1,7 @@
+button “Back”  14,30 44x44
+heading “Assign an address”  354.7,42 141.3x19.7
+    354.7,42 141.3x19.7 Assign an address
+field “Search addresses, ”  141.7,80 568x48
+    141.7,80 113.3x21 
+    185.7,92.7 126.7x23 Search addresses
+button “billing@example.com”  141.7,142 567.7x2

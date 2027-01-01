@@ -3,8 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use chat_outbox::{ComputerId, FonsoId, Millis};
-use phone_pieces::{DAMAGED, Pause, Way};
 use serde::{Deserialize, Serialize};
+use speech_hints::Context;
+use upload_pieces::{DAMAGED, Pause, Way};
 
 use crate::events::{CallId, Field, Gone, Record, RecordingId, Stopped, Strip, WriteId};
 use crate::failure::{Failure, Why};
@@ -22,6 +23,9 @@ pub(crate) struct Kept {
     pub home: ComputerId,
     /// When it began, as the time of day.
     pub began: Millis,
+    /// Sequence for replay, independent of changes to the wall clock. Also pins the recording to its original home.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replay: Option<u64>,
     pub step: Step,
     pub sound: Option<Sound>,
     /// Where speech might go when it was recorded. A setting that is loosened later doesn't count for it.
@@ -83,6 +87,8 @@ pub(crate) enum Step {
     Working,
     /// The words are there, and they have to go into the field.
     Text(String),
+    /// The feature may need these words again if Android restores an older snapshot of the form.
+    Retained(String),
     /// The words stand in the field.
     InField,
     /// The person doesn't want it any more, and only its job has to be ended.
@@ -106,6 +112,9 @@ pub(crate) enum Job {
         home: Option<ComputerId>,
         params: String,
         under: Privacy,
+        /// Sending this request to an online engine still needs the list's permission.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        remote_bias: bool,
         /// The computer may have taken it.
         may_run: bool,
         #[serde(default)]
@@ -169,6 +178,8 @@ pub(crate) struct Recording {
     pub kept: Kept,
 
     // From here on nothing is kept.
+    /// The spelling hints captured at the start, also for a new try in the same process.
+    pub hints: Option<Context>,
     /// When it began, by the steady clock. A recording from before the start of the app can have a negative one.
     pub began: Millis,
     /// The storage has something older.
@@ -216,6 +227,7 @@ impl Recording {
     pub fn new(kept: Kept, began: Millis) -> Self {
         let mut its = Self {
             kept,
+            hints: None,
             began,
             is_changed: false,
             writing: None,
@@ -408,12 +420,13 @@ impl Recording {
             },
             // Until the words stand in the field, the field isn't free.
             Step::Working | Step::Text(_) => Strip::Working(id),
+            Step::Retained(_) if self.is_changed || self.writing.is_some() => Strip::Working(id),
             Step::Stopped(why) => Strip::Stopped { id, why: *why },
             Step::Failed(failure) => Strip::Failed {
                 id,
                 failure: failure.clone(),
             },
-            Step::InField | Step::Dropped(_) => return None,
+            Step::InField | Step::Retained(_) | Step::Dropped(_) => return None,
         })
     }
 

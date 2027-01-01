@@ -9,8 +9,8 @@ text “Expires in 4:41.”  22,516 87.3x18
     22,516 87.3x18 Expires in 4:41.
 text “Its time is over. Waiting for a word from home-pc…”  22,544 289.3x18
     22,544 289.3x18 Its time is over. Waiting for a word from home-pc…
-button “Approve with your fingerprint”, can't be pressed, under way  16,572 328x52
-    89,587.7 210x21 Approve with your fingerprint
+button “Approve”, can't be pressed, under way  16,572 328x52
+    164.3,587.7 59.7x21 Approve
 button “Decline”, can't be pressed, under way  16,634 328x52
     153.3,649.7 53.7x21 Decline
 button “Close without answering”  16,696 328x52

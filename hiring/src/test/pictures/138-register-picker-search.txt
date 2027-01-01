@@ -1,0 +1,14 @@
+sheet “Project”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Project”  152.3,108 55.3x19.7
+    152.3,108 55.3x19.7 Project
+field “Garden”  16,146 328x48
+    16,146 113.3x21 Garden
+button “Clear”  311,161 18x18
+heading “Other projects, OTHER PROJECTS”  22,224 123.7x18
+    22,224 123.7x18 OTHER PROJECTS
+button “Garden No head yet: the new Fonso becomes its head, Garden”  16,250 328x50
+    66,264.7 52.3x21 Garden
+button “Create project “Garden”, No folder: for work that isn’t code or files”  16,312 328x63
+    66,324 170.7x21 Create project “Garden”
+    66,345 234.7x18 No folder: for work that isn’t code or files

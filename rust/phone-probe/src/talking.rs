@@ -20,6 +20,7 @@ use crate::phone::{Phone, refusal_code};
 use crate::rows::{reason, stands};
 use crate::shown::{code, page};
 use crate::speaking::Speaking;
+use phone_core::chat_outbox::Command;
 
 /// So many rows are on a screen here. The core reads on when the first or the last of them is near an edge.
 const SCREEN: usize = 10;
@@ -475,7 +476,7 @@ fn waits_there(row: &Row) -> bool {
 
 /// Whether the computer has let go of the message, which still has its words.
 fn has_been_let_go(row: &Row) -> bool {
-    matches!(&row.says, Says::Own(own) if matches!(own.state, State::Stopped { .. }) && own.offers.edit)
+    matches!(&row.says, Says::Own(own) if matches!(own.state, State::Stopped { .. }) && own.offers(Command::Edit))
 }
 
 fn state_of(row: &Row) -> Option<&State> {
@@ -497,12 +498,12 @@ fn ends_with_its_row(chat: &Chat, message: &str) -> Option<End> {
 /// Does something with a message, if its row offers it.
 fn does_with(phone: &mut Phone, row: &Row, what: OnMessage) -> Result<CommandId, Refusal> {
     let is_offered = match &row.says {
-        Says::Own(own) => match what {
-            OnMessage::Edit => own.offers.edit,
-            OnMessage::SendAgain => own.offers.send_again,
-            OnMessage::Delete => own.offers.delete,
-            OnMessage::TryNow => own.offers.try_now,
-        },
+        Says::Own(own) => own.offers(match what {
+            OnMessage::Edit => Command::Edit,
+            OnMessage::SendAgain => Command::SendAgain,
+            OnMessage::Delete => Command::Delete,
+            OnMessage::TryNow => Command::TryNow,
+        }),
         Says::Person(person) => match what {
             OnMessage::Edit => matches!(person.stands, Stands::Failed | Stands::Unknown),
             OnMessage::Delete => person.offers_delete,

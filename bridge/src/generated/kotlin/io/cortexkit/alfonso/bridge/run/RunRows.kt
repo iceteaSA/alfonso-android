@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.OwnWords
 import io.cortexkit.alfonso.bridge.details.ModelName
 import io.cortexkit.alfonso.bridge.details.Transcript
 import io.cortexkit.alfonso.bridge.details.WorkTime
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** What was asked for: the whole run. */
 sealed interface RunKind {
@@ -123,6 +124,8 @@ data class Card(
     val pausedReason: OwnWords?,
     /** What the computer says went wrong, only for a failed step. */
     val failure: OwnWords?,
+    /** What went wrong, in the app's language for TalkBack, when the cause is known. */
+    val cause: Sentence?,
     /** The short word at the end. A paused step has none. */
     val detail: Detail?,
     /** The chat that a tap opens, with [Card.name] as its title. Without one, the card can't be tapped. */

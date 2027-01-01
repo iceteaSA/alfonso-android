@@ -10,8 +10,8 @@ text “Sending a new code…”  24,310 125x18
     24,310 125x18 Sending a new code…
 text “No email yet?”  32,345.3 87.3x43
     32,357.3 87.3x19 No email yet?
-button “Send a new code, No email yet?, Send a new code”, can't be pressed, under way  169,350 159x34
-    208,359 107x16.3 Send a new code
+button “Ask for a new code, No email yet?, Ask for a new code”, can't be pressed, under way  156,350 172x34
+    195,359 120x16.3 Ask for a new code
 text “Wrong address?”  32,395.3 104x43
     32,407.3 104x19 Wrong address?
 button “Change it, Wrong address?, Change it”  241.7,400 86.3x34

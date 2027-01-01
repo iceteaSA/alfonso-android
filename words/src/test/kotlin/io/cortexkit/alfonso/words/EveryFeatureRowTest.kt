@@ -5,20 +5,27 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.VaultCode
 import io.cortexkit.alfonso.bridge.automations.Action
+import io.cortexkit.alfonso.bridge.automations.AsksFor
 import io.cortexkit.alfonso.bridge.automations.Card
 import io.cortexkit.alfonso.bridge.automations.Details
+import io.cortexkit.alfonso.bridge.automations.Fires
+import io.cortexkit.alfonso.bridge.automations.FiresOn
 import io.cortexkit.alfonso.bridge.automations.Head
+import io.cortexkit.alfonso.bridge.automations.LastRuns
 import io.cortexkit.alfonso.bridge.automations.NamePart
+import io.cortexkit.alfonso.bridge.automations.Need
+import io.cortexkit.alfonso.bridge.automations.ParamKind
 import io.cortexkit.alfonso.bridge.automations.Sheet as FlowSheet
 import io.cortexkit.alfonso.bridge.automations.Shows as FlowShows
 import io.cortexkit.alfonso.bridge.automations.TemplateCard
+import io.cortexkit.alfonso.bridge.automations.TheirWords
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.budgets.CheckState
 import io.cortexkit.alfonso.bridge.budgets.Section
 import io.cortexkit.alfonso.bridge.budgets.What
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.BudgetsPage
+import io.cortexkit.alfonso.bridge.features.ComputerDevicesPage
 import io.cortexkit.alfonso.bridge.features.HistoryPage
 import io.cortexkit.alfonso.bridge.features.JourneyPage
 import io.cortexkit.alfonso.bridge.features.MakeupPreviewPage
@@ -27,7 +34,6 @@ import io.cortexkit.alfonso.bridge.features.SecretsPage
 import io.cortexkit.alfonso.bridge.features.SignInsPage
 import io.cortexkit.alfonso.bridge.features.VerifyPage
 import io.cortexkit.alfonso.bridge.features.WorkerPage
-import io.cortexkit.alfonso.bridge.history.Whose
 import io.cortexkit.alfonso.bridge.journey.Busy
 import io.cortexkit.alfonso.bridge.journey.Card as MoveCard
 import io.cortexkit.alfonso.bridge.journey.CardState
@@ -46,6 +52,17 @@ import io.cortexkit.alfonso.bridge.quotas.Blocked
 import io.cortexkit.alfonso.bridge.quotas.Button
 import io.cortexkit.alfonso.bridge.quotas.ProviderRefusal
 import io.cortexkit.alfonso.bridge.quotas.ResetOutcome
+import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.secrets.At
+import io.cortexkit.alfonso.bridge.secrets.Ended
+import io.cortexkit.alfonso.bridge.secrets.Holder
+import io.cortexkit.alfonso.bridge.secrets.Lasts
+import io.cortexkit.alfonso.bridge.secrets.ReportQuestion
+import io.cortexkit.alfonso.bridge.secrets.ReportState
+import io.cortexkit.alfonso.bridge.secrets.ReportedBy
+import io.cortexkit.alfonso.bridge.secrets.ReportedComputer
+import io.cortexkit.alfonso.bridge.secrets.ReportedScope
+import io.cortexkit.alfonso.bridge.secrets.Said
 import io.cortexkit.alfonso.bridge.secrets.AddressTrouble
 import io.cortexkit.alfonso.bridge.secrets.FormPage
 import io.cortexkit.alfonso.bridge.secrets.Kept
@@ -103,6 +120,7 @@ class EveryFeatureRowTest {
 
         override fun automations(page: AutomationsPage) {}
         override fun budgets(page: BudgetsPage) {}
+        override fun computerDevices(page: ComputerDevicesPage) {}
         override fun history(page: HistoryPage) {}
         override fun journey(page: JourneyPage) {}
         override fun makeupPreview(page: MakeupPreviewPage) {}
@@ -116,22 +134,31 @@ class EveryFeatureRowTest {
     // ---- Flows ----
 
     private class FlowsRead : Reads() {
+        init {
+            // Random limits can be too large to express in milliseconds. Exercise both labels explicitly.
+            val words = FlowWords({ null }, ::computer, utc)
+            for (seconds in listOf(null, 12_000L)) {
+                val whenToRun = AsksFor(TheirWords("When"), ParamKind.Moment(seconds), true)
+                ours(words.asksFor(whenToRun).label)
+            }
+            // Hardly any random number is a round span.
+            for (seconds in listOf(180L, 7_200L, 172_800L)) ours { words.fires(Fires(FiresOn.Every(seconds), null), it) }
+        }
+
         override fun automations(page: AutomationsPage) {
             val words = FlowWords({ id -> page.fonsos.find { it.id == id }?.name }, ::computer, utc)
             Action.entries.forEach {
                 ours(words.action(it))
                 ours(words.note(it))
             }
-            Which.entries.forEach { ours(words.which(it)) }
-            (page.view as? View.Groups)?.let { ours(words.filter(it.filter)) }
+            ours(words.removes)
+            ours(words.filter(page.fonsos.map { it.name }, page.workspaces.map { it.name }))
             for (line in page.lines) when (val shows = line.shows) {
-                is FlowShows.Group -> {
-                    ours(words.kind(shows.groupCard))
-                    ours(words.count(shows.groupCard))
-                    ours(words.failed(shows.groupCard))
+                is FlowShows.Kind, is FlowShows.Heading -> {}
+                is FlowShows.Automation -> {
+                    card(shows.card, words)
+                    Need.entries.forEach { need -> ours { words.need(shows.card, need, it) } }
                 }
-                is FlowShows.Heading -> (page.view as? View.Groups)?.let { ours(words.found(shows.heading, it.filter)) }
-                is FlowShows.Automation -> card(shows.card, words)
                 is FlowShows.Template -> template(shows.templateCard, words)
                 is FlowShows.Removed -> {
                     ours(words.removed(shows.removedOn))
@@ -139,7 +166,6 @@ class EveryFeatureRowTest {
                 }
             }
             when (val head = page.facts.head) {
-                is Head.Groups -> ours(words.removedRow(head.removed))
                 is Head.Template -> head.templatePage?.let { its ->
                     template(its.card, words)
                     for (asks in its.asksFor) {
@@ -147,14 +173,14 @@ class EveryFeatureRowTest {
                         ours(words.optional(asks))
                     }
                 }
-                is Head.Group, Head.Templates, Head.Removed -> {}
+                is Head.All, is Head.Kind, is Head.Paused, is Head.Templates, is Head.Removed -> {}
             }
             page.facts.checkedAt?.let { at -> ours { words.checked(at, it) } }
-            for (filter in listOf(page.fonsos.firstOrNull()?.id, null)) page.facts.notes.forEach { note -> headed { words.note(note, filter, it) } }
+            page.facts.notes.forEach { note -> headed { words.note(note, it) } }
             page.facts.empty?.let { empty ->
                 ours(words.empty(empty, page.view))
-                // One among many examples has nothing but a Fonso in its filter.
-                (page.view as? View.Groups)?.let { ours(words.empty(empty, it.copy(search = "", filter = it.filter.copy(which = Which.All)))) }
+                // Few examples have nothing typed.
+                (page.view as? View.All)?.let { ours(words.empty(empty, it.copy(search = ""))) }
             }
             page.sheet?.let { sheet(it, words) }
         }
@@ -166,7 +192,12 @@ class EveryFeatureRowTest {
             ours(words.installedBy(card))
             ours(words.reaches(card.reaches))
             card.version?.let { ours(words.version(it)) }
-            card.update?.let { ours(words.update(it)) }
+            ours { words.inShort(card, it) }
+            ours(words.whyDecision(card))
+            card.update?.let {
+                ours(words.update(it))
+                ours(words.updateInShort(it))
+            }
             card.hold?.let { hold -> headed { words.hold(hold, card.key.computer, it) } }
             card.tapped?.let { ours(words.tapped(it, card.key.computer)) }
         }
@@ -180,7 +211,9 @@ class EveryFeatureRowTest {
             card(sheet.card, words)
             ours(words.moved(sheet))
             ours { words.cameFrom(sheet, it) }
-            ours(words.firesLabel(sheet.fires))
+            ours(words.reachesLabel(sheet.card.reaches))
+            ours(words.setUpBy(sheet)?.name)
+            (sheet.runs?.says as? LastRuns.Ran)?.lastFailure?.let { at -> ours { words.lastFailure(at, it) } }
             ours { words.fires(sheet.fires, it) }
             for (stop in words.stops(sheet, moment()).indices) ours { words.stops(sheet, it).getOrNull(stop) }
             ours(words.keptBy(sheet))
@@ -194,7 +227,6 @@ class EveryFeatureRowTest {
                 headed { words.question(question, it) }
             }
             val full = (sheet.details as? Details.Here)?.full ?: return
-            ours(words.noRuns(full))
             ours(words.unreadable(full))
             for (run in full.runs) {
                 ours(words.outcome(run))
@@ -213,14 +245,15 @@ class EveryFeatureRowTest {
     fun `flows`() = read(
         "flows", FlowsRead(), setOf("flows_", "flow_", "template_"),
         labels = setOf(
-            "flows_title", "flows_templates", "flows_search", "flows_search_templates", "flow_came_from", "flow_reaches", "flow_stops", "flow_computer",
-            "flow_current_version", "flow_version_label", "flow_what_changed", "flow_what_it_does", "flow_recent_runs", "flow_installs", "flow_manifest",
-            "flow_key_needed", "template_asks_for", "template_newest",
+            "flows_title", "flows_search", "flow_came_from", "flow_stops", "flow_computer",
+            "flow_current_version", "flow_version_label", "flow_what_changed", "flow_what_it_does", "flow_when", "flow_set_up_by", "flow_last_failure", "flow_all_runs", "flow_more", "flow_needs_you", "flow_installs", "flow_manifest",
+            "flow_key_needed", "flow_template", "template_asks_for", "template_newest",
+            // The moments of the examples lie far from now. FeatureWordsTest has one of today.
+            "flow_failed_at",
             // Texts writes this separator before Android 13; WordsTest exercises that list formatter directly.
             "flow_or",
-            // The examples have no names of services and events that exist, no zones and few round spans. FeatureWordsTest has these.
-            "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone", "flow_every_minutes",
-            "flow_every_hours", "flow_every_days", "template_moment_within",
+            // The examples have no names of services and events that exist, and no zones. FeatureWordsTest has these.
+            "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone",
             // Its Fonso has a name in no example of a moved flow. FeatureWordsTest has it.
             "flow_moved_here",
         ),
@@ -279,7 +312,9 @@ class EveryFeatureRowTest {
         /** The one of the example, and those that hardly any example has. */
         private fun outcomes(outcome: ResetOutcome): List<ResetOutcome> = when (outcome) {
             is ResetOutcome.ProviderRefused -> ProviderRefusal.entries.map { outcome.copy(why = it) } + outcome.copy(why = ProviderRefusal.Plain, said = "No.")
-            is ResetOutcome.RecentlyReset -> listOf(outcome, outcome.copy(cooldownUntil = null), outcome.copy(lastResetAt = null, cooldownUntil = null))
+            is ResetOutcome.RecentlyReset -> listOf(
+                outcome, ResetOutcome.RecentlyReset(lastResetAt = 0, cooldownUntil = null, againAt = 1_800_000), outcome.copy(cooldownUntil = null), outcome.copy(lastResetAt = null, cooldownUntil = null), outcome.copy(cooldownUntil = null, againAt = null),
+            )
             else -> listOf(outcome)
         }
 
@@ -324,15 +359,38 @@ class EveryFeatureRowTest {
             }
             shown?.let { reply ->
                 ours { words.read(reply, it) }
-                ours(words.change(reply))
+                // What a rule is called and which computers have a row of their own depends on the other rows.
+                val fewer = reply.copy(rows = reply.rows.filter { it.what !is What.Computer && it.what !is What.Fonso && it.what !is What.MediaRule })
+                for (one in listOf(reply, fewer)) {
+                    words.differ(one).forEach(::ours)
+                    one.rows.mapNotNull { words.rule(it, one) }.forEach { rule -> (rule.values + rule.name).forEach(::ours) }
+                    // The zone and the missing limits are said once for each page, and the examples have all of them in one.
+                    for (about in one.rows.filter { it.what is What.About }) {
+                        words.explained(one.copy(rows = one.rows.filter { it === about || it.what !is What.About })).forEach { (it.lines + it.title).forEach(::ours) }
+                    }
+                }
+                ours(words.noLimit())
                 for (row in reply.rows) {
                     ours(words.title(row.what, reply))
-                    for (line in words.text(row.what, reply, moment()).indices) ours { words.text(row.what, reply, it).getOrNull(line) }
-                    (row.what as? What.Uncounted)?.let { ours(words.uncounted(it)) }
+                    ours(words.second(row.what))
+                    when (val what = row.what) {
+                        is What.Computer -> {
+                            ours { words.outOfDate(what.report, it) }
+                            words.differ(what).forEach(::ours)
+                        }
+                        is What.Uncounted -> {
+                            ours(words.uncounted(what))
+                            ours(words.calls(what))
+                        }
+                        is What.MediaRule -> ours(words.allows(what.mediaRule.allowance))
+                        is What.AboutMedia -> ours(words.hidden(what))
+                        is What.Reached -> ours { words.at(what, it) }
+                        else -> Unit
+                    }
                     row.amounts?.let { amounts ->
                         for (amount in listOf(amounts.today, amounts.month)) {
-                            ours(words.amount(amount, row.what))
-                            ours(words.limit(amount, row.what))
+                            ours(words.spent(amount))
+                            ours(words.limitOf(amount))
                         }
                         amounts.mark?.let { ours(words.mark(it)) }
                     }
@@ -358,7 +416,7 @@ class EveryFeatureRowTest {
         read(
             "budgets", reads, setOf("budgets_", "budget_"),
             labels = setOf(
-                "budgets_title", "budgets_about", "budget_uncounted_many", "budget_today", "budget_this_month",
+                "budgets_title", "budget_how", "budget_uncounted_many", "budget_today", "budget_this_month", "budget_month", "budget_no_amount_said", "budget_subscriptions_link",
                 "budget_check", "budget_check_fonso", "budget_check_project",
             ),
         )
@@ -475,13 +533,14 @@ class EveryFeatureRowTest {
                     ours(words.title(sheet.revokeQuestion))
                     words.afterwards(sheet.revokeQuestion).forEach(::ours)
                 }
+                is SecretSheet.RevokeReported -> asks(sheet.reportQuestion, words)
                 is SecretSheet.Delete -> {
                     val question = sheet.deleteQuestion
                     ours(words.question(question))
                     val other = MemberComputer("fed-computer:01234567", null, null)
                     ours(words.question(question.copy(ofAnother = other)))
                     ours(words.question(question.copy(ofAnother = other.copy(id = ""))))
-                    Means.entries.forEach { ours(words.yes(question, it)) }
+                    ours(words.yes(question))
                 }
                 is SecretSheet.Add -> form(sheet.formPage, page.list, words)
                 is SecretSheet.Keep -> {
@@ -493,6 +552,8 @@ class EveryFeatureRowTest {
                         ours(words.state(choice, question))
                     }
                 }
+                // Everything on it is said by the shared rules, which test their own sentences.
+                is SecretSheet.Edit -> Unit
                 is SecretSheet.Service -> {
                     ours(words.service(sheet.servicePage))
                     // A service's own page has no kind. The others are here because a rare reason seldom meets the form of a login.
@@ -505,6 +566,38 @@ class EveryFeatureRowTest {
             }
         }
 
+        /** What another computer reports, in each form, because an example has few of them. */
+        fun reports() {
+            val words = SecretWords({ null }, { "Cedar" })
+            ours(words.revokesUnknown())
+            val laptop = ReportedComputer(MemberComputer("fed-computer:01234567", null, "Laptop"), null)
+            val scope = ReportedScope(Lasts.Hour, null, listOf("GET"), true, null, "studio-install")
+            val at = At(ComputerKey("k"), "studio")
+            for (holder in listOf(Holder.Fonso(FonsoId("cedar"), false), Holder.Fonso(FonsoId("cedar"), true), Holder.Automation("deploy", 2))) {
+                asks(ReportQuestion(sheetId(), "deploy-key", holder, laptop, at, true, scope), words)
+            }
+            ours(words.said(Said(1, "deploy-key", "studio", Ended.RevocationNotStarted)))
+        }
+
+        private fun sheetId() = io.cortexkit.alfonso.bridge.secrets.SheetId::class.java.declaredMethods.first { it.name == "box-impl" }.invoke(null, 1L) as io.cortexkit.alfonso.bridge.secrets.SheetId
+
+        private fun asks(question: ReportQuestion, words: SecretWords) {
+            ours(words.title(question))
+            words.afterwards(question).forEach(::ours)
+            question.scope?.let { scope -> ours { words.details(scope, question.holder, it) } }
+        }
+
+        private fun reported(by: ReportedBy, list: SecretList, words: SecretWords) {
+            ours(words.reportedBy(by))
+            ours(words.reportedAbout(by, list))
+            ours(words.notPaired(by))
+            for (row in by.secrets.flatMap { it.rows }) {
+                ours(words.holder(row.holder))
+                ours { words.details(row.scope, row.holder, it) }
+                for (state in ReportState.entries) ours(words.state(row.copy(state = state), by.computer))
+            }
+        }
+
         private fun list(list: SecretList, page: SecretsPage, words: SecretWords) {
             ours(words.kept(list))
             (list.kept as? Kept.NoAgreement)?.list?.forEach { ours(words.says(it)) }
@@ -514,12 +607,11 @@ class EveryFeatureRowTest {
             (list.kept as? Kept.At)?.let { kept -> page.cantSign?.let { ours(words.cantSign(it, kept.computer)) } }
             ours(words.list(list))
             ours(words.catchingUp(list))
-            list.saving.forEach { ours(words.saving(it)) }
             list.said.forEach { ours(words.said(it)) }
             val shown = list.list ?: return
             ours(words.canSignIn(null))
             ours(words.empty(list, shown, page.search))
-            val none = shown.copy(cards = emptyList(), sshKeys = emptyList(), elsewhere = emptyList(), isEmpty = true)
+            val none = shown.copy(cards = emptyList(), sshKeys = emptyList(), elsewhere = emptyList(), reported = emptyList(), isEmpty = true)
             ours(words.empty(list, none.copy(isEmpty = false), "harbour"))
             (list.kept as? Kept.At)?.let { at ->
                 for (everywhere in listOf(true, false)) ours(words.empty(list.copy(kept = at.copy(everywhere = everywhere)), none, ""))
@@ -543,6 +635,7 @@ class EveryFeatureRowTest {
             }
             shown.sshKeys.forEach { key -> key.rows.forEach { row(it, null, list, words) } }
             shown.elsewhere.forEach { secret -> secret.others.forEach { other(it, list, words) } }
+            shown.reported.forEach { reported(it, list, words) }
         }
 
         private fun other(on: OnOther, list: SecretList, words: SecretWords) {
@@ -606,7 +699,7 @@ class EveryFeatureRowTest {
 
     @Test
     fun `saved keys`() = read(
-        "saved-keys", SecretsRead().apply { remoteComputers() }, setOf("secrets_", "secret_"),
+        "saved-keys", SecretsRead().apply { remoteComputers(); reports() }, setOf("secrets_", "secret_"),
         labels = setOf(
             "secrets_search", "secret_kind_ssh", "secret_on_others", "secret_only_elsewhere", "secret_flow", "secret_add", "secret_save",
             "secret_name", "secret_name_hint", "secret_used_heading", "secret_add_host", "secret_remove", "secret_place_heading",
@@ -631,7 +724,7 @@ class EveryFeatureRowTest {
             }
             ours { VerifyWords.expires(sheet, it) }
             ours(VerifyWords.checkCode(sheet))
-            Means.entries.forEach { ours(VerifyWords.approve(sheet, it)) }
+            ours(VerifyWords.approve(sheet))
             ours(VerifyWords.decline(sheet))
             ours(VerifyWords.close(sheet))
             ours(VerifyWords.scope(sheet))
@@ -645,50 +738,18 @@ class EveryFeatureRowTest {
 
     // ---- The history of answers ----
 
+    /** The core has all of its sentences. Only the moments are written here. */
     private class HistoryRead : Reads() {
         override fun history(page: HistoryPage) {
-            val words = HistoryWords(utc)
-            Whose.entries.forEach { ours(words.whose(it)) }
-            ours(words.fonso(page.its.choices, page.its))
-            ours(words.more(page.its.more))
-            ours(words.empty(page.its))
-            page.its.notes.forEach { note -> headed { words.note(note, it) } }
-            page.its.deletions.forEach { ours(words.deletion(it)) }
-            for (row in page.its.rows) {
-                ours { words.day(row, it) }
-                ours(words.time(row))
-                ours(words.asked(row))
-                ours(words.who(row))
-                ours(words.asker(row))
-                ours(words.result(row))
-                ours(words.answer(row.given))
-                ours(words.computer(row))
-                behind(words.forWhom(row))
-                behind(words.by(row))
-            }
-            page.its.fonsos.forEach { ours(words.name(it)) }
-            page.question?.let { ours(words.question(it)) }
-            Means.entries.forEach { ours(words.yes(it)) }
-            val answer = page.answer?.its ?: return
-            ours(words.asked(answer))
-            ours(words.head(answer))
-            ours(words.heading(answer))
-            ours(words.exactly(answer))
-            ours(words.from(answer))
-            ours(words.verified(answer))
-            behind(words.forWhom(answer))
-            words.notWhole(answer).forEach(::ours)
-            answer.permissionsOf.forEach { ours(words.permissions(it)) }
+            for (row in page.its.rows) ours(HistoryWords.time(row.at, utc))
+            page.answer?.let { ours(HistoryWords.exactly(it.its.at, utc)) }
         }
     }
 
     @Test
     fun `the history of answers`() = read(
         "history", HistoryRead(), setOf("history_"),
-        labels = setOf(
-            "history_allowed_now", "history_title", "history_answered_by", "history_page", "history_when", "history_from", "history_verify",
-            "history_show_all", "history_pull", "history_delete", "history_over", "history_more",
-        ),
+        labels = setOf("history_allowed_now", "history_title", "history_all_fonsos", "history_answer", "history_show_all", "history_over", "history_more", "history_delete_ask"),
     )
 
     // ---- Moving a Fonso to another computer ----
@@ -788,6 +849,45 @@ class EveryFeatureRowTest {
         labels = setOf("worker_confirm_title", "worker_copy_details", "worker_dont_stop", "worker_since", "worker_stop_lose"),
         others = setOf("worker_inside"),
     )
+
+    @Test
+    fun `the shared device sentences reach the Android text renderer`() {
+        // These are already translated by the shared library, not keys in Android's word list.
+        val seen = mutableSetOf<String>()
+        fun render(line: io.cortexkit.alfonso.bridge.sentences.Sentence) {
+            Finished.write(line.applicationSentence())
+        }
+        val reader = object : Reads() {
+            override fun computerDevices(page: ComputerDevicesPage) {
+                page.section?.let { section ->
+                    render(section.title)
+                    section.lines.forEach(::render)
+                    section.rename?.let {
+                        listOfNotNull(it.label, it.main, it.noName, it.button?.label, it.why, it.ask, it.text, it.save, it.cancel).forEach(::render)
+                        seen += "rename"
+                    }
+                    for (row in section.rows) {
+                        listOfNotNull(row.name, row.button?.label, row.why).forEach(::render)
+                        row.details.forEach(::render)
+                        seen += "row"
+                    }
+                    for (link in section.links) {
+                        listOfNotNull(link.text, link.button?.label, link.why).forEach(::render)
+                        seen += "link"
+                    }
+                }
+                page.confirmation?.let {
+                    listOf(it.title, it.yes, it.no).forEach(::render)
+                    it.texts.forEach(::render)
+                    seen += "confirmation"
+                }
+                page.outcome?.text?.let { render(it); seen += "outcome" }
+            }
+        }
+        val made = FeatureExamples(3)
+        repeat(5_000) { made.next(reader) }
+        assertEquals(setOf("rename", "row", "link", "confirmation", "outcome"), seen)
+    }
 
     // ---- What is the same for all pages ----
 

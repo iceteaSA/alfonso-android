@@ -31,19 +31,29 @@ public final class InDisplayOpens extends Table {
   public String id() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InDisplayCallFile file() { return file(new io.cortexkit.alfonso.bridge.flat.InDisplayCallFile()); }
+  public io.cortexkit.alfonso.bridge.flat.InDisplayCallFile file(io.cortexkit.alfonso.bridge.flat.InDisplayCallFile obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InDisplaySpot spot() { return spot(new io.cortexkit.alfonso.bridge.flat.InDisplaySpot()); }
+  public io.cortexkit.alfonso.bridge.flat.InDisplaySpot spot(io.cortexkit.alfonso.bridge.flat.InDisplaySpot obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInDisplayOpens(FlatBufferBuilder builder,
       int variant,
-      int idOffset) {
-    builder.startTable(2);
+      int idOffset,
+      int fileOffset,
+      int spotOffset) {
+    builder.startTable(4);
+    InDisplayOpens.addSpot(builder, spotOffset);
+    InDisplayOpens.addFile(builder, fileOffset);
     InDisplayOpens.addId(builder, idOffset);
     InDisplayOpens.addVariant(builder, variant);
     return InDisplayOpens.endInDisplayOpens(builder);
   }
 
-  public static void startInDisplayOpens(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInDisplayOpens(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(1, idOffset, 0); }
+  public static void addFile(FlatBufferBuilder builder, int fileOffset) { builder.addOffset(2, fileOffset, 0); }
+  public static void addSpot(FlatBufferBuilder builder, int spotOffset) { builder.addOffset(3, spotOffset, 0); }
   public static int endInDisplayOpens(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

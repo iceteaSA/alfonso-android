@@ -64,6 +64,7 @@ object SignedWords {
         is Facts.Install -> quoted(facts.install.automation.flowId)?.let { say(R.string.install_title, it) } ?: say(R.string.permission_install)
         is Facts.SecretUse -> wants(facts.secretUse, computer)
         is Facts.VaultAccess -> access(facts.vaultAccess)
+        is Facts.RecoveryTransfer -> error("Transfer cards use the recorded page and its checked wording")
     }
 
     internal fun decision(decision: Decision): Sentence = when (decision) {
@@ -81,6 +82,7 @@ object SignedWords {
         if (use.requests.size > 1) return say(R.string.wants_secrets, who, number(use.requests.size.toLong()))
         return when (val wants = readable.firstOrNull()?.wants) {
             is Wants.Secret -> signsIn(wants.name, wants.goesTo) ?: say(R.string.wants_secret, who)
+            is Wants.Program -> error("A program request needs the signed statement’s shared wording")
             null -> say(R.string.wants_secret, who)
             is Wants.Sudo -> if (wants.user == "root") say(R.string.wants_sudo, who)
             else quoted(wants.user)?.let { say(R.string.wants_sudo_as, who, it) } ?: say(R.string.wants_sudo, who)
@@ -133,7 +135,7 @@ object SignedWords {
             is VaultChange.TakesIn -> say(if (change.gets.isEmpty()) R.string.access_nothing else R.string.access_can)
             is VaultChange.Gives -> say(R.string.access_can)
         }
-        is Facts.Permission, is Facts.Permissions, is Facts.Settings -> null
+        is Facts.Permission, is Facts.Permissions, is Facts.Settings, is Facts.RecoveryTransfer -> null
     }
 
     /**
@@ -270,12 +272,12 @@ object SignedWords {
         )
     }
 
-    /** What stands on the button for the yes. It counts what is switched on, and names what this phone has. */
-    fun yes(yes: Yes, signed: Signed, means: Means): Sentence {
+    /** What stands on the button for the yes. It counts what is switched on. */
+    fun yes(yes: Yes, signed: Signed): Sentence {
         if (yes.isArmed) return say(R.string.offer_armed)
         val (on, all) = yes.things.size.toLong() to signed.things.size.toLong()
-        val action = when {
-            yes.choice.lasts == Lasts.UntilRevoked -> return say(R.string.act_allow_revoked)
+        return when {
+            yes.choice.lasts == Lasts.UntilRevoked -> say(R.string.act_allow_revoked)
             signed.facts is Facts.Settings -> say(R.string.act_approve)
             all > 1 && on < all -> say(R.string.act_allow_some, number(on), number(all))
             all == 2L -> say(R.string.act_allow_both)
@@ -283,12 +285,6 @@ object SignedWords {
             yes.choice.lasts == Lasts.Once -> say(R.string.act_allow_once)
             else -> say(R.string.act_allow)
         }
-        val with = when (means) {
-            Means.Fingerprint -> R.string.with_fingerprint
-            Means.Face -> R.string.with_face
-            Means.ScreenLock -> R.string.with_screen_lock
-        }
-        return say(with, Filling.Words(action))
     }
 
     /** Whether a choice covers the Fonso's workers, too. Null where the card doesn't let anybody choose that. */
@@ -460,7 +456,7 @@ object SignedWords {
         NotHere.VaultTakesNoPhones -> say(R.string.here_no_phones, (vault ?: computer).inside())
         NotHere.VaultRefusesThisPhone -> say(R.string.here_refused)
         // The command for it stands below, with this phone's fingerprint.
-        is NotHere.VaultWantsAWord -> say(R.string.here_confirm, (vault ?: computer).inside())
+        is NotHere.VaultWantsAWord -> say(R.string.here_not_accepted, (vault ?: computer).inside())
         NotHere.VaultIsElsewhere -> say(R.string.here_elsewhere)
         NotHere.VaultIsAway -> say(R.string.here_away, vault.first())
     }

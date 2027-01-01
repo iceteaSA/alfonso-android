@@ -1,0 +1,26 @@
+heading “Juniper asks, home-pc”  16,36 282x50.7
+    64,36 115.7x26.7 Juniper asks
+    83,62.7 66.3x24 home-pc
+button “Close”  300,39.3 44x44
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen  16,90.7 328x119
+    30,46 300x76 in 2 lines The photo of the lighthouse
+    30,123 300x74.7 in 2 lines Nicer to look at, and the map moves to page 2.
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,234.7 316x67.3
+    22,234.7 316x67.3 in 2 lines OR ANSWER IN YOUR OWN WORDS
+field “Or answer in your own words, Type an answer, ”  16,310 328x59.3
+    16,310 200x37 
+    32,323 195x40.3 Type an answer
+button “Dictate text in this field”  34,371.3 44x44
+button “Send answer”, can't be pressed  156,370 176x46.3
+    169,378 150x30.3 Send answer
+text “Choose an answer first.”  65.7,423.3 262.3x34.7
+    65.7,423.3 262.3x34.7 Choose an answer first.
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,500 316x67.3
+    22,500 316x67.3 in 2 lines ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,575.3 328x59.3
+    16,575.3 200x37 
+    32,588.3 241.3x40.3 Ask for clarification
+text “This asks for more information without sending an answer or closing the question.”  32,634.7 296x138.7
+    32,634.7 296x138.7 in 4 lines This asks for more information without sending an answer or closing the question.
+button “Add photos”  34,779.3 44x40.7
+button “Dictate text in this field”  82,779.3 44x40.7

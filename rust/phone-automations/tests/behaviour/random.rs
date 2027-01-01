@@ -254,7 +254,11 @@ impl World {
             "enabled"
         };
         let changed = row["state"] != state;
-        self.put(&id, Some(with(row, json!({"state": state}))), step);
+        let row = without(
+            with(row, json!({"state": state, "disabled": {"by": "operator"}})),
+            "restore",
+        );
+        self.put(&id, Some(row), step);
         Ok(json!({"flow_id": id, "state": state, "changed": changed}))
     }
 
@@ -377,13 +381,23 @@ impl Life<'_> {
                 self.number += 1;
                 let id = format!("f{}", self.number);
                 let row = match self.random.below(4) {
-                    0 => reminder(&id, "2027-05-01T07:30:00Z", "Call the printer"),
+                    // Soon enough that some of them come due while the person looks on.
+                    0 => with(
+                        reminder(&id, "2027-05-01T07:30:00Z", "Call the printer"),
+                        json!({"next_run_at_ms": self.phone.now.real + self.random.below(5 * 60_000) as i64}),
+                    ),
                     1 => with(tidy(&id, "juniper"), json!({"managed_by": null})),
                     2 => with(flow(&id), json!({"audience": {"kind": "global"}})),
                     _ => flow(&id),
                 };
                 let row = if matches!(world.age, Age::Old | Age::NoWatch) {
-                    without(row, "allowed_actions")
+                    without(without(row, "allowed_actions"), "next_run_at_ms")
+                } else if self.random.once_in(2) {
+                    let kind = *self.random.one_of(&["remind", "watch", "tidy"]);
+                    with(
+                        row,
+                        json!({"kind": {"id": kind, "title": format!("All {kind}")}, "summary": "In short."}),
+                    )
                 } else {
                     row
                 };
@@ -397,12 +411,30 @@ impl Life<'_> {
             }
             (6..=8, Some(id)) => {
                 let row = world.flows[&id].clone();
-                let state = if row["state"] == "enabled" {
-                    "disabled"
+                // The computer was brought back, and what is off waits until somebody has looked at it.
+                let restore = json!({"run": "copy", "review_id": "first", "would_resume": true});
+                let (state, restore) = if row["state"] == "enabled" {
+                    (
+                        "disabled",
+                        if self.random.once_in(3) {
+                            restore
+                        } else {
+                            Value::Null
+                        },
+                    )
                 } else {
-                    "enabled"
+                    ("enabled", Value::Null)
                 };
-                world.put(&id, Some(with(row, json!({"state": state}))), step);
+                let by = *self
+                    .random
+                    .one_of(&["operator", "owner", "auto", "restore"]);
+                let row = with(row, json!({"state": state, "disabled": {"by": by}}));
+                let row = if restore.is_null() {
+                    without(row, "restore")
+                } else {
+                    with(row, json!({"restore": restore}))
+                };
+                world.put(&id, Some(row), step);
             }
             (9, Some(id)) => world.uninstall(&id, step),
             (10, Some(id)) => {
@@ -414,7 +446,21 @@ impl Life<'_> {
                     world.put(&id, Some(row), step);
                 }
             }
-            (_, Some(_)) => world.is_full = self.random.once_in(4),
+            (_, Some(id)) => {
+                world.is_full = self.random.once_in(4);
+                // An update waits for a yes, or it doesn't any more.
+                let row = world.flows[&id].clone();
+                let update = if row["update_pending"].is_null() {
+                    json!({"version": 2, "card_id": "c1"})
+                } else {
+                    Value::Null
+                };
+                world.put(
+                    &id,
+                    Some(with(row, json!({"update_pending": update}))),
+                    step,
+                );
+            }
         }
     }
 
@@ -481,35 +527,33 @@ impl Life<'_> {
                 self.phone.all.close(self.phone.now);
                 self.screen = Screen::default();
             }
-            (8, _) => self.phone.all.close_sheet(),
+            (8, _) => {
+                self.phone.all.close_sheet();
+                let cards = (0..3).filter(|_| self.random.once_in(2)).map(computer);
+                let cards = cards.collect();
+                self.phone.all.set_review_cards(cards);
+            }
             (_, any) => {
-                let keys: Vec<GroupKey> = (self.phone.page(home()).0.iter())
-                    .filter_map(|line| match &line.key {
-                        LineKey::Group(key) => Some(key.clone()),
+                let kinds: Vec<_> = (self.phone.page(home()).0.iter())
+                    .filter_map(|line| match &line.shows {
+                        Shows::Kind(card) => Some(card.id.clone()),
                         _ => None,
                     })
                     .collect();
                 let words = any.map_or(String::new(), |card| name_of(&card.name));
-                let which = *self.random.one_of(&[
-                    Which::All,
-                    Which::Running,
-                    Which::Paused,
-                    Which::Failed,
-                ]);
-                let view = match self.random.below(6) {
-                    0 => search(&words, Filter { which, fonso: None }),
-                    1 => search(
-                        "",
-                        Filter {
-                            which,
-                            fonso: Some("juniper".into()),
-                        },
-                    ),
-                    2 if !keys.is_empty() => View::Group(self.random.one_of(&keys).clone()),
+                let filter = self.some_filter();
+                let view = match self.random.below(7) {
+                    0 => search(&words, Filter::default()),
+                    1 => search("", filter),
+                    2 if !kinds.is_empty() => View::Kind {
+                        id: self.random.one_of(&kinds).clone(),
+                        filter,
+                    },
                     3 => View::Removed,
                     4 => View::Templates {
                         search: String::new(),
                     },
+                    5 => View::Paused { filter },
                     _ => home(),
                 };
                 self.view = view.clone();
@@ -517,6 +561,77 @@ impl Life<'_> {
                 self.phone.all.more_removed(&computer(self.random.below(3)));
             }
         }
+    }
+
+    fn some_filter(&mut self) -> Filter {
+        let fonsos = ["juniper", "zoe", "river"].into_iter();
+        Filter {
+            fonsos: fonsos
+                .filter(|_| self.random.once_in(3))
+                .map(Into::into)
+                .collect(),
+            workspaces: if self.random.once_in(4) {
+                vec!["w-harbor".into()]
+            } else {
+                Vec::new()
+            },
+        }
+    }
+
+    /// Each automation is in a row, in a number, or hidden by the filter or by a review whose card stands there. [`Phone::cards`] goes
+    /// through every row that leads further, and compares each number with what is behind it.
+    fn nothing_is_missing(&mut self) {
+        let filter = self.some_filter();
+        let mut found: BTreeSet<AutomationKey> = BTreeSet::new();
+        let of = |view: View| {
+            let (lines, _) = self.phone.page(view);
+            let on_page = lines.iter().filter_map(|line| match &line.shows {
+                Shows::Automation(card, _) => Some(card.key.clone()),
+                _ => None,
+            });
+            (on_page.collect::<Vec<_>>(), lines)
+        };
+        let (rows, lines) = of(search("", filter.clone()));
+        found.extend(rows);
+        for line in &lines {
+            if let Shows::Kind(card) = &line.shows {
+                let id = card.id.clone();
+                found.extend(
+                    of(View::Kind {
+                        id,
+                        filter: filter.clone(),
+                    })
+                    .0,
+                );
+            }
+        }
+        found.extend(
+            of(View::Paused {
+                filter: filter.clone(),
+            })
+            .0,
+        );
+        let fits = |card: &Card| {
+            let (fonsos, workspaces) = (&filter.fonsos, &filter.workspaces);
+            let is_junipers = card.fonso.as_ref() == Some(&FonsoId::from("juniper"));
+            card.reaches == Reaches::EveryFonso
+                || (fonsos.is_empty() || card.fonso.as_ref().is_some_and(|id| fonsos.contains(id)))
+                    // Of the two that are known only Juniper is in this workspace.
+                    && (workspaces.is_empty() || is_junipers)
+        };
+        for card in self.phone.cards() {
+            assert_eq!(
+                found.contains(&card.key),
+                fits(&card),
+                "{filter:?} {card:?}"
+            );
+        }
+    }
+
+    /// What waits in a review of which the page has the card.
+    fn in_review(&self) -> BTreeSet<AutomationKey> {
+        let held = self.phone.all.held_for_review().into_iter();
+        held.map(|(key, _)| key).collect()
     }
 
     /// The computers work and the network carries, each at its own pace.
@@ -549,7 +664,7 @@ impl Life<'_> {
                 Some((Err(code), _)) => {
                     self.phone
                         .all
-                        .heard(ask.ask.id, Came::Refused(code), self.phone.now);
+                        .heard(ask.ask.id, Came::Refused(code, None), self.phone.now);
                     return;
                 }
                 None if is_calm => {
@@ -616,7 +731,7 @@ impl Life<'_> {
         let unexpected = match &calling.answer {
             None => self.phone.all.ended(id, End::NotSent, now),
             Some(_) if is_doubtful => self.phone.all.ended(id, End::NotKnown, now),
-            Some((Err(code), _)) => self.phone.all.ended(id, End::Refused(code), now),
+            Some((Err(code), _)) => self.phone.all.ended(id, End::Refused(code, None), now),
             Some((Ok(answer), step)) => {
                 let params: Value = serde_json::from_str(&calling.call.params).expect("JSON");
                 let flow = params["flow_id"].as_str().expect("an id").to_owned();
@@ -692,6 +807,7 @@ impl Life<'_> {
                 assert_eq!(card.offer, Offer::default());
             }
         }
+        let held = self.in_review();
         // What has been there since before every list that the phone has got is on the page, whatever the network does.
         let (_, facts) = self.phone.page(home());
         for (index, world) in self.worlds.iter().enumerate() {
@@ -703,7 +819,7 @@ impl Life<'_> {
                 let begin = world.history[id][0].0;
                 let is_told = self.oldest_list[index].is_some_and(|oldest| begin <= oldest);
                 assert!(
-                    !is_told || seen.contains(&key(index, id)),
+                    !is_told || seen.contains(&key(index, id)) || held.contains(&key(index, id)),
                     "{id} is missing"
                 );
             }
@@ -729,7 +845,7 @@ impl Life<'_> {
 
     /// What the screen has after its steps is what a new screen would get.
     fn screen_is_right(&mut self) {
-        if let Some(news) = self.phone.all.take() {
+        if let Some(news) = self.phone.takes_page() {
             self.screen.draws(news);
         }
         let (lines, facts) = self.phone.page(self.view.clone());
@@ -764,6 +880,8 @@ impl Life<'_> {
     }
 
     fn page_is_the_truth(&mut self) {
+        // Without the cards of the reviews, every single one has to be somewhere on the pages.
+        self.phone.all.set_review_cards(Vec::new());
         let mut shown: BTreeMap<AutomationKey, Stands> = BTreeMap::new();
         for card in self.phone.cards() {
             let state = match &card.standing {
@@ -796,12 +914,10 @@ impl Life<'_> {
         }
         assert_eq!(shown, real);
         let (_, facts) = self.phone.page(home());
-        assert_eq!(
-            facts.head,
-            Head::Groups {
-                removed: removed as u32
-            }
-        );
+        let Head::All { links: Some(links) } = &facts.head else {
+            panic!("the first page: {:?}", facts.head);
+        };
+        assert_eq!(links.removed.is_some(), removed > 0);
         let counted = facts.notes.iter().map(|note| match note {
             Note::Unreadable { count, .. } => *count as usize,
             other => panic!("{other:?}"),
@@ -889,6 +1005,7 @@ fn whatever_happens_the_page_says_only_what_the_computers_have_said() {
             life.network_carries(false);
             life.goes_on();
             life.says_only_what_was_said();
+            life.nothing_is_missing();
             let span = *life.random.one_of(&[0, 100, 900, 4_000, 12_000]);
             life.time_passes(span);
             life.goes_on();

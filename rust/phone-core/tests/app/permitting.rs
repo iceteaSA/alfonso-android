@@ -30,6 +30,11 @@ use crate::support::{HOUR, MINUTE, Random, SECOND, cases};
 use crate::truth::{At, key_of};
 use crate::world::{Conduct, World, member_of};
 
+mod endings;
+mod reasons;
+mod starting;
+mod wording;
+
 /// What a list says that has arrived: for each module the ids that may still be allowed, with their holders.
 type Listed = BTreeMap<String, BTreeMap<String, HolderKey>>;
 
@@ -462,9 +467,15 @@ fn nothing_is_read_before_the_page_opens_and_nothing_once_it_is_left() {
     world.run(HOUR);
     assert_eq!(world.lists_read(), 0);
 
+    let opened_at = world.now();
     world.open_permissions(PermissionsForm::Holders);
     world.run(SECOND);
     assert_eq!(world.lists_read(), 2, "one for each computer");
+    let now = world.now();
+    let PermissionsShown::Holders(page) = &world.permissions().shown else {
+        panic!("the list of holders should be open");
+    };
+    assert!(matches!(page.checked_at, Some(at) if (opened_at..=now).contains(&at)));
     world.run(29 * SECOND + 500);
     assert_eq!(world.lists_read(), 4);
     world.run(10 * MINUTE);
@@ -758,7 +769,10 @@ fn a_revoke_goes_from_the_tap_to_the_row_with_one_call() {
     world.run(200);
     assert_eq!(
         world.how_it_stands(),
-        [PlaceState::Revoked { stopping: false }]
+        [PlaceState::Revoked {
+            stopping: false,
+            why: None
+        }]
     );
     world.run(200);
     assert_eq!(world.subjects(), BTreeSet::new(), "a list has it no more");
@@ -824,7 +838,7 @@ fn the_answer_may_take_five_minutes() {
     world.run(15 * SECOND);
     assert_eq!(
         world.how_it_stands(),
-        [PlaceState::NotRevoked(NotRevoked::NotVerified)]
+        [PlaceState::NotRevoked(NotRevoked::NotVerified, None)]
     );
     let code = "operator_confirmation_declined".to_owned();
     assert_eq!(world.noted(), [PermissionsNote::NotRevoked(code)]);
@@ -855,7 +869,7 @@ fn a_refusal_goes_only_when_the_computer_has_asked_the_person() {
     world.run(280 * SECOND);
     assert_eq!(world.how_it_stands(), waits);
     world.run(15 * SECOND);
-    let state = PlaceState::NotRevoked(NotRevoked::NotVerified);
+    let state = PlaceState::NotRevoked(NotRevoked::NotVerified, None);
     assert_eq!(world.how_it_stands(), [state]);
     assert!(world.truth.allowed.is_live(0, &id), "nothing has changed");
 
@@ -970,7 +984,10 @@ fn a_revoke_that_ends_after_the_page_was_left_is_right_when_it_opens_again() {
     world.run(0);
     assert_eq!(
         world.how_it_stands(),
-        [PlaceState::Revoked { stopping: false }]
+        [PlaceState::Revoked {
+            stopping: false,
+            why: None
+        }]
     );
     assert_eq!(
         world.page_notes(),
@@ -996,6 +1013,28 @@ fn no_command_of_the_app_revokes_anything() {
     let malformed = phone_core::End::Refused(phone_core::Refused::Malformed);
     assert_eq!(world.screens.ends[&command], malformed);
     assert!(world.truth.allowed.is_live(0, &id));
+}
+
+#[test]
+fn no_command_of_the_app_publishes_a_permission() {
+    use phone_core::phone_changes::{PublishPermission, Tap};
+    let (mut world, _) = with_one(1);
+    let params = serde_json::value::RawValue::from_string(
+        r#"{"containers_b64url":["YQ"],"subject_names":{"tool":"Note"}}"#.into(),
+    )
+    .expect("it's JSON");
+    let command = world.command_at(
+        0,
+        Kind::Tap(Tap::PublishPermission(PublishPermission {
+            params: params.into(),
+        })),
+    );
+    world.run(MINUTE);
+    assert_eq!(
+        world.screens.ends[&command],
+        phone_core::End::Refused(phone_core::Refused::Malformed)
+    );
+    assert!(world.truth.allowed.published.is_empty());
 }
 
 // The question alone, over a page of a feature that shows the same rules
@@ -1780,6 +1819,32 @@ fn what_was_read_is_signed_with_one_finger_and_reaches_one_computer() {
     }
 }
 
+#[test]
+fn an_open_lift_warns_about_the_silent_computer_and_retires_its_old_yes() {
+    let (mut world, _) = with_a_record(None);
+    world.vanish(1, 0);
+    world.run(MINUTE);
+    world.presses_for_a_sheet();
+    let before = world.sheet();
+    assert!(
+        matches!(&before.not_known[..], [Note::Silent { computer, .. }] if at_of(computer.key.as_str()) == 1)
+    );
+    assert_eq!(world.permissions().warnings.len(), 1);
+    assert_eq!(world.permissions().cannot_sign, None);
+
+    world.come_back(1);
+    world.run(SECOND);
+    let after = world.sheet();
+    assert_ne!(before.id, after.id);
+    assert!(world.permissions().warnings.is_empty());
+
+    world.on_permissions(OnPermissions::Sign(before.id));
+    world.run(0);
+    assert!(world.screens.prompts.is_empty());
+    world.signs_the_sheet();
+    assert_eq!(world.sheet().state, SheetState::Signing);
+}
+
 /// The computer has them and its answer is lost. The same bytes go again, by themselves and after a start.
 #[test]
 fn after_a_lost_answer_the_same_bytes_go_again() {
@@ -1965,7 +2030,8 @@ fn opening_the_page_and_looking_at_it_for_ten_minutes_costs_little() {
     let looking = costs(&world);
     println!("ten minutes: {looking:?}");
     assert_eq!(looking.0, 60, "every half minute");
-    assert!(looking.1 + looking.2 < 21_000, "{looking:?}");
+    // More than a quarter of each question are the names of what this app understands.
+    assert!(looking.1 + looking.2 < 21_500, "{looking:?}");
     assert_eq!(world.jobs, jobs, "nothing is written");
 }
 

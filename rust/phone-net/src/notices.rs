@@ -11,8 +11,9 @@ use std::time::Duration;
 use cortexkit_fed_client::StoreError;
 use cortexkit_fed_client::control::ControlError;
 use fed_core::rdv::SignedPayload;
-use phone_core::Report;
+use phone_core::{AddingReport, Report};
 use phone_devices::{Event, Mark, Notice};
+use phone_store::LibraryStore;
 use tokio::sync::oneshot;
 use tokio::time::timeout;
 use tokio_util::sync::CancellationToken;
@@ -66,6 +67,29 @@ impl Notices {
     }
 }
 
+/// An addition has come or has ended. Which one it was isn't taken from here: it's a reason to read the account's list, and the storage keeps
+/// that reason until the list was read. So the receipt can go out at once.
+async fn additions_have_changed(shared: &Shared) -> Result<bool, ControlError> {
+    let note = |receipt| shared.note(Line::Account(AccountLine::Notice("addition", receipt)));
+    match shared.with_store(LibraryStore::mark_additions).await {
+        Some(Ok(marks)) => {
+            note(Receipt::Given);
+            let marks = u64::try_from(marks).unwrap_or_default();
+            shared
+                .outlet
+                .tell(Report::Adding(AddingReport::ListHasChanged(Some(marks))));
+            Ok(true)
+        }
+        Some(Err(error)) => {
+            note(Receipt::NotKept);
+            Err(ControlError::Store(StoreError::Backend(Box::new(error))))
+        }
+        None => Err(ControlError::Store(StoreError::Backend(
+            "keeping a mark has panicked".into(),
+        ))),
+    }
+}
+
 /// Takes in what the library has checked. `true` lets it send the receipt.
 ///
 /// What isn't about a device, a removal, a link or the deletion of the account, and what can't be read, gets no receipt, and that is no error: a receipt says
@@ -75,6 +99,9 @@ pub(crate) async fn take_in(
     payload: &SignedPayload,
     closing: &CancellationToken,
 ) -> Result<bool, ControlError> {
+    if matches!(payload, SignedPayload::ComputerAdded(_)) {
+        return additions_have_changed(shared).await;
+    }
     let Some(kind) = (payload.notice_context()).map(|context| context.family.as_str()) else {
         // For example that a device has joined. The list says so, too.
         return Ok(false);

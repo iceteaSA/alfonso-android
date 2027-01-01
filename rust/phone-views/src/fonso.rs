@@ -5,8 +5,9 @@ use std::{
     sync::Arc,
 };
 
+use alfonso_chat::{Language, transcript::FonsoPaused};
 use phone_board::{Lane, Parked, Running};
-use phone_merge::{FonsoId, FonsoRow, Keyed, Millis, QuestionId};
+use phone_merge::{ComputerKey, FonsoId, FonsoRow, Keyed, Location, Millis, QuestionId};
 
 use crate::{
     bell::NeedsRow,
@@ -176,7 +177,14 @@ impl FonsoPage {
     }
 
     /// Sets the page as it is now.
-    pub(crate) fn make(&mut self, phone: &Phone<'_>, boards: &mut Boards, now: Now) {
+    pub(crate) fn make(
+        &mut self,
+        phone: &Phone<'_>,
+        boards: &mut Boards,
+        now: Now,
+        language: Language,
+        detail_pause: Option<(&ComputerKey, FonsoPaused)>,
+    ) {
         let is_its_own =
             |need: &&NeedsRow| (need.fonso.as_ref()).is_some_and(|asker| asker.fonso == self.fonso);
         let needs = phone.bell.iter().filter(is_its_own).cloned().collect();
@@ -191,6 +199,9 @@ impl FonsoPage {
             self.lanes.set_rows(rows);
         }
         let row = phone.fonsos.iter().find(|row| row.fonso == self.fonso);
+        let detail_pause = detail_pause.zip(row).and_then(|((computer, pause), row)| {
+            matches!(&row.location, Location::On(on) if on == computer).then_some(pause)
+        });
         let row = row.map(|row| {
             home::home_row(
                 row,
@@ -198,10 +209,15 @@ impl FonsoPage {
                 phone.faces,
                 phone.unsent,
                 phone.seen_failures,
-                now.real,
+                (now.real, language),
+                detail_pause,
             )
         });
-        self.look_again_at = stands.look_again_at;
+        self.look_again_at = stands
+            .look_again_at
+            .into_iter()
+            .chain(home::detail_pause_wake(row.as_ref(), detail_pause, now))
+            .min();
         let board = self.facts(&stands, row.as_ref());
         self.lanes.set_facts(FonsoFacts { row, board });
     }

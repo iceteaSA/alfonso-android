@@ -1,0 +1,43 @@
+button “Back”  14,40 44x44
+heading “gauge.rs, crates/harbor/src · 214 lines”  66,43.3 163.7x37.7
+    66,43.3 67.3x19.7 gauge.rs
+    66,63 163.7x18 crates/harbor/src · 214 lines
+text “Line 75, // 75”  0,92 360x19
+text “Line 76, // 76”  0,111 360x19
+text “Line 77, // 77”  0,130 360x19
+text “Line 78, // 78”  0,149 360x19
+text “Line 79, // 79”  0,168 360x19
+text “Line 80, }”  0,187 360x19
+text “Line 81”  0,206 360x19
+text “Line 82, /// How high the water stands at a station”  0,225 360x19
+text “Line 83, /// now. The gauge answers every minute, so”  0,244 360x19
+text “Line 84, /// this is at most that old.”  0,263 360x19
+text “Line 85, ///”  0,282 360x19
+text “Line 86, /// Panics for a station without a gauge.”  0,301 360x19
+text “Line 87, #[must_use]”  0,320 360x19
+text “Line 88, pub fn tide_level(at: Station) -> Meters {”  0,339 360x19
+text “Line 89, let gauge = GAUGES.get(&at)”  0,358 360x19
+text “Line 90, .expect("a gauge");”  0,377 360x19
+text “Line 91, match gauge.last() {”  0,396 360x19
+text “Line 92, Some(reading) => reading.level,”  0,415 360x19
+text “Line 93, None => Meters::ZERO,”  0,434 360x19
+text “Line 94, }”  0,453 360x19
+text “Line 95, }”  0,472 360x19
+text “Line 96”  0,491 360x19
+text “Line 97, impl Gauge {”  0,510 360x19
+text “Line 98, pub fn last(&self) -> Option<Reading> {”  0,529 360x19
+text “Line 99, self.readings.back().copied()”  0,548 360x19
+text “Line 100, }”  0,567 360x19
+text “Line 101, }”  0,586 360x19
+text “Line 102”  0,605 360x19
+text “Line 103, #[cfg(test)]”  0,624 360x19
+text “Line 104, mod tests {”  0,643 360x19
+text “Line 105, use super::*;”  0,662 360x19
+text “Line 106, // 106”  0,681 360x19
+text “Line 107, // 107”  0,700 360x19
+text “Line 108, // 108”  0,719 360x19
+text “Line 109, // 109”  0,738 360x19
+text “Line 110, // 110”  0,757 360x19
+text “Line 111, // 111”  0,776 360x19
+text “Line 112, // 112”  0,795 360x19
+text “Line 113, // 113”  0,814 360x6

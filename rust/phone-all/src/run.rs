@@ -5,6 +5,7 @@
 
 use std::sync::Arc;
 
+use phone_feature::causes::KnownNames;
 use phone_feature::{
     Call, ComputerKey, ComputerName, Event, Face, Facts, Failure, Feature, FonsoId, Millis, Now,
     Numbers, Offer, Order, PageNumber, Random, Reach, Session,
@@ -96,6 +97,8 @@ struct Opened {
     offers: [Offer; 2],
     /// What the screen has got last.
     shown: Option<RunPage>,
+    /// Which arrangement that rendering came from.
+    arrangement: Option<Arc<Shown>>,
 }
 
 impl Run {
@@ -178,6 +181,17 @@ impl Run {
         let computer = facts.computer_with_key(&page.what.computer);
         let fonso = page.what.fonso.as_ref();
         let its = page.rules.page();
+        let names = KnownNames::new(facts, &page.what.computer);
+        let view = names.view(PREFRONTAL);
+        let shown = its.shown.as_ref().map(|arrangement| {
+            let before = page
+                .arrangement
+                .as_ref()
+                .filter(|old| Arc::ptr_eq(old, arrangement))
+                .and_then(|_| page.shown.as_ref()?.shown.as_ref());
+            arrangement.with_cause_words(&view, before)
+        });
+        page.arrangement = its.shown;
         let new = RunPage {
             computer: computer.map(|its| RunsOn {
                 name: its.name.clone(),
@@ -192,7 +206,7 @@ impl Run {
                 }
             }),
             stands: its.stands,
-            shown: its.shown,
+            shown,
         };
         if !page.shown.as_ref().is_some_and(|old| old.is_same(&new)) {
             page.shown = Some(new.clone());
@@ -295,6 +309,7 @@ impl Feature for Run {
                     session: None,
                     offers: [Offer::NotKnownYet; 2],
                     shown: None,
+                    arrangement: None,
                 });
                 let mut orders = self.tells(text, now);
                 orders.extend(self.looks_at(facts, now));
@@ -342,7 +357,10 @@ impl Feature for Run {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Locked => None,
         };

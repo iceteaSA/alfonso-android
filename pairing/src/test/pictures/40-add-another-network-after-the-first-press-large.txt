@@ -1,0 +1,11 @@
+sheet “Add “Test Mac” to your computers?”  0,64 360x756
+heading “Add “Test Mac” to your computers?”  34,110 292x84.7
+    34,110 292x84.7 in 2 lines Add “Test Mac” to your computers?
+text “It isn’t in this phone’s network.”, is said when it changes  34,201.7 292x74
+    34,201.7 292x74 in 2 lines It isn’t in this phone’s network.
+text “CortexKit sees it near Frankfurt, Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.”, is said when it changes  34,282.7 292x242
+    34,282.7 292x242 in 6 lines CortexKit sees it near Frankfurt, Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+button “Press again to add it, with your fingerprint, Press again to add it”, is said when it changes  16,595 328x104
+    89,610 210x74 in 2 lines Press again to add it
+button “Don’t add”, is said when it changes  16,709 328x67
+    121.3,724 117.7x37 Don’t add

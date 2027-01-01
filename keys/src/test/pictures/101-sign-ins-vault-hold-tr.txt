@@ -1,0 +1,21 @@
+button “Geri”  14,38 44x44
+heading “Oturumlar ve anahtarlar”  88.7,50 182.7x19.7
+    88.7,50 182.7x19.7 Oturumlar ve anahtarlar
+tab “Oturumlar ve anahtarlar”, chosen  16,94 201.7x44
+    42,108 150x16.3 Oturumlar ve anahtarlar
+tab “Gizli bilgiler”, not chosen  217.7,94 126x44
+    243.7,108 74.3x16.3 Gizli bilgiler
+field “Oturumlarda ve anahtarlarda ara, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 228.7x23 Oturumlarda ve anahtarlarda ara
+text “Bu telefonda studio bilgisayarındaki kasada saklanan gizli bilgileri henüz kullanamazsınız. studio bilgisayarında Alfonso’nun “Bilgisayarlar” sayfasını açıp bu telefonun kasayı kullanmasına izin verin. Bunun yerine aynı bilgisayarda aşağıdaki komutu çalıştırabilirsiniz.”  32,212 296x120
+    32,212 296x120 in 6 lines Bu telefonda studio bilgisayarındaki kasada saklanan gizli bilgileri henüz kullanamazsınız. studio bilgisayarında Alfonso’nun “Bilgisayarlar” sayfasını açıp bu telefonun kasayı kullanmasına izin verin. Bunun yerine aynı bilgisayarda aşağıdaki komutu çalıştırabilirsiniz.
+text “ck callosum vault-hold clear 0123456789abcdef0123456789abcdef”  32,332 296x58
+    32,332 276x38 in 2 lines ck callosum vault-hold clear 0123456789abcdef0123456789abcdef
+button “Kopyala”  32,397 102.7x34
+    71,406 50.7x16.3 Kopyala
+button “Yeniden dene, Bu telefonda studio bilgisayarındaki kasada saklanan gizli bilgileri henüz kullanamazsınız. studio bilgisayarında Alfonso’nun “Bilgisayarlar” sayfasını açıp bu telefonun kasayı kullanmasına izin verin. Bunun yerine aynı bilgisayarda aşağıdaki komutu çalıştırabilirsiniz., Yeniden dene”  32,445 112x34
+    45,454 86x16.3 Yeniden dene
+button “Bağlantılar, Fonsolarınızın kullanabileceği hizmetler”  16,512 328x63
+    32,524 78.7x21 Bağlantılar
+    32,545 227x18 Fonsolarınızın kullanabileceği hizmetler

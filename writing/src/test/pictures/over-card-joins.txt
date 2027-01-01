@@ -1,6 +1,7 @@
-sheet “Summarize history”  14,326 332x396
-heading “Summarize history  Context and Memory Manager”  30,340 300x42
-    30,340 300x42 in 2 lines Summarize history  Context and Memory Manager
+sheet “Summarize history”  14,329 332x393
+heading “Summarize history, Context and Memory Manager”  30,343 175.7x39
+    30,343 136.7x21 Summarize history
+    30,364 175.7x18 Context and Memory Manager
 field “Keep the newest N messages, 20”  244,391 86x48
     244,391 64x21 20
 text “Context and Memory Manager is already summarizing this chat, A run you start now joins the one in progress.”, is said when it changes  30,445 300x89

@@ -1,0 +1,16 @@
+button “Back”  14,38 44x44
+heading “studio”  151,47.7 58x24.3
+    151,47.7 58x24.3 studio
+text “Connected, 2 Fonsos: Moss and Tally”  16,92 328x130.3
+    52,104 135.3x37 Connected
+    52,141 276x69.3 in 2 lines 2 Fonsos: Moss and Tally
+text “studio doesn’t accept approvals from this phone”  32,248.3 296x111
+    32,248.3 296x111 in 3 lines studio doesn’t accept approvals from this phone
+text “Confirm changes to settings and “Verify it’s you” on studio itself. If you ask again, studio asks once more after the next approval from this phone.”  32,359.3 296x282.3
+    32,359.3 296x282.3 in 7 lines Confirm changes to settings and “Verify it’s you” on studio itself. If you ask again, studio asks once more after the next approval from this phone.
+button “Ask again”  32,650.3 142x46.3
+    45,658.3 116x30.3 Ask again
+heading “Programs, PROGRAMS”  22,739.7 160.3x35.3
+    22,739.7 160.3x35.3 PROGRAMS
+button “Claude Code”  16,783 328x37
+    66,795 159x37 Claude Code

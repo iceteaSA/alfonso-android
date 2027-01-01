@@ -10,16 +10,35 @@ publish.workspace = true
 small = ["dep:phone-small"]
 
 [dependencies]
+# For a folder on the page with the person's home folder as `~`, as the chats write it.
+alfonso-chat.workspace = true
+approval-standing.workspace = true
+approval-words.workspace = true
+computer-devices.workspace = true
+devices-page.workspace = true
+automation-review.workspace = true
+card-words.workspace = true
+# For where a cause in a restore review leads.
+cause-words.workspace = true
+# For what kind of key gets a new value.
+key-edit.workspace = true
+model-change.workspace = true
+# For the lists in which the place of a new Fonso is picked.
+new-fonso.workspace = true
+package-words.workspace = true
+permission-words.workspace = true
 phone-artifacts = { path = "../phone-artifacts" }
 phone-budgets = { path = "../phone-budgets" }
 # For the one tap that the core knows by itself: turning a plugin off is the tap of the page of the permissions.
 phone-makeup = { path = "../phone-makeup" }
+phone-mail = { path = "../phone-mail" }
 # For the use of a saved reset, a tap that it knows by itself.
 phone-connections = { path = "../phone-connections" }
+phone-computers = { path = "../phone-computers" }
 phone-context = { path = "../phone-context" }
-phone-catalog = { path = "../phone-catalog" }
+phone-catalog.workspace = true
 phone-notices = { path = "../phone-notices" }
-phone-install = { path = "../phone-install" }
+phone-install.workspace = true
 phone-hiring = { path = "../phone-hiring" }
 phone-panel = { path = "../phone-panel" }
 phone-members = { path = "../phone-members" }
@@ -36,21 +55,24 @@ phone-worker.workspace = true
 phone-threads = { path = "../phone-threads" }
 # Its taps are among those that `phone-setup` orders.
 phone-changes = { path = "../phone-changes" }
-phone-folders = { path = "../phone-folders" }
-phone-history = { path = "../phone-history" }
+phone-folders.workspace = true
+phone-history.workspace = true
 phone-journey = { path = "../phone-journey" }
 phone-profile = { path = "../phone-profile" }
 phone-reach = { path = "../phone-reach" }
-phone-restore = { path = "../phone-restore" }
+phone-restore.workspace = true
+restore-words.workspace = true
 phone-recovery = { path = "../phone-recovery" }
 phone-automations = { path = "../phone-automations" }
 phone-feature = { path = "../phone-feature" }
-phone-project = { path = "../phone-project" }
+phone-project.workspace = true
 phone-small = { path = "../phone-small", optional = true }
 phone-verify = { path = "../phone-verify" }
 # For the Fonsos on the pages of hiring.
 phone-views = { path = "../phone-views" }
 phone-wire = { path = "../phone-wire" }
+# For the finished sentences of a page.
+sentences.workspace = true
 # Overwrites in memory what the person has typed for a vault, as soon as nobody needs it.
 zeroize = "1.9"
 serde_json = { workspace = true, features = ["raw_value"] }
@@ -59,8 +81,6 @@ sha2 = "0.10"
 
 [dev-dependencies]
 phone-causes = { path = "../phone-causes", features = ["fakes"] }
-# For what a person reads of a cause.
-sentences.workspace = true
 # The computer that prepares and takes signed permissions, and the recorded cards.
 phone-signed-fakes.workspace = true
 # These two and sha2 stand for the key of the phone in the tests of phone-verify, and the versions are the ones there.

@@ -1,0 +1,30 @@
+button “Back”  14,38 44x44
+heading “studio”  156,50 48x19.7
+    156,50 48x19.7 studio
+button “What this phone may use”  16,88 328x43
+    66,95.7 181.3x21 What this phone may use
+heading “Devices, DEVICES”  22,159 59.7x18
+    22,159 59.7x18 DEVICES
+text “Name, Studio at home”  32,185 87.7x61
+    32,197 37.7x19 Name
+    32,216 87.7x18 Studio at home
+button “Rename, Name, Rename”  250,198.3 78x34
+    263,207.3 52x16.3 Rename
+text “Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7, Connected”  66,258 262x80
+    66,270 262x38 in 2 lines Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7
+    66,308 62.7x18 Connected
+button “Unpair, Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7, Unpair”  66,345 67.7x34
+    79,354 41.7x16.3 Unpair
+text “Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8, Connected”  66,386 262x80
+    66,398 262x38 in 2 lines Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8
+    66,436 62.7x18 Connected
+button “Unpair, Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8, Unpair”  66,473 67.7x34
+    79,482 41.7x16.3 Unpair
+text “Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7 isn’t paired with Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8”  32,526 296x100
+    32,538 296x76 in 4 lines Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7 isn’t paired with Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8
+button “Pair them, Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7 isn’t paired with Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8, Pair them”  32,633 87x34
+    45,642 61x16.3 Pair them
+text “What each device may do is set on the computer.”  24,686 283x18
+    24,686 283x18 What each device may do is set on the computer.
+button “Remove from this phone”  16,718 328x50
+    66,732.7 176.7x21 Remove from this phone

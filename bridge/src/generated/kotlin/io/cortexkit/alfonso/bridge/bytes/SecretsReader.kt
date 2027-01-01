@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.bytes
 import io.cortexkit.alfonso.bridge.Allowed
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.flat.InKeyeditPage as FlatInKeyeditPage
 import io.cortexkit.alfonso.bridge.flat.InSecretsAbout as FlatInSecretsAbout
 import io.cortexkit.alfonso.bridge.flat.InSecretsAddressField as FlatInSecretsAddressField
 import io.cortexkit.alfonso.bridge.flat.InSecretsAt as FlatInSecretsAt
@@ -19,6 +20,8 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsDelete as FlatInSecretsDelete
 import io.cortexkit.alfonso.bridge.flat.InSecretsDeleteQuestion as FlatInSecretsDeleteQuestion
 import io.cortexkit.alfonso.bridge.flat.InSecretsDeleteVariant as FlatInSecretsDeleteVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsDestination as FlatInSecretsDestination
+import io.cortexkit.alfonso.bridge.flat.InSecretsEditButton as FlatInSecretsEditButton
+import io.cortexkit.alfonso.bridge.flat.InSecretsEditPage as FlatInSecretsEditPage
 import io.cortexkit.alfonso.bridge.flat.InSecretsElsewhere as FlatInSecretsElsewhere
 import io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey as FlatInSecretsElsewhereKey
 import io.cortexkit.alfonso.bridge.flat.InSecretsEnded as FlatInSecretsEnded
@@ -55,6 +58,13 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsPlaceVariant as FlatInSecretsPl
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgram as FlatInSecretsProgram
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere as FlatInSecretsProgramElsewhere
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgramVariant as FlatInSecretsProgramVariant
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportKey as FlatInSecretsReportKey
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportQuestion as FlatInSecretsReportQuestion
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedBy as FlatInSecretsReportedBy
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedComputer as FlatInSecretsReportedComputer
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedRow as FlatInSecretsReportedRow
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedScope as FlatInSecretsReportedScope
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedSecret as FlatInSecretsReportedSecret
 import io.cortexkit.alfonso.bridge.flat.InSecretsRevokeQuestion as FlatInSecretsRevokeQuestion
 import io.cortexkit.alfonso.bridge.flat.InSecretsRow as FlatInSecretsRow
 import io.cortexkit.alfonso.bridge.flat.InSecretsRowKey as FlatInSecretsRowKey
@@ -66,12 +76,12 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsSavingVariant as FlatInSecretsS
 import io.cortexkit.alfonso.bridge.flat.InSecretsSays as FlatInSecretsSays
 import io.cortexkit.alfonso.bridge.flat.InSecretsSaysVariant as FlatInSecretsSaysVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsSealedField as FlatInSecretsSealedField
+import io.cortexkit.alfonso.bridge.flat.InSecretsSeenEdit as FlatInSecretsSeenEdit
 import io.cortexkit.alfonso.bridge.flat.InSecretsServicePage as FlatInSecretsServicePage
 import io.cortexkit.alfonso.bridge.flat.InSecretsSheet as FlatInSecretsSheet
 import io.cortexkit.alfonso.bridge.flat.InSecretsSheetVariant as FlatInSecretsSheetVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsShown as FlatInSecretsShown
 import io.cortexkit.alfonso.bridge.flat.InSecretsSshKey as FlatInSecretsSshKey
-import io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving as FlatInSecretsStillSaving
 import io.cortexkit.alfonso.bridge.flat.InSecretsTextField as FlatInSecretsTextField
 import io.cortexkit.alfonso.bridge.flat.InSecretsTextTrouble as FlatInSecretsTextTrouble
 import io.cortexkit.alfonso.bridge.flat.InSecretsTextTroubleVariant as FlatInSecretsTextTroubleVariant
@@ -79,8 +89,10 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsUsed as FlatInSecretsUsed
 import io.cortexkit.alfonso.bridge.flat.InSecretsUsedVariant as FlatInSecretsUsedVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsValueTrouble as FlatInSecretsValueTrouble
 import io.cortexkit.alfonso.bridge.flat.InSecretsValueTroubleVariant as FlatInSecretsValueTroubleVariant
+import io.cortexkit.alfonso.bridge.flat.InSecretsWebsiteField as FlatInSecretsWebsiteField
 import io.cortexkit.alfonso.bridge.flat.InSecretsWhy as FlatInSecretsWhy
 import io.cortexkit.alfonso.bridge.flat.InSecretsWhyVariant as FlatInSecretsWhyVariant
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.InSignedSyncedVersion as FlatInSignedSyncedVersion
 import io.cortexkit.alfonso.bridge.flat.MemberComputer as FlatMemberComputer
 import io.cortexkit.alfonso.bridge.flat.WaitingOn as FlatWaitingOn
@@ -96,10 +108,13 @@ import io.cortexkit.alfonso.bridge.secrets.ChoiceState as ChoiceStateOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Delete as DeleteOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.DeleteQuestion as DeleteQuestionOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Destination as DestinationOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.EditButton as EditButtonOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.EditPage as EditPageOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Elsewhere as ElsewhereOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.ElsewhereKey as ElsewhereKeyOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Ended as EndedOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Field as FieldOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.FieldId as FieldIdOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.FieldName as FieldNameOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.FormPage as FormPageOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Holder as HolderOfSecrets
@@ -126,6 +141,14 @@ import io.cortexkit.alfonso.bridge.secrets.PlaceKind as PlaceKindOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.PlaceTrouble as PlaceTroubleOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Program as ProgramOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.ProgramElsewhere as ProgramElsewhereOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportKey as ReportKeyOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportQuestion as ReportQuestionOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportState as ReportStateOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedBy as ReportedByOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedComputer as ReportedComputerOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedRow as ReportedRowOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedScope as ReportedScopeOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedSecret as ReportedSecretOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion as RevokeQuestionOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Row as RowOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.RowKey as RowKeyOfSecrets
@@ -136,16 +159,17 @@ import io.cortexkit.alfonso.bridge.secrets.SavingId as SavingIdOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Says as SaysOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.SealedField as SealedFieldOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.SecretKind as SecretKindOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.SeenEdit as SeenEditOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.ServicePage as ServicePageOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Sheet as SheetOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.SheetId as SheetIdOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Shown as ShownOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.SshKey as SshKeyOfSecrets
-import io.cortexkit.alfonso.bridge.secrets.StillSaving as StillSavingOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.TextField as TextFieldOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.TextTrouble as TextTroubleOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Used as UsedOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.ValueTrouble as ValueTroubleOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.WebsiteField as WebsiteFieldOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Why as WhyOfSecrets
 
 /**
@@ -157,9 +181,11 @@ internal class SecretsReader(private val all: DownReader) {
     private val inSecretsAddressFieldPath = FlatInSecretsTextField()
     private val inSecretsCardBroken = FlatInSecretsBroken()
     private val inSecretsCardDelete = FlatInSecretsDelete()
+    private val inSecretsCardEdit = FlatInSecretsEditButton()
     private val inSecretsCardHere = FlatInSecretsRow()
     private val inSecretsCardKeeping = FlatInSecretsKeeping()
     private val inSecretsCardKey = FlatInSecretsCardKey()
+    private val inSecretsCardOnTheWay = FlatInSentencesSentence()
     private val inSecretsCardOnlyOn = FlatInSecretsAt()
     private val inSecretsCardOthers = FlatInSecretsOnOther()
     private val inSecretsCardUsed = FlatInSecretsUsed()
@@ -168,9 +194,16 @@ internal class SecretsReader(private val all: DownReader) {
     private val inSecretsDeleteNotNowWhy = FlatInSecretsChangeBlocked()
     private val inSecretsDeleteQuestionComputer = FlatInSecretsAt()
     private val inSecretsDeleteQuestionOfAnother = FlatMemberComputer()
+    private val inSecretsEditButtonLabel = FlatInSentencesSentence()
+    private val inSecretsEditButtonWhy = FlatInSentencesSentence()
+    private val inSecretsEditPageComputer = FlatInSecretsAt()
+    private val inSecretsEditPageFields = FlatInSecretsWebsiteField()
+    private val inSecretsEditPagePage = FlatInKeyeditPage()
+    private val inSecretsEditPageSeen = FlatInSecretsSeenEdit()
     private val inSecretsElsewhereKeyItems = FlatInSignedSyncedVersion()
     private val inSecretsElsewhereOthers = FlatInSecretsOnOther()
     private val inSecretsEndedKeptOnOneEnd = FlatInSecretsKeepEnd()
+    private val inSecretsEndedLeftUnclearSentence = FlatInSentencesSentence()
     private val inSecretsEndedNotDeletedWhy = FlatInSecretsWhy()
     private val inSecretsEndedSavingRefusedWhy = FlatInSecretsWhy()
     private val inSecretsEndedSharedAgainEnd = FlatInSecretsKeepEnd()
@@ -203,14 +236,26 @@ internal class SecretsReader(private val all: DownReader) {
     private val inSecretsPageKept = FlatInSecretsKept()
     private val inSecretsPageList = FlatInSecretsShown()
     private val inSecretsPageSaid = FlatInSecretsSaid()
-    private val inSecretsPageSaving = FlatInSecretsStillSaving()
     private val inSecretsPageSilent = FlatInSecretsAt()
     private val inSecretsPageTrouble = FlatInSecretsListTrouble()
     private val inSecretsProgramElsewhereComputer = FlatMemberComputer()
     private val inSecretsProgramElsewhereDelete = FlatInSecretsElsewhereKey()
     private val inSecretsProgramElsewhereTargets = FlatInSecretsProgram()
+    private val inSecretsReportQuestionComputer = FlatInSecretsReportedComputer()
+    private val inSecretsReportQuestionHolder = FlatInSecretsHolder()
+    private val inSecretsReportQuestionScope = FlatInSecretsReportedScope()
+    private val inSecretsReportQuestionVault = FlatInSecretsAt()
+    private val inSecretsReportedByComputer = FlatInSecretsReportedComputer()
+    private val inSecretsReportedBySecrets = FlatInSecretsReportedSecret()
+    private val inSecretsReportedComputerMember = FlatMemberComputer()
+    private val inSecretsReportedRowHolder = FlatInSecretsHolder()
+    private val inSecretsReportedRowKey = FlatInSecretsReportKey()
+    private val inSecretsReportedRowScope = FlatInSecretsReportedScope()
+    private val inSecretsReportedScopeProgram = FlatInSecretsProgram()
+    private val inSecretsReportedSecretRows = FlatInSecretsReportedRow()
     private val inSecretsRevokeQuestionComputer = FlatInSecretsAt()
     private val inSecretsRevokeQuestionHolder = FlatInSecretsHolder()
+    private val inSecretsRowCovers = FlatInSentencesSentence()
     private val inSecretsRowHolder = FlatInSecretsHolder()
     private val inSecretsRowKey = FlatInSecretsRowKey()
     private val inSecretsRowProgram = FlatInSecretsProgram()
@@ -229,21 +274,23 @@ internal class SecretsReader(private val all: DownReader) {
     private val inSecretsServicePageTrouble = FlatInSecretsWhy()
     private val inSecretsSheetAddFormPage = FlatInSecretsFormPage()
     private val inSecretsSheetDeleteDeleteQuestion = FlatInSecretsDeleteQuestion()
+    private val inSecretsSheetEditEditPage = FlatInSecretsEditPage()
     private val inSecretsSheetKeepKeepQuestion = FlatInSecretsKeepQuestion()
+    private val inSecretsSheetRevokeReportedReportQuestion = FlatInSecretsReportQuestion()
     private val inSecretsSheetRevokeRevokeQuestion = FlatInSecretsRevokeQuestion()
     private val inSecretsSheetServiceServicePage = FlatInSecretsServicePage()
     private val inSecretsShownCards = FlatInSecretsCard()
     private val inSecretsShownElsewhere = FlatInSecretsElsewhere()
     private val inSecretsShownProgramsElsewhere = FlatInSecretsProgramElsewhere()
+    private val inSecretsShownReported = FlatInSecretsReportedBy()
     private val inSecretsShownSshKeys = FlatInSecretsSshKey()
     private val inSecretsSshKeyRows = FlatInSecretsRow()
-    private val inSecretsStillSavingComputer = FlatInSecretsAt()
-    private val inSecretsStillSavingWhy = FlatInSecretsWhy()
     private val inSecretsTextFieldTrouble = FlatInSecretsTextTrouble()
     private val inSecretsTextTroubleNameNameTrouble = FlatInSecretsNameTrouble()
     private val inSecretsTextTroublePlacePlaceTrouble = FlatInSecretsPlaceTrouble()
     private val inSecretsUsedKeyPlace = FlatInSecretsPlace()
     private val inSecretsUsedKeyTo = FlatInSecretsDestination()
+    private val inSecretsWebsiteFieldProblem = FlatInSentencesSentence()
     private val inSecretsWhyUnusableValueTrouble = FlatInSecretsValueTrouble()
 
     fun inSecretsPage(from: FlatInSecretsPage): PageOfSecrets = PageOfSecrets(
@@ -251,7 +298,6 @@ internal class SecretsReader(private val all: DownReader) {
         asking = list(from.askingLength()) { inSecretsAt(from.asking(inSecretsPageAsking, it)) },
         silent = list(from.silentLength()) { inSecretsAt(from.silent(inSecretsPageSilent, it)) },
         noChanges = if (from.hasNoChanges()) inSecretsNoChanges(from.noChanges()) else null,
-        saving = list(from.savingLength()) { inSecretsStillSaving(from.saving(inSecretsPageSaving, it)) },
         list = from.list(inSecretsPageList)?.let { inSecretsShown(it) },
         isReading = from.isReading(),
         trouble = from.trouble(inSecretsPageTrouble)?.let { inSecretsListTrouble(it) },
@@ -296,61 +342,6 @@ internal class SecretsReader(private val all: DownReader) {
 
     fun inSecretsNoChanges(number: Int): NoChangesOfSecrets = NoChangesOfSecrets.entries[number]
 
-    fun inSecretsStillSaving(from: FlatInSecretsStillSaving): StillSavingOfSecrets = StillSavingOfSecrets(
-        id = SavingIdOfSecrets(from.id()),
-        name = from.name(),
-        computer = inSecretsAt(from.computer(inSecretsStillSavingComputer)),
-        why = from.why(inSecretsStillSavingWhy)?.let { inSecretsWhy(it) },
-    )
-
-    fun inSecretsWhy(from: FlatInSecretsWhy): WhyOfSecrets = when (val variant = from.variant()) {
-        FlatInSecretsWhyVariant.NoAnswer -> WhyOfSecrets.NoAnswer
-        FlatInSecretsWhyVariant.NotReached -> WhyOfSecrets.NotReached
-        FlatInSecretsWhyVariant.NotNow -> WhyOfSecrets.NotNow
-        FlatInSecretsWhyVariant.NotReady -> WhyOfSecrets.NotReady
-        FlatInSecretsWhyVariant.NoChanges -> WhyOfSecrets.NoChanges(noChanges = inSecretsNoChanges(from.noChanges()))
-        FlatInSecretsWhyVariant.NotRegistered -> WhyOfSecrets.NotRegistered
-        FlatInSecretsWhyVariant.KeptElsewhere -> WhyOfSecrets.KeptElsewhere
-        FlatInSecretsWhyVariant.NameTaken -> WhyOfSecrets.NameTaken
-        FlatInSecretsWhyVariant.Unusable -> WhyOfSecrets.Unusable(
-            valueTrouble = from.valueTrouble(inSecretsWhyUnusableValueTrouble)?.let { inSecretsValueTrouble(it) },
-        )
-        FlatInSecretsWhyVariant.NoSeveral -> WhyOfSecrets.NoSeveral
-        FlatInSecretsWhyVariant.NoSignIn -> WhyOfSecrets.NoSignIn
-        FlatInSecretsWhyVariant.NoSudo -> WhyOfSecrets.NoSudo
-        FlatInSecretsWhyVariant.Refused -> WhyOfSecrets.Refused
-        FlatInSecretsWhyVariant.TooLong -> WhyOfSecrets.TooLong
-        FlatInSecretsWhyVariant.SealNotOpened -> WhyOfSecrets.SealNotOpened
-        FlatInSecretsWhyVariant.DeletedSince -> WhyOfSecrets.DeletedSince
-        FlatInSecretsWhyVariant.NoKeyToSeal -> WhyOfSecrets.NoKeyToSeal
-        FlatInSecretsWhyVariant.NotWritten -> WhyOfSecrets.NotWritten
-        FlatInSecretsWhyVariant.DifferentVersions -> WhyOfSecrets.DifferentVersions
-        FlatInSecretsWhyVariant.AlreadyConnected -> WhyOfSecrets.AlreadyConnected
-        FlatInSecretsWhyVariant.Declined -> WhyOfSecrets.Declined
-        FlatInSecretsWhyVariant.NotAnswered -> WhyOfSecrets.NotAnswered
-        FlatInSecretsWhyVariant.SyncOff -> WhyOfSecrets.SyncOff
-        FlatInSecretsWhyVariant.SyncDisabled -> WhyOfSecrets.SyncDisabled(message = from.message())
-        FlatInSecretsWhyVariant.ComputerTooOld -> WhyOfSecrets.ComputerTooOld
-        FlatInSecretsWhyVariant.NeverShared -> WhyOfSecrets.NeverShared
-        FlatInSecretsWhyVariant.PhoneNotListed -> WhyOfSecrets.PhoneNotListed
-        FlatInSecretsWhyVariant.KeyExists -> WhyOfSecrets.KeyExists
-        FlatInSecretsWhyVariant.NoSuchService -> WhyOfSecrets.NoSuchService
-        FlatInSecretsWhyVariant.Other -> WhyOfSecrets.Other(text = from.text())
-        else -> throw BadBytes("WhyOfSecrets $variant")
-    }
-
-    fun inSecretsValueTrouble(from: FlatInSecretsValueTrouble): ValueTroubleOfSecrets = when (val variant = from.variant()) {
-        FlatInSecretsValueTroubleVariant.TooShort -> ValueTroubleOfSecrets.TooShort(least = from.least())
-        FlatInSecretsValueTroubleVariant.TooLong -> ValueTroubleOfSecrets.TooLong(most = from.most())
-        FlatInSecretsValueTroubleVariant.Placeholder -> ValueTroubleOfSecrets.Placeholder
-        FlatInSecretsValueTroubleVariant.CantBeSent -> ValueTroubleOfSecrets.CantBeSent
-        FlatInSecretsValueTroubleVariant.NotText -> ValueTroubleOfSecrets.NotText
-        FlatInSecretsValueTroubleVariant.Link -> ValueTroubleOfSecrets.Link(linkTrouble = inSecretsLinkTrouble(from.linkTrouble()))
-        else -> throw BadBytes("ValueTroubleOfSecrets $variant")
-    }
-
-    fun inSecretsLinkTrouble(number: Int): LinkTroubleOfSecrets = LinkTroubleOfSecrets.entries[number]
-
     fun inSecretsShown(from: FlatInSecretsShown): ShownOfSecrets = ShownOfSecrets(
         checkedAt = from.checkedAt(),
         isCatchingUp = from.isCatchingUp(),
@@ -358,8 +349,10 @@ internal class SecretsReader(private val all: DownReader) {
         sshKeys = list(from.sshKeysLength()) { inSecretsSshKey(from.sshKeys(inSecretsShownSshKeys, it)) },
         elsewhere = list(from.elsewhereLength()) { inSecretsElsewhere(from.elsewhere(inSecretsShownElsewhere, it)) },
         programsElsewhere = list(from.programsElsewhereLength()) { inSecretsProgramElsewhere(from.programsElsewhere(inSecretsShownProgramsElsewhere, it)) },
+        reported = list(from.reportedLength()) { inSecretsReportedBy(from.reported(inSecretsShownReported, it)) },
         unreadable = from.unreadable(),
         isEmpty = from.isEmpty(),
+        shownGrantsIncomplete = from.shownGrantsIncomplete(),
     )
 
     fun inSecretsCard(from: FlatInSecretsCard): CardOfSecrets = CardOfSecrets(
@@ -374,6 +367,8 @@ internal class SecretsReader(private val all: DownReader) {
         here = list(from.hereLength()) { inSecretsRow(from.here(inSecretsCardHere, it)) },
         others = list(from.othersLength()) { inSecretsOnOther(from.others(inSecretsCardOthers, it)) },
         unreadable = from.unreadable(),
+        onTheWay = list(from.onTheWayLength()) { all.sentences.inSentencesSentence(from.onTheWay(inSecretsCardOnTheWay, it)) },
+        edit = from.edit(inSecretsCardEdit)?.let { inSecretsEditButton(it) },
         keeping = inSecretsKeeping(from.keeping(inSecretsCardKeeping)),
         delete = inSecretsDelete(from.delete(inSecretsCardDelete)),
     )
@@ -428,6 +423,7 @@ internal class SecretsReader(private val all: DownReader) {
         hasEnded = from.hasEnded(),
         usedAt = if (from.hasUsedAt()) from.usedAt() else null,
         methods = list(from.methodsLength()) { from.methods(it) },
+        covers = from.covers(inSecretsRowCovers)?.let { all.sentences.inSentencesSentence(it) },
         signIn = from.signIn(),
         program = from.program(inSecretsRowProgram)?.let { inSecretsProgram(it) },
         state = inSecretsRowState(from.state(inSecretsRowState)),
@@ -471,11 +467,65 @@ internal class SecretsReader(private val all: DownReader) {
         else -> throw BadBytes("RowStateOfSecrets $variant")
     }
 
+    fun inSecretsWhy(from: FlatInSecretsWhy): WhyOfSecrets = when (val variant = from.variant()) {
+        FlatInSecretsWhyVariant.NoAnswer -> WhyOfSecrets.NoAnswer
+        FlatInSecretsWhyVariant.NotReached -> WhyOfSecrets.NotReached
+        FlatInSecretsWhyVariant.NotNow -> WhyOfSecrets.NotNow
+        FlatInSecretsWhyVariant.NotReady -> WhyOfSecrets.NotReady
+        FlatInSecretsWhyVariant.NoChanges -> WhyOfSecrets.NoChanges(noChanges = inSecretsNoChanges(from.noChanges()))
+        FlatInSecretsWhyVariant.NotRegistered -> WhyOfSecrets.NotRegistered
+        FlatInSecretsWhyVariant.KeptElsewhere -> WhyOfSecrets.KeptElsewhere
+        FlatInSecretsWhyVariant.NameTaken -> WhyOfSecrets.NameTaken
+        FlatInSecretsWhyVariant.Unusable -> WhyOfSecrets.Unusable(
+            valueTrouble = from.valueTrouble(inSecretsWhyUnusableValueTrouble)?.let { inSecretsValueTrouble(it) },
+        )
+        FlatInSecretsWhyVariant.NoSeveral -> WhyOfSecrets.NoSeveral
+        FlatInSecretsWhyVariant.NoSignIn -> WhyOfSecrets.NoSignIn
+        FlatInSecretsWhyVariant.NoSudo -> WhyOfSecrets.NoSudo
+        FlatInSecretsWhyVariant.Refused -> WhyOfSecrets.Refused
+        FlatInSecretsWhyVariant.TooLong -> WhyOfSecrets.TooLong
+        FlatInSecretsWhyVariant.SealNotOpened -> WhyOfSecrets.SealNotOpened
+        FlatInSecretsWhyVariant.DeletedSince -> WhyOfSecrets.DeletedSince
+        FlatInSecretsWhyVariant.NoKeyToSeal -> WhyOfSecrets.NoKeyToSeal
+        FlatInSecretsWhyVariant.NotWritten -> WhyOfSecrets.NotWritten
+        FlatInSecretsWhyVariant.DifferentVersions -> WhyOfSecrets.DifferentVersions
+        FlatInSecretsWhyVariant.AlreadyConnected -> WhyOfSecrets.AlreadyConnected
+        FlatInSecretsWhyVariant.Declined -> WhyOfSecrets.Declined
+        FlatInSecretsWhyVariant.NotAnswered -> WhyOfSecrets.NotAnswered
+        FlatInSecretsWhyVariant.SyncOff -> WhyOfSecrets.SyncOff
+        FlatInSecretsWhyVariant.SyncDisabled -> WhyOfSecrets.SyncDisabled(message = from.message())
+        FlatInSecretsWhyVariant.ComputerTooOld -> WhyOfSecrets.ComputerTooOld
+        FlatInSecretsWhyVariant.NeverShared -> WhyOfSecrets.NeverShared
+        FlatInSecretsWhyVariant.PhoneNotListed -> WhyOfSecrets.PhoneNotListed
+        FlatInSecretsWhyVariant.KeyExists -> WhyOfSecrets.KeyExists
+        FlatInSecretsWhyVariant.NoSuchService -> WhyOfSecrets.NoSuchService
+        FlatInSecretsWhyVariant.Other -> WhyOfSecrets.Other(text = from.text())
+        else -> throw BadBytes("WhyOfSecrets $variant")
+    }
+
+    fun inSecretsValueTrouble(from: FlatInSecretsValueTrouble): ValueTroubleOfSecrets = when (val variant = from.variant()) {
+        FlatInSecretsValueTroubleVariant.TooShort -> ValueTroubleOfSecrets.TooShort(least = from.least())
+        FlatInSecretsValueTroubleVariant.TooLong -> ValueTroubleOfSecrets.TooLong(most = from.most())
+        FlatInSecretsValueTroubleVariant.Placeholder -> ValueTroubleOfSecrets.Placeholder
+        FlatInSecretsValueTroubleVariant.CantBeSent -> ValueTroubleOfSecrets.CantBeSent
+        FlatInSecretsValueTroubleVariant.NotText -> ValueTroubleOfSecrets.NotText
+        FlatInSecretsValueTroubleVariant.Link -> ValueTroubleOfSecrets.Link(linkTrouble = inSecretsLinkTrouble(from.linkTrouble()))
+        else -> throw BadBytes("ValueTroubleOfSecrets $variant")
+    }
+
+    fun inSecretsLinkTrouble(number: Int): LinkTroubleOfSecrets = LinkTroubleOfSecrets.entries[number]
+
     fun inSecretsOnOther(from: FlatInSecretsOnOther): OnOtherOfSecrets = OnOtherOfSecrets(
         computer = from.computer(inSecretsOnOtherComputer)?.let { inSecretsAt(it) },
         mayDiffer = from.mayDiffer(),
         rows = list(from.rowsLength()) { inSecretsRow(from.rows(inSecretsOnOtherRows, it)) },
         unreadable = from.unreadable(),
+    )
+
+    fun inSecretsEditButton(from: FlatInSecretsEditButton): EditButtonOfSecrets = EditButtonOfSecrets(
+        label = all.sentences.inSentencesSentence(from.label(inSecretsEditButtonLabel)),
+        can = from.can(),
+        why = from.why(inSecretsEditButtonWhy)?.let { all.sentences.inSentencesSentence(it) },
     )
 
     fun inSecretsKeeping(from: FlatInSecretsKeeping): KeepingOfSecrets = KeepingOfSecrets(
@@ -556,6 +606,48 @@ internal class SecretsReader(private val all: DownReader) {
         items = list(from.itemsLength()) { all.signed.inSignedSyncedVersion(from.items(inSecretsElsewhereKeyItems, it)) },
     )
 
+    fun inSecretsReportedBy(from: FlatInSecretsReportedBy): ReportedByOfSecrets = ReportedByOfSecrets(
+        computer = inSecretsReportedComputer(from.computer(inSecretsReportedByComputer)),
+        secrets = list(from.secretsLength()) { inSecretsReportedSecret(from.secrets(inSecretsReportedBySecrets, it)) },
+    )
+
+    fun inSecretsReportedComputer(from: FlatInSecretsReportedComputer): ReportedComputerOfSecrets = ReportedComputerOfSecrets(
+        member = all.merge.memberComputer(from.member(inSecretsReportedComputerMember)),
+        mark = from.mark(),
+    )
+
+    fun inSecretsReportedSecret(from: FlatInSecretsReportedSecret): ReportedSecretOfSecrets = ReportedSecretOfSecrets(
+        name = from.name(),
+        rows = list(from.rowsLength()) { inSecretsReportedRow(from.rows(inSecretsReportedSecretRows, it)) },
+    )
+
+    fun inSecretsReportedRow(from: FlatInSecretsReportedRow): ReportedRowOfSecrets = ReportedRowOfSecrets(
+        key = inSecretsReportKey(from.key(inSecretsReportedRowKey)),
+        holder = inSecretsHolder(from.holder(inSecretsReportedRowHolder)),
+        scope = inSecretsReportedScope(from.scope(inSecretsReportedRowScope)),
+        state = inSecretsReportState(from.state()),
+        canRevoke = from.canRevoke(),
+    )
+
+    fun inSecretsReportKey(from: FlatInSecretsReportKey): ReportKeyOfSecrets = ReportKeyOfSecrets(
+        vault = ComputerKey(from.vault()),
+        reading = from.reading(),
+        computer = from.computer(),
+        id = from.id(),
+        digest = from.digest(),
+    )
+
+    fun inSecretsReportedScope(from: FlatInSecretsReportedScope): ReportedScopeOfSecrets = ReportedScopeOfSecrets(
+        lasts = inSecretsLasts(from.lasts()),
+        endsAt = if (from.hasEndsAt()) from.endsAt() else null,
+        methods = list(from.methodsLength()) { from.methods(it) },
+        signIn = from.signIn(),
+        program = from.program(inSecretsReportedScopeProgram)?.let { inSecretsProgram(it) },
+        install = from.install(),
+    )
+
+    fun inSecretsReportState(number: Int): ReportStateOfSecrets = ReportStateOfSecrets.entries[number]
+
     fun inSecretsListTrouble(from: FlatInSecretsListTrouble): ListTroubleOfSecrets = when (val variant = from.variant()) {
         FlatInSecretsListTroubleVariant.NoAnswer -> ListTroubleOfSecrets.NoAnswer
         FlatInSecretsListTroubleVariant.Refused -> ListTroubleOfSecrets.Refused(why = inSecretsWhy(from.why(inSecretsListTroubleRefusedWhy)))
@@ -579,9 +671,13 @@ internal class SecretsReader(private val all: DownReader) {
         FlatInSecretsEndedVariant.NotConfirmedStillThere -> EndedOfSecrets.NotConfirmedStillThere
         FlatInSecretsEndedVariant.NotKnown -> EndedOfSecrets.NotKnown
         FlatInSecretsEndedVariant.RevokedBefore -> EndedOfSecrets.RevokedBefore
+        FlatInSecretsEndedVariant.RevocationNotStarted -> EndedOfSecrets.RevocationNotStarted
         FlatInSecretsEndedVariant.NotSaved -> EndedOfSecrets.NotSaved
         FlatInSecretsEndedVariant.DeletedSince -> EndedOfSecrets.DeletedSince
         FlatInSecretsEndedVariant.SavingRefused -> EndedOfSecrets.SavingRefused(why = inSecretsWhy(from.why(inSecretsEndedSavingRefusedWhy)))
+        FlatInSecretsEndedVariant.LeftUnclear -> EndedOfSecrets.LeftUnclear(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inSecretsEndedLeftUnclearSentence)),
+        )
         FlatInSecretsEndedVariant.KeptOnOne -> EndedOfSecrets.KeptOnOne(end = inSecretsKeepEnd(from.end(inSecretsEndedKeptOnOneEnd)))
         FlatInSecretsEndedVariant.SharedAgain -> EndedOfSecrets.SharedAgain(end = inSecretsKeepEnd(from.end(inSecretsEndedSharedAgainEnd)))
         else -> throw BadBytes("EndedOfSecrets $variant")
@@ -604,6 +700,9 @@ internal class SecretsReader(private val all: DownReader) {
         FlatInSecretsSheetVariant.Revoke -> SheetOfSecrets.Revoke(
             revokeQuestion = inSecretsRevokeQuestion(from.revokeQuestion(inSecretsSheetRevokeRevokeQuestion)),
         )
+        FlatInSecretsSheetVariant.RevokeReported -> SheetOfSecrets.RevokeReported(
+            reportQuestion = inSecretsReportQuestion(from.reportQuestion(inSecretsSheetRevokeReportedReportQuestion)),
+        )
         FlatInSecretsSheetVariant.Delete -> SheetOfSecrets.Delete(
             deleteQuestion = inSecretsDeleteQuestion(from.deleteQuestion(inSecretsSheetDeleteDeleteQuestion)),
         )
@@ -612,6 +711,9 @@ internal class SecretsReader(private val all: DownReader) {
         )
         FlatInSecretsSheetVariant.Add -> SheetOfSecrets.Add(
             formPage = inSecretsFormPage(from.formPage(inSecretsSheetAddFormPage)),
+        )
+        FlatInSecretsSheetVariant.Edit -> SheetOfSecrets.Edit(
+            editPage = inSecretsEditPage(from.editPage(inSecretsSheetEditEditPage)),
         )
         FlatInSecretsSheetVariant.Service -> SheetOfSecrets.Service(
             servicePage = inSecretsServicePage(from.servicePage(inSecretsSheetServiceServicePage)),
@@ -626,6 +728,16 @@ internal class SecretsReader(private val all: DownReader) {
         computer = from.computer(inSecretsRevokeQuestionComputer)?.let { inSecretsAt(it) },
         isHere = from.isHere(),
         versions = from.versions(),
+    )
+
+    fun inSecretsReportQuestion(from: FlatInSecretsReportQuestion): ReportQuestionOfSecrets = ReportQuestionOfSecrets(
+        id = SheetIdOfSecrets(from.id()),
+        name = from.name(),
+        holder = inSecretsHolder(from.holder(inSecretsReportQuestionHolder)),
+        computer = inSecretsReportedComputer(from.computer(inSecretsReportQuestionComputer)),
+        vault = inSecretsAt(from.vault(inSecretsReportQuestionVault)),
+        hasSameName = from.hasSameName(),
+        scope = from.scope(inSecretsReportQuestionScope)?.let { inSecretsReportedScope(it) },
     )
 
     fun inSecretsDeleteQuestion(from: FlatInSecretsDeleteQuestion): DeleteQuestionOfSecrets = DeleteQuestionOfSecrets(
@@ -754,9 +866,28 @@ internal class SecretsReader(private val all: DownReader) {
         FlatInSecretsSavingVariant.Editing -> SavingOfSecrets.Editing(why = from.why(inSecretsSavingEditingWhy)?.let { inSecretsWhy(it) })
         FlatInSecretsSavingVariant.Under -> SavingOfSecrets.Under
         FlatInSecretsSavingVariant.Waits -> SavingOfSecrets.Waits(why = inSecretsWhy(from.waitsWhy(inSecretsSavingWaitsWaitsWhy)))
-        FlatInSecretsSavingVariant.StartingOver -> SavingOfSecrets.StartingOver
         else -> throw BadBytes("SavingOfSecrets $variant")
     }
+
+    fun inSecretsEditPage(from: FlatInSecretsEditPage): EditPageOfSecrets = EditPageOfSecrets(
+        seen = inSecretsSeenEdit(from.seen(inSecretsEditPageSeen)),
+        computer = inSecretsAt(from.computer(inSecretsEditPageComputer)),
+        fields = list(from.fieldsLength()) { inSecretsWebsiteField(from.fields(inSecretsEditPageFields, it)) },
+        isFilled = from.isFilled(),
+        hasTyped = from.hasTyped(),
+        page = all.keyedit.inKeyeditPage(from.page(inSecretsEditPagePage)),
+    )
+
+    fun inSecretsSeenEdit(from: FlatInSecretsSeenEdit): SeenEditOfSecrets = SeenEditOfSecrets(
+        sheet = SheetIdOfSecrets(from.sheet()),
+        state = from.state(),
+    )
+
+    fun inSecretsWebsiteField(from: FlatInSecretsWebsiteField): WebsiteFieldOfSecrets = WebsiteFieldOfSecrets(
+        id = FieldIdOfSecrets(from.id()),
+        text = from.text(),
+        problem = from.problem(inSecretsWebsiteFieldProblem)?.let { all.sentences.inSentencesSentence(it) },
+    )
 
     fun inSecretsServicePage(from: FlatInSecretsServicePage): ServicePageOfSecrets = ServicePageOfSecrets(
         id = SheetIdOfSecrets(from.id()),

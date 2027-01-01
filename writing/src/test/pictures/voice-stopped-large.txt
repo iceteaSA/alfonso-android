@@ -3,5 +3,5 @@ text “The recording stopped.”, is said when it changes  80,667.3 252x74.7
     80,667.3 252x74.7 in 2 lines The recording stopped.
 button “Discard”  142,747.3 107.7x37.3
     152,747.3 87.7x37.3 Discard
-button “Use it”  249.7,744.7 92.3x42.3
+button “Use it”  249.7,742.7 92.3x46.3
     262.7,750.7 66.3x30.3 Use it

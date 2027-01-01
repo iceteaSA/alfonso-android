@@ -1,16 +1,16 @@
 sheet “Add a secret”  0,64 360x756
-button “Cancel”  16,95.3 98x37
-    22,95.3 86x37 Cancel
-button “Save”  249,90 95x48
-    267,96 59x36 Save
-heading “Add a secret”  22,146 180.7x42.3
-    22,146 180.7x42.3 Add a secret
-one of several “API key”, chosen  16,202.3 114.7x50.7
-    29,209.3 88.7x36.7 API key
-one of several “Site login”, not chosen  137.7,202.3 139x50.7
-    150.7,209.3 113x36.7 Site login
-one of several “Password for sudo”, not chosen  16,253 250x50.7
-    29,260 224x36.7 Password for sudo
-field “Name, ”  16,303.7 328x100.7
-    16,303.7 200x37 
-    22,303.7 66.3x34.7 Name
+button “Cancel”  16,101.3 98x37
+    22,101.3 86x37 Cancel
+button “Save”  249,90 95x60
+    267,102 59x36 Save
+heading “Add a secret”  22,158 180.7x42.3
+    22,158 180.7x42.3 Add a secret
+one of several “API key”, chosen  16,214.3 114.7x50.7
+    29,221.3 88.7x36.7 API key
+one of several “Site login”, not chosen  137.7,214.3 139x50.7
+    150.7,221.3 113x36.7 Site login
+one of several “Password for sudo”, not chosen  16,265 250x50.7
+    29,272 224x36.7 Password for sudo
+field “Name, ”  16,315.7 328x100.7
+    16,315.7 200x37 
+    22,315.7 66.3x34.7 Name

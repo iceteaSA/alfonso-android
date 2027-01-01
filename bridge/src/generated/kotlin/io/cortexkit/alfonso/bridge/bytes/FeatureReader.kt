@@ -33,6 +33,7 @@ import io.cortexkit.alfonso.bridge.flat.GoToVariant as FlatGoToVariant
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InRecoveryAskPasskey as FlatInRecoveryAskPasskey
 import io.cortexkit.alfonso.bridge.flat.NextModel as FlatNextModel
+import io.cortexkit.alfonso.bridge.flat.PauseWords as FlatPauseWords
 import io.cortexkit.alfonso.bridge.flat.PersonaDetails as FlatPersonaDetails
 import io.cortexkit.alfonso.bridge.flat.PersonaIdentity as FlatPersonaIdentity
 import io.cortexkit.alfonso.bridge.flat.StandIn as FlatStandIn
@@ -52,6 +53,7 @@ internal class FeatureReader(private val all: DownReader) {
     private val fonsoFace = FlatFace()
     private val fonsoNextModel = FlatNextModel()
     private val fonsoNow = FlatWhereNow()
+    private val fonsoPause = FlatPauseWords()
     private val fonsoRow = FlatFleetRow()
     private val nextModelStandsIn = FlatStandIn()
     private val personaDetailsActive = FlatPersonaIdentity()
@@ -130,6 +132,7 @@ internal class FeatureReader(private val all: DownReader) {
         projectId = from.projectId(),
         leads = from.leads(),
         row = from.row(fonsoRow)?.let { all.wire.fleetRow(it) },
+        pause = from.pause(fonsoPause)?.let { all.views.pauseWords(it) },
         nextModel = from.nextModel(fonsoNextModel)?.let { nextModel(it) },
     )
 

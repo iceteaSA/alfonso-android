@@ -1,0 +1,77 @@
+{
+  "name": "file-page-example",
+  "tool": "patch",
+  "input": {
+    "patchText": "*** Begin Patch\n*** Update File: src/sample.txt\n@@\n-an old example\n+a new example\n*** End Patch"
+  },
+  "isError": false,
+  "record": {
+    "outcome": "success",
+    "fileCount": 1,
+    "modifiedCount": 1,
+    "createdCount": 0,
+    "deletedCount": 0,
+    "movedCount": 0,
+    "addedLines": 1,
+    "removedLines": 1,
+    "path": "src/sample.txt",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef"
+  },
+  "detail": {
+    "schema": "aft/files-detail/1",
+    "revision": 1,
+    "files": [
+      {
+        "change": "modified",
+        "path": "src/sample.txt",
+        "diff": "--- a/src/sample.txt\n+++ b/src/sample.txt\n@@ -1 +1 @@\n-an old example\n+a new example\n"
+      }
+    ],
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "path": "src/sample.txt"
+  },
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "Patch",
+        "subtitle": "Applied · 1 change · +1 −1"
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "src/sample.txt",
+            "open": "file:src/sample.txt"
+          }
+        ]
+      }
+    },
+    {
+      "component": "Diff",
+      "props": {
+        "hunks": [
+          {
+            "oldStart": 1,
+            "newStart": 1,
+            "lines": [
+              {
+                "kind": "delete",
+                "text": "an old example"
+              },
+              {
+                "kind": "add",
+                "text": "a new example"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

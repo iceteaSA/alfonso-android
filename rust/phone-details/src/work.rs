@@ -3,6 +3,8 @@
 use std::sync::Arc;
 
 use phone_board::OwnWords;
+use phone_causes::Reasons;
+use phone_merge::Millis;
 
 use crate::{
     json::{Member, Members},
@@ -17,6 +19,8 @@ pub(crate) struct Work {
     pub key: WorkKey,
     pub title: Option<OwnWords>,
     pub failure: Option<OwnWords>,
+    pub causes: Option<Reasons>,
+    pub launch_wait: Option<LaunchWait>,
     /// The work that has started it, with that one's title.
     pub parent: Option<(WorkKey, Option<OwnWords>)>,
     pub score: Option<Score>,
@@ -28,6 +32,13 @@ pub(crate) struct Work {
     /// The last execution that worker controls can address, before checking whether the work has ended.
     pub execution: Option<Arc<str>>,
     status: Option<Arc<str>>,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct LaunchWait {
+    pub since: Option<Millis>,
+    pub next_try_at: Option<Millis>,
+    pub causes: Option<Reasons>,
 }
 
 /// What an answer says about the text with which a piece of work was given away.
@@ -45,7 +56,9 @@ pub(crate) enum Listed {
     Running,
     /// It's among the paused ones.
     Paused,
-    /// It's in neither list, and would be if it ran.
+    /// It hasn't started and the computer named its wait for launch.
+    Waiting,
+    /// It isn't on top, and would be if it ran.
     No,
     /// It's in neither list, and that says nothing: the list was cut off, or only about other kinds. What the work says of
     /// itself comes from the same answer.
@@ -68,6 +81,12 @@ impl Work {
             key: key(from)?,
             title: from.trimmed("title").map(Into::into),
             failure,
+            causes: from.read("causes").as_ref().and_then(Reasons::in_list),
+            launch_wait: from.object("wait").map(|wait| LaunchWait {
+                since: wait.read("since_ms"),
+                next_try_at: wait.read("next_try_at_ms"),
+                causes: wait.read("causes").as_ref().and_then(Reasons::in_list),
+            }),
             parent: from.object("parent").and_then(|parent| {
                 let title = parent.trimmed("title").map(OwnWords::from);
                 Some((key(&parent)?, title))
@@ -123,6 +142,9 @@ impl Work {
 
     /// How it stands. `listed` says what the computer's own lists say about it.
     pub(crate) fn doing(&self, listed: Listed) -> Doing {
+        if listed == Listed::Waiting {
+            return Doing::Waiting;
+        }
         let is_listed = matches!(listed, Listed::Running | Listed::Paused);
         if let (false, Some(how)) = (is_listed, self.how_ended()) {
             return Doing::Ended(how);

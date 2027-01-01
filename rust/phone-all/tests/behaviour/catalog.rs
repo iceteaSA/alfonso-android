@@ -42,24 +42,20 @@ const PICKED: &str = "catalog.review_picked_grants";
 /// The group of computers that share the switch, as it was recorded.
 const FLEET: &str = "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f";
 
-const ICON: &[u8] =
-    include_bytes!("../../../phone-catalog/fixtures/catalog-browse-icon-v1/icon.png");
+const ICON: &[u8] = include_bytes!("../../fixtures/catalog-browse-icon-v1/icon.png");
 const OTHER_ICON: &[u8] =
-    include_bytes!("../../../phone-catalog/fixtures/catalog-browse-icon-v1/icon-wrong-bytes.png");
+    include_bytes!("../../fixtures/catalog-browse-icon-v1/icon-wrong-bytes.png");
 
 macro_rules! catalog_sample {
     ($name:literal) => {
-        read(include_str!(concat!(
-            "../../../phone-catalog/fixtures/",
-            $name
-        )))
+        read(include_str!(concat!("../../fixtures/", $name)))
     };
 }
 
 macro_rules! review_sample {
     ($name:literal) => {
         read(include_str!(concat!(
-            "../../../phone-install/fixtures/catalog-review-v2.20/",
+            "../../fixtures/catalog-review-v2.20/",
             $name
         )))
     };
@@ -1557,7 +1553,7 @@ fn two() -> [Computer; 2] {
 fn the_catalog_delivers_access_ticks_to_the_review() {
     let (mut hand, _) = Hand::begins(facts(&two()), BTreeMap::new());
     let mut reply = read(include_str!(
-        "../../../phone-install/fixtures/persona-update-more-access-1225/review.json"
+        "../../fixtures/persona-update-more-access-1225/review.json"
     ));
     let review = &mut reply["result"];
     review["expires_at_ms"] = json!(hand.phone.now.real + 600_000);
@@ -1614,7 +1610,10 @@ fn a_yes_is_written_down_before_it_goes_and_goes_once() {
         panic!("{orders:?}");
     };
     assert_eq!(*key, Key::lasting("requests"));
-    let Change::Call { call, lane, check } = &tap.change else {
+    let Change::Call {
+        call, lane, check, ..
+    } = &tap.change
+    else {
         panic!("it's a call of its own");
     };
     assert_eq!((call.operation, *check), (APPLY, Some(300_000)));
@@ -1679,6 +1678,28 @@ fn ticks_for_all_computers_are_signed_before_anything_is_written_down() {
     assert_eq!(hand.sheet().no_yes, Some(NoYes::ReadingTicks));
     let chosen = json!({"alfonsos": [ada]});
     hand.answers(number, &answer_for_ticks(&review, &chosen));
+    let before = hand.phone.page().words.clone();
+    let mut facts = (*hand.phone.facts).clone();
+    facts.check_by = package_words::CheckBy::Icon;
+    hand.learns(facts);
+    let after = &hand.phone.page().words;
+    let button = |words: &phone_all::CatalogWords| {
+        words
+            .install
+            .as_ref()
+            .unwrap()
+            .yes
+            .as_ref()
+            .unwrap()
+            .button
+            .clone()
+    };
+    assert_ne!(button(&before), button(after));
+    assert!(Arc::ptr_eq(
+        before.review.as_ref().unwrap(),
+        after.review.as_ref().unwrap()
+    ));
+    assert!(Arc::ptr_eq(&before.rows, &after.rows));
     let Some(TicksAllow::These(all)) = &hand.sheet().ticks_allow else {
         panic!("{:?}", hand.sheet().ticks_allow);
     };

@@ -26,7 +26,7 @@ text “Replaces an earlier permission”  32,474 296x28
     59,478 269x20 Replaces an earlier permission
 text “Until you revoke it”  20,524 320x28
     47,528 293x20 Until you revoke it
-button “Allow with your fingerprint”  16,666 328x52
-    99,681.7 190.3x21 Allow with your fingerprint
+button “Allow, with your fingerprint, Allow”  16,666 328x52
+    174,681.7 40x21 Allow
 button “Decline”  16,728 328x52
     153.3,743.7 53.7x21 Decline

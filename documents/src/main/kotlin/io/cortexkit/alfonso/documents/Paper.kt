@@ -29,7 +29,8 @@ import io.cortexkit.alfonso.bridge.words.Target
 @Immutable
 data class Paper(val opening: String, val news: DocumentNews, val rows: List<TextRows>, val inks: List<TextColors.Lines>)
 
-fun DocumentPage.shown() = Paper("$core $number", news, rows, inks)
+/** @param canGiveOut whether the file may go to another app or into the phone's own folders. Without it the page has no button for that. */
+fun DocumentPage.shown(canGiveOut: Boolean = true) = Paper("$core $number", if (canGiveOut) news else news.copy(offers = null), rows, inks)
 
 /** The notes on it. @property opening as in [Paper]. */
 @Immutable
@@ -46,10 +47,11 @@ fun NotesPage.shown(version: io.cortexkit.alfonso.bridge.VersionPage?) =
  * @property fonso the name of the one who gets the notes.
  * @property isLastCopy the document isn't there any more, and this is the copy that was kept with the last notes.
  * @property canShowPages this phone has a web view. Without one a page of the web has only its source.
+ * @property isOfCall it's a file that the page of a call has named. That page lies below, and here the file is only shown: nothing is done with it.
  * @property isGone nothing will come any more, because what it stood in isn't there now. Then the page says so in place of its wheel.
  */
 @Immutable
-data class AroundPaper(val computer: ComputerName?, val fonso: String?, val isLastCopy: Boolean = false, val canShowPages: Boolean = true, val isGone: Boolean = false)
+data class AroundPaper(val computer: ComputerName?, val fonso: String?, val isLastCopy: Boolean = false, val canShowPages: Boolean = true, val isGone: Boolean = false, val isOfCall: Boolean = false)
 
 /** What a person wants from the core on this page. */
 sealed interface OnPaper {

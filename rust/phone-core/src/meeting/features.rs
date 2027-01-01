@@ -4,7 +4,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use phone_approval::{NotHere, SigningHere};
-use phone_feature::{Computer, Fonso, NextModel, Offers, OpenRoom};
+use phone_feature::{
+    Computer, ComputerId, Fonso, ModelChangeState, NextModel, Offers, OpenRoom, Session,
+};
 use phone_views::{ApprovalKey, BoardTrouble, ComputerKey, FonsoId, QuestionId};
 
 use super::Meeting;
@@ -35,6 +37,7 @@ impl Meeting {
     pub fn fonsos_for_features(
         &self,
         next_model: Option<&(FonsoId, Arc<NextModel>)>,
+        model_change: Option<&(FonsoId, Arc<ModelChangeState>)>,
     ) -> Vec<Fonso> {
         let mut at_home: HashMap<FonsoId, Arc<str>> =
             self.views.names_at_home().into_iter().collect();
@@ -50,6 +53,10 @@ impl Meeting {
             on: (its.on.as_ref()).and_then(|key| self.find(key).map(|computer| computer.id)),
             next_model: (next_model.filter(|(of, _)| *of == its.fonso))
                 .map(|(_, model)| model.clone()),
+            model_change: model_change
+                .filter(|(of, _)| *of == its.fonso)
+                .map(|(_, change)| change.clone()),
+            pause: self.views.pause_words(&its.fonso).cloned(),
             id: its.fonso,
             name: its.name,
             face: its.face,
@@ -109,16 +116,31 @@ impl Meeting {
                 session: (self.session_for_all(its.id, its.session)).map(|session| session.0),
                 reach,
                 offers: Offers::default(),
+                vault_held: its.vault_held,
                 extras: Default::default(),
                 reviews_presence: false,
                 marks_presence: false,
                 words_presence: false,
                 signing: SigningHere::Not(NotHere::Preparing),
+                session_proven: false,
+                tap_key: None,
                 signs_at_vault: SigningHere::Not(NotHere::Preparing),
                 clock_ahead: None,
                 key,
             })
         });
         computers.collect()
+    }
+
+    /// Whose machine the feature may sign for. A shared id would let one computer claim another's permissions.
+    pub fn feature_tap_machine(&self, computer: ComputerId, session: Session) -> Option<&str> {
+        let its = self.computers.iter().find(|its| its.id == computer)?;
+        let live = self.session_for_all(computer, its.session)?;
+        let machine = its.machine.as_deref().filter(|_| live.0 == session)?;
+        let is_shared = self
+            .computers
+            .iter()
+            .any(|other| other.id != computer && other.machine.as_deref() == Some(machine));
+        (!is_shared).then_some(machine)
     }
 }

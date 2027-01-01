@@ -45,6 +45,7 @@ mod over;
 mod pages;
 mod pass;
 mod phone;
+mod proof;
 mod roomy;
 mod rows;
 mod running;
@@ -58,6 +59,7 @@ mod until;
 
 use std::fs::OpenOptions;
 use std::io::BufRead as _;
+use std::path::PathBuf;
 use std::process::exit;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::thread;
@@ -67,10 +69,10 @@ use zeroize::Zeroizing;
 
 use crate::log::Log;
 use crate::phone::{Happens, Phone};
+use crate::proof::AlternateTrust;
 
 /// For somebody who has started it in the wrong way.
-const USAGE: &str =
-    "phone-probe [--log <file>], and then one command as JSON in each line; see its README";
+const USAGE: &str = "phone-probe [--log <file>] [--root <file> --keys <file>], and then one command as JSON in each line; see its README";
 
 fn main() {
     // The words of a panic can hold what somebody has written, so only its place is said.
@@ -79,28 +81,46 @@ fn main() {
             eprintln!("a panic at {}:{}", place.file(), place.line());
         }
     }));
-    let Some(log) = arguments() else {
+    let Some((log, trust)) = arguments() else {
         eprintln!("{USAGE}");
         exit(2);
     };
     let (sender, happens) = channel();
     let its = sender.clone();
     thread::spawn(move || read_lines(&its));
-    work(Phone::new(sender, log), &happens);
+    work(Phone::new(sender, log, trust), &happens);
 }
 
-fn arguments() -> Option<Log> {
+fn arguments() -> Option<(Log, Option<AlternateTrust>)> {
     let mut arguments = std::env::args_os().skip(1);
-    let file = match arguments.next() {
-        None => None,
-        Some(name) if name == "--log" => {
-            let path = arguments.next()?;
-            let file = OpenOptions::new().append(true).create(true).open(path);
-            Some(file.ok()?)
+    let (mut log, mut root, mut keys) = (None, None, None);
+    while let Some(name) = arguments.next() {
+        let into = match name.to_str()? {
+            "--log" => &mut log,
+            "--root" => &mut root,
+            "--keys" => &mut keys,
+            _ => return None,
+        };
+        if into.replace(PathBuf::from(arguments.next()?)).is_some() {
+            return None;
         }
-        Some(_) => return None,
+    }
+    let trust = match (root, keys) {
+        (Some(root), Some(keys)) => Some(AlternateTrust::read(&root, &keys)?),
+        (None, None) => None,
+        _ => return None,
     };
-    arguments.next().is_none().then(|| Log::new(file))
+    let file = match log {
+        Some(path) => Some(
+            OpenOptions::new()
+                .append(true)
+                .create(true)
+                .open(path)
+                .ok()?,
+        ),
+        None => None,
+    };
+    Some((Log::new(file), trust))
 }
 
 fn read_lines(happens: &Sender<Happens>) {

@@ -1,5 +1,5 @@
 sheet “Send to”  0,537 360x283
 button “Done”  277.7,569 70.3x44
     295.7,581 34.3x20 Done
-text “Sent to Fonso”, is said when it changes  30,637 300x101
-    121.7,713 117x25 Sent to Fonso
+text “Sent to the Fonso”, is said when it changes  30,637 300x101
+    105.7,713 149x25 Sent to the Fonso

@@ -45,6 +45,7 @@ internal class AndroidPhone(
 
     override fun isShownElsewhere(isShown: Boolean) = host.isShownElsewhere(isShown)
     override fun isWorking(works: Boolean) = host.isWorking(works)
+    override fun rests(rests: Boolean) = host.rests(rests)
 
     override fun deleteTheOld(keys: List<String>) {
         forgetPictures()

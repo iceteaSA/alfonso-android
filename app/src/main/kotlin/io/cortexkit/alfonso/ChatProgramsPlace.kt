@@ -18,8 +18,6 @@ import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.OnPrograms
 import io.cortexkit.alfonso.bridge.features.Open
 import io.cortexkit.alfonso.bridge.features.RefusedMessage
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.Why
 import io.cortexkit.alfonso.bridge.programs.CardId
 import io.cortexkit.alfonso.bridge.programs.Shown
 import io.cortexkit.alfonso.chat.ChatPrograms
@@ -33,10 +31,8 @@ internal data class ProgramRefusal(val message: RefusedMessage, val since: Long?
 
 internal fun List<Row>.programRefusals(): List<ProgramRefusal> = mapNotNull { row ->
     val message = (row.says as? Says.Own)?.own ?: return@mapNotNull null
-    val stopped = message.state as? State.Stopped ?: return@mapNotNull null
-    val why = stopped.why as? Why.NoProgram ?: return@mapNotNull null
-    val address = message.refusedBy ?: return@mapNotNull null
-    ProgramRefusal(RefusedMessage(CardId(message.id.text), address.computer, why.harness, address.harness, why.isBroken), stopped.since)
+    val card = message.programCard ?: return@mapNotNull null
+    ProgramRefusal(RefusedMessage(CardId(message.id.text), card.computer, card.program, card.harness, card.isBroken), card.since)
 }
 
 /** Remembers which refusal belongs to this Programs opening, even while the chat is covered. */

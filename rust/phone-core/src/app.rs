@@ -9,10 +9,12 @@ use phone_store::Error;
 use phone_views::{ComputerKey, ComputerName, NeedsKey, Reach};
 use phone_wire::parts::Part;
 
+use crate::adding::AddingFacts;
 use crate::driver::AccountTrouble;
 use crate::joining::{LeavingFacts, SignedOut, WhySignedOut};
 use crate::kotlin::{Batch, Computers, Content, Membership, View};
 use crate::pages::{MayHaveRun, Waits};
+use crate::removing::RemovalFacts;
 
 /// The facts of [`View::App`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -23,6 +25,8 @@ pub struct AppFacts {
     pub computers: Vec<PairedRow>,
     /// Only computers whose settled offers rule out at least one entry. No session or a list still starting rules out nothing.
     pub lacks: Vec<Lacks>,
+    /// The vault lists have instructions to show even if no paired computer offers a vault.
+    pub has_vault_hold: bool,
     /// The phone's storage is full, and the last attempt to write something has failed. The next write tries again.
     pub storage_full: bool,
     /// The last `sent.db` couldn't be used any more, so the phone isn't signed in and unsent words are lost. It stands
@@ -56,6 +60,10 @@ pub struct AppFacts {
     pub offers_demo: bool,
     /// The phone signs out, or a computer is removed. It goes before every other page, also before `joining`.
     pub leaving: Option<LeavingFacts>,
+    /// Removing a computer that the person has lost, sold or given away from their account, with the lists of the keys that it had.
+    pub removal: RemovalFacts,
+    /// The offer and the sheet for adding a computer with one code.
+    pub adding: AddingFacts,
     /// Why the phone can't get a connection to its account although it still belongs to it. Nothing is thrown away for it, and
     /// a computer at home still answers. "Sign in again" is [`Kind::Leave`](crate::Kind::Leave).
     pub account_trouble: Option<AccountTrouble>,
@@ -80,6 +88,9 @@ pub struct AppFacts {
     /// The same content doesn't come twice because time has passed. So a job that could do nothing leads to no news here, and Android's own
     /// growing pauses go on: make a new job only for another content, and never in the place of one that waits or runs already.
     pub waits: Option<Waits>,
+    /// What the background scheduler knows about telling removed computers that this phone has left. It doesn't name a computer and
+    /// isn't something to show. Like [`Self::waits`], it only calls for a job while the app is in the back.
+    pub departure_work: Option<DepartureWork>,
     /// What was settled from here a moment ago. An alert about it goes away now, without waiting for the computer.
     pub settled: Vec<NeedsKey>,
     /// Small things that the person has done and that the lists of the computers may not say yet. Every page that shows
@@ -87,6 +98,15 @@ pub struct AppFacts {
     pub done: Vec<(ComputerKey, Owed)>,
     /// What one feature knows and all pages need: how technical the person is, and which computers wait for them just now.
     pub told: AllTold,
+}
+
+/// A separate reason for the same Android job that sends waiting messages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DepartureWork {
+    /// The account's store hasn't been read. Keep any existing job and its retry delay until the answer is known.
+    Reading,
+    /// There is a departure that can be tried now.
+    Ready,
 }
 
 /// Entries this computer cannot provide.
@@ -207,6 +227,7 @@ impl AppPage {
                 stage: Stage::Starting,
                 computers: Vec::new(),
                 lacks: Vec::new(),
+                has_vault_hold: false,
                 storage_full: false,
                 lost: None,
                 joining: None,
@@ -218,11 +239,14 @@ impl AppPage {
                 offer: None,
                 offers_demo: false,
                 leaving: None,
+                removal: RemovalFacts::default(),
+                adding: AddingFacts::default(),
                 account_trouble: None,
                 signed_out: None,
                 alerts_cant_reach: false,
                 untold: Vec::new(),
                 waits: None,
+                departure_work: None,
                 settled: Vec::new(),
                 done: Vec::new(),
                 told: AllTold::default(),
@@ -230,6 +254,10 @@ impl AppPage {
             taken: None,
             revision: 0,
         }
+    }
+
+    pub fn facts(&self) -> &AppFacts {
+        &self.facts
     }
 
     pub fn change(&mut self) -> &mut AppFacts {

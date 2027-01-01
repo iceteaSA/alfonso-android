@@ -46,6 +46,7 @@ public final class End extends Table {
   public String word() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer wordAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer wordInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public int reportStatus() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createEnd(FlatBufferBuilder builder,
       int variant,
@@ -56,8 +57,9 @@ public final class End extends Table {
       int fileOffset,
       int whyOffset,
       boolean looked,
-      int wordOffset) {
-    builder.startTable(9);
+      int wordOffset,
+      int reportStatus) {
+    builder.startTable(10);
     End.addWord(builder, wordOffset);
     End.addWhy(builder, whyOffset);
     End.addFile(builder, fileOffset);
@@ -65,12 +67,13 @@ public final class End extends Table {
     End.addShare(builder, shareOffset);
     End.addDraft(builder, draftOffset);
     End.addDone(builder, doneOffset);
+    End.addReportStatus(builder, reportStatus);
     End.addLooked(builder, looked);
     End.addVariant(builder, variant);
     return End.endEnd(builder);
   }
 
-  public static void startEnd(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startEnd(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addDone(FlatBufferBuilder builder, int doneOffset) { builder.addOffset(1, doneOffset, 0); }
   public static void addDraft(FlatBufferBuilder builder, int draftOffset) { builder.addOffset(2, draftOffset, 0); }
@@ -80,6 +83,7 @@ public final class End extends Table {
   public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(6, whyOffset, 0); }
   public static void addLooked(FlatBufferBuilder builder, boolean looked) { builder.addBoolean(7, looked, false); }
   public static void addWord(FlatBufferBuilder builder, int wordOffset) { builder.addOffset(8, wordOffset, 0); }
+  public static void addReportStatus(FlatBufferBuilder builder, int reportStatus) { builder.addByte(9, (byte) reportStatus, (byte) 0); }
   public static int endEnd(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

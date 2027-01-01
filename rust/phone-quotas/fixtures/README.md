@@ -10,6 +10,7 @@ README says what each file is about. All accounts, addresses and ids in them are
 | `quota-wire-v5` | pools that nobody measures, also with a word for their price that no reader knows |
 | `quota-wire-v6` | two stored keys of one provider that doesn't say whose they are, so that neither is read. From the tag of that name |
 | `quota-wire-v6-each-key` | the same with a line for each key: two of them, one that is refused, the same key on another computer, and a sign-in without a name. Not from that commit: its folder there will be `quota-wire-v6`, too |
+| `quota-wire-v7` | usage and reset replies from `insula` commit `fc5999845d998255b1e83c5444a99dbed1a20bce`; the health replies aren't read here |
 | `quota-phone-v3.1` | the kinds of saved resets of Claude, using one, a repeat, and three refusals |
 | `saved-reset-v1` | when a computer uses saved resets by itself |
 

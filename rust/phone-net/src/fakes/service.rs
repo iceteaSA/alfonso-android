@@ -13,6 +13,7 @@ use fed_core::rdv::{
     AccountSigningKeyPin, ClientMessage, canonical_payload_digest, parse_client_message,
 };
 use futures_util::{SinkExt as _, StreamExt as _};
+use phone_devices::Private;
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWriteExt as _, duplex};
 use tokio::net::{TcpListener, TcpStream};
@@ -31,6 +32,7 @@ use super::computer::FakeComputer;
 use super::deleting::Deletion;
 use super::devices::{Approvals, STORES_NOTICES};
 use super::leaving::Leaving;
+use super::removing::Removing;
 use super::routes::Routes;
 use super::wire::Log;
 use crate::computer::lock;
@@ -46,6 +48,7 @@ pub(super) const FAR_AHEAD: &str = "9000000000000";
 pub struct Device {
     /// Its key.
     pub key: PublicKey,
+    signing_key: Option<Private<String>>,
     /// What it's called.
     pub name: String,
     /// Its addresses in a home network.
@@ -58,6 +61,10 @@ pub struct Device {
     pub says_relay: bool,
     /// What it is.
     pub platform: &'static str,
+    /// Whether this entry advertises that it serves phones.
+    pub serves: bool,
+    /// The signed enrollment, when the service knows it.
+    pub enrollment: Option<String>,
 }
 
 impl Device {
@@ -65,13 +72,33 @@ impl Device {
     pub fn new(key: PublicKey, name: &str) -> Self {
         Self {
             key,
+            signing_key: None,
             name: name.to_owned(),
             at_home: Vec::new(),
             public: Vec::new(),
             online: true,
             says_relay: false,
             platform: "linux",
+            serves: true,
+            enrollment: None,
         }
+    }
+
+    /// An enrolled device with both of the public keys checked by the approval SDK.
+    pub fn enrolled(keys: &DeviceKeypair, name: &str, enrollment: &str) -> Self {
+        let mut device = Self::new(keys.public(), name);
+        device.signing_key = Some(Private(hex::encode(
+            keys.public_key().expect("an in-memory key can be read"),
+        )));
+        device.enrollment = Some(enrollment.to_owned());
+        device
+    }
+
+    pub(super) fn signing_hex(&self) -> String {
+        self.signing_key
+            .as_ref()
+            .map(|key| key.0.clone())
+            .unwrap_or_else(|| self.key.to_hex())
     }
 
     /// The same, and it says that it can be reached over the relay.
@@ -107,13 +134,23 @@ impl Device {
                 "generation": "1", "observed_at_ms": "1", "expires_at_ms": FAR_AHEAD,
             })
         });
-        json!({
+        let capabilities = if self.serves {
+            vec!["fed-serve"]
+        } else {
+            Vec::new()
+        };
+        let mut row = json!({
             "x25519_pubkey_hex": self.key.to_hex(),
-            "ed25519_pubkey_hex": self.key.to_hex(),
-            "name": self.name, "platform": self.platform, "capabilities": ["fed-serve"],
+            "ed25519_pubkey_hex": self.signing_hex(),
+            "name": self.name, "platform": self.platform, "capabilities": capabilities,
             "candidates": at_home.chain(public).chain(relay).collect::<Vec<_>>(),
             "last_seen_ms": "1", "online": self.online, "reenrolled_after_tombstone": false,
-        })
+        });
+        if let Some(enrollment) = &self.enrollment {
+            row["enrollment_id"] = json!(enrollment);
+            row["supersession_generation"] = json!("0");
+        }
+        row
     }
 }
 
@@ -163,6 +200,7 @@ pub struct FakeService(pub(super) Arc<Inside>);
 pub(super) struct Inside {
     /// Signs the lists.
     pub keys: DeviceKeypair,
+    pub proof_keys: super::signing_keys::ProofKeys,
     address: String,
     pub log: Log<ServiceSeen>,
     pub state: Mutex<State>,
@@ -173,13 +211,15 @@ pub(super) struct Inside {
 
 #[derive(Default)]
 pub(super) struct State {
-    devices: Vec<Device>,
+    pub(super) devices: Vec<Device>,
+    control_device_features: Vec<Option<String>>,
     /// The phones that have joined. They are in the list, too.
     members: Vec<Member>,
     pub accounts: Accounts,
     pub approvals: Approvals,
     pub routes: Routes,
     pub leaving: Leaving,
+    pub removing: Removing,
     pub deletion: Deletion,
     /// The computers that can be reached over the relay.
     on_relay: HashMap<PublicKey, FakeComputer>,
@@ -234,6 +274,7 @@ impl FakeService {
         let (listener, address) = bind().expect("the system has a free port");
         let inside = Arc::new(Inside {
             keys: DeviceKeypair::generate().expect("the system has random numbers"),
+            proof_keys: super::signing_keys::ProofKeys::new(),
             address,
             log: Log::new(),
             state: Mutex::default(),
@@ -281,6 +322,11 @@ impl FakeService {
         token(phone, &until)
     }
 
+    /// A token with which this phone belongs to another account. Only the phone's store ever takes it.
+    pub fn token_of_another_account(&self, phone: PublicKey) -> String {
+        token_for("01JOTHERACCT00000000000000", phone, FAR_AHEAD)
+    }
+
     /// This phone belongs to the account, without having joined it here.
     pub(super) fn has(&self, phone: &DeviceKeypair) {
         let signing_key = phone.public_key().expect("a key in memory works");
@@ -296,6 +342,11 @@ impl FakeService {
     /// Everything that has happened so far.
     pub fn log(&self) -> Vec<ServiceSeen> {
         self.0.log.all()
+    }
+
+    /// The feature header from each control upgrade request, in order of arrival.
+    pub fn control_device_features(&self) -> Vec<Option<String>> {
+        lock(&self.0.state).control_device_features.clone()
     }
 
     /// Waits until the log is as it should be.
@@ -439,8 +490,12 @@ pub(super) fn pin(keys: &DeviceKeypair) -> AccountSigningKeyPin {
 
 /// A token for the open connection of this phone.
 pub(super) fn token(phone: PublicKey, until: &str) -> String {
+    token_for(ACCOUNT, phone, until)
+}
+
+fn token_for(account: &str, phone: PublicKey, until: &str) -> String {
     let claims = json!({
-        "account_id": ACCOUNT, "x25519_pubkey_hex": phone.to_hex(),
+        "account_id": account, "x25519_pubkey_hex": phone.to_hex(),
         "token_id": TOKEN, "token_version": "1", "expires_at_ms": until,
     });
     format!("{}.seal", URL_SAFE_NO_PAD.encode(claims.to_string()))
@@ -484,6 +539,11 @@ impl State {
     /// Whether the account is being deleted.
     pub fn is_deleted(&self) -> bool {
         self.no == Some(No::Deleted)
+    }
+
+    /// Somebody else has taken the phone off the account.
+    pub fn is_removed(&self) -> bool {
+        self.no == Some(No::Removed)
     }
 
     /// The deletion of the account has begun. Whoever is connected is sent away.
@@ -553,6 +613,7 @@ impl Inside {
         // Requests without a socket behind them come to the same address.
         const REQUEST: &[u8] = b"GET /v1/device";
         const ANOTHER: &[u8] = b"GET /v1/accoun";
+        const KEY_LIST: &[u8] = b"GET /.well-kno";
         let mut beginning = [0; REQUEST.len()];
         if !matches!(stream.peek(&mut beginning).await, Ok(1..)) {
             return;
@@ -560,7 +621,7 @@ impl Inside {
         let has_a_body = ["POST", "PUT", "DELETE"]
             .iter()
             .any(|method| beginning.starts_with(method.as_bytes()));
-        if has_a_body || beginning == REQUEST || beginning == ANOTHER {
+        if has_a_body || beginning == REQUEST || beginning == ANOTHER || beginning == KEY_LIST {
             let _ = self.answer(&mut stream).await;
             return;
         }
@@ -585,6 +646,15 @@ impl Inside {
             let token = request.headers().get("authorization");
             let token = token.and_then(|token| token.to_str().ok()?.strip_prefix("Bearer "));
             phone = token.and_then(phone_of);
+            if path == "/v1/ws" {
+                let features = request.headers().get("ck-device-features").map(|value| {
+                    value
+                        .to_str()
+                        .expect("the phone's feature token is ASCII")
+                        .to_owned()
+                });
+                lock(&self.state).control_device_features.push(features);
+            }
             let run_out = || lock(&self.state).refuses(token?);
             if let (Some((status, body)), true) = (refused.or_else(run_out), path == "/v1/ws") {
                 let mut refused = ErrorResponse::new(Some(body));

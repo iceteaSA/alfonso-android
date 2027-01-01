@@ -28,9 +28,21 @@ END
   fi
 }
 
-# Writes into the lock file where the crates come from now, and leaves every version as it is.
+# Writes into the lock file where the crates come from now, and leaves the version of everything else as it is.
 lock() {
   (cd rust && cargo metadata --format-version 1 >/dev/null)
+}
+
+# The names of the crates that come from disk now.
+from_disk() {
+  python3 - "$MARK" <<'END'
+import re
+import sys
+from pathlib import Path
+
+ours = Path("rust/Cargo.toml").read_text().split(sys.argv[1])[1]
+print("\n".join(re.findall(r"(?m)^([a-z-]+) = ", ours)))
+END
 }
 
 case "${1:-}" in
@@ -53,7 +65,17 @@ on)
       fi
     done
   } >>rust/Cargo.toml
-  lock
+  # With another version than the locked one, Cargo would go on building the locked commit, and every test would be about that. A crate
+  # that isn't locked yet is new, and Cargo takes it by itself.
+  crates="$(from_disk | while read -r crate; do if grep -qx "name = \"$crate\"" rust/Cargo.lock; then echo "$crate"; fi; done)"
+  # Without a name, Cargo would update everything.
+  [ -n "$crates" ]
+  # shellcheck disable=SC2046
+  (cd rust && cargo update --quiet $(printf -- '-p %s ' $crates))
+  if grep -qF "[[patch.unused]]" rust/Cargo.lock; then
+    echo "Cargo doesn't use all of these files. See [[patch.unused]] in rust/Cargo.lock" >&2
+    exit 1
+  fi
   echo "builds with the files of $from"
   ;;
 off)

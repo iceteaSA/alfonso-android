@@ -6,7 +6,6 @@ import io.cortexkit.alfonso.bridge.alerts.AlertText
 import io.cortexkit.alfonso.bridge.alerts.ApprovalKind
 import io.cortexkit.alfonso.bridge.alerts.Asker
 import io.cortexkit.alfonso.bridge.alerts.Fixed
-import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 
 /** Puts the notification's fixed values into the app's resources. Written text is not translated. */
@@ -17,13 +16,7 @@ fun alertText(context: Context, text: AlertText): String = when (text) {
         val clock = clockOf(context)
         val now = System.currentTimeMillis()
         val steady = SystemClock.elapsedRealtime()
-        fun line(sentence: SharedSentence) = texts.write(sentence.applicationSentence { piece ->
-            when (piece) {
-                is Piece.Time -> piece.words(clock, now).words
-                is Piece.Countdown -> piece.words(steady).words
-                else -> null
-            }
-        })
+        fun line(sentence: SharedSentence) = texts.write(sentence.asOf(clock, now, steady))
         val title = text.text.title?.flatMap { it.lines }?.joinToString("\n", transform = ::line) ?: text.writtenTitle
         val body = text.text.body?.flatMap { it.lines }?.joinToString("\n", transform = ::line) ?: text.writtenBody
         if (body == null) title else "$title\n$body"
@@ -39,6 +32,7 @@ internal fun fixedAlert(text: Fixed, string: (Int, Array<out String>) -> String,
     return when (text) {
         Fixed.App -> says(R.string.alert_app)
         Fixed.Security -> says(R.string.alert_security)
+        Fixed.ComputerAdded -> says(R.string.alert_computer_added)
         Fixed.Decision -> says(R.string.alert_decision)
         Fixed.Update -> says(R.string.alert_update)
         Fixed.Mention -> says(R.string.alert_mention)

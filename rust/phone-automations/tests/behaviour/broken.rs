@@ -117,7 +117,7 @@ fn more_rows_than_anybody_has_are_counted() {
     let rows: Vec<Value> = (0..10_003).map(|index| flow(&index.to_string())).collect();
     phone.is_told(0, &snapshot("d1", &rows));
     let (lines, facts) = phone.page(home());
-    assert_eq!(lines.len(), 10_000);
+    assert_eq!(names(&lines).len(), 10_000);
     assert!(matches!(
         facts.notes[..],
         [Note::Unreadable { count: 3, .. }]

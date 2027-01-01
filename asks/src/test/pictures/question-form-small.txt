@@ -12,8 +12,8 @@ heading “If you don’t answer, IF YOU DON’T ANSWER”  22,339 159.7x18
     22,339 159.7x18 IF YOU DON’T ANSWER
 text “The Fonso goes ahead with the recommended answers.”  32,379 256x40
     32,379 256x40 in 2 lines The Fonso goes ahead with the recommended answers.
-text “Silence deadline passed — may auto-proceed at any moment.”  32,424 256x36
-    32,424 256x36 in 2 lines Silence deadline passed — may auto-proceed at any moment.
+text “This can go ahead without your answer at any moment.”  32,424 256x36
+    32,424 256x36 in 2 lines This can go ahead without your answer at any moment.
 button “Your earlier answers”  16,486 288x50
     32,500.7 149x21 Your earlier answers
 heading “Your answers, YOUR ANSWERS”  22,564 111.3x18

@@ -13,11 +13,11 @@ button “To, This domain and its subdomains”  16,339.7 328x132.7
 field “Site, harbour-tickets.example”  16,484.3 328x100.7
     16,484.3 300.7x37 harbour-tickets.example
     22,484.3 44x34.7 Site
-one of several “Allow”, chosen  16,597.7 164x30.3
+one of several “Allow”, chosen  16,597.7 164x34.3
     65.3,605.7 65.3x30.3 Allow
-one of several “Don’t allow”, not chosen  180,597.7 164x30.3
+one of several “Don’t allow”, not chosen  180,597.7 164x34.3
     198.3,605.7 127.7x30.3 Don’t allow
-button “Add the rule with your fingerprint”  16,628 328x86
-    64,634 235x74 in 2 lines Add the rule with your fingerprint
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+button “Add the rule, with your fingerprint, Add the rule”  16,632 328x67
+    117.7,647 152.7x37 Add the rule
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

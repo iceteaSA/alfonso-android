@@ -41,17 +41,12 @@ import io.cortexkit.alfonso.bridge.context.Verdict
 import io.cortexkit.alfonso.bridge.details.ModelName
 import io.cortexkit.alfonso.bridge.details.WorkTime
 import io.cortexkit.alfonso.bridge.features.ContextPage
-import io.cortexkit.alfonso.bridge.features.FoldersPage
 import io.cortexkit.alfonso.bridge.features.ProgramsPage
 import io.cortexkit.alfonso.bridge.features.ProjectPage
 import io.cortexkit.alfonso.bridge.features.ReachAt
 import io.cortexkit.alfonso.bridge.features.ReachPage
 import io.cortexkit.alfonso.bridge.features.RunPage
 import io.cortexkit.alfonso.bridge.features.ShellsPage
-import io.cortexkit.alfonso.bridge.folders.NotNow
-import io.cortexkit.alfonso.bridge.folders.State as FolderState
-import io.cortexkit.alfonso.bridge.folders.Trouble as FoldersTrouble
-import io.cortexkit.alfonso.bridge.folders.Why as FolderWhy
 import io.cortexkit.alfonso.bridge.makeup.AbilityNote
 import io.cortexkit.alfonso.bridge.makeup.AbilityRow
 import io.cortexkit.alfonso.bridge.makeup.Bar
@@ -163,6 +158,9 @@ import io.cortexkit.alfonso.bridge.shells.StopSaid
 import io.cortexkit.alfonso.bridge.shells.Who
 import java.lang.reflect.Proxy
 import java.time.Instant
+import io.cortexkit.alfonso.bridge.sentences.Language as SharedLanguage
+import io.cortexkit.alfonso.bridge.sentences.Piece as SharedPiece
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -184,6 +182,16 @@ class BesideTheCoreTest {
         assertEquals("Review skill: Direct", Finished.text(HiringWords.change(change.copy(delivery = Delivery.Direct))))
         assertEquals("Review skill: Search", Finished.text(HiringWords.change(change.copy(delivery = Delivery.Search))))
         assertEquals("Review skill: off", Finished.text(HiringWords.change(change.copy(on = false))))
+    }
+
+    /** A newer drawing library offers a kind before the app has a word for it, and its tile still needs a name. */
+    @Test
+    fun `a kind of creature without a word of its own has a readable name`() {
+        val names = mapOf(
+            "creature.small-robots" to "Small robots", "creature.wild-plus" to "Wild++", "creature.glass-beads" to "Glass beads", "creature.moss" to "Moss",
+            "paper_boats" to "Paper boats", "creature." to "Creature.",
+        )
+        for ((kind, name) in names) assertEquals(name, Finished.text(HiringWords.look(kind)))
     }
 
     /** What a page says, line by line, and what it has to be. */
@@ -236,7 +244,7 @@ class BesideTheCoreTest {
     )
 
     private fun ability(note: AbilityNote? = null, unavailable: String? = null, reads: List<String>? = null) =
-        AbilityRow("@cortexkit/ability-calendar", "Calendar", "1.0.0", false, true, true, true, unavailable, reads, false, false, true, note)
+        AbilityRow("@cortexkit/ability-calendar", "Calendar", "1.0.0", false, true, false, null, false, true, true, unavailable, reads, false, false, true, note)
 
     private fun notSaved(code: String?, reason: String? = null, turningOn: Boolean = true) = NotSaved(code, reason, null, turningOn)
 
@@ -439,6 +447,8 @@ class BesideTheCoreTest {
         says("Summarizing history waits until 15:06", said(summary(SummaryStands.WaitsForAccount, now + HOUR)))
         says("Summarizing history · waits for an account’s limit", said(summary(SummaryStands.WaitsForAccount)))
         says("Summarizing history paused after a failed run | Tries again at 15:06", said(summary(SummaryStands.PausedAfterFailure, now + HOUR)))
+        says("Waiting for your spending limit. | Tries again at 15:06", said(summary(SummaryStands.WaitsForSpendLimit, now + HOUR)))
+        says("Waiting to check your spending limits. | Tries again at 15:06", said(summary(SummaryStands.WaitsForSpendCheck, now + HOUR)))
         says("History summarized at 14:06 | The summaries replace them at the next request.", said(summary(SummaryStands.Finished)))
         part("The whole page")
         val nowhere = example<ContextPage, ContextPage> { it }.copy(on = null)
@@ -519,73 +529,6 @@ class BesideTheCoreTest {
         says(expected, sentence)
     }
 
-    // ---- A project ----
-
-    private val general = Pack(PackId("@cortexkit/memory-general", "1.4.0"), "General memory", null, Mark.Certified)
-    private val software = Kind("swe", "Software", null)
-
-    private fun project(change: Project.() -> Project = { this }) = ProjectPage(
-        Project(
-            "studio", "Harbour walk", false, FactOfFolders.Is(Folders(listOf("/home/mila/harbour-walk"), false)),
-            FactOfListOfMember.Is(listOf(Member(FonsoId("f"), "Juniper", true))), FactOfMaybeKind.Is(software),
-            FactOfPackNow.Is(PackNow.Chosen(general, PackStatus.Ready)), null, null, true, false, null, null,
-        ).change(),
-        null, emptyList(),
-    )
-
-    @Test
-    fun `a project`() = page("project") {
-        val words = ProjectWords(project())
-        says("[Harbour walk]", words.title())
-        says("[Software]", words.kind())
-        says("[General memory]", words.pack())
-        ours(listOf("CortexKit · Version 1.4.0"), words.packNotes())
-        assertNull(words.folders())
-        says("Head of the project", words.role(Member(FonsoId("f"), "Juniper", true)))
-        says("Not set", ProjectWords(project { copy(kind = FactOfMaybeKind.Is(null)) }).kind())
-        says("None of this project’s folders are on studio.", ProjectWords(project { copy(folders = FactOfFolders.Is(Folders(emptyList(), false))) }).folders())
-        fun chosen(status: PackStatus) = ProjectWords(project { copy(pack = FactOfPackNow.Is(PackNow.Chosen(general.copy(publisher = "@samira-k"), status))) }).packNotes()
-        ours(listOf("@samira-k · Version 1.4.0", "This version was withdrawn. Pick another memory pack."), chosen(PackStatus.Blocked))
-        ours(listOf("@samira-k · Version 1.4.0", "This pack isn’t on studio. Install it there or pick another one."), chosen(PackStatus.NotHere))
-        val none = PackNow.Default(FactOfDefaultPack.Is(DefaultPack.Nothing))
-        ours(
-            listOf("There’s no default pack for this project, so it saves no new memories.", "Couldn’t be read again, so this may have changed."),
-            ProjectWords(project { copy(pack = FactOfPackNow.CantRead(none)) }).packNotes(),
-        )
-        part("Another one")
-        val pack = Subject.Pack(general)
-        says("Change the kind to “Software”?", words.title(Subject.Kind(software)))
-        says("Clear the project kind?", words.title(Subject.Kind(null)))
-        says("Use this memory pack?", words.title(pack))
-        says("Use it with your fingerprint", words.yes(pack, Means.Fingerprint))
-        says("Clear it with your screen lock", words.yes(Subject.Kind(null), Means.ScreenLock))
-        says("Back to “General memory”…", ProjectWords(project { copy(back = pack) }).back())
-        val question = example<ProjectPage, io.cortexkit.alfonso.bridge.project.Question> { (it.page.step as? Step.Ask)?.question }
-        fun meaning(subject: Subject, meaning: Meaning) = words.meaning(question.copy(subject = subject, meaning = meaning))
-        fun uses(count: Long) = Meaning.Uses(general, Origin.Chosen, Outside.Memories(count))
-        ours(
-            listOf("214 of this project’s memories are in categories that pack doesn’t have. These memories stay stored, but nightly upkeep will skip them."),
-            meaning(pack, uses(214)),
-        )
-        ours(
-            listOf("1 of this project’s memories is in categories that pack doesn’t have. These memories stay stored, but nightly upkeep will skip them."),
-            meaning(pack, uses(1)),
-        )
-        ours(
-            listOf(
-                "This project will stop saving new memories. Existing memories stay stored. Pick a memory pack or change the kind back to resume saving.",
-                "Nightly upkeep will skip 1 memory.",
-            ),
-            meaning(Subject.Kind(null), Meaning.StopsSaving(1)),
-        )
-        part("How it has ended")
-        fun ended(ending: Ending) = words.step(Step.Ended(pack, ending))
-        says("The former choice stays. Verifying it’s you didn’t complete.", ended(Ending.Declined))
-        says("The project changed on the computer. The page shows its current state. Choose again if you still want this change.", ended(Ending.Changed))
-        says("This phone can’t change projects on studio. Change it in Alfonso there.", ended(Ending.Refused(ProjectRefusal.NotAllowed, null)))
-        says("The computer refused this change.", ended(Ending.Refused(ProjectRefusal.Other, "some_new_code")))
-    }
-
     // ---- The person, folders, what the phone may use ----
 
     private fun text(text: String?) = LineOfText(text?.let(ValueOfText::Is) ?: ValueOfText.NotSet, false)
@@ -618,32 +561,6 @@ class BesideTheCoreTest {
     }
 
     @Test
-    fun `the folders of a computer`() = page("folders") {
-        val from = example<FoldersPage, FoldersPage> { page -> page.takeIf { it.its.sheet != null && it.its.projects.isNotEmpty() } }
-        val calm = from.its.copy(isReading = false, nothing = false, trouble = null, unreadable = 0, wasChanged = false)
-        fun page(its: io.cortexkit.alfonso.bridge.folders.Page, isStarting: Boolean = false) = FoldersWords(FoldersPage(studio, isStarting, its))
-        val words = page(calm)
-        fun state(state: FolderState) = words.state(from.its.projects.first().copy(state = state))
-        says("Approved", state(FolderState.Approved))
-        says("Approve…", state(FolderState.ToApprove))
-        says("Can’t verify this folder.", state(FolderState.CannotVerify))
-        says("Approve it on studio.", state(FolderState.NotNow(NotNow.NotOffered)))
-        val why = listOf(
-            "The folder changed. Check it again.", "You didn’t approve it.", "Confirmation isn’t available right now.", "studio refused it.",
-            "This didn’t reach studio. Try again.", "studio hasn’t confirmed it yet.",
-        )
-        for ((one, text) in FolderWhy.entries.zip(why)) says(text, words.why(one))
-        ours(listOf("2 folders can’t be shown here. Look at them on studio."), page(calm.copy(unreadable = 2)).notes())
-        ours(listOf("1 folder can’t be shown here. Look at it on studio."), page(calm.copy(unreadable = 1)).notes())
-        ours(listOf("No folders."), page(calm.copy(nothing = true)).notes())
-        val tooOld = calm.copy(trouble = FoldersTrouble.NotOffered)
-        ours(listOf("studio can’t show its folders here yet. Update CortexKit there."), page(tooOld).notes())
-        assertEquals("a computer that is just starting isn't too old", emptyList<Sentence>(), page(tooOld, isStarting = true).notes())
-        val sheet = from.its.sheet!!.copy(kind = io.cortexkit.alfonso.bridge.folders.Kind.Project)
-        says("Project folder · On studio", words.title(sheet))
-    }
-
-    @Test
     fun `what this phone may use`() = page("reach") {
         fun page(trouble: ReachTrouble?, services: List<ServiceRow>? = emptyList(), checkedAt: Long? = now - MINUTE, isStarting: Boolean = false) = ReachWords(
             ReachPage(studio, isStarting, ReachAt.Services, Reach(key, services, Reading(false, checkedAt, trouble, 0)), null, null),
@@ -668,7 +585,7 @@ class BesideTheCoreTest {
     // ---- The picture of a run ----
 
     private fun step(name: String, state: State, time: WorkTime, detail: Detail? = null) = StepCard(
-        "s", StepKind.Seat, OwnWords(name), ModelName("Anthropic", "Claude Opus 5.6"), "high", state, time, null, null, detail, null, emptyList(), null, Rect(0f, 0f, 1f, 1f),
+        "s", StepKind.Seat, OwnWords(name), ModelName("Anthropic", "Claude Opus 5.6"), "high", state, time, null, null, null, detail, null, emptyList(), null, Rect(0f, 0f, 1f, 1f),
     )
 
     @Test
@@ -689,7 +606,7 @@ class BesideTheCoreTest {
         says("[Claude Opus 5.6 · high]", RunWords.model(classify))
         val replaced = step("Seat 2", State.Failed, WorkTime.Took(3 * MINUTE, began = 0, ended = 3 * MINUTE), Detail.Replaced(Why.HitItsTimeLimit))
         says("Failed · Replaced", RunWords.status(replaced, now))
-        says("Failed: “The model run ended with an error.” · Replaced", RunWords.spokenStatus(replaced.copy(failure = OwnWords("The model run ended with an error.")), now))
+        says("Failed: “The model run ended with an error.” · Replaced", RunWords.spokenStatus(replaced.copy(failure = OwnWords("The model run ended with an error.")), now, utc))
         says("This attempt hit its time limit and was stopped, so it was replaced.", RunWords.why(replaced))
         says("Waiting for an answer · 24m", RunWords.status(step("Mason", State.WaitsForAnswer, WorkTime.InState(now - 24 * MINUTE)), now))
         says("[2 of 2 seats]", RunWords.detail(step("Gather", State.Done, WorkTime.Unknown, Detail.Words(OwnWords("2 of 2 seats")))))
@@ -704,10 +621,22 @@ class BesideTheCoreTest {
         says("studio has no record of this run anymore.", note(RunStands.Over(io.cortexkit.alfonso.bridge.run.Over.NoRecord)))
     }
 
+    @Test
+    fun `a run speaks a known cause without changing what is drawn`() {
+        val failed = step("Seat 2", State.Failed, WorkTime.Took(4 * SECOND, began = 0, ended = 4 * SECOND))
+        val legacy = failed.copy(failure = OwnWords("The model run ended with an error."))
+        val localized = legacy.copy(cause = SharedSentence(SharedLanguage.English, listOf(SharedPiece.Words("No model was available for this task."))))
+        assertEquals("Failed: No model was available for this task. · 4s", Finished.text(RunWords.spokenStatus(localized, now, utc)))
+        // Without a localized sentence, speech uses the computer's failure text.
+        assertEquals("Failed: “The model run ended with an error.” · 4s", Finished.text(RunWords.spokenStatus(legacy, now, utc)))
+        assertEquals("Failed · 4s", Finished.text(RunWords.spokenStatus(failed, now, utc)))
+        assertEquals("Failed · 4s", Finished.text(RunWords.status(localized, now)))
+    }
+
     // ---- Programs ----
 
     private fun program(says: Says, program: Program = Program.ClaudeCode, noInstall: NoInstall? = null, kind: InstallKind = InstallKind.Install) =
-        ProgramLine(key, program, says, kind, OpenWith.Install, noInstall)
+        ProgramLine(key, program, says, kind, OpenWith.Install, noInstall, null)
     private fun card(line: ProgramLine, couldNotBeRead: Boolean = false) = ProgramCard(line, couldNotBeRead, true)
 
     @Test

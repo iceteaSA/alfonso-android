@@ -1,0 +1,31 @@
+button “Back”  14,38 44x44
+heading “What Ada is made of”  84.3,47.7 191.3x24.3
+    84.3,47.7 191.3x24.3 What Ada is made of
+text “SWE head persona”  22,88 316x37.3
+    22,88 316x37.3 SWE head persona
+tab “Workers”, not chosen  16,136 74.7x46.3
+    -23.3,144 97x30.3 Workers
+tab “Plugins”, not chosen  90.7,136 122.7x46.3
+    108,144 88.3x30.3 Plugins
+tab “Abilities”, chosen  213.3,136 130.7x46.3
+    230.7,144 96.3x30.3 Abilities
+heading “On studio, ON STUDIO, 1 of 3 on”  22,203.3 257.7x35.3
+    22,203.3 155.7x35.3 ON STUDIO
+    183.7,203.3 96x35.3 1 of 3 on
+text “Choose what Ada can access. To turn an ability on, verify it’s you.”  24,246.7 312x104
+    24,246.7 312x104 in 3 lines Choose what Ada can access. To turn an ability on, verify it’s you.
+box “Calendar”, on  18,440.7 48x48
+button “Calendar, @cortexkit · version 1.0.0 · It can read., Reads: Private, Team, Not saved yet”, unfolded  66,364.7 278x199.7
+    66,376.7 112.3x37 Calendar
+    66,413.7 237x69.3 in 2 lines @cortexkit · version 1.0.0 · It can read.
+    66,483 233x34.7 Reads: Private, Team
+    66,517.7 152.3x34.7 Not saved yet
+box “It can make changes, Only in the calendars you picked. Ada asks first, unless you allowed that kind of change before.”, on  16,565 328x56
+    64,577 259.7x37 It can make changes
+    64,614 264x173.3 in 5 lines Only in the calendars you picked. Ada asks first, unless you allowed that kind of change before.
+text “1 change”  22,623 115x37
+    22,623 115x37 1 change
+button “Cancel”  16,724 328x60
+    138.7,736 82.7x36 Cancel
+button “Verify it’s you to save”  16,664 328x60
+    51.7,676 256.7x36 Verify it’s you to save

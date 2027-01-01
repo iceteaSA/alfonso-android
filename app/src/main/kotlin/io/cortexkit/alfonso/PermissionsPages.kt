@@ -5,26 +5,29 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.cortexkit.alfonso.bridge.AlsoEnds
+import io.cortexkit.alfonso.bridge.AskingWords
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.HomePage
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.OnPermissions
 import io.cortexkit.alfonso.bridge.OpenPage
 import io.cortexkit.alfonso.bridge.PageInput
+import io.cortexkit.alfonso.bridge.PermissionWarning
 import io.cortexkit.alfonso.bridge.PermissionsFacts
 import io.cortexkit.alfonso.bridge.PermissionsForm
 import io.cortexkit.alfonso.bridge.PermissionsShown
 import io.cortexkit.alfonso.bridge.permissions.Asking
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
-import io.cortexkit.alfonso.pairing.Checks
 import io.cortexkit.alfonso.permissions.AskingSheet
 import io.cortexkit.alfonso.permissions.HolderScreen
+import io.cortexkit.alfonso.permissions.NoReasons
 import io.cortexkit.alfonso.permissions.PermissionsScreen
+import io.cortexkit.alfonso.permissions.Reasons
 import io.cortexkit.alfonso.permissions.ToPermissions
 import io.cortexkit.alfonso.permissions.fonso
 import io.cortexkit.alfonso.ui.Seen
-import io.cortexkit.alfonso.words.Means
 
 /**
  * The same for the list and for each holder: they are one page of the core in different forms, and [PermissionsPages] asks for the form. Opening it
@@ -113,7 +116,7 @@ internal fun rememberPermissions(core: Core, above: List<Destination>): Permissi
 
 /** @param isTop nothing lies over it, so a question of the core is about this one. */
 @Composable
-internal fun AtPermissions(core: Core, navigator: Navigator, pages: PermissionsPages, place: Destination.Permissions, isTop: Boolean, home: HomePage?, checks: Checks?) {
+internal fun AtPermissions(core: Core, navigator: Navigator, pages: PermissionsPages, place: Destination.Permissions, isTop: Boolean, home: HomePage?, says: AndroidSays) {
     val made by core.pages.permissions.collectAsStateWithLifecycle()
     val newest = remember(made) { made?.let { PermissionsPages.Made(it.number, it.facts) } }
     LaunchedEffect(place, isTop, newest?.number) { if (isTop) pages.looks(place, newest) }
@@ -132,11 +135,23 @@ internal fun AtPermissions(core: Core, navigator: Navigator, pages: PermissionsP
             }
         }
         val holder = place.holder
-        if (holder == null) PermissionsScreen(page?.facts?.shown, faces, does, goes)
-        else HolderScreen((page?.facts?.shown as? PermissionsShown.Holder)?.page, holder.fonso?.let(faces::get), place.row, does, goes)
+        val reasons = rememberReasons(page, navigator)
+        val headings = page?.facts?.headings.orEmpty()
+        if (holder == null) PermissionsScreen(page?.facts?.shown, page?.facts?.words, faces, does, goes, reasons, headings)
+        else HolderScreen((page?.facts?.shown as? PermissionsShown.Holder)?.page, page?.facts?.words, holder.fonso?.let(faces::get), place.row, does, goes, reasons, headings)
         val asking = page?.facts?.asking
-        if (isTop && page === newest && asking != null) AskingSheet(asking, page.facts.cannotSign, (checks as? Checks.With)?.means ?: Means.ScreenLock, does)
+        if (isTop && page === newest && asking != null) AskingSheet(
+            asking, page.facts.words.asking, page.facts.cannotSign, says.means, reasons, page.facts.alsoEnds, page.facts.warnings, does,
+        )
     }
+}
+
+/** What computers have said about this page. It's the same piece for a page that says the same again, so that nothing is drawn anew for it. */
+@Composable
+private fun rememberReasons(page: PermissionsPages.Made?, navigator: Navigator): Reasons {
+    val actions = rememberCauseActions(navigator)
+    val troubles = page?.facts?.troubles.orEmpty()
+    return remember(troubles, actions) { if (troubles.isEmpty()) NoReasons else Reasons(troubles, actions) }
 }
 
 /**
@@ -144,7 +159,7 @@ internal fun AtPermissions(core: Core, navigator: Navigator, pages: PermissionsP
  * nothing to ask any more: then the answer is on its way, and the page below says what became of it.
  */
 @Composable
-internal fun AtRemoval(core: Core, navigator: Navigator, pages: PermissionsPages, means: Means) {
+internal fun AtRemoval(core: Core, navigator: Navigator, pages: PermissionsPages, says: AndroidSays) {
     val made by core.pages.permissions.collectAsStateWithLifecycle()
     val page = pages.question(remember(made) { made?.let { PermissionsPages.Made(it.number, it.facts) } })
     val isOver = page != null && page.facts.asking == null
@@ -154,9 +169,13 @@ internal fun AtRemoval(core: Core, navigator: Navigator, pages: PermissionsPages
     }
     if (isOver) LaunchedEffect(Unit) { closes() }
     // While it moves away it shows what it has asked last.
-    val last = remember { arrayOf<Asking>(Asking.Reading) }
-    page?.facts?.asking?.let { last[0] = it }
-    AskingSheet(last[0], page?.facts?.cannotSign, means) { what ->
+    val last = remember { arrayOf(Asked(Asking.Reading, null, NoReasons, null, emptyList())) }
+    val reasons = rememberReasons(page, navigator)
+    page?.facts?.run { asking?.let { last[0] = Asked(it, words.asking, reasons, alsoEnds, warnings) } }
+    AskingSheet(last[0].asking, last[0].words, page?.facts?.cannotSign, says.means, last[0].reasons, last[0].alsoEnds, last[0].warnings) { what ->
         if (what == OnPermissions.Dismiss) closes() else page?.let { core.command(Kind.OnPage(it.number, PageInput.Permissions(what))) }
     }
 }
+
+/** What a sheet asks, with everything that is said beside it. */
+private class Asked(val asking: Asking, val words: AskingWords?, val reasons: Reasons, val alsoEnds: AlsoEnds?, val warnings: List<PermissionWarning>)

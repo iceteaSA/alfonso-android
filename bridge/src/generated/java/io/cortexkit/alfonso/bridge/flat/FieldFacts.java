@@ -43,6 +43,11 @@ public final class FieldFacts extends Table {
   public long left() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public boolean hasTooManyBytes() { return 0 != __offset(20); }
   public long tooManyBytes() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String recordingOn() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer recordingOnAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer recordingOnInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public io.cortexkit.alfonso.bridge.flat.ComputerName recordingComputer() { return recordingComputer(new io.cortexkit.alfonso.bridge.flat.ComputerName()); }
+  public io.cortexkit.alfonso.bridge.flat.ComputerName recordingComputer(io.cortexkit.alfonso.bridge.flat.ComputerName obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createFieldFacts(FlatBufferBuilder builder,
       int fieldOffset,
@@ -53,10 +58,14 @@ public final class FieldFacts extends Table {
       boolean hasButton,
       int inRoomOffset,
       long left,
-      long tooManyBytes) {
-    builder.startTable(9);
+      long tooManyBytes,
+      int recordingOnOffset,
+      int recordingComputerOffset) {
+    builder.startTable(11);
     FieldFacts.addTooManyBytes(builder, tooManyBytes);
     FieldFacts.addLeft(builder, left);
+    FieldFacts.addRecordingComputer(builder, recordingComputerOffset);
+    FieldFacts.addRecordingOn(builder, recordingOnOffset);
     FieldFacts.addInRoom(builder, inRoomOffset);
     FieldFacts.addTrouble(builder, troubleOffset);
     FieldFacts.addOffers(builder, offersOffset);
@@ -67,7 +76,7 @@ public final class FieldFacts extends Table {
     return FieldFacts.endFieldFacts(builder);
   }
 
-  public static void startFieldFacts(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startFieldFacts(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addField(FlatBufferBuilder builder, int fieldOffset) { builder.addOffset(0, fieldOffset, 0); }
   public static void addEdition(FlatBufferBuilder builder, long edition) { builder.addInt(1, (int) edition, (int) 0L); }
   public static void addStrip(FlatBufferBuilder builder, int stripOffset) { builder.addOffset(2, stripOffset, 0); }
@@ -77,6 +86,8 @@ public final class FieldFacts extends Table {
   public static void addInRoom(FlatBufferBuilder builder, int inRoomOffset) { builder.addOffset(6, inRoomOffset, 0); }
   public static void addLeft(FlatBufferBuilder builder, long left) { builder.addLong(7, left, 0L); }
   public static void addTooManyBytes(FlatBufferBuilder builder, long tooManyBytes) { builder.addLong(8, tooManyBytes, 0L); }
+  public static void addRecordingOn(FlatBufferBuilder builder, int recordingOnOffset) { builder.addOffset(9, recordingOnOffset, 0); }
+  public static void addRecordingComputer(FlatBufferBuilder builder, int recordingComputerOffset) { builder.addOffset(10, recordingComputerOffset, 0); }
   public static int endFieldFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // field

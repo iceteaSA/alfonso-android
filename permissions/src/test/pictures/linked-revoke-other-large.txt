@@ -1,0 +1,14 @@
+sheet “Revoke this permission?”  0,64 360x756
+one of several “On all computers, home-pc and studio”, not chosen  16,201.3 328x100.3
+    30,213.3 206x38 On all computers
+    30,252.3 228.7x37.3 home-pc and studio
+one of several “Only on home-pc, This permission stays on studio.”, not chosen  16,310.7 328x137.7
+    30,322.7 206x38 Only on home-pc
+    30,361.7 300x74.7 in 2 lines This permission stays on studio.
+one of several “Only on studio, This permission stays on home-pc.”, chosen  16,457.3 328x137.7
+    30,469.3 173.7x38 Only on studio
+    30,508.3 300x74.7 in 2 lines This permission stays on home-pc.
+button “Scroll down to revoke”  16,595 328x104
+    61,610 238x74 in 2 lines Scroll down to revoke
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

@@ -2,16 +2,21 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.Json
+import io.cortexkit.alfonso.bridge.changes.AllRead as AllReadOfChanges
 import io.cortexkit.alfonso.bridge.changes.CardAnswer as CardAnswerOfChanges
 import io.cortexkit.alfonso.bridge.changes.Done as DoneOfChanges
+import io.cortexkit.alfonso.bridge.changes.HowRead as HowReadOfChanges
 import io.cortexkit.alfonso.bridge.changes.Kind as KindOfChanges
 import io.cortexkit.alfonso.bridge.changes.MuteScope as MuteScopeOfChanges
 import io.cortexkit.alfonso.bridge.changes.MuteTime as MuteTimeOfChanges
 import io.cortexkit.alfonso.bridge.changes.NotGranted as NotGrantedOfChanges
 import io.cortexkit.alfonso.bridge.changes.Owed as OwedOfChanges
 import io.cortexkit.alfonso.bridge.changes.RunState as RunStateOfChanges
+import io.cortexkit.alfonso.bridge.flat.InChangesAllRead as FlatInChangesAllRead
 import io.cortexkit.alfonso.bridge.flat.InChangesDone as FlatInChangesDone
 import io.cortexkit.alfonso.bridge.flat.InChangesDoneVariant as FlatInChangesDoneVariant
+import io.cortexkit.alfonso.bridge.flat.InChangesHowRead as FlatInChangesHowRead
+import io.cortexkit.alfonso.bridge.flat.InChangesHowReadVariant as FlatInChangesHowReadVariant
 import io.cortexkit.alfonso.bridge.flat.InChangesNotGranted as FlatInChangesNotGranted
 import io.cortexkit.alfonso.bridge.flat.InChangesOwed as FlatInChangesOwed
 import io.cortexkit.alfonso.bridge.flat.InChangesOwedVariant as FlatInChangesOwedVariant
@@ -24,9 +29,11 @@ import io.cortexkit.alfonso.bridge.flat.VaultCode as FlatVaultCode
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class ChangesReader(private val all: DownReader) {
+    private val inChangesAllReadHow = FlatInChangesHowRead()
     private val inChangesNotGrantedCode = FlatVaultCode()
     private val inChangesOwedCardAllowedLeftOut = FlatInChangesNotGranted()
     private val inChangesOwedHerePerson = FlatPersonIs()
+    private val inChangesOwedNoticesReadAllRead = FlatInChangesAllRead()
     private val inChangesOwedSenderKeysSecretIds = FlatPairOfTextAndText()
 
     fun inChangesDone(from: FlatInChangesDone): DoneOfChanges = when (val variant = from.variant()) {
@@ -45,6 +52,9 @@ internal class ChangesReader(private val all: DownReader) {
 
     fun inChangesOwed(from: FlatInChangesOwed): OwedOfChanges = when (val variant = from.variant()) {
         FlatInChangesOwedVariant.NoticeRead -> OwedOfChanges.NoticeRead(notice = from.notice())
+        FlatInChangesOwedVariant.NoticesRead -> OwedOfChanges.NoticesRead(
+            allRead = inChangesAllRead(from.allRead(inChangesOwedNoticesReadAllRead)),
+        )
         FlatInChangesOwedVariant.NoticeDismissed -> OwedOfChanges.NoticeDismissed(notice = from.notice())
         FlatInChangesOwedVariant.NoticeMuted -> OwedOfChanges.NoticeMuted(
             notice = from.notice(),
@@ -68,6 +78,21 @@ internal class ChangesReader(private val all: DownReader) {
         )
         FlatInChangesOwedVariant.Here -> OwedOfChanges.Here(person = all.wire.personIs(from.person(inChangesOwedHerePerson)))
         else -> throw BadBytes("OwedOfChanges $variant")
+    }
+
+    fun inChangesAllRead(from: FlatInChangesAllRead): AllReadOfChanges = AllReadOfChanges(
+        through = from.through(),
+        unread = list(from.unreadLength()) { from.unread(it) },
+        how = inChangesHowRead(from.how(inChangesAllReadHow)),
+    )
+
+    fun inChangesHowRead(from: FlatInChangesHowRead): HowReadOfChanges = when (val variant = from.variant()) {
+        FlatInChangesHowReadVariant.AtOnce -> HowReadOfChanges.AtOnce
+        FlatInChangesHowReadVariant.Unanswered -> HowReadOfChanges.Unanswered(number = from.number())
+        FlatInChangesHowReadVariant.NeedsNumbers -> HowReadOfChanges.NeedsNumbers
+        FlatInChangesHowReadVariant.OneByOne -> HowReadOfChanges.OneByOne
+        FlatInChangesHowReadVariant.Listed -> HowReadOfChanges.Listed
+        else -> throw BadBytes("HowReadOfChanges $variant")
     }
 
     fun inChangesMuteScope(number: Int): MuteScopeOfChanges = MuteScopeOfChanges.entries[number]

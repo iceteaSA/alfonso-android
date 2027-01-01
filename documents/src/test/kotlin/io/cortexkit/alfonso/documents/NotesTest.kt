@@ -61,6 +61,7 @@ import io.cortexkit.alfonso.bridge.notes.Way
 import io.cortexkit.alfonso.bridge.notes.WayOut
 import io.cortexkit.alfonso.bridge.notes.Where
 import io.cortexkit.alfonso.bridge.notes.Writes
+import io.cortexkit.alfonso.ui.SpokenFields
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
@@ -84,8 +85,8 @@ class NotesTest : ScreenTest() {
     )
 
     @Composable
-    private fun Shown(notes: Notes, heard: MutableList<Any> = ArrayList(), paper: Paper = markdown()) =
-        DocumentScreen(paper, notes, around, SampleFiles(), { heard += (it as? OnPaper.Notes)?.what ?: it }, { heard += it })
+    private fun Shown(notes: Notes, heard: MutableList<Any> = ArrayList(), paper: Paper = markdown(), speaks: SpokenFields<Field>? = null) =
+        DocumentScreen(paper, notes, around, SampleFiles(), { heard += (it as? OnPaper.Notes)?.what ?: it }, { heard += it }, speaks)
 
     private fun Screen.opensList() {
         comes(TITLE)
@@ -129,6 +130,14 @@ class NotesTest : ScreenTest() {
         looks("75-before-sending", Display.all, { opens("Visitors asked") }) { Shown(notes(listOf(railNote, stoneNote, NoteRow(answered, emptyList())), versions = versions)) }
         val done = railNote.row.copy(mark = railNote.row.mark.copy(state = State.WontFix, reason = "The rail can’t be moved before spring."), canMark = false, canAnswer = false)
         looks("answered-wont-fix", before = { opens("Is the rail") }) { Shown(notes(listOf(NoteRow(done, railNote.tint)))) }
+    }
+
+    @Test
+    fun speaking() {
+        val displays = listOf(Display.Light, Display.Dark, Display.Large, Display.Keyboard)
+        looks("note-voice", displays, { opens("Say that") }) { Shown(notes(), speaks = Microphones()) }
+        looks("note-voice-change", displays, { opens("People asked") }) { Shown(notes(listOf(suggestion, railNote, stoneNote)), speaks = Microphones()) }
+        looks("note-voice-answer", listOf(Display.Light, Display.Dark, Display.Small), { opens("Is the rail") }) { Shown(notes(), speaks = Microphones()) }
     }
 
     @Test
@@ -261,6 +270,48 @@ class NotesTest : ScreenTest() {
             val answer = heard[heard.size - 2] as OnNotes.Answer
             assertEquals(key("two"), answer.note)
             assertEquals(OnNotes.Typed(Field.Answer(answer.id), 0, "Thanks"), heard.last())
+        }
+    }
+
+    /** The core says only of a field that is there whether somebody can speak into it, and what is said goes only into such a one. */
+    @Test
+    fun `an answer that can be spoken has its draft before the first word, and nothing is written into it`() {
+        val heard = ArrayList<Any>()
+        val fields = Microphones<Field>()
+        var now by mutableStateOf(notes(listOf(railNote)))
+        fun has(text: String, edition: Long) = with(railNote) {
+            val draft = (heard.first() as OnNotes.Answer).id
+            notes(listOf(copy(row = row.copy(answers = row.answers + AnswerRow(draft, Author.Person, Stands.Draft, text, edition, null, null, false)))))
+        }
+        screen({ Shown(now, heard, speaks = fields) }) {
+            opens("Is the rail")
+            val answer = heard.single() as OnNotes.Answer
+            assertEquals(key("two") to setOf<Field>(Field.Answer(answer.id)), answer.note to fields.asked)
+            now = has("", 0)
+            waitForIdle()
+            onAllNodesWithText("Edit").assertCountEquals(0)
+            now = has("Thanks", 1)
+            waitForIdle()
+            reached(hasSetTextAction() and hasText("Thanks")).performTextInput("!")
+            waitForIdle()
+            assertEquals("the spoken words are written on in the same draft", OnNotes.Typed(Field.Answer(answer.id), 1, "Thanks!"), heard.last())
+            assertEquals("and not one word was told before", 1, heard.count { it is OnNotes.Typed })
+            assertEquals("the first typed letter must not start a second draft", 1, heard.count { it is OnNotes.Answer })
+            onNodeWithText("Close").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(OnNotes.SheetClosed, heard.last())
+        }
+    }
+
+    @Test
+    fun `an answer whose spoken words are still to come is found again in the field`() {
+        val fields = Microphones<Field>()
+        val waits = railNote.copy(row = railNote.row.copy(answers = listOf(AnswerRow(DraftId("waits"), Author.Person, Stands.Draft, "", 0, null, null, false))))
+        val heard = ArrayList<Any>()
+        screen({ Shown(notes(listOf(waits)), heard, speaks = fields) }) {
+            opens("Is the rail")
+            assertEquals(setOf<Field>(Field.Answer(DraftId("waits"))), fields.asked)
+            assertEquals("it's there already", emptyList<Any>(), heard)
         }
     }
 

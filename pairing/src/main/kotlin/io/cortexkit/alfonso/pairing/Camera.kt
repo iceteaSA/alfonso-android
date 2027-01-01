@@ -51,7 +51,7 @@ internal fun ScanPage(camera: CameraIs, scanning: Scanning, picture: @Composable
         CameraIs.NotAllowed -> FullWords(say(R.string.scan_not_allowed))
         CameraIs.None -> FullWords(say(R.string.scan_no_camera))
     }
-    if (isThere) Viewfinder(picture)
+    if (isThere) Viewfinder(camera = picture)
     Note(say(R.string.scan_text))
     if (camera == CameraIs.NotAllowed) MainButton(say(R.string.open_settings), scanning.opensSettings)
     MainButton(say(R.string.scan_paste), scanning.pastes, look = ButtonLook.Plain)
@@ -63,13 +63,27 @@ internal fun ScanPage(camera: CameraIs, scanning: Scanning, picture: @Composable
  */
 @Composable
 fun CodeCamera(scanning: Scanning) {
-    val activity = LocalActivity.current ?: return
+    val scanner = rememberCodeScanner(LocalActivity.current ?: return, scanning.reads)
+    ScanPage(scanner.camera, scanning, scanner.picture)
+}
+
+/**
+ * The camera, for a page that draws it in its own way.
+ *
+ * @property isAsking Android's question is open, so nobody has said no yet, whatever [camera] is.
+ */
+internal class CodeScanner(val camera: CameraIs, val isAsking: Boolean, val picture: @Composable () -> Unit)
+
+/** Asks for the permission once, and runs the camera for as long as this is called. */
+@Composable
+internal fun rememberCodeScanner(activity: Activity, onRead: (Secret) -> Unit): CodeScanner {
     var right by remember { mutableStateOf<CameraPermission?>(null) }
     var scannerState by remember { mutableStateOf<ScannerState>(ScannerState.Off) }
     // The scanner says so only until it stops, and the way to the settings has to stay.
     var isRefused by remember { mutableStateOf(false) }
     var isDrawn by remember { mutableStateOf(false) }
-    val reads by rememberUpdatedState(scanning.reads)
+    var isAsking by remember { mutableStateOf(false) }
+    val reads by rememberUpdatedState(onRead)
     var isAnswered by remember { mutableStateOf(false) }
     fun checked(permission: CameraPermission) {
         if (permission == CameraPermission.Given) {
@@ -81,7 +95,10 @@ fun CodeCamera(scanning: Scanning) {
     }
     val asks = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         isAnswered = true
-        CameraPermission.look(activity, ::checked)
+        CameraPermission.look(activity) {
+            checked(it)
+            isAsking = false
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -89,8 +106,9 @@ fun CodeCamera(scanning: Scanning) {
         withFrameNanos {}
         isDrawn = true
         CameraPermission.look(activity) {
+            isAsking = it != CameraPermission.Given && it != CameraPermission.RefusedForGood
             checked(it)
-            if (it != CameraPermission.Given && it != CameraPermission.RefusedForGood) asks.launch(Manifest.permission.CAMERA)
+            if (isAsking) asks.launch(Manifest.permission.CAMERA)
         }
     }
     LooksAgain(activity, ::checked)
@@ -117,7 +135,15 @@ fun CodeCamera(scanning: Scanning) {
         scannerState == ScannerState.NotFree -> CameraIs.NotFree
         else -> CameraIs.Looking
     }
-    ScanPage(camera, scanning) { if (scanner != null) AndroidView({ scanner.view }) }
+    return CodeScanner(camera, isAsking) { if (scanner != null) AndroidView({ scanner.view }) }
+}
+
+/** For a page that stands there because the camera may not be used: says so when that has changed in Android's settings. */
+@Composable
+internal fun WaitsForCamera(onAllowed: () -> Unit) {
+    val activity = LocalActivity.current ?: return
+    val allowed by rememberUpdatedState(onAllowed)
+    LooksAgain(activity) { if (it == CameraPermission.Given) allowed() }
 }
 
 /** Somebody may have allowed or forbidden it in Android's settings, and comes back. */

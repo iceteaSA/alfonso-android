@@ -1,0 +1,31 @@
+sheet “Add “Test Mac” to your computers?”  0,64 360x756
+heading “Add “Test Mac” to your computers?”  34,110 292x50
+    34,110 292x50 in 2 lines Add “Test Mac” to your computers?
+text “It isn’t in this phone’s network.”, is said when it changes  34,167 217.7x21
+    34,167 217.7x21 It isn’t in this phone’s network.
+text “CortexKit sees it near Frankfurt, Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.”, is said when it changes  34,195 292x92
+    34,195 292x92 in 4 lines CortexKit sees it near Frankfurt, Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+heading “It works together with, IT WORKS TOGETHER WITH”  22,323 189.7x18
+    22,323 189.7x18 IT WORKS TOGETHER WITH
+text “studio · 10000000, on now”, is said when it changes  16,349 328x52
+    32,364.7 142x21 studio · 10000000
+    285.7,366 42.3x18 on now
+text “studio · 10000001, on now”, is said when it changes  16,401 328x52
+    32,416.7 142x21 studio · 10000001
+    285.7,418 42.3x18 on now
+text “studio · 10000002, on now”, is said when it changes  16,453 328x52
+    32,468.7 142x21 studio · 10000002
+    285.7,470 42.3x18 on now
+text “studio · 10000003, on now”, is said when it changes  16,505 328x52
+    32,520.7 142x21 studio · 10000003
+    285.7,522 42.3x18 on now
+text “studio · 10000004, on now”, is said when it changes  16,557 328x52
+    32,572.7 142x21 studio · 10000004
+    285.7,574 42.3x18 on now
+text “studio · 10000005, on now”, is said when it changes  16,609 328x19
+    32,624.7 142x21 studio · 10000005
+    285.7,626 42.3x18 on now
+button “Add it anyway”, is said when it changes  16,662 328x52
+    130,677.7 100.3x21 Add it anyway
+button “Don’t add”, is said when it changes  16,724 328x52
+    146.3,739.7 67.3x21 Don’t add

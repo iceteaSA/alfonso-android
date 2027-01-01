@@ -88,7 +88,7 @@
 == ability-access-v1/management/messages/choices.earlier-grant.reply
 # count Some(1), on Some(1)
   [x] ONE | None, reads Some([]), None
-  Section(SectionRow { label: "Chats it may read", min: 0, max: 64, has_search: true, empty: None })
+  Section(SectionRow { label: "Chats it may read", min: 0, max: 301, has_search: true, empty: None })
     [ ] All chats | None
     [ ] +15550100000 | Some("No matching contact")
     [ ] +15550100001 | Some("No matching contact")
@@ -99,7 +99,7 @@
 == ability-access-v1/management/messages/choices.old-reader.reply
 # count Some(1), on Some(1)
   [x] ONE | None, reads Some([]), None
-  Section(SectionRow { label: "Chats it may read", min: 0, max: 64, has_search: true, empty: None })
+  Section(SectionRow { label: "Chats it may read", min: 0, max: 301, has_search: true, empty: None })
     [ ] All chats | None
     [ ] +15550100000 | None
     [ ] +15550100001 | None
@@ -110,7 +110,7 @@
 == ability-access-v1/management/messages/choices.reply
 # count Some(1), on Some(1)
   [x] ONE | None, reads Some([]), None
-  Section(SectionRow { label: "Chats it may read", min: 0, max: 64, has_search: true, empty: None })
+  Section(SectionRow { label: "Chats it may read", min: 0, max: 301, has_search: true, empty: None })
     [ ] All chats | None
     [ ] +15550100000 | Some("No matching contact")
     [ ] +15550100001 | Some("No matching contact")
@@ -121,7 +121,7 @@
 == ability-access-v1/management/messages/choices.saved-gone.reply
 # count Some(1), on Some(1)
   [x] ONE | None, reads Some(["+15550110000", "+15550110001"]), None
-  Section(SectionRow { label: "Chats it may read", min: 0, max: 64, has_search: true, empty: None })
+  Section(SectionRow { label: "Chats it may read", min: 0, max: 301, has_search: true, empty: None })
     [ ] All chats | None
     [ ] +15550100000 | Some("No matching contact")
     [ ] +15550100001 | Some("No matching contact")
@@ -850,7 +850,7 @@ refused: persona_not_found
   [ ] Code reading | None Fine Some("fixture-read")
   [ ] Public code search | None Fine Some("plexus")
   [ ] Code search | None Fine Some("fixture-search")
-  [ ] Shell commands | None Fine Some("fixture-shell")
+  [x] Shell commands | Some(Direct) Fine Some("fixture-shell")
   [ ] Web search | None Fine Some("fixture-web")
 # count None, on None
   Remark(Reading)
@@ -871,7 +871,7 @@ refused: persona_not_found
   [ ] Code reading | None Fine Some("fixture-read")
   [ ] Public code search | None Fine Some("plexus")
   [ ] Code search | None Fine Some("fixture-search")
-  [ ] Shell commands | None Fine Some("fixture-shell")
+  [x] Shell commands | Some(Direct) Fine Some("fixture-shell")
   [ ] Web search | None Fine Some("fixture-web")
 # count None, on None
   Remark(Reading)
@@ -925,23 +925,28 @@ refused: persona_not_found
   Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
 
 == agent-configuration-v1/samples#installed_unlisted_catalog_flow
-# count Some(6), on None
+# count Some(1), on None
+  [L] board/v1 | None ProviderMissing None
+# count Some(1), on None
+  [x] Code reading | Some(Direct) Fine Some("fixture-read")
+# count Some(2), on None
+  [x] Shell commands | Some(Direct) Fine Some("fixture-shell")
+  [ ] Web search | None Fine Some("fixture-web")
+# count Some(3), on None
   [ ] Browser Use | None Fine Some("cerebellum")
-  [ ] Code reading | None Fine Some("fixture-read")
   [ ] Public code search | None Fine Some("plexus")
   [ ] Code search | None Fine Some("fixture-search")
-  [ ] Shell commands | None Fine Some("fixture-shell")
-  [ ] Web search | None Fine Some("fixture-web")
 # count None, on None
   Remark(Reading)
-# count Some(2), on None
-  ( ) Fixture flow | Fine None with None
+# count Some(1), on None
   ( ) @cortexkit/flow-memory-keeper-list | NeedsSetup None with None
+# count Some(1), on None
+  ( ) Fixture flow | Fine None with None
 # count Some(3), on None
   Source(SilentSource { kind: "plugin_package", reason_code: Some("source_unavailable"), reason: Some("Some plugin skills couldn't be loaded from Service Connections, so they may be missing.") })
   Extra fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
   Fixture notes (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
-  Fixture skill (This project) | Some(Search) of [Off, Search, Pinned], back None, None, None, (None, None, false), Settled
+  Fixture skill (This project) | locked, Some(Pinned) of [], back None, None, Some(Mandatory), (Some("persona_required"), Some("This Fonso's persona requires this skill, so it stays pinned."), false), WillBeAdded
 
 == agent-configuration-v1/samples#mandatory_flow_previously_off
 # count Some(1), on None
@@ -1197,6 +1202,18 @@ refused: persona_not_found
 == plugin-access-v1/list#refusal
 # count None, on None
   Remark(NotRead(Refused { code: "invalid_request", reason: None }))
+
+== plugin-access-v1/list-mail-limit#limited
+# count Some(1), on Some(1)
+  [x] Gmail | None
+
+== plugin-access-v1/list-mail-limit#limited_without_permission
+# count Some(1), on Some(0)
+  [ ] Gmail | None
+
+== plugin-access-v1/list-mail-limit#not_limited
+# count Some(1), on Some(1)
+  [x] Gmail | None
 
 == project-pack-v1/served#5
 # count None, on None

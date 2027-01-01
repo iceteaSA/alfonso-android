@@ -2,29 +2,29 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x25
     22,100 270x25 harbour-walk #14
 button “Close”  302,92 44x44
-text “github-watch_1d40e2f9a7b3”  22,142 183.3x19
-    22,142 183.3x19 github-watch_1d40e2f9a7b3
-text “Waiting for key access”  22,169 146.3x18
-    38,169 130.3x18 Waiting for key access
-text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,195 316x40
-    22,195 316x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
-text “Came from, Made from GitHub watches by Juniper”  32,263 296x44
-    32,265 64.7x18 Came from
-    142,263 186x44 in 2 lines Made from GitHub watches by Juniper
-text “Reaches, Juniper”  32,314 296x22
-    32,316 49.3x18 Reaches
-    142,314 50x22 Juniper
-text “Runs on, A pull request gets feedback”  32,343 296x44
-    32,345 47.3x18 Runs on
-    142,343 186x44 in 2 lines A pull request gets feedback
-text “Computer, home-pc”  32,394 296x22
-    32,396 57.3x18 Computer
-    142,394 58.3x22 home-pc
-text “Its runs show here once it’s installed.”  24,442 212.7x18
-    24,442 212.7x18 Its runs show here once it’s installed.
-button “Pause”  16,474 328x52
-    157.7,489.7 45x21 Pause
-text “Pausing also stops a run that’s under way.”  24,536 312x18
-    24,536 312x18 Pausing also stops a run that’s under way.
-button “Uninstall”  16,566 328x52
-    148,581.7 64x21 Uninstall
+text “Waiting for key access”  22,142 146.3x18
+    38,142 130.3x18 Waiting for key access
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,168 316x40
+    22,168 316x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Wakes, Juniper”  16,222 328x50
+    32,238 41.3x20 Wakes
+    273,236.7 55x21 Juniper
+text “When, A pull request gets feedback”  16,272 328x50
+    32,287.7 35x20 When
+    122,286.3 206x21 A pull request gets feedback
+text “Set up by, Juniper”  16,322 328x50
+    32,338 57.3x20 Set up by
+    273,336.7 55x21 Juniper
+text “Computer, home-pc”  16,372 328x50
+    32,387.7 61.7x20 Computer
+    263.7,386.3 64.3x21 home-pc
+text “Its runs show here once it’s installed.”  24,434 212.7x18
+    24,434 212.7x18 Its runs show here once it’s installed.
+button “Pause”  16,468 159x44
+    74.7,480 41.7x20 Pause
+button “Remove…”  185,468 159x44
+    231.7,480 65.7x20 Remove…
+text “Pausing also stops a run that’s under way.”  24,522 312x18
+    24,522 312x18 Pausing also stops a run that’s under way.
+button “Details”  24,566 43.7x20
+    24,566 43.7x20 Details

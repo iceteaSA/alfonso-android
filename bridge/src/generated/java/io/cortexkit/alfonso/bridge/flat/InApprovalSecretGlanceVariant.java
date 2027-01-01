@@ -9,8 +9,9 @@ public final class InApprovalSecretGlanceVariant {
   public static final int Login = 1;
   public static final int Sudo = 2;
   public static final int Ssh = 3;
+  public static final int Program = 4;
 
-  public static final String[] names = { "Use", "Login", "Sudo", "Ssh", };
+  public static final String[] names = { "Use", "Login", "Sudo", "Ssh", "Program", };
 
   public static String name(int e) { return names[e]; }
 }

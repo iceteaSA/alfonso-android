@@ -1,15 +1,19 @@
-sheet “Commands”  14,138 292x386
-button “Summarize history  Context and Memory Manager, Turns older messages into summaries, so that new ones have room.”  30,144 260x98
-    30,154 260x42 in 2 lines Summarize history  Context and Memory Manager
-    30,196 260x36 in 2 lines Turns older messages into summaries, so that new ones have room.
-button “Apply queued changes  Context and Memory Manager, Takes out what Juniper has marked as no longer needed.”  30,242 260x98
-    30,252 260x42 in 2 lines Apply queued changes  Context and Memory Manager
-    30,294 260x36 in 2 lines Takes out what Juniper has marked as no longer needed.
-button “Context status  Context and Memory Manager, How full the context is, and what fills it.”  30,340 260x80
-    30,350 260x42 in 2 lines Context status  Context and Memory Manager
-    30,392 225.3x18 How full the context is, and what fills it.
-button “Code tools status  Agent Foundational Toolkit, What the search and the code map know, and how many errors there are.”  30,420 260x98
-    30,430 260x42 in 2 lines Code tools status  Agent Foundational Toolkit
+sheet “Commands”  14,150 292x374
+button “Summarize history, Context and Memory Manager, Turns older messages into summaries, so that new ones have room.”  30,156 260x95
+    30,166 136.7x21 Summarize history
+    30,187 175.7x18 Context and Memory Manager
+    30,205 260x36 in 2 lines Turns older messages into summaries, so that new ones have room.
+button “Apply queued changes, Context and Memory Manager, Takes out what Juniper has marked as no longer needed.”  30,251 260x95
+    30,261 163x21 Apply queued changes
+    30,282 175.7x18 Context and Memory Manager
+    30,300 260x36 in 2 lines Takes out what Juniper has marked as no longer needed.
+button “Context status, Context and Memory Manager, How full the context is, and what fills it.”  30,346 260x77
+    30,356 104.7x21 Context status
+    30,377 175.7x18 Context and Memory Manager
+    30,395 225.3x18 How full the context is, and what fills it.
+button “Code tools status, Agent Foundational Toolkit, What the search and the code map know, and how many errors there are.”  30,423 260x95
+    30,433 126x21 Code tools status
+    30,454 155.3x18 Agent Foundational Toolkit
     30,472 260x36 in 2 lines What the search and the code map know, and how many errors there are.
 button “Juniper”  10,540 44x44
 field “Message Juniper, /”  62,540.7 248x43

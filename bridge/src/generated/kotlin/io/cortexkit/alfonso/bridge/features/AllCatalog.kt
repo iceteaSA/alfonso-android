@@ -162,6 +162,8 @@ data class CatalogPage(
     val faces: List<Pair<FonsoId, Face>>,
     /** What the computers are called, in the order of pairing. The sheet only has their keys and names. */
     val computers: List<Pair<ComputerKey, ComputerName>>,
+    /** Words made from the same facts as the controls and the rows. */
+    val words: CatalogWords,
 )
 
 /** The page of one package. */

@@ -15,6 +15,9 @@ use crate::pages::{OnChat, OpenChat, OpenTranscript, PageNumber, Unarrived};
 use crate::storing::Job;
 use crate::work::Work;
 
+/// With this the page of a document reads a file. A computer that doesn't offer it has no files for this phone.
+const FILE_READ: &str = "operator.file_read";
+
 /// What the work loop keeps for the chats.
 #[derive(Default)]
 pub(crate) struct Chatroom {
@@ -24,8 +27,10 @@ pub(crate) struct Chatroom {
     unsent: HashMap<FonsoId, Unsent>,
     /// The model of the next message in the open chat, as the features were told last.
     next_model: Option<(FonsoId, Arc<phone_feature::NextModel>)>,
+    model_change: Option<(FonsoId, Arc<phone_feature::ModelChangeState>)>,
     /// The questions that were being answered from here when the chats were last told what waits for the person.
     answering: BTreeSet<QuestionId>,
+    offers_revision: u64,
     /// Of the last batch of a chat, a step or a search.
     pub(crate) revision: u64,
     /// The Fonsos whose messages were shown anew. For the tests.
@@ -56,6 +61,33 @@ impl Chatroom {
 
     pub fn next_model(&self) -> Option<&(FonsoId, Arc<phone_feature::NextModel>)> {
         self.next_model.as_ref()
+    }
+
+    pub fn looks_at_model_change(&mut self) -> bool {
+        let new = self.chatting.as_ref().and_then(Chatting::model_change);
+        let is_same = match (&new, &self.model_change) {
+            (None, None) => true,
+            (Some((fonso, turn, pending)), Some((of, known))) => {
+                fonso == &of && *turn == known.turn && *pending == known.pending.as_ref()
+            }
+            _ => false,
+        };
+        if !is_same {
+            self.model_change = new.map(|(fonso, turn, pending)| {
+                (
+                    fonso.clone(),
+                    Arc::new(phone_feature::ModelChangeState {
+                        turn,
+                        pending: pending.cloned(),
+                    }),
+                )
+            });
+        }
+        !is_same
+    }
+
+    pub fn model_change(&self) -> Option<&(FonsoId, Arc<phone_feature::ModelChangeState>)> {
+        self.model_change.as_ref()
     }
 }
 
@@ -296,9 +328,13 @@ impl Work {
             self.chats_see_the_lists(now);
             if let Some(chatting) = &mut self.chats.chatting
                 && let Some(doing) = &mut self.doing
-                && let Some(settled) = doing.take_settled_messages()
             {
-                chatting.knows_settled(settled, now);
+                if let Some(settled) = doing.take_settled_messages() {
+                    chatting.knows_settled(settled, now);
+                }
+                for (chat, previous, replacement) in doing.take_retry_reads() {
+                    chatting.read_retry(chat, previous, replacement, now);
+                }
             }
             let news = self
                 .doing
@@ -308,9 +344,18 @@ impl Work {
             for fonso in &news {
                 self.has_other_messages(fonso, now);
             }
+            // Publish the replacement before forgetting which two ids share one row. Otherwise the
+            // list briefly goes back to the original id after the computer has shown the replacement.
+            if let Some(chatting) = &mut self.chats.chatting
+                && let Some(doing) = &mut self.doing
+                && let Some(pairs) = doing.take_retry_pairs()
+            {
+                chatting.retry_pairs(pairs, now);
+            }
+            let retry_offers_changed = self.sync_chat_retry_offers(now);
             let list = self.chats.chatting.as_mut();
             let list = list.map(|chatting| chatting.take()).unwrap_or_default();
-            if list.is_empty() && news.is_empty() {
+            if list.is_empty() && news.is_empty() && !retry_offers_changed {
                 break;
             }
             self.chats.news.extend(news);
@@ -321,6 +366,16 @@ impl Work {
         }
     }
 
+    fn sync_chat_retry_offers(&mut self, now: Time) -> bool {
+        let chatting = self.chats.chatting.as_ref();
+        self.doing.as_mut().is_some_and(|doing| {
+            doing.sync_retry_offers(
+                || chatting.into_iter().flat_map(Chatting::retry_offers),
+                now.now(),
+            )
+        })
+    }
+
     fn chats_see_the_lists(&mut self, now: Time) {
         let Some((meeting, chatting)) = self.meeting.as_mut().zip(self.chats.chatting.as_mut())
         else {
@@ -329,7 +384,12 @@ impl Work {
         let answering = self.doing.as_ref().map(|doing| doing.answering());
         let answering = answering.unwrap_or_default();
         let is_answering_others = answering != self.chats.answering;
-        if !meeting.chats_may_differ() && !chatting.wants_a_look() && !is_answering_others {
+        let offers_revision = self.features.offers_revision();
+        if !meeting.chats_may_differ()
+            && !chatting.wants_a_look()
+            && !is_answering_others
+            && self.chats.offers_revision == offers_revision
+        {
             return;
         }
         let chats: Vec<Followed> = (chatting.followed().into_iter())
@@ -345,7 +405,26 @@ impl Work {
             called: meeting.who_is_called(chatting.called()),
             all: meeting.all_fonsos(),
         };
-        chatting.sees(meeting.computers_for_chats(), &chats, names, now);
+        let mut computers = meeting.computers_for_chats();
+        for its in &mut computers {
+            if let Some(session) = its.session {
+                let offers = self.features.offered_in(Some(session.0)).offers;
+                let occipital = phone_wire::services::OCCIPITAL;
+                its.retry_offered = [chat_outbox::RETRY_UNSENT, chat_outbox::ENQUEUE]
+                    .into_iter()
+                    .all(|op| offers.of(occipital, op) == phone_feature::Offer::Yes);
+                let prefrontal = phone_wire::services::PREFRONTAL;
+                its.files.offers = offers.of(prefrontal, FILE_READ) == phone_feature::Offer::Yes;
+                its.files.answers = its.answers;
+            }
+        }
+        chatting.sees(computers, &chats, names, now);
+        let admission = chatting
+            .whose_is_open()
+            .and_then(super::Whose::fonso)
+            .and_then(|id| meeting.admission(id, self.features.facts(), chatting.chats.language()));
+        chatting.chats.admission(admission);
+        self.chats.offers_revision = offers_revision;
         // The computer takes a question out of its list while its reply to our answer is still travelling. As long as nobody knows here that
         // the answer has arrived, the question counts as waiting, or its row would read how it ended before the page knows it.
         let waits = |id: &str| answering.contains(&id.into()) || meeting.lists_question(id);

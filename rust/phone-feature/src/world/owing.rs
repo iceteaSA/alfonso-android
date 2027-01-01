@@ -27,6 +27,9 @@ fn is_about_the_same(one: &Owed, other: &Owed) -> bool {
         Owed::NoticeMuted { notice, scope, .. } => Some((*notice, Some(*scope))),
         _ => None,
     };
+    if let (Owed::NoticesRead(_), Owed::NoticesRead(_)) = (one, other) {
+        return true;
+    }
     match (muted(one), muted(other)) {
         (None, None) => one == other,
         (one, other) => one == other,

@@ -2,9 +2,9 @@
 
 use std::sync::{Arc, Mutex};
 
+use chat_files_fakes::Photos;
 use phone_core::chat_outbox::Outcome;
 use phone_core::phone_documents::Seen as Seen256;
-use phone_core::phone_files::fakes::Photos;
 use phone_net::fakes::{
     Asked, BEHIND, CAN_OFFER, CHATS, Device, FakeComputer, FakeService, Offer, Reply, Seen,
 };

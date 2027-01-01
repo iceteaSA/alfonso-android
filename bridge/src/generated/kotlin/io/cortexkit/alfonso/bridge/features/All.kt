@@ -3,6 +3,8 @@ package io.cortexkit.alfonso.bridge.features
 
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.automations.View
+import io.cortexkit.alfonso.bridge.mail.MailContent
+import io.cortexkit.alfonso.bridge.mail.OnMail
 import io.cortexkit.alfonso.bridge.members.Did
 import io.cortexkit.alfonso.bridge.notices.Does
 import io.cortexkit.alfonso.bridge.panel.OnPanel
@@ -99,6 +101,15 @@ sealed interface Input {
 
     /** Of `pages.restore`. */
     data class Restore(val onRestore: OnRestore) : Input
+
+    /** Of `pages.computerDevices`. */
+    data class ComputerDevices(val onComputerDevices: OnComputerDevices) : Input
+
+    /** Of `pages.mail`. */
+    data class Mail(val onMail: OnMail) : Input
+
+    /** Of `pages.allComputers`. */
+    data class AllComputers(val onAllComputers: OnAllComputers) : Input
 }
 
 /** Opens the page of a feature: a page that the core carries without knowing it. */
@@ -192,6 +203,15 @@ sealed interface Open {
 
     /** Of `pages.restore`. */
     data class Restore(val openRestore: OpenRestore) : Open
+
+    /** Of `pages.computerDevices`. */
+    data class ComputerDevices(val openComputerDevices: OpenComputerDevices) : Open
+
+    /** Of `pages.mail`. */
+    data class Mail(val openMail: OpenMail) : Open
+
+    /** Of `pages.allComputers`. */
+    data object AllComputers : Open
 }
 
 /** The page of a feature, always whole. */
@@ -285,4 +305,13 @@ internal sealed interface Page {
 
     /** Of `pages.restore`. */
     data class Restore(val restorePage: RestorePage) : Page
+
+    /** Of `pages.computerDevices`. */
+    data class ComputerDevices(val computerDevicesPage: ComputerDevicesPage) : Page
+
+    /** Of `pages.mail`. */
+    data class Mail(val mailPage: MailContent) : Page
+
+    /** Of `pages.allComputers`. */
+    data class AllComputers(val page: io.cortexkit.alfonso.bridge.computers.Page) : Page
 }

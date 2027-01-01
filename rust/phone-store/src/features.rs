@@ -7,7 +7,7 @@
 use std::fmt;
 
 use phone_merge::ComputerKey;
-use rusqlite::{Transaction, params};
+use rusqlite::{Connection, Transaction, params};
 use zeroize::Zeroizing;
 
 use crate::error::Error;
@@ -156,6 +156,23 @@ impl Sent {
             Ok(rows.collect::<Result<_, _>>()?)
         })
     }
+}
+
+/// Old versions kept all deposit attempts under this key. Don't load that value into the app again.
+pub(crate) fn has_old_savings(connection: &Connection) -> Result<bool, Error> {
+    Ok(connection.query_row(
+        "SELECT EXISTS (SELECT 1 FROM kept_for_features WHERE feature = 'secrets' AND key = 'savings')",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
+pub(crate) fn drop_old_savings(transaction: &Transaction) -> Result<(), Error> {
+    transaction.execute(
+        "DELETE FROM kept_for_features WHERE feature = 'secrets' AND key = 'savings'",
+        [],
+    )?;
+    Ok(())
 }
 
 /// Deletes what is about these computers.

@@ -1,18 +1,19 @@
 sheet “Summarize history”  14,40 332x682
-heading “Summarize history  Context and Memory Manager”  30,54 300x111
-    30,54 300x111 in 3 lines Summarize history  Context and Memory Manager
-field “Keep the newest N messages, 20”, can't be pressed  244,205.3 86x48
-    244,205.3 64x32 20
-text “Summarizing 1199 messages, 340 of 1199, Run 2. Context and Memory Manager writes the summaries over several model runs, a few minutes in all.”, is said when it changes  30,291 300x325
-    68,302 250x76 in 2 lines Summarizing 1199 messages
-    68,378 133.7x34.7 340 of 1199
-    42,431.7 276x173.3 in 5 lines Run 2. Context and Memory Manager writes the summaries over several model runs, a few minutes in all.
-text “To summarize, 1,199 messages”  30,628 143x88
-    30,628 143x69.3 in 2 lines To summarize
-    30,697.3 143x76 in 2 lines 1,199 messages
-text “Whole history, about 1.2M tokens”  187,628 143x88
-    187,628 143x69.3 in 2 lines Whole history
-    187,697.3 143x76 in 2 lines about 1.2M tokens
+heading “Summarize history, Context and Memory Manager”  30,54 300x106.3
+    30,54 237.3x37 Summarize history
+    30,91 300x69.3 in 2 lines Context and Memory Manager
+field “Keep the newest N messages, 20”, can't be pressed  244,200.7 86x48
+    244,200.7 64x32 20
+text “Summarizing 1199 messages, 340 of 1199, Run 2. Context and Memory Manager writes the summaries over several model runs, a few minutes in all.”, is said when it changes  30,286.3 300x325
+    68,297.3 250x76 in 2 lines Summarizing 1199 messages
+    68,373.3 133.7x34.7 340 of 1199
+    42,427 276x173.3 in 5 lines Run 2. Context and Memory Manager writes the summaries over several model runs, a few minutes in all.
+text “To summarize, 1,199 messages”  30,623.3 143x92.7
+    30,623.3 143x69.3 in 2 lines To summarize
+    30,692.7 143x76 in 2 lines 1,199 messages
+text “Whole history, about 1.2M tokens”  187,623.3 143x92.7
+    187,623.3 143x69.3 in 2 lines Whole history
+    187,692.7 143x76 in 2 lines about 1.2M tokens
 button “Juniper”  12,746 44x44
 text “Summarize history”  82,752.7 9.7x30.3
     82,752.7 9.7x30.3 /

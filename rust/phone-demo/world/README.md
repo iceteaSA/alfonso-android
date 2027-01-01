@@ -15,6 +15,14 @@ Three computers with twenty Fonsos, for apps that are to be looked at or tested 
 - **The harbour light** can be asked back, and all questions but the one about the flood can be kept for later. For the others the service isn't ready, and neither is it for the post in the room, which so never arrives. An app has to be able to show that, too.
 - **When a computer is back,** `opens` has what its watches say then. That's why a step that happens while it's silent has no `notices`.
 
+## Removing a lost computer
+
+It isn't in this folder either, because the answers belong to the moment. Android's player has it, and only in an app with the test world. **Set up the approvals first,** as a real account wants it, too. Then each of the three computers can be removed, and two more entries of the account show the rest:
+
+- **The attic** goes with its Fonsos, and the vault of a computer that stays names four keys to change.
+- **A second "Attic"** is the entry of an app on that computer. It stays, and stands below "Other connections".
+- **"Old laptop"** isn't paired. The first answer about it gets lost, and "Try again" brings it.
+
 ## Four ways to run it
 
 | Way | What happens |

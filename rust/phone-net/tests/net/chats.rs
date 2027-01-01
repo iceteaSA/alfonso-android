@@ -107,13 +107,25 @@ fn a_service_that_isnt_there_comes_with_the_reasons_of_the_library() {
     at.computer.answers("session.chat_read", move |_| {
         Reply::Refused("fed_target_unavailable", answers.next().unwrap().0)
     });
-    for (number, (_, expected)) in (1..).zip(details) {
+    for (number, (sent, expected)) in (1..).zip(details) {
         reads_the_page(&mut scene, &at, number, 20_000);
-        let ChatReport::Answered(_, Err(ChatRefusal::NotThere { code, reasons })) = hears(&scene)
+        let refusal = hears(&scene);
+        let ChatReport::Answered(
+            _,
+            Err(ChatRefusal::NotThere {
+                code,
+                detail,
+                reasons,
+            }),
+        ) = refusal
         else {
             panic!("the reasons are missing: {expected}");
         };
         assert_eq!(code, "fed_target_unavailable");
+        assert_eq!(
+            detail.as_deref(),
+            Some(&sent).filter(|sent| !sent.is_null())
+        );
         let cause = &reasons.add_to(None)["causes"][0];
         assert_eq!(cause["code"], expected);
         if expected != "vault_locked" {
@@ -199,6 +211,27 @@ fn a_watch_stands_and_brings_notices_and_says_how_it_ended() {
                 .into_bytes(),
             Err(service("claim_expired", None)),
         ),
+        // The word of a computer that is being brought back from a backup comes along, however the watch ends with it.
+        (
+            "module_error",
+            json!({"code": "target_unavailable", "message": "no", "detail": {"reason": "restoring"}})
+                .to_string()
+                .into_bytes(),
+            Err(service(
+                "target_unavailable",
+                Some(json!({"reason": "restoring"})),
+            )),
+        ),
+        (
+            "module_error",
+            json!({"code": "fed_target_unavailable", "message": "no", "detail": {"host_reason": "restoring"}})
+                .to_string()
+                .into_bytes(),
+            Err(service(
+                "fed_target_unavailable",
+                Some(json!({"host_reason": "restoring"})),
+            )),
+        ),
     ];
     for (number, (reason, body, expected)) in (1..).zip(ends) {
         watches(&mut scene, &at, number);
@@ -210,15 +243,18 @@ fn a_watch_stands_and_brings_notices_and_says_how_it_ended() {
         let end = ChatReport::WatchEnded(Number(number), expected);
         assert_eq!(hears(&scene), end);
     }
-    at.computer
-        .refuses_watches(operation, "fed_subscription_limit");
-    watches(&mut scene, &at, 4);
-    let lost = ChatRefusal::WayLost("fed_subscription_limit".into());
-    assert_eq!(hears(&scene), ChatReport::WatchEnded(Number(4), Err(lost)));
+    // A watch that is refused before it's open comes with a bare code, so nothing is known of a backup then.
+    for (number, code) in [(6, "fed_subscription_limit"), (7, "fed_target_unavailable")] {
+        at.computer.refuses_watches(operation, code);
+        watches(&mut scene, &at, number);
+        let lost = ChatRefusal::WayLost(code.into());
+        let end = ChatReport::WatchEnded(Number(number), Err(lost));
+        assert_eq!(hears(&scene), end);
+    }
     at.computer.serves_watches(operation);
-    watches(&mut scene, &at, 5);
-    assert_eq!(hears(&scene), ChatReport::WatchStands(Number(5)));
-    scene.order(Order::Chat(ChatOrder::Close(Number(5))));
+    watches(&mut scene, &at, 8);
+    assert_eq!(hears(&scene), ChatReport::WatchStands(Number(8)));
+    scene.order(Order::Chat(ChatOrder::Close(Number(8))));
     scene.sees(&at.computer, |log| {
         log.iter()
             .any(|line| matches!(line, Seen::WatchGoodbye(..)))

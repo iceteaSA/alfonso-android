@@ -18,11 +18,14 @@ import io.cortexkit.alfonso.bridge.details.Outcome as OutcomeOfDetails
 import io.cortexkit.alfonso.bridge.details.Score as ScoreOfDetails
 import io.cortexkit.alfonso.bridge.details.Session as SessionOfDetails
 import io.cortexkit.alfonso.bridge.details.Transcript as TranscriptOfDetails
+import io.cortexkit.alfonso.bridge.details.WaitRetry as WaitRetryOfDetails
+import io.cortexkit.alfonso.bridge.details.WaitingForLaunch as WaitingForLaunchOfDetails
 import io.cortexkit.alfonso.bridge.details.WholeRequest as WholeRequestOfDetails
 import io.cortexkit.alfonso.bridge.details.WorkKey as WorkKeyOfDetails
 import io.cortexkit.alfonso.bridge.details.WorkKind as WorkKindOfDetails
 import io.cortexkit.alfonso.bridge.details.WorkRow as WorkRowOfDetails
 import io.cortexkit.alfonso.bridge.details.WorkTime as WorkTimeOfDetails
+import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InDetailsCard as FlatInDetailsCard
 import io.cortexkit.alfonso.bridge.flat.InDetailsClosedAsk as FlatInDetailsClosedAsk
 import io.cortexkit.alfonso.bridge.flat.InDetailsDoing as FlatInDetailsDoing
@@ -41,6 +44,8 @@ import io.cortexkit.alfonso.bridge.flat.InDetailsOutcomeVariant as FlatInDetails
 import io.cortexkit.alfonso.bridge.flat.InDetailsScore as FlatInDetailsScore
 import io.cortexkit.alfonso.bridge.flat.InDetailsSession as FlatInDetailsSession
 import io.cortexkit.alfonso.bridge.flat.InDetailsTranscript as FlatInDetailsTranscript
+import io.cortexkit.alfonso.bridge.flat.InDetailsWaitRetry as FlatInDetailsWaitRetry
+import io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch as FlatInDetailsWaitingForLaunch
 import io.cortexkit.alfonso.bridge.flat.InDetailsWholeRequest as FlatInDetailsWholeRequest
 import io.cortexkit.alfonso.bridge.flat.InDetailsWholeRequestVariant as FlatInDetailsWholeRequestVariant
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey as FlatInDetailsWorkKey
@@ -49,6 +54,7 @@ import io.cortexkit.alfonso.bridge.flat.InDetailsWorkKindVariant as FlatInDetail
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkRow as FlatInDetailsWorkRow
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkTime as FlatInDetailsWorkTime
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkTimeVariant as FlatInDetailsWorkTimeVariant
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.Target as FlatTarget
 
 /**
@@ -68,19 +74,25 @@ internal class DetailsReader(private val all: DownReader) {
     private val inDetailsKindChoiceKind = FlatInDetailsWorkKind()
     private val inDetailsSessionModel = FlatInDetailsModelName()
     private val inDetailsSessionTranscript = FlatInDetailsTranscript()
+    private val inDetailsWaitRetryWords = FlatInSentencesSentence()
+    private val inDetailsWaitingForLaunchNextTry = FlatInDetailsWaitRetry()
+    private val inDetailsWaitingForLaunchReasons = FlatInSentencesSentence()
     private val inDetailsWorkKeyKind = FlatInDetailsWorkKind()
     private val inDetailsWorkRowDoing = FlatInDetailsDoing()
     private val inDetailsWorkRowKey = FlatInDetailsWorkKey()
+    private val inDetailsWorkRowLaunchWait = FlatInDetailsWaitingForLaunch()
     private val inDetailsWorkRowModel = FlatInDetailsModelName()
     private val inDetailsWorkRowScore = FlatInDetailsScore()
     private val inDetailsWorkRowTime = FlatInDetailsWorkTime()
     private val inDetailsWorkRowTranscript = FlatInDetailsTranscript()
+    private val inDetailsWorkRowTrouble = FlatInCausesTrouble()
 
     fun inDetailsWorkRow(from: FlatInDetailsWorkRow): WorkRowOfDetails = WorkRowOfDetails(
         key = inDetailsWorkKey(from.key(inDetailsWorkRowKey)),
         title = from.title()?.let { OwnWords(it) },
         doing = inDetailsDoing(from.doing(inDetailsWorkRowDoing)),
         failure = from.failure()?.let { OwnWords(it) },
+        trouble = from.trouble(inDetailsWorkRowTrouble)?.let { all.causes.inCausesTrouble(it) },
         time = inDetailsWorkTime(from.time(inDetailsWorkRowTime)),
         model = from.model(inDetailsWorkRowModel)?.let { inDetailsModelName(it) },
         score = from.score(inDetailsWorkRowScore)?.let { inDetailsScore(it) },
@@ -89,6 +101,7 @@ internal class DetailsReader(private val all: DownReader) {
         transcript = from.transcript(inDetailsWorkRowTranscript)?.let { inDetailsTranscript(it) },
         canOpen = from.canOpen(),
         day = if (from.hasDay()) from.day() else null,
+        launchWait = from.launchWait(inDetailsWorkRowLaunchWait)?.let { inDetailsWaitingForLaunch(it) },
     )
 
     fun inDetailsWorkKey(from: FlatInDetailsWorkKey): WorkKeyOfDetails = WorkKeyOfDetails(
@@ -147,6 +160,16 @@ internal class DetailsReader(private val all: DownReader) {
         runner = from.runner(),
         harness = from.harness(),
         session = from.session(),
+    )
+
+    fun inDetailsWaitingForLaunch(from: FlatInDetailsWaitingForLaunch): WaitingForLaunchOfDetails = WaitingForLaunchOfDetails(
+        reasons = list(from.reasonsLength()) { all.sentences.inSentencesSentence(from.reasons(inDetailsWaitingForLaunchReasons, it)) },
+        nextTry = from.nextTry(inDetailsWaitingForLaunchNextTry)?.let { inDetailsWaitRetry(it) },
+    )
+
+    fun inDetailsWaitRetry(from: FlatInDetailsWaitRetry): WaitRetryOfDetails = WaitRetryOfDetails(
+        at = from.at(),
+        words = all.sentences.inSentencesSentence(from.words(inDetailsWaitRetryWords)),
     )
 
     fun inDetailsClosedAsk(from: FlatInDetailsClosedAsk): ClosedAskOfDetails = ClosedAskOfDetails(
@@ -208,7 +231,7 @@ internal class DetailsReader(private val all: DownReader) {
 
     fun inDetailsKindChoice(from: FlatInDetailsKindChoice): KindChoiceOfDetails = KindChoiceOfDetails(
         kind = inDetailsWorkKind(from.kind(inDetailsKindChoiceKind)),
-        running = if (from.hasRunning()) from.running() else null,
+        active = if (from.hasActive()) from.active() else null,
     )
 
     fun inDetailsCard(from: FlatInDetailsCard): CardOfDetails = CardOfDetails(

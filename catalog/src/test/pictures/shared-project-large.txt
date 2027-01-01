@@ -1,0 +1,27 @@
+button “Back”  14,38 44x44
+heading “Atlas”  156,47.7 48x24.3
+    156,47.7 48x24.3 Atlas
+heading “Project, PROJECT”  22,108 126.7x35.3
+    22,108 126.7x35.3 PROJECT
+text “Computer, studio”  16,151.3 328x61
+    32,163.3 124.3x37 Computer
+    256,164 72x35.3 studio
+button “Kind, @example/atlas-domain, Change…”  16,212.3 328x131
+    32,224.3 56.3x37 Kind
+    32,261.3 272.7x34.7 @example/atlas-domain
+    32,296 105.3x35.3 Change…
+button “Memory pack, @example/atlas-memory, Version 1.0.0 / Not on studio, Change…”  16,343.3 328x200.3
+    32,355.3 172x37 Memory pack
+    32,392.3 281x34.7 @example/atlas-memory
+    32,427 150.7x69.3 in 2 lines Version 1.0.0 / Not on studio
+    32,496.3 105.3x35.3 Change…
+text “@example”  16,543.7 328x61
+    32,555.7 131.7x37 @example
+heading “Folders, FOLDERS”  22,632.7 126x35.3
+    22,632.7 126x35.3 FOLDERS
+text “/fixture/atlas”  16,676 328x61
+    32,688 163.3x37 /fixture/atlas
+heading “Fonsos, FONSOS”  22,765 114.3x35.3
+    22,765 114.3x35.3 FONSOS
+text “No Fonso works in this project.”  24,808.3 312x11.7
+    24,808.3 312x69.3 in 2 lines No Fonso works in this project.

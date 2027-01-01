@@ -39,14 +39,20 @@ step; `status-code-history.json` is the moment of the copy.
 
 A part of CortexKit can refuse a step, not answer for ten minutes, or give an
 answer that this version can't read. `stopped.code` is then `owner_refused`,
-`owner_unreachable` or `owner_reply_unreadable`, `stopped.message` names the part
-and says what becomes of the Fonso, and `stopped.detail` has the part's own words
-in `message`, which are often technical. Show the first, and the second only on
-request.
+`owner_unreachable` or `owner_reply_unreadable`. `stopped.message` names the part
+and says what becomes of the Fonso. `stopped.detail.module` is the part's id, in
+all three codes, for an app that writes its own sentence. `stopped.detail.message`
+has the part's own words, which are often technical: show them only on request.
 
 - `status-aborted-step-refused.json`: refused before anything moved, so the move
   was undone.
 - `status-stuck-step-refused.json`: refused after the point of no return.
+
+A chat that is too large for the new model needs a summary first, and a spending limit can keep that
+from being written. The move then stops at once with the known code `wrap_up_failed` and the cause
+`switch_summary_spend_limit`. Its optional value `resets` is the time when the limit starts anew.
+
+- `status-aborted-spend-limit.json`: stopped by the limit. Nothing moved.
 
 ## `agent.switch_harness`
 

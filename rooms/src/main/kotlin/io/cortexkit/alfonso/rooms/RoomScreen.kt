@@ -59,7 +59,7 @@ import io.cortexkit.alfonso.ui.rememberTalk
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.MemberWords
-import io.cortexkit.alfonso.words.PostWords
+import io.cortexkit.alfonso.ui.things.OutboxActions
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.RoomWords
 import io.cortexkit.alfonso.words.Sentence
@@ -80,12 +80,11 @@ import kotlinx.coroutines.flow.first
 @Composable
 fun RoomScreen(
     room: RoomId, page: RoomShown?, known: Known, offered: Offered, remark: Sentence?, covered: Covered, members: MembersPage?, does: (OnRoomPage) -> Unit,
-    changes: (Did) -> Unit, goes: (ToRoom) -> Unit, looksFor: Long? = null,
+    changes: (Did) -> Unit, goes: (ToRoom) -> Unit, looksFor: Long? = null, outboxActions: OutboxActions? = null,
 ) {
     val talk = rememberTalk(room.text)
     val rows = page?.rows.orEmpty()
     val clock = clock()
-    val words = remember(known, clock) { PostWords(known.computers, { null }, known.isOffline, clock) }
     val facts = page?.facts
     val why = timed { now -> facts?.let { RoomWords.above(it, now, rows.isNotEmpty()) } }
     val moved = rememberMoved(talk, facts?.goal, does)
@@ -136,7 +135,7 @@ fun RoomScreen(
         val before = rows.getOrNull(at - 1)
         OneRow(
             row, begins = beginsDay(rows, at) { one, other -> clock.isToday(one, other) }, isBelowOwn = before.isOwn(),
-            canPost = facts?.canPost == true, offered.answers, page?.links?.get(row.key), known, words, does, goes,
+            canPost = facts?.canPost == true, offered, page?.links?.get(row.key), known, outboxActions, does, goes,
         )
     }
     if (asksToRepair && about?.repair?.act == Act.Offered) AsksFirst(

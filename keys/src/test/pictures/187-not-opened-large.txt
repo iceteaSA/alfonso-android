@@ -8,5 +8,5 @@ text “If you lose every computer, you’ll also need a vault backup.”  24,30
 text “No passkey on this phone opens this file, If you made it on another phone or a computer, open it there, or type the 24 words.”  16,439.3 328x236.7
     66,451.3 262x74 in 2 lines No passkey on this phone opens this file
     66,525.3 262x138.7 in 4 lines If you made it on another phone or a computer, open it there, or type the 24 words.
-button “Open another file”  16,728 328x52
-    83,735.7 216x37 Open another file
+button “Open another file”  16,713 328x67
+    83,728 216x37 Open another file

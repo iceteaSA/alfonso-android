@@ -65,7 +65,7 @@ impl World {
         self.adds(of, file)
     }
 
-    fn adds(&mut self, of: PhotosOf, file: phone_core::phone_files::File) -> FileId {
+    fn adds(&mut self, of: PhotosOf, file: phone_core::chat_files::File) -> FileId {
         let id = file.id.clone();
         (self.photographer.digests).insert(id.clone(), file.sha256.clone());
         let question = self.question().question.clone();

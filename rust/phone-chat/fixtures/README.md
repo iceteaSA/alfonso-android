@@ -9,6 +9,7 @@ a file to make a test pass: copy a newer set.
 | `chat-list-switched-v2` | `occipital` | the tag of the same name | with `unanswered` separated from `failed` |
 | `chat-list-stopped-call-v2` | `occipital` | the tag of the same name | a call that was stopped, as Model Runner gives it |
 | `chat-list-voice-call-v2` | `occipital` | the tag of the same name | the finished voice call |
+| `chat-list-played-draft-7` | `occipital` | `468628ae`, tagged by that name | `anthropic.json`: a turn with one call, after which the model goes on |
 | `chat-list-stopped-v2` | `occipital` | `e053467a`, tagged by that name | the words that the person stopped: the model's own, and those that a Fonso says |
 | `chat-list-vault-wait-v1` | `occipital` | `47508b73`, the tag of this name | `crates/occipital-app-reader/test-vectors/chat-list-vault-wait-v1` |
 | `chat-list-runner-away-v1` | `occipital` | `43f3670e`, the tag of this name | `crates/occipital-app-reader/test-vectors/chat-list-runner-away-v1`: the program that runs a chat is off, while the chat is open and when it's opened |

@@ -6,12 +6,14 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InSecretsSheetVariant {
   private InSecretsSheetVariant() { }
   public static final int Revoke = 0;
-  public static final int Delete = 1;
-  public static final int Keep = 2;
-  public static final int Add = 3;
-  public static final int Service = 4;
+  public static final int RevokeReported = 1;
+  public static final int Delete = 2;
+  public static final int Keep = 3;
+  public static final int Add = 4;
+  public static final int Edit = 5;
+  public static final int Service = 6;
 
-  public static final String[] names = { "Revoke", "Delete", "Keep", "Add", "Service", };
+  public static final String[] names = { "Revoke", "RevokeReported", "Delete", "Keep", "Add", "Edit", "Service", };
 
   public static String name(int e) { return names[e]; }
 }

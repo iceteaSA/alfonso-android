@@ -7,8 +7,8 @@ text “Revoke this permission in Service Connections”  32,534 296x46
     32,534 296x46 in 2 lines Revoke this permission in Service Connections
 text “Expires in 4:41.”  22,606 87.3x18
     22,606 87.3x18 Expires in 4:41.
-button “Approve with your fingerprint”  16,634 328x52
-    89,649.7 210x21 Approve with your fingerprint
+button “Approve, with your fingerprint, Approve”  16,634 328x52
+    164.3,649.7 59.7x21 Approve
 button “Decline”  16,696 328x52
     153.3,711.7 53.7x21 Decline
 text “Only this phone can answer this request.”  22,758 316x18

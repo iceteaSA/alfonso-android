@@ -69,6 +69,46 @@ abstract class ScreenTest {
         if (wrong.isNotEmpty()) fail(wrong.joinToString("\n\n"))
     }
 
+    /** Compares a screen in another language than English with a picture of its own, for a page on which the length of the words matters. */
+    protected fun looksInLanguage(name: String, language: String, on: List<Display> = listOf(Display.Light), content: @Composable () -> Unit) {
+        if (Kept.language != null) return
+        val wrong = on.mapNotNull { display -> look("$name-$language${display.suffix}", display, NOTHING, content, "$language-") }
+        if (wrong.isNotEmpty()) fail(wrong.joinToString("\n\n"))
+    }
+
+    /**
+     * Compares the steps of one screen with a single picture that has them beside each other. The screen stays open from one to the next, so the picture also
+     * shows what it keeps.
+     *
+     * @param steps changes the screen, once before each part of the picture.
+     */
+    protected fun looksBesideEachOther(name: String, steps: List<() -> Unit>, display: Display = Display.Light, content: @Composable () -> Unit) {
+        if (Kept.language != null) return
+        var wrong: String? = null
+        screen(content, display) {
+            val all = steps.map { step ->
+                runOnUiThread(step)
+                waitForIdle()
+                mainClock.advanceTimeBy(1_000)
+                waitForIdle()
+                val owner = checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner
+                runOnUiThread { drawn(checkNotNull(activity)) to Says(owner) }
+            }
+            val differs = Kept.compare(name, Picture.beside(all.map { it.first }), all.joinToString("\n") { it.second.text })
+            wrong = (all.flatMap { it.second.wrong }.map { "$name: $it" } + listOfNotNull(differs)).joinToString("\n").ifEmpty { null }
+        }
+        wrong?.let(::fail)
+    }
+
+    /** Reveals a place that may be farther down in another language, so each picture scrolls in the language it is drawn in. */
+    protected fun looksAfterScroll(
+        name: String, display: Display, scroll: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit,
+    ) {
+        val language = Kept.language
+        if (language == null) looks(name, listOf(display), scroll, content)
+        else looksIn(language, name + display.suffix, display, NOTHING, content, scroll)
+    }
+
     /**
      * Draws a screen on a phone in English and on one in Hebrew. Both have to look the same and say the same, letter by letter: the app speaks its own
      * language, and only that one has a direction.
@@ -105,8 +145,9 @@ abstract class ScreenTest {
         display: Display = Display.Light,
         moments: Moments = Moments({ NOW }, { STEADY }),
         isMoving: Boolean = false,
+        language: String = "",
         does: suspend AndroidComposeUiTest<ComponentActivity>.() -> Unit,
-    ) = opensScreen(content, display, moments, isMoving, restores = false) { does() }
+    ) = opensScreen(content, display, moments, isMoving, restores = false, language = language) { does() }
 
     /** Saves and recreates the composition at each call to the supplied function, without changing its test window. */
     protected fun restoringScreen(
@@ -139,7 +180,10 @@ abstract class ScreenTest {
      *
      * [before] looks for English words. So where a page needs it, the page is opened in English, and the phone then changes its language.
      */
-    private fun looksIn(language: String, name: String, display: Display, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit) {
+    private fun looksIn(
+        language: String, name: String, display: Display, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit,
+        scroll: AndroidComposeUiTest<ComponentActivity>.() -> Unit = NOTHING,
+    ) {
         val moments = Moments({ NOW }, { STEADY })
         val qualifier = Locale.forLanguageTag(language).let { if (it.script == "Hans") "zh-rCN" else it.language }
         lateinit var english: Says
@@ -147,14 +191,16 @@ abstract class ScreenTest {
             mainClock.advanceTimeBy(1_000)
             waitForIdle()
             val owner = checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner
-            return runOnUiThread { drawn(checkNotNull(activity)).smaller(Display.PIXELS) to Says(owner) }
+            return runOnUiThread { drawn(checkNotNull(activity)) to Says(owner) }
         }
         fun AndroidComposeUiTest<ComponentActivity>.keep() {
+            scroll()
             val (picture, its) = says()
             Kept.inLanguage(name, picture, its.text, Misfits(english, its))
         }
         opensScreen(content, display, moments, isMoving = false, restores = false) {
             before()
+            scroll()
             english = says().second
             if (before !== NOTHING) {
                 runOnUiThread { changesLanguage(checkNotNull(activity), qualifier) }
@@ -185,8 +231,9 @@ abstract class ScreenTest {
      * the run, so that somebody can go through them. It's much quicker than [looks] for hundreds of them.
      *
      * @param name what the picture of one is called.
+     * @param last stands at the end of every screen. Another thread measures long words, so a screen can still grow after it was scrolled to its end.
      */
-    protected fun <T> lookAt(all: List<T>, name: (T) -> String, display: Display = Display.Long, content: @Composable (T) -> Unit): List<Found> {
+    protected fun <T> lookAt(all: List<T>, name: (T) -> String, display: Display = Display.Long, last: String? = null, content: @Composable (T) -> Unit): List<Found> {
         assumeTrue("whoever asks compares these with the English words", Kept.language == null)
         val found = ArrayList<Found>()
         if (all.isEmpty()) return found
@@ -204,13 +251,23 @@ abstract class ScreenTest {
                 val wrong = says.wrong.toMutableList()
                 // What is longer than even this display is scrolled, so that nothing of it goes unseen.
                 var further = 0
-                while (further++ < 20 && runOnUiThread { goesOn(checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner.unmergedRootSemanticsNode) }) {
+                fun reads() {
                     waitForIdle()
                     mainClock.advanceTimeBy(1_000)
                     waitForIdle()
                     val more = runOnUiThread { Says(checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner) }
                     words += more.text
                     wrong += more.wrong
+                }
+                fun goesToTheEnd() {
+                    while (further++ < 20 && runOnUiThread { goesOn(checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner.unmergedRootSemanticsNode) }) reads()
+                }
+                goesToTheEnd()
+                val deadline = System.nanoTime() + 30_000_000_000
+                while (last != null && last !in words && System.nanoTime() < deadline) {
+                    Thread.sleep(20)
+                    reads()
+                    goesToTheEnd()
                 }
                 found += Found(words, wrong)
             }
@@ -235,9 +292,9 @@ abstract class ScreenTest {
     /** The same moment on the clock that runs since the phone was started. */
     protected val steady get() = STEADY
 
-    private fun look(name: String, display: Display, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit): String? {
+    private fun look(name: String, display: Display, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit, language: String = ""): String? {
         var wrong: String? = null
-        screen(content, display) {
+        screen(content, display, language = language) {
             before()
             // A sheet has come up and stands.
             mainClock.advanceTimeBy(1_000)
@@ -331,8 +388,9 @@ internal object Kept {
 
     fun lookedAt(name: String) = File(written, "looked-at/$name.png")
 
-    fun inLanguage(name: String, picture: Picture, says: String, misfits: Misfits) {
-        picture.write(File(written, "new/$name.png"))
+    fun inLanguage(name: String, large: Picture, says: String, misfits: Misfits) {
+        large.write(File(written, "large/$name.png"))
+        large.smaller(Display.PIXELS).write(File(written, "new/$name.png"))
         File(written, "new/$name.txt").writeText(says)
         for ((kind, lines) in listOf("misfits" to misfits.lines, "stayed" to misfits.stayed)) {
             File(written, kind).mkdirs()

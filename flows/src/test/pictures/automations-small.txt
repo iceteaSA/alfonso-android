@@ -1,0 +1,33 @@
+button “Back”  14,30 44x44
+heading “Automations”  111,42 98x19.7
+    111,42 98x19.7 Automations
+field “Search, ”  16,84 232x48
+    16,84 113.3x21 
+    60,96.7 49x23 Search
+button “Filter”  258,86 44x44
+heading “NEEDS YOU”  22,158 79.3x18
+    22,158 79.3x18 NEEDS YOU
+button “Nightly backup check, Failed at 2:00 AM. The server didn’t answer.”, Needs you  16,184 288x75
+    76,193 155x21 Nightly backup check
+    76,214 187x36 in 2 lines Failed at 2:00 AM. The server didn’t answer.
+heading “RUNNING”  22,287 65.7x18
+    22,287 65.7x18 RUNNING
+button “Reminders, Next: today at 18:00, 71”  16,313 288x57
+    76,322 78.3x21 Reminders
+    76,343 115.7x18 Next: today at 18:00
+    247,332 16x19 71
+button “Board reminders, Finds forgotten work on a Fonso’s board, 38”  16,370 288x57
+    76,379 121x21 Board reminders
+    76,400 159x18 Finds forgotten work on a Fonso’s board
+    247,389 16x19 38
+button “Processor watches, Wakes the owner when a program works too hard for five minutes, 24”  16,427 288x57
+    76,436 138x21 Processor watches
+    76,457 159x18 Wakes the owner when a program works too hard for five minutes
+    247,446 16x19 24
+button “GitHub activity, Tells a Fonso about new issues and pull requests in a repository, 4”  16,484 288x57
+    76,493 106.3x21 GitHub activity
+    76,514 167x18 Tells a Fonso about new issues and pull requests in a repository
+    255,503 8x19 4
+button “Morning note, Writes what’s on today and which letters wait”  16,541 288x51
+    76,550 96.3x21 Morning note
+    76,571 187x18 Writes what’s on today and which letters wait

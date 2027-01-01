@@ -279,6 +279,7 @@ impl Feature for Counter {
                         number,
                         computer,
                         change: Change::Call {
+                            expects: &[],
                             call: call("rooms.adjourn"),
                             lane: Lane::Free,
                             check: None,

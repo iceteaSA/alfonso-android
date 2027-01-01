@@ -709,6 +709,18 @@ impl Toy for Computers {
         let Some(its) = its.get(id) else {
             return Said::Refused("unknown_connection");
         };
+        if call.operation == "rules.prepare" {
+            let is_it =
+                |its: &Tapped| (&its.0, its.1) == (computer, "rules.add") && its.2 == params;
+            if !self.tapped.iter().any(is_it) || params["effect"] != "allow" {
+                self.says(format!("{params} is prepared, and nobody wants that"));
+            }
+            // Some computers know no others, and some keep a rule to themselves.
+            return said(&match params["holder"]["kind"] == "any_local" {
+                true => json!({"records": [], "reason": "stays_here"}),
+                false => json!({"records": [], "reason": "this_computer_only"}),
+            });
+        }
         said(&match call.operation {
             "policies.list" => its.policies(samples),
             "connections.tools" => its.tool_list(samples),
@@ -1093,8 +1105,11 @@ impl Computers {
     fn has_the_right_list(&self, page: &ConnectionsPage, facts: &Facts) -> Result<(), String> {
         let list = &page.list;
         let silent: Vec<&ComputerKey> = (list.notes.iter())
-            .map(|note| match note {
-                Note::NotAnswering { computer } | Note::CantRead { computer } => &computer.key,
+            .filter_map(|note| match note {
+                Note::NotAnswering { computer } | Note::CantRead { computer } => {
+                    Some(&computer.key)
+                }
+                Note::GithubEnded { .. } => None,
             })
             .collect();
         let mut expected = Vec::new();
@@ -1469,7 +1484,10 @@ fn a_tap_leaves_also_when_the_page_is_closed_behind_it() {
     let [Order::Tap(tap)] = &orders[..] else {
         panic!("{orders:?}");
     };
-    let Change::Call { call, lane, check } = &tap.change else {
+    let Change::Call {
+        call, lane, check, ..
+    } = &tap.change
+    else {
         panic!("{tap:?}");
     };
     assert_eq!((call.service, call.operation), (PLEXUS, "policies.set"));

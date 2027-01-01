@@ -13,6 +13,7 @@ use phone_context::{
     Address, Cache, Change, Contexts, Event as Its, Facts as Said, Failure as Trouble, Fills,
     Number, Older, Order as Wants, PanelFills, Rows, StepKey, StepRow, StepsStand,
 };
+use phone_feature::causes::{KnownNames, Trouble as Explanation};
 use phone_feature::{
     Call, ChatOf, Computer, ComputerId, ComputerName, Event, Face, Facts, Failure, Feature,
     FonsoId, Millis, Now, Numbers, Offer, Order, PageNumber, Portrait, PortraitSize, Random, Reach,
@@ -112,6 +113,8 @@ pub struct ContextTab {
     pub steps: Arc<[Arc<StepsPiece>]>,
     /// Everything else.
     pub facts: Arc<Said>,
+    /// What stopped the summary, when there are words for the first of the computer's cause codes.
+    pub summary_trouble: Option<Arc<Explanation>>,
     /// In milliseconds since 1970: when the computer has last said something of this. Only while the steps are
     /// [at rest](StepsStand::Resting), because then the page is as it was at that moment.
     pub heard_at: Option<Millis>,
@@ -260,6 +263,7 @@ fn empty_tab() -> ContextShown {
             fills_failed: false,
             summary: None,
         }),
+        summary_trouble: None,
         heard_at: None,
     })
 }
@@ -540,6 +544,19 @@ impl Context {
             face: facts.face(&portrait(id)),
         };
         let computer = page.at.as_ref().and_then(|at| facts.computer(at.computer));
+        if let ContextShown::Tab(tab) = &mut page.shown {
+            let explanation = || {
+                let summary = tab.facts.summary.as_ref()?;
+                let reasons = summary.reasons.as_ref()?;
+                let names = KnownNames::new(facts, &computer?.key);
+                reasons.show_failed_work(&names.view(MAGIC_CONTEXT), summary.message.as_deref())
+            };
+            let trouble = explanation();
+            if trouble.as_ref() != tab.summary_trouble.as_deref() {
+                tab.summary_trouble = trouble.map(Arc::new);
+                page.is_new = true;
+            }
+        }
         let on = computer.map(|its| ContextOn {
             name: its.name.clone(),
             reach: its.reach,
@@ -604,6 +621,7 @@ impl Opened {
                 self.shown = ContextShown::Tab(ContextTab {
                     steps: self.steps.pieces.iter().cloned().collect(),
                     facts: Arc::new(batch.facts),
+                    summary_trouble: None,
                     heard_at,
                 });
             }
@@ -695,7 +713,10 @@ impl Feature for Context {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Locked => None,
         };

@@ -4,6 +4,10 @@ package io.cortexkit.alfonso.bridge.bytes
 import io.cortexkit.alfonso.bridge.flat.InPanelApart as FlatInPanelApart
 import io.cortexkit.alfonso.bridge.flat.InPanelBelow as FlatInPanelBelow
 import io.cortexkit.alfonso.bridge.flat.InPanelBelowVariant as FlatInPanelBelowVariant
+import io.cortexkit.alfonso.bridge.flat.InPanelChangeButton as FlatInPanelChangeButton
+import io.cortexkit.alfonso.bridge.flat.InPanelChangeLine as FlatInPanelChangeLine
+import io.cortexkit.alfonso.bridge.flat.InPanelChangeRow as FlatInPanelChangeRow
+import io.cortexkit.alfonso.bridge.flat.InPanelChangeSheet as FlatInPanelChangeSheet
 import io.cortexkit.alfonso.bridge.flat.InPanelEffortChip as FlatInPanelEffortChip
 import io.cortexkit.alfonso.bridge.flat.InPanelEmpty as FlatInPanelEmpty
 import io.cortexkit.alfonso.bridge.flat.InPanelLine as FlatInPanelLine
@@ -22,8 +26,15 @@ import io.cortexkit.alfonso.bridge.flat.InPanelSpeedChip as FlatInPanelSpeedChip
 import io.cortexkit.alfonso.bridge.flat.InPanelSpeedVariant as FlatInPanelSpeedVariant
 import io.cortexkit.alfonso.bridge.flat.InPanelStandsIn as FlatInPanelStandsIn
 import io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy as FlatInProgramsModelsWhy
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.panel.Apart as ApartOfPanel
 import io.cortexkit.alfonso.bridge.panel.Below as BelowOfPanel
+import io.cortexkit.alfonso.bridge.panel.ChangeButton as ChangeButtonOfPanel
+import io.cortexkit.alfonso.bridge.panel.ChangeLine as ChangeLineOfPanel
+import io.cortexkit.alfonso.bridge.panel.ChangeLineKind as ChangeLineKindOfPanel
+import io.cortexkit.alfonso.bridge.panel.ChangeRow as ChangeRowOfPanel
+import io.cortexkit.alfonso.bridge.panel.ChangeSheet as ChangeSheetOfPanel
+import io.cortexkit.alfonso.bridge.panel.DecisionId as DecisionIdOfPanel
 import io.cortexkit.alfonso.bridge.panel.EffortChip as EffortChipOfPanel
 import io.cortexkit.alfonso.bridge.panel.Empty as EmptyOfPanel
 import io.cortexkit.alfonso.bridge.panel.Line as LineOfPanel
@@ -46,6 +57,14 @@ internal class PanelReader(private val all: DownReader) {
     private val inPanelApartProvider = FlatInPanelProvider()
     private val inPanelBelowApartApart = FlatInPanelApart()
     private val inPanelBelowNotChangedWhy = FlatInPanelNotChanged()
+    private val inPanelChangeButtonBelow = FlatInSentencesSentence()
+    private val inPanelChangeButtonTitle = FlatInSentencesSentence()
+    private val inPanelChangeLineSays = FlatInSentencesSentence()
+    private val inPanelChangeRowKeep = FlatInSentencesSentence()
+    private val inPanelChangeRowText = FlatInSentencesSentence()
+    private val inPanelChangeSheetButtons = FlatInPanelChangeButton()
+    private val inPanelChangeSheetLines = FlatInPanelChangeLine()
+    private val inPanelChangeSheetTitle = FlatInSentencesSentence()
     private val inPanelEmptyWhy = FlatInProgramsModelsWhy()
     private val inPanelLineChosenChosenShown = FlatInPanelShown()
     private val inPanelLineFixedShown = FlatInPanelShown()
@@ -53,8 +72,10 @@ internal class PanelReader(private val all: DownReader) {
     private val inPanelListIsNothingToChooseEmpty = FlatInPanelEmpty()
     private val inPanelListRows = FlatInPanelRow()
     private val inPanelPageBelow = FlatInPanelBelow()
+    private val inPanelPageChange = FlatInPanelChangeRow()
     private val inPanelPageLine = FlatInPanelLine()
     private val inPanelPageList = FlatInPanelList()
+    private val inPanelPageSheet = FlatInPanelChangeSheet()
     private val inPanelPageStandsIn = FlatInPanelStandsIn()
     private val inPanelRowApart = FlatInPanelApart()
     private val inPanelRowEfforts = FlatInPanelEffortChip()
@@ -66,6 +87,8 @@ internal class PanelReader(private val all: DownReader) {
         line = inPanelLine(from.line(inPanelPageLine)),
         standsIn = from.standsIn(inPanelPageStandsIn)?.let { inPanelStandsIn(it) },
         below = inPanelBelow(from.below(inPanelPageBelow)),
+        change = from.change(inPanelPageChange)?.let { inPanelChangeRow(it) },
+        sheet = from.sheet(inPanelPageSheet)?.let { inPanelChangeSheet(it) },
         list = inPanelList(from.list(inPanelPageList), last?.list),
         isCurrent = from.isCurrent(),
     )
@@ -133,6 +156,34 @@ internal class PanelReader(private val all: DownReader) {
         id = from.id(),
         name = from.name(),
         isNamed = from.isNamed(),
+    )
+
+    fun inPanelChangeRow(from: FlatInPanelChangeRow): ChangeRowOfPanel = ChangeRowOfPanel(
+        seen = DecisionIdOfPanel(from.seen()),
+        text = all.sentences.inSentencesSentence(from.text(inPanelChangeRowText)),
+        problem = from.problem(),
+        keep = all.sentences.inSentencesSentence(from.keep(inPanelChangeRowKeep)),
+    )
+
+    fun inPanelChangeSheet(from: FlatInPanelChangeSheet): ChangeSheetOfPanel = ChangeSheetOfPanel(
+        seen = DecisionIdOfPanel(from.seen()),
+        title = all.sentences.inSentencesSentence(from.title(inPanelChangeSheetTitle)),
+        lines = list(from.linesLength()) { inPanelChangeLine(from.lines(inPanelChangeSheetLines, it)) },
+        buttons = list(from.buttonsLength()) { inPanelChangeButton(from.buttons(inPanelChangeSheetButtons, it)) },
+    )
+
+    fun inPanelChangeLine(from: FlatInPanelChangeLine): ChangeLineOfPanel = ChangeLineOfPanel(
+        says = all.sentences.inSentencesSentence(from.says(inPanelChangeLineSays)),
+        kind = inPanelChangeLineKind(from.kind()),
+    )
+
+    fun inPanelChangeLineKind(number: Int): ChangeLineKindOfPanel = ChangeLineKindOfPanel.entries[number]
+
+    fun inPanelChangeButton(from: FlatInPanelChangeButton): ChangeButtonOfPanel = ChangeButtonOfPanel(
+        id = from.id(),
+        title = all.sentences.inSentencesSentence(from.title(inPanelChangeButtonTitle)),
+        below = list(from.belowLength()) { all.sentences.inSentencesSentence(from.below(inPanelChangeButtonBelow, it)) },
+        filled = from.filled(),
     )
 
     fun inPanelList(from: FlatInPanelList, last: ListOfPanel? = null): ListOfPanel = ListOfPanel(

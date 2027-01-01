@@ -2,7 +2,7 @@
 
 use phone_merge::Millis;
 
-use crate::rows::Weekday;
+use crate::rows::{DurationBound, DurationUnit, Weekday};
 
 /// The end of the year 9999. What is outside of 1970 to there is no moment but a mistake, and Kotlin couldn't write it.
 const LAST: Millis = 253_402_300_799_999;
@@ -149,15 +149,47 @@ pub(crate) fn read_cron(cron: &str) -> Option<Cron> {
 
 /// An interval of one unit, such as `5m`, in seconds.
 pub(crate) fn read_interval(text: &str) -> Option<u64> {
-    let unit = match text.as_bytes().last()? {
-        b's' => 1,
-        b'm' => 60,
-        b'h' => 3_600,
-        b'd' => 86_400,
+    let (digits, unit) = interval_parts(text)?;
+    let count = u64::try_from(number(digits)?).ok()?;
+    count
+        .checked_mul(seconds_in(unit))
+        .filter(|seconds| *seconds > 0)
+}
+
+/// Reads both inclusive endpoints without losing their units to the comparison in seconds.
+pub(crate) fn read_duration_bounds(min: &str, max: &str) -> Option<(DurationBound, DurationBound)> {
+    let bound = |text| {
+        let (digits, unit) = interval_parts(text)?;
+        if digits.len() > 9 {
+            return None;
+        }
+        let count = u32::try_from(number(digits)?).ok()?;
+        (count > 0).then_some(DurationBound { count, unit })
+    };
+    let (min, max) = (bound(min)?, bound(max)?);
+    let seconds = |bound: DurationBound| u64::from(bound.count) * seconds_in(bound.unit);
+    (seconds(min) >= 60 && seconds(max) >= seconds(min)).then_some((min, max))
+}
+
+fn interval_parts(text: &str) -> Option<(&str, DurationUnit)> {
+    let (unit, digits) = text.as_bytes().split_last()?;
+    let unit = match unit {
+        b's' => DurationUnit::Seconds,
+        b'm' => DurationUnit::Minutes,
+        b'h' => DurationUnit::Hours,
+        b'd' => DurationUnit::Days,
         _ => return None,
     };
-    let count = u64::try_from(number(&text[..text.len() - 1])?).ok()?;
-    count.checked_mul(unit).filter(|seconds| *seconds > 0)
+    Some((&text[..digits.len()], unit))
+}
+
+fn seconds_in(unit: DurationUnit) -> u64 {
+    match unit {
+        DurationUnit::Seconds => 1,
+        DurationUnit::Minutes => 60,
+        DurationUnit::Hours => 3_600,
+        DurationUnit::Days => 86_400,
+    }
 }
 
 #[cfg(test)]

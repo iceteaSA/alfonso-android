@@ -464,7 +464,19 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
     /** "@cortexkit · version 1.0.0 · It can read." Who has made it is the part of its id before the slash. */
     fun about(row: AbilityRow): Sentence {
         val version = say(R.string.hire_persona_version, marksNothing(row.id.substringBefore('/')), marksNothing(row.version))
-        return version.then(say(if (row.acts) R.string.makeup_can_act else R.string.makeup_can_read))
+        return version.then(say(if (row.acts || row.savedChanges) R.string.makeup_can_act else R.string.makeup_can_read))
+    }
+
+    fun changesLabel(): Sentence = say(R.string.makeup_ability_changes)
+
+    fun changesHelp(id: String): Sentence? {
+        val text = when (id) {
+            "@cortexkit/ability-calendar" -> R.string.makeup_calendar_changes_help
+            "@cortexkit/ability-contacts" -> R.string.makeup_contacts_changes_help
+            "@cortexkit/ability-reminders" -> R.string.makeup_reminders_changes_help
+            else -> return null
+        }
+        return say(text, calledFonso(fonso))
     }
 
     private fun marksNothing(text: String): Filling = nameOf(text) ?: Filling.Name("…")
@@ -487,6 +499,8 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             is AbilityNote.NotSaved -> add(Line.Ours(abilityRefused(note.notSaved, row)))
             is AbilityNote.NotRead -> add(Line.Ours(say(R.string.makeup_reach_not_read, marked(row.title))))
             AbilityNote.ChooseAgain -> add(Line.Ours(say(R.string.makeup_choices_changed, marked(row.title), computer.calledComputer())))
+            AbilityNote.ChangesStillOff -> add(Line.Ours(say(R.string.makeup_ability_changes_still_off)))
+            AbilityNote.SaveUnconfirmed -> add(Line.Ours(say(R.string.makeup_ability_save_unconfirmed)))
             AbilityNote.NotKnown -> add(Line.Ours(say(R.string.makeup_not_known)))
         }
     }
@@ -517,6 +531,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             "operator_confirmation_declined" -> say(R.string.makeup_no_check, title, stays)
             "operator_confirmation_unavailable" -> say(R.string.makeup_ability_check, title, stays)
             "ability_changed" -> say(R.string.makeup_choices_changed, title, here)
+            "ability_changes_required" -> say(R.string.makeup_ability_changes_required, calledFonso(fonso))
             "ability_store_unavailable" -> when (why.reason) {
                 "helper_unverified" -> say(R.string.makeup_reader_unverified, title, here)
                 "helper_revision_mismatch" -> say(R.string.makeup_reader_version, title, here)

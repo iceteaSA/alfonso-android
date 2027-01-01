@@ -1,15 +1,17 @@
 //! The parts that only a page has, and the whole page.
 
+use occipital_call_view::tool_name::unqualified;
 use occipital_lang::{PageFact, Tree, TreeNode, TreeValue, format_page_fact};
 use serde_json::{Value, json};
 
 use crate::card::{
-    ChangedLine, ChangedPlace, Changes, Column, Fact, FileChange, Holds, How, Item, LineKind,
-    Lines, MatchGroup, Matches, NumberedLine, Output, Page, PageCard, Piece, Shows, SourceKind,
-    State, StateKind, StateRow, Stream, Table, Tone, Width,
+    ChangedLine, ChangedPlace, Changes, Column, Fact, FileChange, Holds, How, InFile, Item,
+    LineKind, Lines, MatchGroup, Matches, NumberedLine, Output, Page, PageCard, Piece, Shows,
+    SourceKind, State, StateKind, StateRow, Stream, Table, Tone, Width,
 };
 use crate::facts::{PageCall, Rest};
 use crate::limits::{CELL, COLUMNS, DETAIL, LABEL, LINE, LINES, ROWS, TITLE};
+use crate::opens::{CallOrigin, Opens, Spot, file_to_open, name_and_folder, path_in};
 use crate::parts::{
     Made, Maker, Members, Strange, code, cut_off, detail, header, record, source, split,
 };
@@ -26,6 +28,10 @@ pub(crate) fn page(tree: &Tree, call: &PageCall, before: Option<&PageCard>) -> P
         return opens.map_or(Page::Plain, Page::Goes);
     }
     let mut maker = Maker::new(Side::Page, &call.can_open, call.title.as_deref());
+    maker.origin = origin(call);
+    // Other tools give back a piece of a file, or only a name.
+    maker.finds_whole_lines =
+        (call.tool.as_ref()).is_some_and(|tool| unqualified(&tool.tool) == "grep");
     maker.empty = match call.rest {
         Rest::Comes => Holds::Comes,
         // The call goes on, and what it's for can still be written.
@@ -43,7 +49,40 @@ pub(crate) fn page(tree: &Tree, call: &PageCall, before: Option<&PageCard>) -> P
     }
 }
 
+/// Where the files of this call are. What was kept for its page says it first, and the record only what that leaves out.
+fn origin(call: &PageCall) -> CallOrigin<'_> {
+    let kept = [call.detail.as_deref(), call.call.record.as_deref()];
+    let word = |name: &str| {
+        let mut words = (kept.iter().flatten()).filter_map(|kept| kept.get(name)?.as_str());
+        words.find(|word| !word.is_empty())
+    };
+    CallOrigin {
+        root: word("root"),
+        computer: word("root_computer"),
+    }
+}
+
+/// A line of a file with so many letters may have been cut by a service that doesn't say so yet.
+const MAY_BE_CUT: usize = 450;
+
+/// The line as it stands in its file, if the page has all of it.
+fn whole_line(members: Members) -> Made<Option<String>> {
+    let text = members.text("text")?.ok_or(Strange)?;
+    let is_long = text.chars().nth(MAY_BE_CUT - 1).is_some();
+    let may_be_cut = is_long && (text.starts_with('…') || text.ends_with('…'));
+    Ok((!members.is("cut")? && !may_be_cut).then_some(text))
+}
+
 impl Maker<'_> {
+    /// What this value leads to. A file opens at the place that is named with it.
+    fn opens(&self, open: Option<&str>, spot: Option<Spot>) -> Option<Opens> {
+        let open = open?;
+        match file_to_open(open, self.origin, &self.can_open.files) {
+            Some(file) => Some(Opens::File { file, spot }),
+            None => self.can_open.of(open),
+        }
+    }
+
     pub(crate) fn of_a_page(
         &mut self,
         name: &str,
@@ -237,13 +276,23 @@ impl Maker<'_> {
             Some(its) => state(record(its)?)?,
             None => None,
         };
-        let opens = members.word("open")?;
+        let open = members.word("open")?;
+        let line = members.count("line")?.filter(|line| *line > 0);
+        let mut label = members.line("label", TITLE)?;
+        let mut detail = detail(members, "detail")?;
+        // The row of a file is called by the path. That of something in the file has a name of its own.
+        let path = path_in(open).filter(|_| line.is_none() && detail.is_empty());
+        let is_file = path.is_some() && path == members.text("label")?.as_deref();
+        if let Some(path) = path.filter(|_| is_file) {
+            (label, detail) = name_and_folder(path, self.origin.root);
+        }
         Ok(StateRow {
-            label: members.line("label", TITLE)?,
-            detail: detail(members, "detail")?,
+            label,
+            detail,
             state,
             // Words that lead to what the app can't open stay, and lead nowhere.
-            opens: opens.and_then(|id| self.can_open.of(id)),
+            opens: self.opens(open, line.map(|line| Spot { line, found: None })),
+            is_file,
         })
     }
 
@@ -252,19 +301,50 @@ impl Maker<'_> {
         let (mut held, mut left_out) = (0, 0);
         for group in members.list("groups")? {
             let group = record(group)?;
+            let open = group.word("open")?;
+            let title = group.text("title")?.ok_or(Strange)?;
+            let opens = self.opens(open, None);
+            let is_a_file = matches!(opens, Some(Opens::File { .. }));
             let mut lines = Vec::new();
             for line in group.list("lines")? {
-                lines.push(found_line(record(line)?)?);
+                let members = record(line)?;
+                let mut line = found_line(members)?;
+                if let Some(number) = line.number.filter(|number| is_a_file && *number > 0) {
+                    let found = if self.finds_whole_lines {
+                        whole_line(members)?
+                    } else {
+                        None
+                    };
+                    line.spot = Some(Spot {
+                        line: number,
+                        found,
+                    });
+                }
+                lines.push(line);
             }
+            let found = u32::try_from(lines.len()).unwrap_or(u32::MAX);
+            let first = lines.iter().find_map(|line| line.spot.clone());
             left_out += cut_off(&mut lines, LINES - held);
             held += lines.len();
-            let opens = group.word("open")?;
-            groups.push(MatchGroup {
-                title: seen::line_cut_in_the_middle(&group.text("title")?.ok_or(Strange)?, TITLE),
+            let mut group = MatchGroup {
+                title: seen::line_cut_in_the_middle(&title, TITLE),
                 detail: detail(group, "subtitle")?,
-                opens: opens.and_then(|id| self.can_open.of(id)),
+                opens: match opens {
+                    Some(Opens::File { file, .. }) => Some(Opens::File { file, spot: first }),
+                    opens => opens,
+                },
+                file: None,
                 lines,
-            });
+            };
+            if let Some(path) = path_in(open).filter(|path| *path == title) {
+                let (name, folder) = name_and_folder(path, self.origin.root);
+                group.title = name;
+                group.file = Some(InFile {
+                    folder,
+                    lines: found,
+                });
+            }
+            groups.push(group);
         }
         Ok(Matches {
             groups,
@@ -501,6 +581,7 @@ fn file_lines(members: Members) -> Made<Lines> {
             number: first.checked_add(nth),
             text,
             marks,
+            spot: None,
         }
     });
     Ok(Lines {
@@ -527,6 +608,7 @@ fn found_line(members: Members) -> Made<NumberedLine> {
         number: members.count("n")?,
         text,
         marks,
+        spot: None,
     })
 }
 

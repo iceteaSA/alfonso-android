@@ -14,11 +14,12 @@ fakes = []
 cortexkit-store = "=0.5.6"
 cortexkit-fed-client.workspace = true
 cortexkit-fed-core.workspace = true
+cortexkit-trust.workspace = true
 chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
 getrandom = "0.4"
 # The version that belongs to this one of `sha2`. The app has both already, for its signatures.
 hmac = "0.12"
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 phone-views = { path = "../phone-views" }
 # For which parts of a draft were spoken.
 phone-voice = { path = "../phone-voice" }

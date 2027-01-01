@@ -1,0 +1,5 @@
+button “Back”  14,30 44x44
+heading “Mail”  408.7,42 33.3x19.7
+    408.7,42 33.3x19.7 Mail
+heading “repairs@example.com”  147.7,84 242.3x38
+    197.7,90.7 192.3x25 repairs@example.com

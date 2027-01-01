@@ -52,6 +52,9 @@ public final class OnApproval extends Table {
   public ByteBuffer lengthInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
   public long text() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public long rows() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String option() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer optionAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer optionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
 
   public static int createOnApproval(FlatBufferBuilder builder,
       int variant,
@@ -65,12 +68,14 @@ public final class OnApproval extends Table {
       int allowOffset,
       int lengthOffset,
       long text,
-      long rows) {
-    builder.startTable(12);
+      long rows,
+      int optionOffset) {
+    builder.startTable(13);
     OnApproval.addRows(builder, rows);
     OnApproval.addText(builder, text);
     OnApproval.addBytes(builder, bytes);
     OnApproval.addVersion(builder, version);
+    OnApproval.addOption(builder, optionOffset);
     OnApproval.addLength(builder, lengthOffset);
     OnApproval.addAllow(builder, allowOffset);
     OnApproval.addThing(builder, thingOffset);
@@ -82,7 +87,7 @@ public final class OnApproval extends Table {
     return OnApproval.endOnApproval(builder);
   }
 
-  public static void startOnApproval(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startOnApproval(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addTap(FlatBufferBuilder builder, int tapOffset) { builder.addOffset(1, tapOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, long version) { builder.addLong(2, version, 0L); }
@@ -98,6 +103,7 @@ public final class OnApproval extends Table {
   public static void addLength(FlatBufferBuilder builder, int lengthOffset) { builder.addOffset(9, lengthOffset, 0); }
   public static void addText(FlatBufferBuilder builder, long text) { builder.addLong(10, text, 0L); }
   public static void addRows(FlatBufferBuilder builder, long rows) { builder.addLong(11, rows, 0L); }
+  public static void addOption(FlatBufferBuilder builder, int optionOffset) { builder.addOffset(12, optionOffset, 0); }
   public static int endOnApproval(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

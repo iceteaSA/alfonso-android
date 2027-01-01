@@ -30,36 +30,42 @@ public final class InPermissionsSaid extends Table {
   public long id() { int o = __offset(4); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computer() { return computer(new io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName()); }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computer(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String subject() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer subjectAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer subjectInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public String message() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer messageAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer messageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsModule module() { return module(new io.cortexkit.alfonso.bridge.flat.InPermissionsModule()); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsModule module(io.cortexkit.alfonso.bridge.flat.InPermissionsModule obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String subject() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer subjectAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer subjectInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public String message() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer messageAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer messageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
 
   public static int createInPermissionsSaid(FlatBufferBuilder builder,
       long id,
       int computerOffset,
+      int moduleOffset,
       int subjectOffset,
       int messageOffset) {
-    builder.startTable(4);
+    builder.startTable(5);
     InPermissionsSaid.addId(builder, id);
     InPermissionsSaid.addMessage(builder, messageOffset);
     InPermissionsSaid.addSubject(builder, subjectOffset);
+    InPermissionsSaid.addModule(builder, moduleOffset);
     InPermissionsSaid.addComputer(builder, computerOffset);
     return InPermissionsSaid.endInPermissionsSaid(builder);
   }
 
-  public static void startInPermissionsSaid(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInPermissionsSaid(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addId(FlatBufferBuilder builder, long id) { builder.addLong(0, id, 0L); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
-  public static void addSubject(FlatBufferBuilder builder, int subjectOffset) { builder.addOffset(2, subjectOffset, 0); }
-  public static void addMessage(FlatBufferBuilder builder, int messageOffset) { builder.addOffset(3, messageOffset, 0); }
+  public static void addModule(FlatBufferBuilder builder, int moduleOffset) { builder.addOffset(2, moduleOffset, 0); }
+  public static void addSubject(FlatBufferBuilder builder, int subjectOffset) { builder.addOffset(3, subjectOffset, 0); }
+  public static void addMessage(FlatBufferBuilder builder, int messageOffset) { builder.addOffset(4, messageOffset, 0); }
   public static int endInPermissionsSaid(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // computer
-    builder.required(o, 8);  // subject
-    builder.required(o, 10);  // message
+    builder.required(o, 8);  // module
+    builder.required(o, 10);  // subject
+    builder.required(o, 12);  // message
     return o;
   }
 

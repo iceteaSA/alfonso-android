@@ -6,13 +6,15 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InApprovalEndingVariant {
   private InApprovalEndingVariant() { }
   public static final int Allowed = 0;
-  public static final int Declined = 1;
-  public static final int Unclear = 2;
-  public static final int Expired = 3;
-  public static final int Withdrawn = 4;
-  public static final int AccessAdded = 5;
+  public static final int ApprovalRecorded = 1;
+  public static final int Declined = 2;
+  public static final int Unclear = 3;
+  public static final int Expired = 4;
+  public static final int Withdrawn = 5;
+  public static final int AccessAdded = 6;
+  public static final int PersonStopped = 7;
 
-  public static final String[] names = { "Allowed", "Declined", "Unclear", "Expired", "Withdrawn", "AccessAdded", };
+  public static final String[] names = { "Allowed", "ApprovalRecorded", "Declined", "Unclear", "Expired", "Withdrawn", "AccessAdded", "PersonStopped", };
 
   public static String name(int e) { return names[e]; }
 }

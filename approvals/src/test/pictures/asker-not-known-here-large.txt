@@ -9,13 +9,13 @@ text “Juniper wants to read the tide table for the handout.”  30,221.3 300x7
     30,221.3 300x74.7 in 2 lines Juniper wants to read the tide table for the handout.
 text “Expires in 9 min”  30,301 300x45.3
     57,305 273x37.3 Expires in 9 min
-text “tides.example/harbour/october”  32,380.3 296x72
+text “tides.example/harbour/october”  32,380.3 296x7.7
     59,384.3 269x74.7 in 2 lines tides.example/harbour/october
-button “Open it once”  16,454.3 328x52
-    101.3,462 157.7x37 Open it once
-button “Always allow, Juniper may read pages on tides.example., On studio and home-pc”  16,516.3 328x201.7
-    85.7,527.3 163.7x37 Always allow
-    36,566.3 263x104 in 3 lines Juniper may read pages on tides.example.
-    38.7,672.3 258x34.7 On studio and home-pc
-button “Not now”  16,728 328x52
-    128,735.7 104.3x37 Not now
+button “Open it once”  16,390 328x67
+    101.3,405 157.7x37 Open it once
+button “Always allow, Juniper may read pages on tides.example., On studio and home-pc”  16,467 328x236.3
+    98.3,478 163.7x37 Always allow
+    61,517 238x104 in 3 lines Juniper may read pages on tides.example.
+    61,623 238x69.3 in 2 lines On studio and home-pc
+button “Not now”  16,713 328x67
+    128,728 104.3x37 Not now

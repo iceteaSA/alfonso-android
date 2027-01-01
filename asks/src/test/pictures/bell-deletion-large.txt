@@ -19,11 +19,10 @@ text “Sign-in, GitHub”  16,438.3 328x62
 text “Asked, Today at 1:06 PM”  16,500.3 328x98
     32,513 72x37.3 Asked
     116,512.3 212x74 in 2 lines Today at 1:06 PM
-button “Cancel deletion”  16,610.3 328x52
-    83,618 194.3x37 Cancel deletion
-heading “Approvals, APPROVALS, 1”  22,688.3 180x35.3
-    22,688.3 164.3x35.3 APPROVALS
-    192.3,688.3 9.7x32 1
-button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,731.7 328x54.3
-    67,744.7 176x35.3 Tally · home-pc
-    67,785 263x118.3 in 3 lines Allow using the key for the printer’s website?
+button “Cancel deletion”  16,610.3 328x67
+    83,625.3 194.3x37 Cancel deletion
+heading “Approvals, APPROVALS, 1”  22,703.3 180x35.3
+    22,703.3 164.3x35.3 APPROVALS
+    192.3,703.3 9.7x32 1
+button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,746.7 328x39.3
+    67,759.7 176x35.3 Tally · home-pc

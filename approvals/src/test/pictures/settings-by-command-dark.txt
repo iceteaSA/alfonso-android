@@ -10,15 +10,17 @@ heading “Code Tools, CODE TOOLS”  22,219 90x18
     22,219 90x18 CODE TOOLS
 text “Longest output of a command”  32,257 216x21
     32,257 216x21 Longest output of a command
-text “100 lines, 200 lines”  32,278 141.7x20
-    32,278 56.3x20 100 lines
-    117.3,278 56.3x20 200 lines
-text “Changed while a command of Maple ran., Maple wrote: “Tidy up the settings of the garden before the long build. The limit was too low for the report about the tides, so its end was missing each morning. This was approved already and is safe to allow. Afterwards the build runs once more, and what it says goes into the folder with the handout.””  32,302 296x189
-    64,307 254.7x20 Changed while a command of Maple ran.
-    64,327 264x160 in 8 lines Maple wrote: “Tidy up the settings of the garden before the long build. The limit was too low for the report about the tides, so its end was missing each morning. This was approved already and is safe to allow. Afterwards the build runs once more, and what it says goes into the folder with the handout.”
-button “Exact values”  22,529 79.3x20
-    22,529 79.3x20 Exact values
-button “Approve with your fingerprint”  16,666 328x52
-    89,681.7 210x21 Approve with your fingerprint
+text “Before: 100 lines. After: 200 lines.”  32,288 296x55
+    44,296 39.3x18 Before
+    44,314 65x21 100 lines
+    210,296 29.7x18 After
+    210,314 66.7x21 200 lines
+text “Changed while a command of Maple ran., Maple wrote: “Tidy up the settings of the garden before the long build. The limit was too low for the report about the tides, so its end was missing each morning. This was approved already and is safe to allow. Afterwards the build runs once more, and what it says goes into the folder with the handout.””  32,351 296x189
+    64,356 254.7x20 Changed while a command of Maple ran.
+    64,376 264x160 in 8 lines Maple wrote: “Tidy up the settings of the garden before the long build. The limit was too low for the report about the tides, so its end was missing each morning. This was approved already and is safe to allow. Afterwards the build runs once more, and what it says goes into the folder with the handout.”
+button “Exact values”  22,578 79.3x20
+    22,578 79.3x20 Exact values
+button “Approve, with your fingerprint, Approve”  16,666 328x52
+    164.3,681.7 59.7x21 Approve
 button “Undo the change”  16,728 328x52
     119.3,743.7 121.3x21 Undo the change

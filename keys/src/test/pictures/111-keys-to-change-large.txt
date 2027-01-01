@@ -1,0 +1,10 @@
+button “Back”  14,38 44x44
+heading “Keys and passwords to change”  68,35.7 272x48.7
+    68,35.7 272x48.7 in 2 lines Keys and passwords to change
+text “Anna’s laptop had these. Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.”  24,92 312x242.7
+    24,92 312x242.7 in 7 lines Anna’s laptop had these. Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.
+box “OpenAI / API key”, on, Changed  16,348.7 50x48
+box “Google / Sign-in”, on, Changed  16,446.3 50x48
+box “sudo / Password on Studio”, off, Not changed yet  16,544 50x48
+box “build-key / API key for Fonsos”, off, Not changed yet  16,641.7 50x48
+box “Stripe / API key”, off, Not changed yet  16,739.3 50x48

@@ -30,19 +30,26 @@ public final class InNoticesDoes extends Table {
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InNoticesNoticeKey notice() { return notice(new io.cortexkit.alfonso.bridge.flat.InNoticesNoticeKey()); }
   public io.cortexkit.alfonso.bridge.flat.InNoticesNoticeKey notice(io.cortexkit.alfonso.bridge.flat.InNoticesNoticeKey obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int scope() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int time() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo upTo(int j) { return upTo(new io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo upTo(io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int upToLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo.Vector upToVector() { return upToVector(new io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo.Vector upToVector(io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public int scope() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int time() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InNoticesMuteKey mute() { return mute(new io.cortexkit.alfonso.bridge.flat.InNoticesMuteKey()); }
-  public io.cortexkit.alfonso.bridge.flat.InNoticesMuteKey mute(io.cortexkit.alfonso.bridge.flat.InNoticesMuteKey obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesMuteKey mute(io.cortexkit.alfonso.bridge.flat.InNoticesMuteKey obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInNoticesDoes(FlatBufferBuilder builder,
       int variant,
       int noticeOffset,
+      int upToOffset,
       int scope,
       int time,
       int muteOffset) {
-    builder.startTable(5);
+    builder.startTable(6);
     InNoticesDoes.addMute(builder, muteOffset);
+    InNoticesDoes.addUpTo(builder, upToOffset);
     InNoticesDoes.addNotice(builder, noticeOffset);
     InNoticesDoes.addTime(builder, time);
     InNoticesDoes.addScope(builder, scope);
@@ -50,12 +57,15 @@ public final class InNoticesDoes extends Table {
     return InNoticesDoes.endInNoticesDoes(builder);
   }
 
-  public static void startInNoticesDoes(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInNoticesDoes(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addNotice(FlatBufferBuilder builder, int noticeOffset) { builder.addOffset(1, noticeOffset, 0); }
-  public static void addScope(FlatBufferBuilder builder, int scope) { builder.addByte(2, (byte) scope, (byte) 0); }
-  public static void addTime(FlatBufferBuilder builder, int time) { builder.addByte(3, (byte) time, (byte) 0); }
-  public static void addMute(FlatBufferBuilder builder, int muteOffset) { builder.addOffset(4, muteOffset, 0); }
+  public static void addUpTo(FlatBufferBuilder builder, int upToOffset) { builder.addOffset(2, upToOffset, 0); }
+  public static int createUpToVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startUpToVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addScope(FlatBufferBuilder builder, int scope) { builder.addByte(3, (byte) scope, (byte) 0); }
+  public static void addTime(FlatBufferBuilder builder, int time) { builder.addByte(4, (byte) time, (byte) 0); }
+  public static void addMute(FlatBufferBuilder builder, int muteOffset) { builder.addOffset(5, muteOffset, 0); }
   public static int endInNoticesDoes(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

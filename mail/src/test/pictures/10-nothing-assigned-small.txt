@@ -1,0 +1,7 @@
+button “Back”  14,30 44x44
+heading “Mail”  143.3,42 33.3x19.7
+    143.3,42 33.3x19.7 Mail
+heading “No addresses assigned”  54.7,200 211x28.7
+    54.7,200 211x28.7 No addresses assigned
+button “Assign an address…”  16,252.7 288x52
+    87.3,268.3 145.3x21 Assign an address…

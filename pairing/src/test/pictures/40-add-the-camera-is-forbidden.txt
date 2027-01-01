@@ -1,0 +1,9 @@
+sheet “Add a computer”  0,64 360x756
+heading “Add a computer”  34,110 292x25
+    34,110 292x25 Add a computer
+text “Alfonso may not use the camera. Allow it in Settings, or type the code.”, is said when it changes  34,142 292x46
+    34,142 292x46 in 2 lines Alfonso may not use the camera. Allow it in Settings, or type the code.
+button “Open Settings”, is said when it changes  16,662 328x52
+    129.3,677.7 101.7x21 Open Settings
+button “Type the code”, is said when it changes  16,724 328x52
+    129.3,739.7 101.3x21 Type the code

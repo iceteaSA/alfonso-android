@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 
 use chat_outbox::{ComputerId, FonsoId, Millis, NotRun, Now, Outcome, Standing};
 use phone_voice::{
-    Action, Call, Change, Event, Failure, Field, Found, Gone, NotBegun, Record, RecordingId,
-    Stopped, Strip, Voice, Why,
+    Action, Call, Change, Event, Failure, Field, Found, Gone, HintContext, NotBegun, Record,
+    RecordingId, Stopped, Strip, Voice, Why,
 };
 use serde_json::{Value, json};
 
@@ -21,6 +21,8 @@ pub struct Bench {
     pub now: Millis,
     /// The calls without an answer, the oldest first.
     pub calls: Vec<Call>,
+    /// Queries that did not need an answer.
+    pub queries: Vec<Action>,
     pub recordings: BTreeMap<RecordingId, Record>,
     pub lists: BTreeMap<(ComputerId, FonsoId), Record>,
     pub files: BTreeMap<RecordingId, u64>,
@@ -33,6 +35,9 @@ pub struct Bench {
     pub said: Vec<&'static str>,
     /// Nobody hears any more that words stand in the field.
     pub loses_the_place: bool,
+    pub forbidden_in_writes: Option<&'static str>,
+    hold_recording_write: bool,
+    recording_write: Option<phone_voice::WriteId>,
 }
 
 pub fn id(name: &str) -> RecordingId {
@@ -82,6 +87,7 @@ impl Bench {
             voice: Voice::start(Found::default(), now),
             now: 0,
             calls: Vec::new(),
+            queries: Vec::new(),
             recordings: BTreeMap::new(),
             lists: BTreeMap::new(),
             files: BTreeMap::new(),
@@ -91,6 +97,9 @@ impl Bench {
             stopped: Vec::new(),
             said: Vec::new(),
             loses_the_place: false,
+            forbidden_in_writes: None,
+            hold_recording_write: false,
+            recording_write: None,
         }
     }
 
@@ -142,9 +151,12 @@ impl Bench {
                 self.deleted.push((id, why));
             }
             Action::Write(write) => {
+                let mut held = false;
                 for change in write.changes {
                     match change {
                         Change::Keep { id, record } => {
+                            held |= std::mem::take(&mut self.hold_recording_write);
+                            self.check_write(&record);
                             self.recordings.insert(id, record);
                         }
                         Change::Forget(id) => {
@@ -155,6 +167,7 @@ impl Bench {
                             fonso,
                             record,
                         } => {
+                            self.check_write(&record);
                             self.lists.insert((computer, fonso), record);
                         }
                         Change::ForgetList { computer, fonso } => {
@@ -162,12 +175,17 @@ impl Bench {
                         }
                     }
                 }
+                if held {
+                    assert!(self.recording_write.replace(write.number).is_none());
+                    return None;
+                }
                 return Some(Event::Stored(write.number));
             }
             Action::Call(call) => {
                 self.said.push(call.operation);
                 self.calls.push(call);
             }
+            Action::Query { .. } => self.queries.push(action),
             Action::Insert { id, field, text } => {
                 self.words.push((field, id.clone(), text));
                 return (!self.loses_the_place).then_some(Event::Placed(id));
@@ -175,6 +193,29 @@ impl Bench {
             Action::Strip(_) => {}
         }
         None
+    }
+
+    fn check_write(&self, record: &Record) {
+        if let Some(word) = self.forbidden_in_writes {
+            assert!(
+                !record
+                    .bytes()
+                    .windows(word.len())
+                    .any(|part| part == word.as_bytes())
+            );
+        }
+    }
+
+    pub fn hold_next_recording_write(&mut self) {
+        self.hold_recording_write = true;
+    }
+
+    pub fn finish_recording_write(&mut self) {
+        let write = self
+            .recording_write
+            .take()
+            .expect("a recording write is pending");
+        self.does(Event::Stored(write));
     }
 
     /// The page with the chat is opened.
@@ -190,11 +231,16 @@ impl Bench {
     }
 
     pub fn begins_in(&mut self, name: &str, field: Field) {
+        self.begins_with_hints(name, field, None);
+    }
+
+    pub fn begins_with_hints(&mut self, name: &str, field: Field, hints: Option<HintContext>) {
         self.does(Event::Begin {
             id: id(name),
             field,
             fonso: mila(),
             computer: studio(),
+            hints,
         });
     }
 
@@ -270,6 +316,11 @@ impl Bench {
     }
 
     pub fn takes_the_pieces(&mut self) {
+        self.appends_the_pieces();
+        self.commits();
+    }
+
+    pub fn appends_the_pieces(&mut self) {
         while self.is_out("media.upload_append") {
             let call = self.call("media.upload_append");
             let piece = call.piece.expect("a piece");
@@ -277,7 +328,6 @@ impl Bench {
             let answer = Outcome::Answered(received.to_string());
             self.does(Event::Ended(call.number, answer));
         }
-        self.commits();
     }
 
     pub fn commits(&mut self) {

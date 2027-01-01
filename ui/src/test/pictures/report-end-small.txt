@@ -1,0 +1,21 @@
+sheet “Report this”  0,64 320x576
+button “Cancel”  16,92 81.7x44
+    34,104 45.7x20 Cancel
+button “Send”  234,92 70x44
+    252,104 34x20 Send
+heading “Report this”  110.7,101.3 94x25
+    110.7,101.3 94x25 Report this
+one of several “Hate or harassment”, not chosen  16,146 288x42
+    64,151.7 140.7x23 Hate or harassment
+one of several “Violence or self-harm”, not chosen  16,188 288x50
+    64,201.7 151x23 Violence or self-harm
+one of several “Help with something illegal or dangerous”, not chosen  16,238 288x70
+    64,250 224x46 in 2 lines Help with something illegal or dangerous
+one of several “Deceives people”, not chosen  16,308 288x50
+    64,321.7 115.7x23 Deceives people
+one of several “Something else”, chosen  16,358 288x50
+    64,371.7 110x23 Something else
+field “Say more (optional), The café is at the lower loop.”  16,420 288x48
+    16,420 204.3x21 The café is at the lower loop.
+text “Sent to CortexKit: the words above, what you choose and write here, and this app’s version. Nothing else of the chat goes along, and your name and address don’t either. It’s deleted after 90 days.”  22,480 276x90
+    22,480 276x90 in 5 lines Sent to CortexKit: the words above, what you choose and write here, and this app’s version. Nothing else of the chat goes along, and your name and address don’t either. It’s deleted after 90 days.

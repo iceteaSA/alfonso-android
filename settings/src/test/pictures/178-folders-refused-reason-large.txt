@@ -1,0 +1,20 @@
+button “Back”  14,38 44x44
+heading “Folder approvals”  102.7,47.7 154.3x24.3
+    102.7,47.7 154.3x24.3 Folder approvals
+text “On studio”  22,92 316x37.3
+    22,92 316x37.3 On studio
+text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,137.3 312x138.7
+    24,137.3 312x138.7 in 4 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
+text “The disk is full, so Fonsos and Projects can’t save anything. / Free up some space, then try again.”  32,304 296x190.7
+    32,304 296x112 in 3 lines The disk is full, so Fonsos and Projects can’t save anything.
+    32,420 296x74.7 in 2 lines Free up some space, then try again.
+button “Try again”  32,501.3 135x46.3
+    45,509.3 109x30.3 Try again
+heading “Workspaces, WORKSPACES”  22,590.7 192.3x35.3
+    22,590.7 192.3x35.3 WORKSPACES
+text “/Users/mila/harbour, Harbour, Approved”  16,634 328x131
+    66,646 102.7x37 Harbour
+    66,683 228.7x34.7 /Users/mila/harbour
+    66,717.7 110.3x35.3 Approved
+heading “Projects, PROJECTS”  22,793 143.7x27
+    22,793 143.7x35.3 PROJECTS

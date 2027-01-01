@@ -12,8 +12,12 @@ public final class InPanelOnPanelVariant {
   public static final int TapsEffort = 4;
   public static final int TapsSpeed = 5;
   public static final int TriesAgain = 6;
+  public static final int OpensChange = 7;
+  public static final int KeepsModel = 8;
+  public static final int PressesChange = 9;
+  public static final int ClosesChange = 10;
 
-  public static final String[] names = { "OpensList", "ClosesList", "Searches", "TapsRow", "TapsEffort", "TapsSpeed", "TriesAgain", };
+  public static final String[] names = { "OpensList", "ClosesList", "Searches", "TapsRow", "TapsEffort", "TapsSpeed", "TriesAgain", "OpensChange", "KeepsModel", "PressesChange", "ClosesChange", };
 
   public static String name(int e) { return names[e]; }
 }

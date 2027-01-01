@@ -2,20 +2,28 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x42.3
     22,100 270x42.3 harbour-walk #14
 button “Close”  302,92 44x44
-text “github-watch_1d40e2f9a7b3”  22,150.3 316x74.7
-    22,150.3 316x74.7 in 2 lines github-watch_1d40e2f9a7b3
-text “Running”  22,233 112x35.3
-    38,233 96x35.3 Running
-text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,276.3 316x149.3
-    22,276.3 316x149.3 in 4 lines Wakes Juniper when somebody comments on the pull request or its checks end.
-text “Came from, Made from GitHub watches by Juniper”  32,453.7 296x114
-    32,453.7 125x34.7 Came from
-    32,488.3 296x79.3 in 2 lines Made from GitHub watches by Juniper
-text “Reaches, Juniper”  32,574.7 296x74.3
-    32,574.7 95.3x34.7 Reaches
-    32,609.3 90x39.7 Juniper
-text “Runs on, A pull request gets feedback”  32,656 296x114
-    32,656 90x34.7 Runs on
-    32,690.7 296x79.3 in 2 lines A pull request gets feedback
-text “Computer, home-pc”  32,777 296x9
-    32,777 110.3x34.7 Computer
+text “Running”  22,150.3 112x35.3
+    38,150.3 96x35.3 Running
+button “Wakes Juniper when somebody comments on the pull request or its checks end., More”  22,193.7 316x112
+    22,193.7 316x74.7 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+    22,268.3 60.7x37.3 More
+text “Wakes, Juniper”  16,319.7 328x62
+    32,332.3 76.7x37.3 Wakes
+    232.7,331.7 95.3x37 Juniper
+text “When, A pull request gets feedback”  16,381.7 328x98
+    32,394.3 65.3x37.3 When
+    109.3,393.7 218.7x74 in 2 lines A pull request gets feedback
+text “Set up by, Juniper”  16,479.7 328x62
+    32,492.3 106.3x37.3 Set up by
+    232.7,491.7 95.3x37 Juniper
+text “Computer, home-pc”  16,541.7 328x62
+    32,554.3 114.3x37.3 Computer
+    215.7,553.7 112.3x37 home-pc
+heading “RUNS”  22,631.7 74.7x35.3
+    22,631.7 74.7x35.3 RUNS
+text “Last 20 runs, 1 failed”  16,675 328x62
+    32,687.7 142.7x37.3 Last 20 runs
+    234.7,687 93.3x37 1 failed
+text “Last failure, Today at 12:06 PM”  16,737 328x49
+    32,749.7 128.7x37.3 Last failure
+    172.7,749 155.3x74 in 2 lines Today at 12:06 PM

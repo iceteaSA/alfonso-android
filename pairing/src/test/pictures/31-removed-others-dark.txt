@@ -1,0 +1,32 @@
+sheet “Anna’s laptop is removed from your account”  0,64 360x756
+heading “Anna’s laptop is removed from your account”  22,90 316x50
+    22,90 316x50 in 2 lines Anna’s laptop is removed from your account
+text “It has lost its connection to your other devices. Devices that are switched off hear of it when they connect again.”  22,147 316x66
+    22,147 316x66 in 3 lines It has lost its connection to your other devices. Devices that are switched off hear of it when they connect again.
+text “Other connections”  32,243 132.3x21
+    32,243 132.3x21 Other connections
+text “Alfonso on a computer, or an older version of CortexKit, can have a connection of its own in your account. Remove one only if it belonged to Anna’s laptop.”  32,269 296x80
+    32,269 296x80 in 4 lines Alfonso on a computer, or an older version of CortexKit, can have a connection of its own in your account. Remove one only if it belonged to Anna’s laptop.
+text “Anna’s laptop · 4f2a91c0, macOS · Last seen 3d ago”  32,361.3 178.3x39
+    32,361.3 178.3x21 Anna’s laptop · 4f2a91c0
+    32,382.3 151x18 macOS · Last seen 3d ago
+button “Remove…, Anna’s laptop · 4f2a91c0, Remove…”  240.3,364 87.7x34
+    253.3,373 61.7x16.3 Remove…
+text “Office PC, Windows · Last seen 2h ago”  32,417.3 162x39
+    32,417.3 67.7x21 Office PC
+    32,438.3 162x18 Windows · Last seen 2h ago
+button “Remove…, Office PC, Remove…”  240.3,420 87.7x34
+    253.3,429 61.7x16.3 Remove…
+text “Unnamed computer · 91b7e350, Linux · Last seen 20d ago”  32,469 196.3x60
+    32,469 196.3x42 in 2 lines Unnamed computer · 91b7e350
+    32,511 147.7x18 Linux · Last seen 20d ago
+button “Remove…, Unnamed computer · 91b7e350, Remove…”  240.3,482 87.7x34
+    253.3,491 61.7x16.3 Remove…
+heading “Change the keys and passwords that it had”  30,571 251.3x18
+    30,571 251.3x18 Change the keys and passwords that it had
+text “Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.”  30,594 300x68
+    30,594 300x80 in 4 lines Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.
+button “Open Sign-ins & keys”  16,662 328x52
+    103,677.7 154.3x21 Open Sign-ins & keys
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

@@ -40,6 +40,8 @@ pub struct Fonso {
     pub epoch: i64,
     pub doing: Doing,
     pub last_failed: Option<Millis>,
+    pub status: Option<Value>,
+    pub released_here: Option<Value>,
     pub words: Option<String>,
     /// Its open questions, each with its revision. They go with it when it moves.
     pub questions: BTreeMap<String, u64>,
@@ -155,6 +157,8 @@ impl Truth {
         let id = format!("agent_{number:04}");
         let fonso = Fonso {
             last_failed: None,
+            status: None,
+            released_here: None,
             name: format!("Name {number}"),
             at,
             epoch: 1,
@@ -429,6 +433,9 @@ impl Truth {
                     "updatedAtMs": fonso.board_changed_at,
                 },
                 "work": fonso.running_work(),
+                // In a list update, null clears a previous status. Omitting it means no change.
+                "status": fonso.status,
+                "releasedHere": fonso.released_here,
                 "last_turn_failed": fonso.last_failed.map(|at| json!({"at_ms": at, "in_a_row": 1})),
             });
             if let Some(project) = self.projects.get(id) {

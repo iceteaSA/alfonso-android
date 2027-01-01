@@ -5,7 +5,7 @@ text “The phone is paired, but home-pc couldn’t confirm that this is the rea
 text “Why, This phone’s system protection is switched off (its bootloader is unlocked).”  16,430 328x199.7
     32,442 54.3x37 Why
     32,479 296x138.7 in 4 lines This phone’s system protection is switched off (its bootloader is unlocked).
-button “Done”  16,666 328x52
-    147.7,673.7 65x37 Done
-button “Sign out”  16,728 328x52
-    128,735.7 104.3x37 Sign out
+button “Done”  16,636 328x67
+    147.7,651 65x37 Done
+button “Sign out”  16,713 328x67
+    128,728 104.3x37 Sign out

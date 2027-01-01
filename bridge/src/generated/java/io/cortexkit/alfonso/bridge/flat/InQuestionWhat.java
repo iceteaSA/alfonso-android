@@ -9,9 +9,11 @@ public final class InQuestionWhat {
   public static final int AskBack = 1;
   public static final int Keep = 2;
   public static final int TakeBack = 3;
-  public static final int Dismiss = 4;
+  public static final int OpenAgain = 4;
+  public static final int ParkAgain = 5;
+  public static final int Dismiss = 6;
 
-  public static final String[] names = { "Answer", "AskBack", "Keep", "TakeBack", "Dismiss", };
+  public static final String[] names = { "Answer", "AskBack", "Keep", "TakeBack", "OpenAgain", "ParkAgain", "Dismiss", };
 
   public static String name(int e) { return names[e]; }
 }

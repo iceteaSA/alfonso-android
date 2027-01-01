@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Mail”  163.3,50 33.3x19.7
+    163.3,50 33.3x19.7 Mail
+text “Mira is told about new mail to these addresses and can read it.”  24,92 312x36
+    24,92 312x36 in 2 lines Mira is told about new mail to these addresses and can read it.
+text “Not checked since 14:06”  24,142 142.3x18
+    24,142 142.3x18 Not checked since 14:06
+text “billing@example.com, From ada@example.org, “Invoice” in the subject”  16,174 328x81
+    82,186 156x21 billing@example.com
+    82,207 246x36 in 2 lines From ada@example.org, “Invoice” in the subject
+text “repairs@example.com, All new mail”  16,255 328x63
+    82,267 162.7x21 repairs@example.com
+    82,288 69.3x18 All new mail
+button “Assign an address…”, can't be pressed  16,330 328x52
+    107.3,345.7 145.3x21 Assign an address…

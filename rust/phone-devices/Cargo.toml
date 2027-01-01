@@ -9,6 +9,8 @@ publish.workspace = true
 # Only its cards, answers and errors. Nothing here calls it.
 cortexkit-fed-client.workspace = true
 cortexkit-fed-core.workspace = true
+remove-computer.workspace = true
+sentences.workspace = true
 serde_json.workspace = true
 zeroize = "1.9"
 

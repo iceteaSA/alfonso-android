@@ -39,10 +39,10 @@ import io.cortexkit.alfonso.bridge.members.Refusal
 import io.cortexkit.alfonso.bridge.members.Repair
 import io.cortexkit.alfonso.bridge.members.RepairEnd
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.Offers
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.WaitsFor
-import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.outbox.Command
+import io.cortexkit.alfonso.bridge.outboxwords.Help
+import io.cortexkit.alfonso.bridge.outboxwords.Step
 import io.cortexkit.alfonso.bridge.rooms.Agreement
 import io.cortexkit.alfonso.bridge.rooms.Answered
 import io.cortexkit.alfonso.bridge.rooms.Answers
@@ -63,10 +63,12 @@ import io.cortexkit.alfonso.bridge.words.Block
 import io.cortexkit.alfonso.bridge.words.Numbered
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.ui.things.OutboxActions
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -80,8 +82,8 @@ class RoomTest : ScreenTest() {
     @Composable
     private fun Room(
         page: RoomShown?, remark: Sentence? = null, offered: Offered = all, typed: String = "", answers: Pair<String, String>? = null, members: MembersPage? = membersPage(),
-        does: (OnRoomPage) -> Unit = {}, changes: (Did) -> Unit = {}, goes: (ToRoom) -> Unit = {}, looksFor: Long? = null,
-    ) = InBar(typed, answers, canPost = page?.facts?.canPost != false) { RoomScreen(harbour, page, known, offered, remark, it, members, does, changes, goes, looksFor) }
+        does: (OnRoomPage) -> Unit = {}, changes: (Did) -> Unit = {}, goes: (ToRoom) -> Unit = {}, looksFor: Long? = null, outboxActions: OutboxActions? = null,
+    ) = InBar(typed, answers, canPost = page?.facts?.canPost != false) { RoomScreen(harbour, page, known, offered, remark, it, members, does, changes, goes, looksFor, outboxActions) }
 
     private fun looks(name: String, rows: List<RoomPageRow> = harbourRows, facts: RoomPageFacts = harbourFacts, on: List<Display> = listOf(Display.Light), remark: Sentence? = null) =
         looks(name, on) { Room(RoomShown(rows, facts), remark) }
@@ -163,7 +165,7 @@ class RoomTest : ScreenTest() {
 
     @Test
     fun `the hub is away, and a post waits for it`() = looks(
-        "37-hub", harbourRows + waits("p1", "Yes, 2 km is right for a sign.", State.Taken(io.cortexkit.alfonso.bridge.outbox.Awaits("rooms_hub", "unreachable", null, null, null, null))),
+        "37-hub", harbourRows + waits("p1", "Yes, 2 km is right for a sign.", standing(MessageLook.Taken, "Waiting for the shared room’s computer")),
         harbourFacts.copy(hub = HubTrouble.Unreachable),
     )
 
@@ -178,11 +180,36 @@ class RoomTest : ScreenTest() {
         "37-own",
         listOf(
             post(8, you, "Can somebody check the tide tables?", at(13, 50), ends = false), post(9, you, "The one for Friday looks wrong.", at(13, 51), begins = false),
-            waits("p1", "Yes, 2 km is right for a sign.", State.OnItsWay),
-            waits("p2", "And the wide one for the pier.", State.Waiting(WaitsFor.Computer(studio), at(14, 5), false), Offers(true, false, true, true, false)),
-            waits("p3", "Please order both.", State.Stopped(Why.RoomEnded, null, at(14, 5)), Offers(false, false, true, true, false)),
+            waits("p1", "Yes, 2 km is right for a sign.", sending),
+            waits("p2", "And the wide one for the pier.", away(Command.TryNow, Command.Edit, Command.Delete)),
+            waits("p3", "Please order both.", standing(MessageLook.Stopped, "Couldn’t be sent", "Harbour walk has closed.", Command.Edit, Command.Delete)),
         ),
     )
+
+    @Test
+    fun `room post help is visible and only a shared diagnostic exposes the code`() {
+        val stopped = standing(MessageLook.Stopped, "Couldn’t be sent", "Chat Views is missing a permission.", Command.Delete)
+        val diagnostic = "occipital: moon_is_full (permission)"
+        val page = RoomShown(listOf(
+            waits("p1", "Please check the map.", stopped.copy(code = "quiet_code")),
+            waits("p2", "And the estimate.", stopped.copy(code = "refusal_code", says = stopped.says!!.copy(
+                helps = Help.Step(Step.OpenPermissions), details = diagnostic,
+            ))),
+        ), harbourFacts)
+        val heard = mutableListOf<String>()
+        val routes = OutboxActions({ help, on ->
+            if (help == Help.Step(Step.OpenPermissions) && on == studio) ({ heard += "permissions" }) else null
+        }, { heard.add(it) })
+        looks("outbox-room-details") { Room(page, outboxActions = routes) }
+        screen({ Room(page, outboxActions = routes) }) {
+            onNodeWithContentDescription("quiet_code").assertDoesNotExist()
+            onNodeWithContentDescription("refusal_code").assertExists()
+            onNodeWithContentDescription(diagnostic).assertDoesNotExist()
+            onNodeWithText("Open Permissions", ignoreCase = true).performTouchInput { click() }
+            onNodeWithText("Copy details").performTouchInput { click() }
+            assertEquals(listOf("permissions", "refusal_code\n$diagnostic"), heard)
+        }
+    }
 
     @Test
     fun `everything that a post can have`() = looks(
@@ -314,7 +341,7 @@ class RoomTest : ScreenTest() {
         var page by mutableStateOf(RoomShown(many(80), harbourFacts))
         screen({ Room(page) }) {
             drags(400f)
-            page = RoomShown(many(80) + waits("p1", "Yes, 2 km.", State.OnItsWay), harbourFacts)
+            page = RoomShown(many(80) + waits("p1", "Yes, 2 km.", sending), harbourFacts)
             waitForIdle()
             assertTrue(top("Yes, 2 km.") != null)
             drags(400f)
@@ -407,7 +434,7 @@ class RoomTest : ScreenTest() {
             waitForIdle()
             page = RoomShown(many(80) + long(81), coming(1, 90))
             waitForIdle()
-            page = RoomShown(many(80) + long(81) + waits("p1", "Yes, 2 km.", State.OnItsWay), coming(1, 90))
+            page = RoomShown(many(80) + long(81) + waits("p1", "Yes, 2 km.", sending), coming(1, 90))
             waitForIdle()
             assertEquals("and so does a post of their own", 3, moved())
             onNodeWithText("Yes, 2 km.").assertExists()
@@ -527,7 +554,7 @@ class RoomTest : ScreenTest() {
         }
     }
 
-    private val pendingLog = waits("local-post", "The log of the gate.", State.Waiting(WaitsFor.Computer(studio), at(14, 5), false)).let { row ->
+    private val pendingLog = waits("local-post", "The log of the gate.", away()).let { row ->
         val (intro, code) = longCode.blocks
         row.copy(post = row.post.copy(id = MessageId("send-log")), written = longCode.copy(blocks = listOf(Numbered(7, Block.Quote(listOf(intro.block, code.block))))))
     }
@@ -646,6 +673,43 @@ class RoomTest : ScreenTest() {
         }
     }
 
+    private val mayReport = all.copy(reports = true)
+
+    @Test
+    fun `a long press on a post that can be reported`() = looks("report-room-menu", listOf(Display.Light, Display.Small, Display.Large), before = {
+        onNodeWithText("do we round", substring = true).performTouchInput { longClick() }
+    }) { Room(RoomShown(harbourRows, harbourFacts), offered = mayReport) }
+
+    private fun AndroidComposeUiTest<ComponentActivity>.offersOf(text: String) =
+        onNodeWithText(text, substring = true).fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions).orEmpty().map { it.label }
+
+    @Test
+    fun `a post of a Fonso can be reported, last and with nothing but its own words`() {
+        menu(mayReport) { _, led ->
+            onNodeWithText("Report…").performTouchInput { click() }
+            assertEquals(listOf<ToRoom>(ToRoom.Report(map)), led)
+            assertEquals("Report(..)", led.single().toString())
+        }
+        menu(mayReport, harbourFacts.copy(canPost = false)) { _, _ -> onNodeWithText("Report…").assertExists() }
+        // One that has left the room, so that nobody knows which Fonso it was.
+        val gone = post(5, Author(Who.Member(null), "Bramble"), "The wide one is gone.", at(14, 0))
+        val unknown = post(6, Author(Who.Unknown, null), "Who has the key?", at(14, 1))
+        val own = post(7, you, "I have the key.", at(14, 2))
+        val rows = harbourRows + listOf(gone, unknown, own) + waits("p1", "And the wide one.", sending)
+        val led = ArrayList<ToRoom>()
+        screen({ Room(RoomShown(rows, harbourFacts), offered = mayReport, goes = { led += it }) }) {
+            assertEquals(listOf("Reply", "Agree", "Copy", "Report…"), offersOf("The wide one is gone."))
+            for (text in listOf("Who has the key?", "I have the key.", "And the wide one.")) assertFalse(text, "Report…" in offersOf(text))
+        }
+        // The person's own words that a post quotes stay out of it.
+        screen({ Room(RoomShown(harbourRows.take(2), harbourFacts), offered = mayReport, goes = { led += it }) }) {
+            val report = onNodeWithText("Then I order it now.").fetchSemanticsNode().config[SemanticsActions.CustomActions].last()
+            runOnUiThread { report.action() }
+            assertEquals(listOf<ToRoom>(ToRoom.Report("Then I order it now.")), led)
+        }
+        menu { _, _ -> onNodeWithText("Report…").assertDoesNotExist() }
+    }
+
     /** Nobody who hears the page can hold a finger on a post. */
     @Test
     fun `TalkBack offers the same with each part of a post`() {
@@ -675,7 +739,7 @@ class RoomTest : ScreenTest() {
     fun `earlier posts, a post that waits, and a remark that was read`() {
         val heard = ArrayList<OnRoomPage>()
         val gap = there(RowKey.Gap(7), null, Shown.Gap(isComing = false), null)
-        val rows = listOf<RoomPageRow>(gap) + waits("p2", "And the wide one.", State.Waiting(WaitsFor.Computer(studio), at(14, 5), false), Offers(true, false, true, true, false))
+        val rows = listOf<RoomPageRow>(gap) + waits("p2", "And the wide one.", away(Command.TryNow, Command.Edit, Command.Delete))
         screen({ Room(RoomShown(rows, harbourFacts), remark = Sentence(R.string.refused_code, null, emptyList()), does = { heard += it }) }) {
             heard.clear()
             onNodeWithText("Show earlier posts").performTouchInput { click() }

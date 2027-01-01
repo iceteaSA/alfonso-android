@@ -52,6 +52,7 @@ struct Reached {
     came_back: AtomicUsize,
     unmuted: AtomicUsize,
     seen: AtomicUsize,
+    all_read: AtomicUsize,
 }
 
 struct Computers {
@@ -209,7 +210,7 @@ impl Toy for Computers {
         let page = &page.its;
         let row = dice.one_of(&page.rows).cloned();
         let of_the_row = |row: Arc<phone_notices::Row>| row.key.clone();
-        Some(match dice.below(9) {
+        Some(match dice.below(10) {
             0 | 1 => Does::Open(of_the_row(row?)),
             2 => Does::Back,
             3 | 4 => {
@@ -226,6 +227,7 @@ impl Toy for Computers {
                 let mute = dice.one_of(&page.muted)?;
                 Does::Unmute(MuteKey::clone(&mute.key))
             }
+            8 => Does::ReadAll(page.read_all.to_vec()),
             _ => Does::More,
         })
     }
@@ -266,6 +268,15 @@ impl Toy for Computers {
 
     fn hears_of(&mut self, computer: &ComputerKey, what: &Owed) -> Said {
         let there = self.all.get_mut(computer).expect("it's there");
+        if let Owed::NoticesRead(all) = what {
+            count(&self.reached.all_read);
+            for its in there.notices.values_mut() {
+                if its.updated_at <= all.through && its.state == State::Unread {
+                    its.state = State::Read;
+                }
+            }
+            return Said::Body(b"{}".to_vec());
+        }
         let state = match what {
             Owed::NoticeRead { .. } => State::Read,
             Owed::NoticeDismissed { .. } => State::PutAway,
@@ -332,6 +343,14 @@ impl Toy for Computers {
             if is_away {
                 return Err(format!("{:?} was put away and stands there", row.key));
             }
+            let is_read = facts.owed.iter().any(|its| {
+                its.computer == row.key.computer
+                    && !its.is_heard
+                    && matches!(&its.what, Owed::NoticesRead(all) if row.updated_at <= all.through)
+            });
+            if is_read && row.is_unread {
+                return Err(format!("{:?} was read with all others", row.key));
+            }
         }
         Ok(())
     }
@@ -388,6 +407,7 @@ fn the_notices_keep_every_promise() {
         &reached.came_back,
         &reached.unmuted,
         &reached.seen,
+        &reached.all_read,
     ];
     let counts = counts.map(|count| count.load(Ordering::Relaxed));
     assert!(counts.iter().all(|count| *count > 50), "{counts:?}");

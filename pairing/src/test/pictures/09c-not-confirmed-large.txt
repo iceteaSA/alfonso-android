@@ -4,7 +4,7 @@ text “home-pc wasn’t saved on this phone.”  22,127 316x80.7
     22,127 316x80.7 in 2 lines home-pc wasn’t saved on this phone.
 text “If your own computer didn’t ask for the words, the code came from another computer. Don’t scan it again. Show a new code on your own computer.”  22,223.7 316x282.3
     22,223.7 316x282.3 in 7 lines If your own computer didn’t ask for the words, the code came from another computer. Don’t scan it again. Show a new code on your own computer.
-button “Scan a new code”  16,666 328x52
-    74.3,673.7 211.3x37 Scan a new code
-button “Not now”  16,728 328x52
-    128,735.7 104.3x37 Not now
+button “Scan a new code”  16,636 328x67
+    74.3,651 211.3x37 Scan a new code
+button “Not now”  16,713 328x67
+    128,728 104.3x37 Not now

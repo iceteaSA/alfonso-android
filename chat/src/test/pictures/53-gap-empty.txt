@@ -1,0 +1,6 @@
+button “Back”  16,38 44x44
+field “lighthouse”  70,36 274x48
+    70,36 113.3x21 lighthouse
+button “Clear”  311,51 18x18
+text ““Some older messages in this chat can't be searched because their saved copy can't be read.””  24,108 312x36
+    24,108 312x36 in 2 lines “Some older messages in this chat can't be searched because their saved copy can't be read.”

@@ -1,4 +1,5 @@
-use phone_causes::{Language, filed};
+use card_words::filed;
+use phone_causes::Language;
 
 use crate::support::*;
 
@@ -6,8 +7,18 @@ use crate::support::*;
 fn a_recorded_notice_reads_its_words_again_while_it_stays_open() {
     let entries: Value =
         serde_json::from_str(include_str!("../../fixtures/notice-words-v1/app.json")).unwrap();
-    let rows = entries.as_array().unwrap();
-    let mut rows = vec![rows[1]["row"].clone(), rows[0]["row"].clone()];
+    let row = |name| {
+        entries
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|entry| entry["case"] == name)
+            .expect("a recorded case")["row"]
+            .clone()
+    };
+    let old = row("old-row");
+    let old_id = old["id"].as_i64().unwrap();
+    let mut rows = vec![row("chat-module-gone"), old];
     let mut broken = rows[0].clone();
     broken["id"] = json!(91);
     broken["words"]["title"]["code"] = json!("a_code_from_the_future");
@@ -38,9 +49,38 @@ fn a_recorded_notice_reads_its_words_again_while_it_stays_open() {
             .contains("Deine Chats")
     );
     let german = phone.page();
-    for (id, english) in [(30, true), (91, true), (92, false)] {
+    for (id, english) in [(old_id, true), (91, true), (92, false)] {
         let row = german.rows.iter().find(|row| row.key.id == id).unwrap();
         assert!(row.read.is_none());
         assert_eq!(row.filed_in_english, english);
+    }
+}
+
+/// The service's sentence for the end comes with words, too. An older one has none for it, and then the text stands there as it came.
+#[test]
+fn a_notice_that_is_over_says_how_it_ended_in_the_language() {
+    let mut row = notice(93);
+    row["title"] = json!("Room “Design review” holds messages back.");
+    row["body"] = Value::Null;
+    row["state"] = json!("resolved");
+    row["resolution"] = json!("Messages are flowing again.");
+    row["senderKind"] = json!("system");
+    row["words"] = json!({
+        "title": {"code": "room_holds_posts", "values": {"room": "Design review"}},
+        "resolution": {"code": "room_flows_again"},
+    });
+    let mut older = row.clone();
+    older["id"] = json!(94);
+    older["words"].as_object_mut().unwrap().remove("resolution");
+    let mut phone = Phone::with_pages(&[page(&[older, row], None)]);
+    phone.notices.set_language(Language::German);
+    let page = phone.page();
+    for (id, ended) in [(93, Some("Die Nachrichten kommen wieder an.")), (94, None)] {
+        let row = page.rows.iter().find(|row| row.key.id == id).unwrap();
+        assert!(row.read.is_some(), "{id}");
+        let resolved = row.resolved.as_ref().unwrap();
+        let words = resolved.words.as_deref();
+        assert_eq!(words, Some("Messages are flowing again."));
+        assert_eq!(resolved.read.as_ref().map(filed::plain).as_deref(), ended);
     }
 }

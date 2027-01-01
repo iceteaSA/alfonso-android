@@ -112,7 +112,7 @@ const PATIENCE: Millis = 20_000;
 /// So long the vault may take for its answer. One that comes after [`PATIENCE`] is still good.
 const VAULT_TIME: Millis = 120_000;
 
-/// Where keys come from. An acknowledgement is only for this session, and only as long as the pairing is the same.
+/// Where a reply came from, while both the session and the local pairing still match.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct From {
     pub computer: ComputerKey,

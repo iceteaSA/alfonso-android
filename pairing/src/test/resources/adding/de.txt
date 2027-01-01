@@ -1,0 +1,738 @@
+the scanner
+  title   Computer hinzufügen
+  text    Richte die Kamera auf den Code auf dem neuen Computer.
+  field   Scanner
+  button  Code stattdessen eingeben
+  button  Abbrechen
+
+the camera is forbidden
+  title   Computer hinzufügen
+  text    Alfonso darf die Kamera nicht verwenden. Erlaube es in den Einstellungen oder gib den Code ein.
+  button  Einstellungen öffnen
+  button  Code eingeben
+
+the digits
+  title   Computer hinzufügen
+  text    Gib die 12 Ziffern ein, die der neue Computer anzeigt.
+  field   Digits
+  button  Weiter
+  button  Abbrechen
+
+looking
+  title   Computer hinzufügen
+  text    Der Computer wird gesucht…
+  button  Abbrechen
+
+the same network
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+another network
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    CortexKit sieht ihn in der Nähe von Frankfurt, Germany. Füge ihn nur hinzu, wenn du ihn selbst einrichtest. Füge ihn nicht hinzu, wenn dir jemand diesen Code geschickt hat.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Deine anderen Computer lassen ihn nach zehn Minuten herein. Bis dahin kannst du ihn noch entfernen.
+  button  Trotzdem hinzufügen
+  button  Nicht hinzufügen
+
+another network, no place
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    Füge ihn nur hinzu, wenn du ihn selbst einrichtest. Füge ihn nicht hinzu, wenn dir jemand diesen Code geschickt hat.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Deine anderen Computer lassen ihn nach zehn Minuten herein. Bis dahin kannst du ihn noch entfernen.
+  button  Trotzdem hinzufügen
+  button  Nicht hinzufügen
+
+another network, only the country
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    CortexKit sieht ihn in diesem Land: Germany. Füge ihn nur hinzu, wenn du ihn selbst einrichtest. Füge ihn nicht hinzu, wenn dir jemand diesen Code geschickt hat.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Deine anderen Computer lassen ihn nach zehn Minuten herein. Bis dahin kannst du ihn noch entfernen.
+  button  Trotzdem hinzufügen
+  button  Nicht hinzufügen
+
+another network, after the first press
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    CortexKit sieht ihn in der Nähe von Frankfurt, Germany. Füge ihn nur hinzu, wenn du ihn selbst einrichtest. Füge ihn nicht hinzu, wenn dir jemand diesen Code geschickt hat.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Deine anderen Computer lassen ihn nach zehn Minuten herein. Bis dahin kannst du ihn noch entfernen.
+  check   Zum Hinzufügen noch einmal drücken
+  button  Nicht hinzufügen
+
+the first computer of a phone, the same network
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  below   Es ist der erste Computer dieses Telefons. Dieses Telefon kann ihn sofort verwenden und seine Fragen beantworten.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+the first computer of a phone, another network
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    Füge ihn nur hinzu, wenn du ihn selbst einrichtest. Füge ihn nicht hinzu, wenn dir jemand diesen Code geschickt hat.
+  below   Es ist der erste Computer dieses Telefons. Dieses Telefon kann ihn nach zehn Minuten verwenden und seine Fragen beantworten. Bis dahin kannst du ihn noch entfernen.
+  button  Trotzdem hinzufügen
+  button  Nicht hinzufügen
+
+a very long name
+  title   „The big old computer from the office on the second floor by the…“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    The big old computer from the office on the second floor by the window
+             jetzt an
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+one computer
+  title   „M“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+one that can’t take the yes
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    den
+             jetzt an
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Nicht verbunden mit server. Das kannst du später dort tun.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+two that can’t take the yes
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Nicht verbunden mit server und den. Das kannst du später auf jedem davon tun.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+none can take the yes
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  below   Dieses Telefon kann ihn sofort verwenden und seine Fragen beantworten.
+  below   Nicht verbunden mit mac-studio, Test VM, server und den. Das kannst du später auf jedem davon tun.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+none can take the yes, another network
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    Füge ihn nur hinzu, wenn du ihn selbst einrichtest. Füge ihn nicht hinzu, wenn dir jemand diesen Code geschickt hat.
+  below   Dieses Telefon kann ihn nach zehn Minuten verwenden und seine Fragen beantworten. Bis dahin kannst du ihn noch entfernen.
+  below   Nicht verbunden mit mac-studio, Test VM, server und den. Das kannst du später auf jedem davon tun.
+  button  Trotzdem hinzufügen
+  button  Nicht hinzufügen
+
+none can take the yes, it only gets connected
+  title   „Test Mac“ mit deinen Computern verbinden?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    Verbinde ihn nur, wenn du ihn selbst einrichtest. Verbinde ihn nicht, wenn dir jemand diesen Code geschickt hat.
+  below   Dieses Telefon kann ihn nach zehn Minuten verwenden und seine Fragen beantworten.
+  below   Nicht verbunden mit mac-studio, Test VM, server und den. Das kannst du später auf jedem davon tun.
+  button  Trotzdem verbinden
+  button  Jetzt nicht
+
+an earlier entry
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Er ersetzt den früheren Eintrag „Test VM“.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+only connect
+  title   „Test Mac“ mit deinen Computern verbinden?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  check   Verbinden
+  button  Jetzt nicht
+
+only connect, another network
+  title   „Test Mac“ mit deinen Computern verbinden?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    CortexKit sieht ihn in der Nähe von Frankfurt, Germany. Verbinde ihn nur, wenn du ihn selbst einrichtest. Verbinde ihn nicht, wenn dir jemand diesen Code geschickt hat.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Deine anderen Computer lassen ihn nach zehn Minuten herein.
+  button  Trotzdem verbinden
+  button  Jetzt nicht
+
+only connect, another network, after the first press
+  title   „Test Mac“ mit deinen Computern verbinden?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    CortexKit sieht ihn in der Nähe von Frankfurt, Germany. Verbinde ihn nur, wenn du ihn selbst einrichtest. Verbinde ihn nicht, wenn dir jemand diesen Code geschickt hat.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Deine anderen Computer lassen ihn nach zehn Minuten herein.
+  check   Zum Verbinden noch einmal drücken
+  button  Jetzt nicht
+
+only connect, only the country
+  title   „Test Mac“ mit deinen Computern verbinden?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    CortexKit sieht ihn in diesem Land: Germany. Verbinde ihn nur, wenn du ihn selbst einrichtest. Verbinde ihn nicht, wenn dir jemand diesen Code geschickt hat.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Deine anderen Computer lassen ihn nach zehn Minuten herein.
+  button  Trotzdem verbinden
+  button  Jetzt nicht
+
+only connect, the first computer, another network
+  title   „Test Mac“ mit deinen Computern verbinden?
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    Verbinde ihn nur, wenn du ihn selbst einrichtest. Verbinde ihn nicht, wenn dir jemand diesen Code geschickt hat.
+  below   Es ist der erste Computer dieses Telefons. Dieses Telefon kann ihn nach zehn Minuten verwenden und seine Fragen beantworten.
+  button  Trotzdem verbinden
+  button  Jetzt nicht
+
+the check is open
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  gray    Hinzufügen
+  button  Nicht hinzufügen
+
+the check couldn’t reach the service
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  note    Dieses Telefon erreicht CortexKit nicht.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+the device has no lock
+  title   „Test Mac“ zu deinen Computern hinzufügen?
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  note    Dieses Telefon hat keinen Code und kann deshalb nicht prüfen, ob du es bist. Richte zuerst in den Einstellungen einen ein.
+  check   Hinzufügen
+  button  Nicht hinzufügen
+
+adding
+  title   „Test Mac“ wird hinzugefügt…
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  gray    Hinzufügen
+  button  Schließen
+
+adding, another network
+  title   „Test Mac“ wird hinzugefügt…
+  strong  Er ist nicht im Netzwerk dieses Telefons.
+  text    CortexKit sieht ihn in der Nähe von Frankfurt, Germany. Füge ihn nur hinzu, wenn du ihn selbst einrichtest. Füge ihn nicht hinzu, wenn dir jemand diesen Code geschickt hat.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Deine anderen Computer lassen ihn nach zehn Minuten herein. Bis dahin kannst du ihn noch entfernen.
+  gray    Trotzdem hinzufügen
+  button  Schließen
+
+almost done
+  title   „Test Mac“ wird hinzugefügt…
+  text    Fast fertig. Dieses Telefon muss noch CortexKit erreichen.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Deine anderen Computer lassen ihn nach zehn Minuten herein. Bis dahin kannst du ihn noch entfernen.
+  gray    Trotzdem hinzufügen
+  button  Schließen
+
+connecting
+  title   „Test Mac“ wird verbunden…
+  text    Nur wenn er dir gehört und du ihn gerade einrichtest. Er ist im Netzwerk dieses Telefons.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  gray    Verbinden
+  button  Schließen
+
+can connect
+  title   „Test Mac“ kann sich jetzt verbinden
+  text    Drücke jetzt „Weiter“ auf dem Computer „Test Mac“. Danach arbeitet er mit deinen Computern zusammen.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             verbindet sich, sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  button  Fertig
+  button  „Test Mac“ öffnen
+
+done
+  title   „Test Mac“ wurde hinzugefügt
+  text    Drücke jetzt „Weiter“ auf dem Computer „Test Mac“. Danach arbeitet er mit deinen Computern zusammen.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             verbindet sich, sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  button  Fertig
+  button  „Test Mac“ öffnen
+
+done, after “Continue”
+  title   „Test Mac“ wurde hinzugefügt
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             verbunden
+     -    Test VM
+             verbindet sich, sobald er wieder an ist
+     -    den 0
+             lässt ihn um 18:42 herein
+     -    den 1
+             fragt dort erst nach
+     -    den 2
+             braucht erst ein Update
+     -    den 3
+             jetzt an
+     -    den 4
+             jetzt an
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  button  Fertig
+  button  „Test Mac“ öffnen
+
+done, and four didn’t take it
+  title   „Test Mac“ wurde hinzugefügt
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             hat ihn nicht angenommen
+     -    Test VM
+             hat ihn nicht angenommen
+     -    den 0
+             hat ihn nicht angenommen
+     -    den 1
+             hat ihn nicht angenommen
+     -    den 2
+             jetzt an
+     -    den 3
+             jetzt an
+     -    den 4
+             jetzt an
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   mac-studio hat „Test Mac“ nicht angenommen: Jemand hat ihn dort entfernt.
+  below   Test VM hat „Test Mac“ nicht angenommen: Die beiden Computer sind schon miteinander gekoppelt.
+  below   den 0 hat „Test Mac“ nicht angenommen: Es hat zu lange gedauert.
+  below   den 1 hat „Test Mac“ nicht angenommen.
+  button  Fertig
+  button  „Test Mac“ öffnen
+
+done, the first computer, another network
+  title   „Test Mac“ wurde hinzugefügt
+  text    Drücke jetzt „Weiter“ auf dem Computer „Test Mac“.
+  below   Dieses Telefon kann ihn ab 18:42 verwenden. Bis dahin kannst du ihn noch entfernen.
+  button  Fertig
+  button  Entfernen
+
+removing, the first computer
+  title   „Test Mac“ wird entfernt…
+  below   Dieses Telefon kann ihn ab 18:42 verwenden.
+  button  Schließen
+  gray    Entfernen
+
+done, another network
+  title   „Test Mac“ wurde hinzugefügt
+  text    Drücke jetzt „Weiter“ auf dem Computer „Test Mac“.
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             verbindet sich, sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Er arbeitet ab 18:42 mit deinen anderen Computern zusammen. Bis dahin kannst du ihn noch entfernen.
+  button  Fertig
+  button  Entfernen
+
+removing
+  title   „Test Mac“ wird entfernt…
+  heading Er arbeitet zusammen mit
+     -    mac-studio
+             jetzt an
+     -    Test VM
+             verbindet sich, sobald er wieder an ist
+     -    Dieses Telefon
+  below   Der neue Computer kann dann deine Anmeldungen, deine gespeicherten Schlüssel und deine Fonsos verwenden. Dieses Telefon kann ihn verwenden und seine Fragen beantworten. Alfonso zeigt deine Fonsos auf dem neuen Computer an.
+  below   Er arbeitet ab 18:42 mit deinen anderen Computern zusammen.
+  button  Schließen
+  gray    Entfernen
+
+removed
+  title   „Test Mac“ wurde entfernt
+  text    Auf deinen Computern ist nichts passiert.
+  button  Schließen
+
+NoMatch
+  title   Computer hinzufügen
+  text    Der Code hat nicht gepasst. Verwende den, den der neue Computer jetzt anzeigt.
+  button  Noch einmal scannen
+  button  Schließen
+
+CodeOver
+  title   Computer hinzufügen
+  text    Dieser Code gilt nicht mehr. Der neue Computer zeigt einen neuen an.
+  button  Noch einmal scannen
+  button  Schließen
+
+NoCode
+  title   Computer hinzufügen
+  text    Das ist kein Code zum Hinzufügen eines Computers. Verwende den, den der neue Computer anzeigt.
+  button  Noch einmal scannen
+  button  Schließen
+
+OtherUse
+  title   Computer hinzufügen
+  text    Dieser Code ist für etwas anderes. Verwende den, den der neue Computer anzeigt.
+  button  Noch einmal scannen
+  button  Schließen
+
+NoAnswer
+  title   Computer hinzufügen
+  text    Der neue Computer hat nicht geantwortet. Verwende den Code, den er jetzt anzeigt.
+  button  Noch einmal scannen
+  button  Schließen
+
+TooManyWrong
+  title   Computer hinzufügen
+  text    Zu viele Codes haben nicht gepasst.
+  button  Noch einmal scannen
+  button  Schließen
+
+TooOften
+  title   Computer hinzufügen
+  text    Das waren zu viele Versuche in kurzer Zeit.
+  button  Noch einmal scannen
+  button  Schließen
+
+UpdateHere
+  title   Computer hinzufügen
+  text    Aktualisiere Alfonso auf diesem Telefon. Verwende dann den Code, den der neue Computer anzeigt.
+  button  Noch einmal scannen
+  button  Schließen
+
+UpdateThere
+  title   Computer hinzufügen
+  text    Der neue Computer braucht ein neueres CortexKit.
+  button  Noch einmal scannen
+  button  Schließen
+
+Full
+  title   Computer hinzufügen
+  text    Dein Konto hat so viele Computer, wie es haben kann. Entferne erst einen.
+  button  Noch einmal scannen
+  button  Schließen
+
+Elsewhere
+  title   Computer hinzufügen
+  text    „Test Mac“ gehört zu einem anderen Konto. Entferne ihn zuerst dort.
+  button  Noch einmal scannen
+  button  Schließen
+
+Here
+  title   Computer hinzufügen
+  text    „Test Mac“ ist schon in deinem Konto.
+  button  Noch einmal scannen
+  button  Schließen
+
+KeyRetired
+  title   Computer hinzufügen
+  text    „Test Mac“ kann so nicht hinzugefügt werden. Fang dort noch einmal an.
+  button  Noch einmal scannen
+  button  Schließen
+
+Deleting
+  title   Computer hinzufügen
+  text    Dein Konto wird gerade gelöscht. Stoppe zuerst die Löschung.
+  button  Noch einmal scannen
+  button  Schließen
+
+ThreeFar
+  title   Computer hinzufügen
+  text    Du hast in den letzten 24 Stunden drei Computer aus anderen Netzwerken hinzugefügt.
+  button  Noch einmal scannen
+  button  Schließen
+
+SignedOut
+  title   Computer hinzufügen
+  text    Melde dich zuerst an. Verwende den Code dann noch einmal.
+  button  Noch einmal scannen
+  button  Schließen
+
+NoKey
+  title   Computer hinzufügen
+  text    Dieses Telefon kann für dein Konto noch nichts genehmigen.
+  button  Noch einmal scannen
+  button  Schließen
+
+SwitchedOff
+  title   Computer hinzufügen
+  text    Computer können deinem Konto noch nicht auf diese Weise hinzugefügt werden.
+  button  Noch einmal scannen
+  button  Schließen
+
+Busy
+  title   Computer hinzufügen
+  text    CortexKit kann gerade keinen Computer hinzufügen.
+  button  Noch einmal scannen
+  button  Schließen
+
+NotReached
+  title   Computer hinzufügen
+  text    Dieses Telefon erreicht CortexKit nicht.
+  button  Noch einmal scannen
+  button  Schließen
+
+Refused
+  title   Computer hinzufügen
+  text    CortexKit hat das abgelehnt. Fang mit einem neuen Code noch einmal an.
+  button  Noch einmal scannen
+  button  Schließen
+
+AccountNotAccepted
+  title   Computer hinzufügen
+  text    „Test Mac“ hat das Konto nicht angenommen. Fang dort noch einmal an.
+  button  Noch einmal scannen
+  button  Schließen
+
+Storage
+  title   Computer hinzufügen
+  text    „Test Mac“ konnte es nicht speichern. Sieh nach, ob dort der Speicher voll ist.
+  button  Noch einmal scannen
+  button  Schließen
+
+NotStoredHere
+  title   Computer hinzufügen
+  text    Dieses Telefon konnte es nicht speichern. Sieh nach, ob noch Speicher frei ist.
+  button  Noch einmal scannen
+  button  Schließen
+
+NoScreenLock
+  title   Computer hinzufügen
+  text    Dieses Telefon hat keinen Code und kann deshalb nicht prüfen, ob du es bist. Richte zuerst in den Einstellungen einen ein.
+  button  Noch einmal scannen
+  button  Schließen
+
+TooLong
+  title   Computer hinzufügen
+  text    Es hat zu lange gedauert. Der neue Computer zeigt einen neuen Code an.
+  button  Noch einmal scannen
+  button  Schließen
+
+NotConfirmed
+  title   Computer hinzufügen
+  text    „Test Mac“ wurde nicht hinzugefügt. Die Bestätigung vom neuen Computer kam nicht rechtzeitig.
+  button  Noch einmal scannen
+  button  Schließen
+
+NotConfirmedConnect
+  title   Computer hinzufügen
+  text    „Test Mac“ wurde nicht verbunden. Die Bestätigung vom neuen Computer kam nicht rechtzeitig.
+  button  Noch einmal scannen
+  button  Schließen
+
+AddedUnknown
+  title   Computer hinzufügen
+  text    Es ist nicht bekannt, ob „Test Mac“ hinzugefügt wurde. Sieh in der Liste deiner Computer nach.
+  button  Noch einmal scannen
+  button  Schließen
+
+ConnectedUnknown
+  title   Computer hinzufügen
+  text    Es ist nicht bekannt, ob „Test Mac“ sich verbinden kann. Sieh in der Liste deiner Computer nach.
+  button  Noch einmal scannen
+  button  Schließen
+
+RemovedUnknown
+  title   Computer hinzufügen
+  text    Es ist nicht bekannt, ob „Test Mac“ entfernt wurde. Sieh in der Liste deiner Computer nach.
+  button  Noch einmal scannen
+  button  Schließen
+
+NotListed
+  title   Computer hinzufügen
+  text    Es ist nicht bekannt, wie es um „Test Mac“ steht. Sieh in der Liste deiner Computer nach.
+  button  Noch einmal scannen
+  button  Schließen
+
+SignInFirst
+  title   Computer hinzufügen
+  text    Melde dich zuerst an.
+  button  Noch einmal scannen
+  button  Schließen
+
+NotNow
+  title   Computer hinzufügen
+  text    CortexKit kann das gerade nicht tun. Versuch es später noch einmal.
+  button  Noch einmal scannen
+  button  Schließen
+
+Joined
+  title   Computer hinzufügen
+  text    „Test Mac“ ist inzwischen in deinem Konto. Entferne ihn in der Liste deiner Computer.
+  button  Noch einmal scannen
+  button  Schließen
+
+when to try again
+  title   Computer hinzufügen
+  text    Versuch es um 18:42 noch einmal.
+  text    Versuch es morgen um 08:42 noch einmal.
+  text    Versuch es später noch einmal.
+  text    Oder tu es im selben Netzwerk.
+  button  Noch einmal scannen
+  button  Schließen
+
+a full account
+  title   Computer hinzufügen
+  text    Dein Konto hat so viele Computer, wie es haben kann. Entferne erst einen.
+  button  Liste der Computer öffnen
+  button  Schließen
+
+signed out
+  title   Computer hinzufügen
+  text    Melde dich zuerst an. Verwende den Code dann noch einmal.
+  button  Anmelden
+  button  Schließen
+
+the card on another device
+  title   Ein Computer wurde hinzugefügt
+  text    „Test Mac“ ist in deinem Konto. Das Hinzufügen wurde auf „Juniper’s iPhone“ erlaubt.
+  text    Er arbeitet ab 18:42 mit deinen anderen Computern zusammen.
+  button  Das war ich nicht: entfernen
+  button  Fertig
+
+the card, nothing was sent
+  title   Ein Computer wurde hinzugefügt
+  text    „Test Mac“ ist in deinem Konto.
+  text    Er arbeitet ab 18:42 mit deinen anderen Computern zusammen.
+  note    Dieses Telefon hat ihn noch nicht entfernt. Du kannst es noch einmal versuchen.
+  button  Das war ich nicht: entfernen
+  button  Fertig
+
+the card, the answer got lost
+  title   Ein Computer wurde hinzugefügt
+  text    „Test Mac“ ist in deinem Konto.
+  text    Er arbeitet ab 18:42 mit deinen anderen Computern zusammen.
+  text    Es ist noch nicht bekannt, ob er entfernt wurde. Du kannst es noch einmal versuchen.
+  note    Dieses Telefon erreicht CortexKit nicht.
+  button  Das war ich nicht: entfernen
+  button  Fertig

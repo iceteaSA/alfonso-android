@@ -1,0 +1,27 @@
+heading “Approval needed, On studio”  16,32.7 242x39
+    16,32.7 121x21 Approval needed
+    35,53.7 55.7x18 On studio
+button “Close”  260,30 44x44
+heading “A setting was changed in CortexKit’s files”  30,96 260x50
+    30,96 260x50 in 2 lines A setting was changed in CortexKit’s files
+text “It doesn’t count until you approve it.”  30,151 219.7x20
+    30,151 219.7x20 It doesn’t count until you approve it.
+heading “Code Tools, CODE TOOLS”  22,211 90x18
+    22,211 90x18 CODE TOOLS
+text “Longest output of a command”  32,249 216x21
+    32,249 216x21 Longest output of a command
+text “Before: 100 lines. After: 200 lines.”  32,280 256x55
+    44,288 39.3x18 Before
+    44,306 65x21 100 lines
+    190,288 29.7x18 After
+    190,306 66.7x21 200 lines
+text “Changed by Cedar”  32,343 256x12
+    64,348 114.3x20 Changed by Cedar
+heading “This phone can’t approve on studio”  30,369 204x18
+    30,369 204x18 This phone can’t approve on studio
+text “studio doesn’t accept answers from this phone. Approve or undo this change on studio itself.”  30,392 260x60
+    30,392 260x60 in 3 lines studio doesn’t accept answers from this phone. Approve or undo this change on studio itself.
+button “This phone on studio”  24,490 133x20
+    24,490 133x20 This phone on studio
+button “Close”  16,524 288x52
+    139.7,539.7 40.7x21 Close

@@ -1,11 +1,11 @@
 button “Back”  14,38 44x44
-heading “Flows”  152.7,47.7 54.3x24.3
-    152.7,47.7 54.3x24.3 Flows
-field “Search flows, ”  16,92 328x48
+heading “Automations”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Automations
+field “Search, ”  16,92 328x48
     16,92 200x37 
-    60,96 160.7x40.3 Search flows
-DropdownList “All flows”  16,142 164x44
-    50,149 101x30.3 All flows
+    60,96 86.3x40.3 Search
+DropdownList “All automations”  16,142 247.7x44
+    50,149 184.7x30.3 All automations
 button “GitHub watches, Each wakes one Fonso when a pull request, an issue or a run changes., Template, 5, 1 failed”  16,198 328x229.3
     61,211 244x37 GitHub watches
     30,253 300x112 in 3 lines Each wakes one Fonso when a pull request, an issue or a run changes.

@@ -6,7 +6,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-phone-merge = { path = "../phone-merge" }
+phone-causes = { path = "../phone-causes" }
+phone-merge.workspace = true
+# The sheet for a signature, as on the page of the permissions. It also has what reads and signs a prepared permission.
+phone-permissions.workspace = true
 # For the names of the services.
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true

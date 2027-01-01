@@ -1,8 +1,9 @@
 //! Names from the computer that owns a spending approval. None of these names authorizes a spend.
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
-use phone_feature::{KeyLabels, SavedLabels};
+use phone_feature::{KeyLabels, SavedLabels, Session};
 use phone_views::{ApprovalKey, ComputerKey};
 use phone_wire::services::{CLAUSTRUM, ENTORHINAL};
 
@@ -15,6 +16,8 @@ pub(super) struct NamedSpending {
     pub saved: Arc<SavedLabels>,
     /// Opening the same card again doesn't reread its lists, even if a read failed.
     pub asked: BTreeMap<ApprovalKey, [bool; 2]>,
+    /// The sign-ins of paused chats for which the list was read, once in each session with their computer.
+    pub asked_for_chats: BTreeMap<ComputerKey, (Session, BTreeSet<String>)>,
 }
 
 #[derive(Clone, Copy)]
@@ -46,6 +49,7 @@ impl NamedSpending {
             Arc::make_mut(&mut self.saved).remove(computer);
         }
         self.asked.retain(|card, _| &card.computer != computer);
+        self.asked_for_chats.remove(computer);
     }
 
     pub fn project(&self, computer: &ComputerKey, id: &str) -> Option<&Arc<str>> {

@@ -1,0 +1,24 @@
+button “Back”  14,38 44x44
+heading “Automations”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Automations
+field “Search, ”  16,92 328x48
+    16,92 200x37 
+    60,96 86.3x40.3 Search
+button “Filter”  18,142 44x44
+heading “NEEDS YOU”  22,214 158.3x35.3
+    22,214 158.3x35.3 NEEDS YOU
+button “Nightly backup check, Failed at 2:00 AM. The server didn’t answer.”, Needs you  16,257.3 328x196
+    76,266.3 227x74 in 2 lines Nightly backup check
+    76,340.3 227x104 in 3 lines Failed at 2:00 AM. The server didn’t answer.
+heading “RUNNING”  22,481.3 131.3x35.3
+    22,481.3 131.3x35.3 RUNNING
+button “Reminders, Next: today at 18:00, 71”  16,524.7 328x124.3
+    76,533.7 135.7x37 Reminders
+    76,570.7 185.7x69.3 in 2 lines Next: today at 18:00
+    273.7,569 29.3x35.3 71
+button “Board reminders, Finds forgotten work on a Fonso’s board, 38”  16,649 328x126.7
+    76,658 185.7x74 in 2 lines Board reminders
+    76,732 185.7x34.7 Finds forgotten work on a Fonso’s board
+    273.7,694.7 29.3x35.3 38
+button “Processor watches, Wakes the owner when a program works too hard for five minutes, 24”  16,775.7 328x44.3
+    76,784.7 185.7x74 in 2 lines Processor watches

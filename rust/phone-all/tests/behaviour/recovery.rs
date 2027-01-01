@@ -1005,6 +1005,8 @@ struct Phone {
 impl Phone {
     fn new() -> Self {
         let studio = phone_feature::Computer {
+            session_proven: false,
+            tap_key: None,
             signs_at_vault: signs(),
             clock_ahead: Some(NOW.real - NOW.steady),
             ..computer(1, "studio", Some(5))

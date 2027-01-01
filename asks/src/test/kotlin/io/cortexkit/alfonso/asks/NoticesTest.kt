@@ -10,14 +10,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -37,6 +40,7 @@ import io.cortexkit.alfonso.bridge.notices.NoticeKey
 import io.cortexkit.alfonso.bridge.notices.NoticeKind
 import io.cortexkit.alfonso.bridge.notices.Opened
 import io.cortexkit.alfonso.bridge.notices.Page
+import io.cortexkit.alfonso.bridge.notices.ReadUpTo
 import io.cortexkit.alfonso.bridge.notices.Resolved
 import io.cortexkit.alfonso.bridge.notices.Row
 import io.cortexkit.alfonso.bridge.notices.Told
@@ -61,7 +65,7 @@ class NoticesTest : ScreenTest() {
     private val price = notice(1, fonso("Moss"), "The price for the wider sign has arrived.", "148 euros for one, 270 for two. The offer ends on Friday.", 2 * HOUR).copy(isUnread = true, attachments = listOf(offer))
     private val stuck = notice(2, Who.App, "Juniper’s work on the tide table has stopped moving.", "Nothing has changed for 40 minutes.", 3 * HOUR).copy(isUnread = true, isUrgent = true)
     private val said = notice(3, fonso("Juniper"), null, "The handout is with the printer. You can pick it up on Thursday from ten.", 5 * HOUR)
-    private val done = notice(4, fonso("Tally"), "The counting page couldn’t be reached.", null, 25 * HOUR).copy(resolved = Resolved("It answers again since 09:12"))
+    private val done = notice(4, fonso("Tally"), "The counting page couldn’t be reached.", null, 25 * HOUR).copy(resolved = Resolved("It answers again since 09:12", read = null))
     private val forADay = Muted(MuteKey(homePc, 1), Who.Automation("Morning round", FonsoId("wren")), null, NOW + 20 * HOUR, isEnding = false)
 
     private val whole = Full(
@@ -69,7 +73,7 @@ class NoticesTest : ScreenTest() {
         "148 euros for one, 270 for two. The offer ends on Friday.\n\nThe printer needs the sizes by four o’clock today, or the sign comes after the holidays.", NOW - 2 * HOUR,
         CanMute(NoticeKind(null), sender = true),
     )
-    private val all = Page(listOf(price, stuck, said, done), listOf(price, stuck), more = false, loading = false, listOf(forADay), emptyList(), empty = false, open = null, told = null)
+    private val all = Page(listOf(price, stuck, said, done), listOf(price, stuck), listOf(ReadUpTo(homePc, NOW - 2 * HOUR)), more = false, loading = false, listOf(forADay), emptyList(), empty = false, open = null, told = null)
 
     private fun bell(page: Page?, unread: Long = 2) = Bell(
         waiting, facts(waiting).copy(notices = unread), null,
@@ -97,7 +101,7 @@ class NoticesTest : ScreenTest() {
     }
 
     private fun AndroidComposeUiTest<*>.to(words: String) {
-        onNode(hasScrollToNodeAction() and !hasText("All 6")).performScrollToNode(hasText(words))
+        onNode(hasScrollToNodeAction() and !hasText("All 6") and !hasText("All 4")).performScrollToNode(hasText(words))
         waitForIdle()
     }
 
@@ -114,7 +118,7 @@ class NoticesTest : ScreenTest() {
 
     @Test
     fun `a sentence, settled and about something that can be named`() = looks("notice-said") {
-        val full = Full(said.copy(resolved = Resolved(null)), said.text, null, CanMute(NoticeKind("the handout"), sender = false))
+        val full = Full(said.copy(resolved = Resolved(null, read = null)), said.text, null, CanMute(NoticeKind("the handout"), sender = false))
         Shown(bell(all.copy(open = Opened.Here(full), told = Told.NotMuted)))
     }
 
@@ -145,9 +149,81 @@ class NoticesTest : ScreenTest() {
     fun `its computer can't be read`() = looks("notice-away") { Shown(bell(all.copy(open = Opened.CantBeRead(ComputerName("studio", null)), unreadFrom = listOf(ComputerName("studio", null))))) }
 
     @Test
-    fun `the unread ones below everything that waits`() = looks("bell-unread", before = { to("All notices") }) { Shown(bell(all), isAlerted = false) }
+    fun `the unread ones below everything that waits`() = looks("bell-unread", listOf(Display.Light, Display.Dark), before = { to("All notices") }) { Shown(bell(all), isAlerted = false) }
+
+    private val readsAll = hasContentDescription("Mark all notices read")
+    private val read = all.copy(rows = all.rows.map { it.copy(isUnread = false) }, firstUnread = emptyList(), readAll = emptyList())
+
+    /** With the least room for the heading and the link beside it. */
+    @Test
+    fun `reading all of them stands beside the heading`() = looks("bell-read-all", listOf(Display.Large, Display.Small), before = {
+        onNode(hasScrollToNodeAction() and !hasText("All 6")).performScrollToNode(readsAll)
+        waitForIdle()
+    }) { Shown(bell(all), isAlerted = false) }
+
+    @Test
+    fun `all of them were read`() = looks("bell-all-read", Display.all, before = { to("All notices") }) { Shown(bell(read, unread = 0), isAlerted = false) }
 
     // ---- Taps ----
+
+    /** One tap without a question. What stands there afterwards is what the core says, and TalkBack says that it's done. */
+    @Test
+    fun `one tap reads all notices, and it's said when that's done`() {
+        var now by mutableStateOf(bell(all))
+        val heard = ArrayList<OnBell>()
+        val isDone = hasStateDescription("Done")
+        screen({ Shown(now, isAlerted = false, { heard += it }) }) {
+            rests()
+            onNodeWithText("All 6").assertExists()
+            to("All notices")
+            onNode(readsAll).assertHeightIsAtLeast(48.dp).performTouchInput { click() }
+            waitForIdle()
+            assertEquals(listOf<OnBell>(OnBell.Notices(Does.ReadAll(all.readAll))), heard)
+            onNode(isDone).assertDoesNotExist()
+            mainClock.autoAdvance = false
+            now = bell(read, unread = 0)
+            for (frame in 1..3) {
+                waitForIdle()
+                mainClock.advanceTimeBy(100)
+            }
+            waitForIdle()
+            onNode(isDone).assertExists()
+            onNodeWithText("All 4").assertExists()
+            onNodeWithText("Notices").assertExists()
+            onNode(readsAll).assertDoesNotExist()
+            onNodeWithText("All notices").assertExists()
+            mainClock.advanceTimeBy(4_000)
+            waitForIdle()
+            onNode(isDone).assertDoesNotExist()
+        }
+    }
+
+    /** The finger is down when a third notice comes. The tap says what was seen, so the core leaves that one unread. */
+    @Test
+    fun `a tap on all reads what was drawn when the finger went down`() {
+        var now by mutableStateOf(bell(all))
+        val heard = ArrayList<OnBell>()
+        screen({ Shown(now, isAlerted = false, { heard += it }) }) {
+            rests()
+            to("All notices")
+            onNode(readsAll).performTouchInput { down(center) }
+            val new = notice(5, fonso("Wren"), "The tide table is ready.", null, 0).copy(isUnread = true)
+            now = bell(all.copy(rows = listOf(new) + all.rows, firstUnread = listOf(new, price, stuck), readAll = listOf(ReadUpTo(homePc, NOW))), unread = 3)
+            waitForIdle()
+            onNode(readsAll).performTouchInput { up() }
+            waitForIdle()
+            assertEquals(listOf<OnBell>(OnBell.Notices(Does.ReadAll(listOf(ReadUpTo(homePc, NOW - 2 * HOUR))))), heard)
+        }
+    }
+
+    /** The number alone can be from older notices that the page hasn't read. A tap would read none of them. */
+    @Test
+    fun `without an unread notice in sight there's nothing to mark`() {
+        screen({ Shown(bell(read, unread = 2), isAlerted = false) }) {
+            rests()
+            onNode(readsAll).assertDoesNotExist()
+        }
+    }
 
     @Test
     fun `an unread one is opened from all, and its tab comes with it`() {

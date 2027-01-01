@@ -38,22 +38,36 @@ pub struct Page {
 }
 
 impl Page {
-    /// Only a general explanation can be replaced. The end of a call keeps its own rules for actions.
+    /// The words for the causes, if they take the place of the page's own.
     pub fn trouble(&self, view: &View<'_>) -> Option<Trouble> {
-        if !matches!(
-            self.state,
-            State::Over {
-                why: Why::CouldNotStart | Why::NotNow | Why::ComputerEnded | Why::SpendLimit { .. },
-                ..
-            }
-        ) {
-            return None;
-        }
         let view = View {
             module: phone_wire::services::COLLICULUS,
             ..*view
         };
-        self.causes.as_ref()?.show_known(&view)
+        self.shown_causes()?.show_known(&view)
+    }
+
+    /// Only a general explanation can be replaced. The end of a call keeps its own rules for actions.
+    fn shown_causes(&self) -> Option<&Reasons> {
+        let State::Over {
+            why: Why::CouldNotStart | Why::NotNow | Why::ComputerEnded | Why::SpendLimit { .. },
+            ..
+        } = self.state
+        else {
+            return None;
+        };
+        self.causes.as_ref()
+    }
+
+    /// Whether the page of a call that is over goes away by itself. It stays if it says why the call has ended, because nobody can read
+    /// that in the moment before it closes.
+    pub(crate) fn goes_by_itself(&self) -> bool {
+        let State::Over { why, was_running } = &self.state else {
+            return false;
+        };
+        let explains = (self.shown_causes())
+            .is_some_and(|causes| causes.has_words(phone_wire::services::COLLICULUS));
+        why.closes_by_itself(*was_running) && !explains
     }
 }
 
@@ -190,16 +204,12 @@ impl Why {
         )
     }
 
-    /// Whether an end asks the person for something: to look for the other app that has the microphone, or to approve the card
-    /// about the limit.
-    pub(crate) fn asks_for_something(&self) -> bool {
-        matches!(self, Self::SoundFailed | Self::SpendLimit { card: Some(_) })
-    }
-
-    /// Whether the page goes away by itself. One that says why a call couldn't start stays, and one that asks for something. One
-    /// that only tells what has become of a call doesn't.
-    pub(crate) fn closes_by_itself(&self, was_running: bool) -> bool {
-        matches!(self, Self::HungUp) || (was_running && !self.asks_for_something())
+    /// Whether the page goes away by itself after this end. One that says why a call couldn't start stays, one that gives a reason, and
+    /// one that asks for something: to look for the other app that has the microphone. One that only tells what has become of a call
+    /// doesn't.
+    fn closes_by_itself(&self, was_running: bool) -> bool {
+        matches!(self, Self::HungUp)
+            || (was_running && self.is_vague() && !matches!(self, Self::SoundFailed))
     }
 
     /// Whether the computer's answer to the end may still put a better reason in its place.

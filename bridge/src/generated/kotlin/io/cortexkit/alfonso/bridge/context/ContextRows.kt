@@ -473,6 +473,12 @@ enum class SummaryStands {
     /** It waits for a model to be free. */
     WaitsForModel,
 
+    /** A spending limit prevents the summary from running. */
+    WaitsForSpendLimit,
+
+    /** The spending limit could not be checked; it might still have room. */
+    WaitsForSpendCheck,
+
     /** It waits for something else. */
     Waits,
 

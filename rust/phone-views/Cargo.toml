@@ -6,13 +6,16 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+alfonso-chat.workspace = true
 approval-words.workspace = true
+review-news.workspace = true
+sentences.workspace = true
 phone-causes = { path = "../phone-causes" }
 chat-outbox.workspace = true
 phone-approval.workspace = true
 phone-board = { path = "../phone-board" }
 phone-details = { path = "../phone-details" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 phone-programs = { path = "../phone-programs" }
 phone-rooms = { path = "../phone-rooms" }
 phone-wire = { path = "../phone-wire" }

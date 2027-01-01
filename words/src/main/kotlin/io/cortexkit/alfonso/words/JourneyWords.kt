@@ -216,7 +216,7 @@ class JourneyWords(private val fonso: String?) {
         is WhyStopped.ByService -> {
             val service = part(why.service)
             when (why.said) {
-                ServiceSaid.HasNewerData -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_service_newer, service, its, destination) } ?: say(R.string.journey_service_newer_unknown, service, its))
+                ServiceSaid.HasOtherData -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_service_newer, service, its, destination) } ?: say(R.string.journey_service_newer_unknown, service, its))
                 ServiceSaid.CouldntVerify -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_service_not_verified, service, its, destination) } ?: say(R.string.journey_service_not_verified_unknown, service, its))
                 ServiceSaid.CouldntPrepare -> say(R.string.journey_service_not_prepared, service, its)
                 ServiceSaid.Refused -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_service_refused, service, destination) } ?: say(R.string.journey_service_refused_unknown, service))

@@ -7,7 +7,7 @@ use phone_merge::{ComputerKey, FonsoId};
 use crate::choice::Choice;
 use crate::json::Unexpected;
 use crate::models::Models;
-use crate::page::Speed;
+use crate::page::{DecisionId, Speed};
 
 /// A reading.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -30,6 +30,8 @@ pub enum Event {
     RowChanged(FonsoId),
     /// What the open chat of this Fonso says about its next message.
     NextModel(FonsoId, Arc<NextModel>),
+    /// What the open chat knows about taking another model, and who the question names.
+    ChangeFacts(FonsoId, Arc<ChangeFacts>),
     /// Whether the app is in front. It is at first.
     InFront(bool),
     /// What the catalog calls some models.
@@ -38,6 +40,8 @@ pub enum Event {
     Read(AskId, Option<Vec<u8>>),
     /// The end of [`Order::ReadModels`]: the list, or `None` when there's none.
     Models(AskId, Option<Models>),
+    /// The end of a read of model change costs.
+    Costs(AskId, CostRead),
     /// The end of [`Order::Change`].
     Ended(ChangeId, End),
     /// The person does something.
@@ -57,6 +61,32 @@ pub struct Stands {
     pub details: Offered,
     /// Whether it offers the list of models.
     pub models: Offered,
+    /// Whether it offers a reading of the costs of a model change.
+    pub costs: Offered,
+}
+
+/// A report from the chat and the app for the model decision.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ChangeFacts {
+    /// The language of the app.
+    pub language: model_change::Language,
+    /// Whose chat it is, by its displayed name.
+    pub about: model_change::About,
+    /// The turn that a new choice could affect.
+    pub turn: model_change::Turn,
+    /// An accepted choice that hasn't taken effect.
+    pub pending: Option<model_change::ModelChange>,
+}
+
+/// What returned from a read of model change costs.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CostRead {
+    /// The body of the answer, bare or in its `{"result": ...}`.
+    Answered(Vec<u8>),
+    /// The read was refused or failed.
+    Lost,
+    /// This computer does not offer this read.
+    NotOffered,
 }
 
 /// Whether a computer offers something.
@@ -140,6 +170,19 @@ pub enum OnPanel {
     },
     /// "Try again", below a list that couldn't be read.
     TriesAgain,
+    /// Opens the sheet for the waiting change that was shown.
+    OpensChange(DecisionId),
+    /// Takes back the waiting change that was shown, from its accessibility action.
+    KeepsModel(DecisionId),
+    /// Presses a button on exactly the sheet that was shown.
+    PressesChange {
+        /// Identifies the sheet and the costs that were shown on it.
+        seen: DecisionId,
+        /// The id of the button, as [`ChangeButton`](crate::ChangeButton) has it. It's the same in every language.
+        button: Arc<str>,
+    },
+    /// Dismisses the sheet, or a read that has not opened it yet.
+    ClosesChange,
 }
 
 /// How a change has ended.
@@ -188,6 +231,17 @@ pub enum Order {
         /// The program, if the service has several.
         harness: Option<Arc<str>>,
     },
+    /// Read what a pick would cost with `runner_head.model_change_costs`.
+    ReadCosts {
+        /// The phone's id for this reading, across all picks.
+        id: AskId,
+        /// In which session.
+        session: u64,
+        /// About whom.
+        fonso: FonsoId,
+        /// What was picked.
+        choice: Choice,
+    },
     /// Nobody waits for this reading any more.
     Forget(AskId),
     /// Choose this model with `runner_head.set_model`, **once and never again by itself.** The params are
@@ -201,6 +255,10 @@ pub enum Order {
         computer: ComputerKey,
         /// What.
         choice: Choice,
+        /// When the choice counts. `None` as long as nobody knows if the computer takes `model_from`; then it counts from the next turn.
+        model_from: Option<model_change::ModelFrom>,
+        /// The opaque basis of the costs that were accepted, if any.
+        model_basis: Option<String>,
     },
     /// Details couldn't be read, for the record.
     Unreadable(Unexpected),

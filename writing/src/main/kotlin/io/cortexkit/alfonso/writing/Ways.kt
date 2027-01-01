@@ -88,17 +88,23 @@ internal fun rememberWays(writing: Writing, exchange: Exchange, photosLeft: Int)
     }
 }
 
-/** Lets a button that is held ask for the microphone and tick, for as long as this is on the screen. */
+/**
+ * Lets a button that is held ask for the microphone and tick, for as long as this is on the screen.
+ *
+ * @param cursor see [ForSpeaking.cursor].
+ */
 @Composable
-internal fun SpeaksHere(speaking: Speaking, onTap: () -> Unit) {
+internal fun SpeaksHere(speaking: Speaking, onTap: () -> Unit, cursor: () -> Long? = { null }) {
     val activity = LocalActivity.current ?: return
     val ticks = LocalHapticFeedback.current
     val tap by rememberUpdatedState(onTap)
+    val place by rememberUpdatedState(cursor)
     fun looks() = MicrophonePermission.look(activity) { speaking.microphoneIs(isOff = it == MicrophonePermission.RefusedForGood) }
     val asks = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { isGiven -> if (isGiven) speaking.microphoneIs(isOff = false) else looks() }
     DisposableEffect(speaking, activity) {
         val here = object : ForSpeaking {
             override fun tapped() = tap()
+            override fun cursor() = place()
             override fun ticks() = ticks.performHapticFeedback(HapticFeedbackType.LongPress)
             override fun asksForMicrophone() = MicrophonePermission.look(activity) {
                 if (it == MicrophonePermission.RefusedForGood) speaking.microphoneIs(isOff = true) else asks.launch(Manifest.permission.RECORD_AUDIO)

@@ -30,27 +30,30 @@ public final class InBudgetsShown extends Table {
   public io.cortexkit.alfonso.bridge.flat.InBudgetsComputerName computer() { return computer(new io.cortexkit.alfonso.bridge.flat.InBudgetsComputerName()); }
   public io.cortexkit.alfonso.bridge.flat.InBudgetsComputerName computer(io.cortexkit.alfonso.bridge.flat.InBudgetsComputerName obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public long readAt() { int o = __offset(6); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean hasSyncedAt() { return 0 != __offset(8); }
-  public long syncedAt() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean answers() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public long readAtSteady() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean hasSyncedAt() { return 0 != __offset(10); }
+  public long syncedAt() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean answers() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InBudgetsRow rows(int j) { return rows(new io.cortexkit.alfonso.bridge.flat.InBudgetsRow(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InBudgetsRow rows(io.cortexkit.alfonso.bridge.flat.InBudgetsRow obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int rowsLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InBudgetsRow rows(io.cortexkit.alfonso.bridge.flat.InBudgetsRow obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int rowsLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InBudgetsRow.Vector rowsVector() { return rowsVector(new io.cortexkit.alfonso.bridge.flat.InBudgetsRow.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InBudgetsRow.Vector rowsVector(io.cortexkit.alfonso.bridge.flat.InBudgetsRow.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean hasChangesAt() { return 0 != __offset(14); }
-  public long changesAt() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InBudgetsRow.Vector rowsVector(io.cortexkit.alfonso.bridge.flat.InBudgetsRow.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean hasChangesAt() { return 0 != __offset(16); }
+  public long changesAt() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInBudgetsShown(FlatBufferBuilder builder,
       int computerOffset,
       long readAt,
+      long readAtSteady,
       long syncedAt,
       boolean answers,
       int rowsOffset,
       long changesAt) {
-    builder.startTable(6);
+    builder.startTable(7);
     InBudgetsShown.addChangesAt(builder, changesAt);
     InBudgetsShown.addSyncedAt(builder, syncedAt);
+    InBudgetsShown.addReadAtSteady(builder, readAtSteady);
     InBudgetsShown.addReadAt(builder, readAt);
     InBudgetsShown.addRows(builder, rowsOffset);
     InBudgetsShown.addComputer(builder, computerOffset);
@@ -58,15 +61,16 @@ public final class InBudgetsShown extends Table {
     return InBudgetsShown.endInBudgetsShown(builder);
   }
 
-  public static void startInBudgetsShown(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInBudgetsShown(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(0, computerOffset, 0); }
   public static void addReadAt(FlatBufferBuilder builder, long readAt) { builder.addLong(1, readAt, 0L); }
-  public static void addSyncedAt(FlatBufferBuilder builder, long syncedAt) { builder.addLong(2, syncedAt, 0L); }
-  public static void addAnswers(FlatBufferBuilder builder, boolean answers) { builder.addBoolean(3, answers, false); }
-  public static void addRows(FlatBufferBuilder builder, int rowsOffset) { builder.addOffset(4, rowsOffset, 0); }
+  public static void addReadAtSteady(FlatBufferBuilder builder, long readAtSteady) { builder.addLong(2, readAtSteady, 0L); }
+  public static void addSyncedAt(FlatBufferBuilder builder, long syncedAt) { builder.addLong(3, syncedAt, 0L); }
+  public static void addAnswers(FlatBufferBuilder builder, boolean answers) { builder.addBoolean(4, answers, false); }
+  public static void addRows(FlatBufferBuilder builder, int rowsOffset) { builder.addOffset(5, rowsOffset, 0); }
   public static int createRowsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRowsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addChangesAt(FlatBufferBuilder builder, long changesAt) { builder.addLong(5, changesAt, 0L); }
+  public static void addChangesAt(FlatBufferBuilder builder, long changesAt) { builder.addLong(6, changesAt, 0L); }
   public static int endInBudgetsShown(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // computer

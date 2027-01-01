@@ -24,6 +24,9 @@ import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.PageInput
 import io.cortexkit.alfonso.bridge.devices.Arrival
+import io.cortexkit.alfonso.bridge.devices.Ended
+import io.cortexkit.alfonso.bridge.devices.How
+import io.cortexkit.alfonso.bridge.devices.State
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.Open
 import io.cortexkit.alfonso.bridge.join.Address
@@ -46,6 +49,7 @@ internal fun ApprovalPlace(core: Core, navigator: Navigator, place: Destination.
     OneApproval(ApprovalKey(place.computer, place.id), newest, says.means, faces::get, { number, what -> core.command(Kind.OnPage(number, PageInput.Approval(what))) }) { to ->
         when (to) {
             ToApproval.Close -> navigator.back()
+            ToApproval.Computer -> navigator.open(Destination.Computer(place.computer))
             is ToApproval.Newer -> navigator.turnsInto(Destination.Approval(place.computer, ApprovalId(to.id)))
             ToApproval.Permissions -> navigator.open(Destination.Permissions())
             ToApproval.LockSettings -> activity?.opensLockSettings()
@@ -57,19 +61,25 @@ internal fun ApprovalPlace(core: Core, navigator: Navigator, place: Destination.
 
 /** The page of a new device, or of one that is being removed. */
 @Composable
-internal fun DevicePlace(core: Core, navigator: Navigator, place: Destination.Device, address: Address?, says: AndroidSays) {
+internal fun DevicePlace(core: Core, navigator: Navigator, place: Destination.Device, address: Address?, says: AndroidSays, isGone: Boolean) {
     val account by core.pages.account.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
     val its = account?.facts
+    val overSetup = navigator.isOverSetup
     val (number, page) = its?.card?.takeIf { it.second.id == place.card }
         // It went just when its row was tapped, or before the app was started again, and the core looks once more whether it's really gone.
-        ?: return its?.arrival?.let { Arrives(core, navigator, it, address) } ?: NotYet(navigator)
-    DeviceScreen(page, address, says.means) { does ->
+        ?: return (if (overSetup && isGone) Arrival.NothingWaits else its?.arrival)?.let { Arrives(core, navigator, it, address, place, overSetup) }
+            ?: NotYet(navigator, place)
+    if (overSetup && page.state == State.Ended(Ended.ByThisPhone(How.Joined))) LaunchedEffect(place, number) {
+        if (navigator.where.value.above.lastOrNull() == place) navigator.back()
+    }
+    DeviceScreen(page, address, says.means, overSetup) { does ->
+        if (navigator.where.value.above.lastOrNull() != place) return@DeviceScreen
         when (does) {
             is OnDevice.Card -> core.command(Kind.OnPage(number, PageInput.Card(does.what)))
             is OnDevice.Account -> core.command(Kind.Account(does.what))
-            OnDevice.LockSettings -> activity?.opensLockSettings()
-            OnDevice.FingerSettings -> activity?.opensFingerSettings()
+            OnDevice.LockSettings -> activity?.opensLockSettings(overSetup)
+            OnDevice.FingerSettings -> activity?.opensFingerSettings(overSetup)
             OnDevice.Close -> navigator.back()
         }
     }
@@ -77,18 +87,24 @@ internal fun DevicePlace(core: Core, navigator: Navigator, place: Destination.De
 
 /** After a tapped alert of the account. Where it leads comes with [Core.goTo], and then that page stands in the place of this one. */
 @Composable
-internal fun ArrivedPlace(core: Core, navigator: Navigator, address: Address?) {
+internal fun ArrivedPlace(core: Core, navigator: Navigator, address: Address?, place: Destination) {
     val account by core.pages.account.collectAsStateWithLifecycle()
     // Until the core has heard of the tap, it's looking already as far as the person is concerned.
-    Arrives(core, navigator, account?.facts?.arrival ?: Arrival.Checking, address)
+    Arrives(core, navigator, account?.facts?.arrival ?: Arrival.Checking, address, place, overSetup = place == Destination.SetupArrival)
 }
 
 @Composable
-private fun Arrives(core: Core, navigator: Navigator, arrival: Arrival, address: Address?) =
-    ArrivalScreen(arrival, address, { core.command(Kind.Account(OnAccount.LookAgain)) }) { navigator.back() }
+private fun Arrives(core: Core, navigator: Navigator, arrival: Arrival, address: Address?, place: Destination, overSetup: Boolean) = ArrivalScreen(
+    arrival, address,
+    tryAgain = { if (navigator.where.value.above.lastOrNull() == place) core.command(Kind.Account(OnAccount.LookAgain)) },
+    close = { if (navigator.where.value.above.lastOrNull() == place) navigator.back() },
+    overSetup = overSetup,
+)
 
 @Composable
-private fun NotYet(navigator: Navigator) = Page(null, { navigator.back() }, say(R.string.page_close), isOver = true, hasCome = false) {}
+private fun NotYet(navigator: Navigator, place: Destination) = Page(
+    null, { if (navigator.where.value.above.lastOrNull() == place) navigator.back() }, say(R.string.page_close), isOver = true, hasCome = false,
+) {}
 
 /** "Verify it's you" opens by itself over whatever is there, when a computer asks. It's no page of the stack, so it opens and closes itself with the core. */
 @Composable

@@ -236,7 +236,7 @@ class MakeupTest : ScreenTest() {
         heading(Group.Available(Starts.OnDemand), 3), flow("print", "Print a page", true, isChanged = true),
     )
     private fun running(id: String, name: List<NamePart>, last: Long) = Card(
-        AutomationKey(ComputerKey("studio"), id), null, Name(name), null, null, emptyList(), Reaches.Fonso(FonsoId("juniper")), null, null, Standing.Waiting, false, 1, LastRun(last, Outcome.Succeeded), null, null, Offer(false, false, false), null,
+        AutomationKey(ComputerKey("studio"), id), null, Name(name), null, null, emptyList(), Reaches.Fonso(FonsoId("juniper")), FonsoId("juniper"), null, null, Standing.Waiting, 1, LastRun(last, Outcome.Succeeded), null, null, Offer(false, false, false), null,
     )
 
     @Test
@@ -364,8 +364,8 @@ class MakeupTest : ScreenTest() {
         screen(shows(on(Tab.Skills, skills).copy(bar = held)), Display.Long) { onAllNodesWithText("Browser $notOffered", substring = true).assertCountEquals(1) }
     }
 
-    private fun ability(id: String, title: String, isOn: Boolean, isChanged: Boolean = false, isOpen: Boolean = false, reads: List<String>? = null, note: AbilityNote? = null, unavailable: String? = null, canOpen: Boolean = true) =
-        Line(Key.Ability("@cortexkit/$id"), Row.Ability(AbilityRow("@cortexkit/$id", title, "1.0.0", false, isOn, unavailable == null, isChanged, unavailable, reads, false, isOpen, canOpen, note)))
+    private fun ability(id: String, title: String, isOn: Boolean, isChanged: Boolean = false, isOpen: Boolean = false, reads: List<String>? = null, note: AbilityNote? = null, unavailable: String? = null, canOpen: Boolean = true, savedChanges: Boolean = false, changes: Boolean? = null) =
+        Line(Key.Ability("@cortexkit/$id"), Row.Ability(AbilityRow("@cortexkit/$id", title, "1.0.0", false, isOn, savedChanges, changes, changes != null, unavailable == null, isChanged, unavailable, reads, false, isOpen, canOpen, note)))
 
     private fun choice(id: String, label: String, detail: String, isPicked: Boolean) = Line(Key.Choice("@cortexkit/calendar", "calendars", id), Row.Choice(ChoiceRow(label, detail, isPicked, false)))
     private val contacts = ability("contacts", "Contacts", true, reads = listOf("All contacts"))
@@ -401,6 +401,49 @@ class MakeupTest : ScreenTest() {
                 ),
                 heard,
             )
+        }
+    }
+
+    private fun organizer(title: String, section: String, places: List<String>, saved: Boolean, draft: Boolean?, note: AbilityNote? = null): MakeupPage {
+        val titles = listOf("Calendar", "Contacts", "Reminders")
+        val id = "@cortexkit/ability-${title.lowercase()}"
+        val list = section.lowercase()
+        val chosen = places.take(2)
+        val lines = listOf(heading(Group.Abilities, 3, 1)) + titles.flatMap { name ->
+            val active = title == name
+            val row = ability(
+                "ability-${name.lowercase()}", name, active, isChanged = active && draft != null, isOpen = active,
+                reads = chosen.takeIf { active }, note = note.takeIf { active }, canOpen = active,
+                savedChanges = active && saved, changes = if (active) draft ?: saved else null,
+            )
+            if (!active) listOf(row) else listOf(row, Line(Key.Section(id, list), Row.Section(SectionRow(section, 1, 64, false, null)))) +
+                places.mapIndexed { at, place -> Line(Key.Choice(id, list, place), Row.Choice(ChoiceRow(place, if (at < 2) "iCloud" else "Subscribed", at < 2, false))) }
+        }
+        return on(Tab.Abilities, lines).copy(fonso = page.fonso.copy(name = "Ada"), bar = bar.copy(changes = if (draft == null) 0 else 1, canSave = draft != null, needsCheck = draft == true))
+    }
+
+    @Test
+    fun organizerChanges() {
+        val calendars = listOf("Private", "Team", "Holidays")
+        looks("133-calendar-read-only", content = shows(organizer("Calendar", "Calendars", calendars, saved = false, draft = null)))
+        looks("133-calendar-changes-on", listOf(Display.Light, Display.Dark, Display.Large), content = shows(organizer("Calendar", "Calendars", calendars, saved = false, draft = true)))
+        looks("133-calendar-changes-off", content = shows(organizer("Calendar", "Calendars", calendars, saved = true, draft = false)))
+        looks("133-contacts-changes", content = shows(organizer("Contacts", "Groups", listOf("Family", "Team"), saved = true, draft = null)))
+        looks("133-reminders-changes", content = shows(organizer("Reminders", "Lists", listOf("Groceries", "Work"), saved = true, draft = null)))
+    }
+
+    @Test
+    fun organizerChangesHaveTheirOwnCheckbox() {
+        val heard = ArrayList<Any>()
+        val calendar = organizer("Calendar", "Calendars", listOf("Private", "Team"), saved = true, draft = false)
+        screen(shows(calendar, heard)) {
+            onAllNodesWithText("It can read and make changes.", substring = true).assertCountEquals(1)
+            onAllNodesWithText("It can make changes").assertCountEquals(1)
+            onNodeWithText("It can make changes").performTouchInput { click() }
+            assertEquals(listOf(OnMakeup.Changes(Tap.AbilityChanges("@cortexkit/ability-calendar", true))), heard)
+        }
+        screen(shows(on(Tab.Abilities, listOf(heading(Group.Abilities, 1, 1), ability("ability-calendar", "Calendar", true))))) {
+            onAllNodesWithText("It can make changes").assertCountEquals(0)
         }
     }
 
@@ -441,8 +484,8 @@ class MakeupTest : ScreenTest() {
     private fun lines(name: String, id: String) = SheetPart(listOf(PermissionLine("Juniper may read, and change things after asking you, with $name.", listOf(id))), listOf(computer("studio"), computer("home-pc")), null)
     private val signs = SignSheet(
         Sheet(
-            SheetId(5), SignedChange.Confirm, SheetComputer(ComputerKey("studio"), "studio", null), HolderKey.Fonso(FonsoId("juniper")), "Juniper", false, listOf(lines("Notion", "@cortexkit/plugin-notion")), false, null, emptyList(), null, false,
-            emptyList(), SheetState.Ready,
+            SheetId(5), SignedChange.Confirm, SheetComputer(ComputerKey("studio"), "studio", null), HolderKey.Fonso(FonsoId("juniper")), "Juniper", false, listOf(lines("Notion", "@cortexkit/plugin-notion")), false, null, emptyList(), false,
+            emptyList(), emptyList(), SheetState.Ready,
         ),
         false,
     )
@@ -466,14 +509,14 @@ class MakeupTest : ScreenTest() {
         screen(asks(many, heard)) {
             mainClock.advanceTimeBy(1_000)
             draw()
-            onNodeWithText("Allow with your fingerprint").assertDoesNotExist()
+            onNodeWithText("Allow").assertDoesNotExist()
             var presses = 0
             while (onAllNodesWithText("Scroll down to allow").fetchSemanticsNodes().isNotEmpty() && presses++ < 12) {
                 onNodeWithText("Scroll down to allow").performTouchInput { click() }
                 mainClock.advanceTimeBy(1_000)
                 draw()
             }
-            onNodeWithText("Allow with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Allow").performTouchInput { click() }
             assertEquals(listOf<Any>(OnMakeup.Signs(SheetId(5))), heard)
         }
     }

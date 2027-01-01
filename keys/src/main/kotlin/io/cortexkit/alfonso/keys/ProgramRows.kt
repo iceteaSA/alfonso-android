@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.features.ProgramsPage
 import io.cortexkit.alfonso.bridge.programs.Line
+import io.cortexkit.alfonso.bridge.programs.ExplanationPlace
 import io.cortexkit.alfonso.bridge.programs.OpenWith
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Says
@@ -27,7 +28,9 @@ import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.rememberIsCovered
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.troubleBrief
 import io.cortexkit.alfonso.words.ProgramWords
+import io.cortexkit.alfonso.words.Line as WordsLine
 
 class SignInPrograms(
     page: ProgramsPage?, val inSight: (List<Shown>) -> Unit, val opens: (ComputerKey, Program) -> Unit,
@@ -65,9 +68,17 @@ internal fun ProgramsForSignIn(row: Row, programs: SignInPrograms) {
 @Composable
 internal fun ProgramNeeded(line: Line, words: ProgramWords, opens: (ComputerKey, Program) -> Unit, saved: Boolean = false) {
     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
-        Paragraph(say(if (saved) words.forSavedSignIn(line) else words.line(line)), Letters.Second)
+        val explanation = line.explanation
+        val title = if (explanation?.place == ExplanationPlace.Heading) troubleBrief(explanation.trouble)
+            else say(if (saved) words.forSavedSignIn(line) else words.line(line))
+        Paragraph(title, Letters.Second)
         line.noInstall?.let { Paragraph(say(words.noInstall(it, line.program)), Letters.Second, Tone.Soft) }
-        words.lineReason(line)?.let { Paragraph(say(it), Letters.Second, Tone.Soft) }
+        val reason = when (explanation?.place) {
+            ExplanationPlace.Reason -> troubleBrief(explanation.trouble)
+            ExplanationPlace.Heading -> null
+            ExplanationPlace.Advice, null -> words.lineReason(line)?.takeUnless { explanation != null && it is WordsLine.Own }?.let { say(it) }
+        }
+        reason?.let { Paragraph(it, Letters.Second, Tone.Soft) }
         line.button?.let {
             // The same program can fail on two computers with the same words, and then only the button can tell them apart.
             val label = say(words.open(it))

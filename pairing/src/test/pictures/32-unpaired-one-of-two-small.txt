@@ -1,0 +1,14 @@
+heading “Confirm on another computer”  22,60 276x60
+    22,60 276x60 in 2 lines Confirm on another computer
+text “First, on a computer you’re at, open Computers and choose Add a phone or app on Anna’s laptop’s card, or run the command below. When it says Ready, tap Continue and compare the codes.”  22,134 276x138
+    22,134 276x138 in 6 lines First, on a computer you’re at, open Computers and choose Add a phone or app on Anna’s laptop’s card, or run the command below. When it says Ready, tap Continue and compare the codes.
+text “ck callosum confirm 7f3a”  16,288 196x39
+    16,288 176x19 ck callosum confirm 7f3a
+button “Continue”  16,343 288x52
+    127.7,358.7 64.7x21 Continue
+button “Copy the command”  16,405 288x52
+    90.3,420.7 139.3x21 Copy the command
+text “Don’t have this computer any more?”  24,520 272x18
+    24,520 272x18 Don’t have this computer any more?
+button “Remove it from your account…”  64,552 192x20
+    64,552 192x20 Remove it from your account…

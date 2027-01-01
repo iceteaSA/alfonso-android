@@ -13,7 +13,9 @@ use phone_views::{ApprovalKey, FonsoId, Millis};
 
 use crate::calling::CallOrder;
 use crate::clock::{Alarm, Clock, Moment, Time};
-use crate::kotlin::{Batch, Config, Given, Next, Question, QuestionNumber, Reply, View};
+use crate::kotlin::{
+    Batch, Command, Config, Given, Next, Question, QuestionNumber, Reply, Signal, View,
+};
 use crate::outgoing::Outgoing;
 use crate::presence::ToldPerson;
 use crate::voicing::RecorderOrder;
@@ -36,6 +38,8 @@ pub(crate) struct Shared {
     turns: AtomicU64,
     /// The core does nothing any more.
     ended: AtomicBool,
+    /// Report permits are decided at ingress, before a signal reaches the work loop.
+    report_foreground: Mutex<ReportForeground>,
     state: Mutex<State>,
     changed: Condvar,
     /// See [`Cores::card_in_front`](crate::Cores::card_in_front).
@@ -59,6 +63,12 @@ struct State {
     /// Threads of this core that still run.
     alive: usize,
     waiting: usize,
+}
+
+struct ReportForeground {
+    front: bool,
+    /// An order cannot regain its permit when the app returns or its account is replaced.
+    epoch: u64,
 }
 
 /// Counts one thread of a core for as long as it lives.
@@ -98,6 +108,10 @@ impl Shared {
             loop_ran: AtomicI64::new(now),
             turns: AtomicU64::new(0),
             ended: AtomicBool::new(false),
+            report_foreground: Mutex::new(ReportForeground {
+                front: config.front,
+                epoch: 0,
+            }),
             state: Mutex::new(State {
                 outgoing: Outgoing::new(config.view.clone()),
                 front: config.front,
@@ -132,6 +146,36 @@ impl Shared {
         changed
     }
 
+    pub(crate) fn queue_signal(&self, inbox: &Sender<Message>, signal: Signal) {
+        let front = match signal {
+            Signal::Front(_) => true,
+            Signal::Back => false,
+            _ => {
+                let _ = inbox.send(Message::Signal(signal));
+                return;
+            }
+        };
+        let mut reports = self.report_foreground();
+        if !front && reports.front {
+            reports.epoch += 1;
+        }
+        reports.front = front;
+        // Keep the report snapshot and the order of report commands and foreground signals in agreement.
+        let _ = inbox.send(Message::Signal(signal));
+    }
+
+    pub(crate) fn queue_content_report(&self, inbox: &Sender<Message>, command: Command) {
+        let reports = self.report_foreground();
+        let epoch = (reports.front && !self.has_ended()).then_some(reports.epoch);
+        let _ = inbox.send(Message::ContentReport(command, epoch));
+    }
+
+    fn report_foreground(&self) -> MutexGuard<'_, ReportForeground> {
+        self.report_foreground
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
     // For the work loop
 
     pub fn has_ended(&self) -> bool {
@@ -152,6 +196,15 @@ impl Shared {
             }
             state.front = front;
         });
+    }
+
+    pub(crate) fn permits_content_report(&self, epoch: u64) -> bool {
+        let reports = self.report_foreground();
+        reports.front && reports.epoch == epoch && !self.has_ended()
+    }
+
+    pub(crate) fn revoke_content_reports(&self) {
+        self.report_foreground().epoch += 1;
     }
 
     pub fn show(&self, view: View, beside: Option<FonsoId>, closed: &[View]) {
@@ -237,6 +290,10 @@ impl Shared {
 
     pub fn go_to(&self, place: GoTo) {
         self.change(|state| state.outgoing.go_to(place));
+    }
+
+    pub fn adding_place(&self, life: u64, destination: Option<crate::AddingDestination>) {
+        self.change(|state| state.outgoing.adding_place(life, destination));
     }
 
     pub fn calls(&self, feature: &'static str, what: Parcel) {

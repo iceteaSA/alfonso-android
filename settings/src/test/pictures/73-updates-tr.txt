@@ -1,0 +1,36 @@
+button “Geri”  14,38 44x44
+heading “Güncellemeler”  123.7,50 112.3x19.7
+    123.7,50 112.3x19.7 Güncellemeler
+heading “Bilgisayarlarınız, BİLGİSAYARLARINIZ”  22,108 138.7x18
+    22,108 138.7x18 BİLGİSAYARLARINIZ
+text “Birch, 2 güncelleme”  16,134 328x50
+    52,148.7 38x21 Birch
+    245,149.7 83x19 2 güncelleme
+text “Oak server, 4 güncelleme”  16,184 328x50
+    52,198.7 78.3x21 Oak server
+    245,199.7 83x19 4 güncelleme
+text “Willow, Yanıt vermiyor · son görülme: 21 sa. önce, 9 güncelleme”  16,234 328x81
+    52,246 47.7x21 Willow
+    52,267 181x36 in 2 lines Yanıt vermiyor · son görülme: 21 sa. önce
+    245,265 83x19 9 güncelleme
+heading “Yenilikler, YENİLİKLER”  22,343 81.3x18
+    22,343 81.3x18 YENİLİKLER
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,369 328x50
+    32,383.7 68x21 CortexKit
+    187.7,384.7 115.3x19 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, folded  16,419 328x50
+    32,433.7 139.7x21 Agent Coordination
+    203.7,434.7 99.3x19 0.1.18 → 0.1.22
+button “Agent Foundational Toolkit, 0.86.0 → 0.88.0”, folded  16,469 328x66
+    32,481 159.7x42 in 2 lines Agent Foundational Toolkit
+    203.7,492.3 99.3x19 0.86.0 → 0.88.0
+button “Model Runner, 0.4.304 → 0.4.306”, folded  16,535 328x50
+    32,549.7 101x21 Model Runner
+    187.7,550.7 115.3x19 0.4.304 → 0.4.306
+text “Local MCP Servers, CortexKit ile birlikte gelir., 1.0.0 → 2.0.0”  16,585 328x63
+    32,597 137.7x21 Local MCP Servers
+    32,618 142.3x18 CortexKit ile birlikte gelir.
+    244.7,607 83.3x19 1.0.0 → 2.0.0
+text “Service Connections, 0.1.5 → 0.1.6”  16,648 328x50
+    32,662.7 148.7x21 Service Connections
+    244.7,663.7 83.3x19 0.1.5 → 0.1.6

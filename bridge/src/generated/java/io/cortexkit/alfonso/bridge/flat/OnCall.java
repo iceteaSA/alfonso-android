@@ -31,23 +31,35 @@ public final class OnCall extends Table {
   public String fonso() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer fonsoAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer fonsoInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public boolean on() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String language() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer languageAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer languageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public String text() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public boolean on() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createOnCall(FlatBufferBuilder builder,
       int variant,
       int fonsoOffset,
+      int languageOffset,
+      int textOffset,
       boolean on) {
-    builder.startTable(3);
+    builder.startTable(5);
+    OnCall.addText(builder, textOffset);
+    OnCall.addLanguage(builder, languageOffset);
     OnCall.addFonso(builder, fonsoOffset);
     OnCall.addOn(builder, on);
     OnCall.addVariant(builder, variant);
     return OnCall.endOnCall(builder);
   }
 
-  public static void startOnCall(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startOnCall(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(1, fonsoOffset, 0); }
-  public static void addOn(FlatBufferBuilder builder, boolean on) { builder.addBoolean(2, on, false); }
+  public static void addLanguage(FlatBufferBuilder builder, int languageOffset) { builder.addOffset(2, languageOffset, 0); }
+  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(3, textOffset, 0); }
+  public static void addOn(FlatBufferBuilder builder, boolean on) { builder.addBoolean(4, on, false); }
   public static int endOnCall(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

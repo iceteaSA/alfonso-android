@@ -2,16 +2,21 @@ package io.cortexkit.alfonso.chat
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.OnChat
 import io.cortexkit.alfonso.bridge.OnSearch
+import io.cortexkit.alfonso.bridge.SearchGapWords
+import io.cortexkit.alfonso.bridge.causes.Quoted
 import io.cortexkit.alfonso.bridge.chat.Above
 import io.cortexkit.alfonso.bridge.chat.AllOf
 import io.cortexkit.alfonso.bridge.chat.Call
@@ -45,6 +50,7 @@ import io.cortexkit.alfonso.ui.checks.ScreenTest
 import kotlin.coroutines.EmptyCoroutineContext
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -234,6 +240,55 @@ class ChatTest : ScreenTest() {
         search("53-failed", SearchShown(Finding.Failed, emptyList(), hasMore = false))
         search("53-failed-later", SearchShown(Finding.Failed, hits, hasMore = true))
         search("53-not-there", SearchShown(Finding.NotAvailable, emptyList(), hasMore = false))
+    }
+
+    private val gapMessage = "Some older messages in this chat can't be searched because their saved copy can't be read."
+    private val searchGap = SearchGapWords.Quoted(Quoted(gapMessage, null))
+
+    @Test
+    fun `search pictures with a gap`() {
+        search("53-gap-hits", SearchShown(Finding.Found, hits.take(1), hasMore = false, gap = searchGap), on = Display.all)
+        search("53-gap-empty", SearchShown(Finding.Found, emptyList(), hasMore = false, gap = searchGap), "lighthouse", on = Display.all)
+    }
+
+    @Test
+    fun `search reads one gap after the paging control and then after the final hit`() {
+        val page = mutableStateOf(SearchShown(Finding.Found, hits.take(1), hasMore = true, gap = searchGap))
+        screen({ SearchScreen(page.value, "Juniper", studioName, "ramp", {}, {}, {}) }) {
+            fun gapTop(): Float {
+                onAllNodesWithText(gapMessage, substring = true).assertCountEquals(1)
+                return onNodeWithText(gapMessage, substring = true).fetchSemanticsNode().boundsInRoot.top
+            }
+            fun bottom(text: String) = onNodeWithText(text, substring = true).fetchSemanticsNode().boundsInRoot.bottom
+            assertTrue(gapTop() >= bottom("More results"))
+            runOnIdle { page.value = page.value.copy(state = Finding.Looking) }
+            assertTrue(gapTop() >= bottom("The lookout has a ramp"))
+            runOnIdle { page.value = page.value.copy(state = Finding.Found, hits = hits, hasMore = false) }
+            assertTrue(gapTop() >= bottom("4 %. That’s flatter"))
+            onNodeWithText("More results").assertDoesNotExist()
+            onNodeWithText("Try again").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `search shows the retry state instead of the gap when the computer is unreachable`() {
+        val heard = ArrayList<OnSearch>()
+        screen({ SearchScreen(SearchShown(Finding.Failed, hits, hasMore = true, gap = searchGap), "Juniper", studioName, "ramp", { heard += it }, {}, {}) }) {
+            onNodeWithText(gapMessage, substring = true).assertDoesNotExist()
+            onNodeWithText("can’t be reached right now, so older messages aren’t searched.", substring = true).assertExists()
+            onNodeWithText("Try again").performTouchInput { click() }
+        }
+        assertEquals(listOf<OnSearch>(OnSearch.Again), heard)
+    }
+
+    @Test
+    fun `search without hits or a usable cause still says it was incomplete`() {
+        val page = SearchShown(Finding.Found, emptyList(), hasMore = false, gap = SearchGapWords.Unexplained)
+        screen({ SearchScreen(page, "Juniper", studioName, "lighthouse", {}, {}, {}) }) {
+            onNodeWithText("Some older messages in this chat weren’t searched.").assertExists()
+            onNodeWithText("No results").assertDoesNotExist()
+            onNodeWithText("Try again").assertDoesNotExist()
+        }
     }
 
     @Test

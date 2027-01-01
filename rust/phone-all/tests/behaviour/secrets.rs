@@ -20,8 +20,8 @@ use phone_feature::{
     Order, Portrait, PortraitSize, Random, SignEnd, SigningHere, TapEnd, Whose,
 };
 use phone_secrets::{
-    Card, CardKey, ChoiceState, Delete, Edit, Ended, Field, FormPage, Holder, HowFar, KeepEnd,
-    KeepOffer, Kept, Row, RowState, Saving, SecretKind, Sheet, Shown,
+    Card, CardKey, ChoiceState, Delete, Edit, EditPage, Ended, Field, FormPage, Holder, HowFar,
+    KeepEnd, KeepOffer, Kept, OnEdit, Row, RowState, Saving, SecretKind, Sheet, Shown,
 };
 use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
@@ -235,7 +235,7 @@ impl Watched {
         self.sees("an order", &format!("{order:?}"));
         match order {
             Order::Ask { call, .. } => self.sees("a question", &call.params),
-            Order::Tap(tap) => {
+            Order::Tap(tap) | Order::TapOnce(tap) => {
                 if let Change::Call { call, .. } = &tap.change {
                     self.sees("a change", &call.params);
                 }
@@ -379,6 +379,8 @@ struct Computers {
     /// The vault at this place knows the phone by other keys, so it refuses every change.
     refuses: Option<usize>,
     secrets: Vec<Secret>,
+    /// What other computers say that they allowed, as every list has it. `null` for vaults that say nothing about it.
+    reports: Value,
     served: BTreeMap<ComputerKey, Served>,
     /// The last change at each vault, by a number that rises with each list and each change. So a list with a higher one knows of it.
     changed: BTreeMap<ComputerKey, u64>,
@@ -448,6 +450,7 @@ impl Computers {
             says_removing: dice.once_in(2),
             refuses: dice.once_in(6).then(|| dice.below(3)),
             secrets: Vec::new(),
+            reports: Value::Null,
             served: BTreeMap::new(),
             changed: BTreeMap::new(),
             requests: Vec::new(),
@@ -540,6 +543,9 @@ impl Computers {
         } else {
             let others = (0..3).filter(|other| *other != at);
             list["other_computers"] = others.map(|other| self.of_another(other)).collect();
+            if !self.reports.is_null() {
+                list["shown_grants"] = self.reports.clone();
+            }
         }
         self.served
             .insert(computer.clone(), Served { nth, secrets });
@@ -557,6 +563,7 @@ impl Computers {
         }
         row["name"] = secret.name.as_str().into();
         row["incarnation"] = format!("{:032x}", secret.incarnation).into();
+        row["revision"] = 1.into();
         let own = secret.grants.iter().filter(|grant| grant.on == at);
         if self.home.is_some() {
             row["fleet_grants"].take();
@@ -911,7 +918,7 @@ impl Computers {
                     false => OnSecrets::TryAgain(id),
                 });
             }
-            Saving::Under | Saving::StartingOver => return None,
+            Saving::Under => return None,
             Saving::Editing(_) => {}
         }
         if dice.once_in(30) {
@@ -954,6 +961,10 @@ impl Computers {
                 *self.yes_to_revoke.entry(self.pressed).or_default() += 1;
                 OnSecrets::Confirm(question.id)
             }
+            // The vaults of this world don't offer to change a key.
+            Sheet::Edit(page) => OnSecrets::Dismiss(page.seen.sheet),
+            // No vault of these lives reports anything.
+            Sheet::RevokeReported(question) => OnSecrets::Dismiss(question.id),
             Sheet::Delete(question) if question.is_signing && !dice.once_in(6) => return None,
             Sheet::Delete(question) if dice.once_in(5) => OnSecrets::Dismiss(question.id),
             Sheet::Delete(question) => {
@@ -1056,14 +1067,6 @@ impl Toy for Computers {
             return self.does_on_a_sheet(&sheet, dice);
         }
         let list = page.list.as_ref()?;
-        if let Some(saving) = dice.one_of(&list.saving)
-            && !dice.once_in(3)
-        {
-            return Some(match dice.once_in(3) {
-                true => OnSecrets::StartOver(saving.id.clone()),
-                false => OnSecrets::TryAgain(saving.id.clone()),
-            });
-        }
         let shown = list.list.as_ref();
         let rows: Vec<&Row> = shown.into_iter().flat_map(rows_of).collect();
         // Whoever has tapped "Delete" mostly waits for the question.
@@ -1129,6 +1132,7 @@ impl Toy for Computers {
                 }
             },
             "secret.list" => self.list(computer),
+            "connectors.list" => answer(json!({"rows": []})),
             "secret.deposit_keys" => {
                 let mut keys = KEYS.clone();
                 keys["member_id"] = vault_of(computer).into();
@@ -1209,8 +1213,7 @@ impl Toy for Computers {
     }
 
     fn may_go_again(&self, call: &Call) -> bool {
-        let is_sealed = matches!(call.operation, "secret.deposit" | "key.deposit");
-        is_sealed || self.unheard.contains(&call.params)
+        self.unheard.contains(&call.params)
     }
 
     fn signs(&mut self, bytes: &[u8]) -> Vec<u8> {
@@ -1286,13 +1289,10 @@ impl Toy for Computers {
         if list.is_reading || !list.asking.is_empty() {
             return Err("it still reads".to_owned());
         }
-        if list.saving.iter().any(|its| its.why.is_none()) {
-            return Err("something is still being sent".to_owned());
-        }
         // The answer to a saving was lost, so nobody knows whether the list has it. The page says so until somebody tries again.
         let is_waiting = match page.sheet.as_deref() {
             Some(Sheet::Add(form)) => matches!(form.saving, Saving::Waits(_)),
-            _ => !list.saving.is_empty(),
+            _ => false,
         };
         let is_said = list.trouble.is_some() || !list.silent.is_empty() || is_waiting;
         let paired = |at: usize| facts.computer_with_key(&place_key(at)).is_some();
@@ -1605,6 +1605,8 @@ struct ByHand {
 
 fn studio(session: Option<u64>) -> phone_feature::Computer {
     phone_feature::Computer {
+        session_proven: false,
+        tap_key: None,
         signs_at_vault: signs_at_vault(),
         clock_ahead: Some(later(0).real - later(0).steady),
         ..computer(1, "studio", session)
@@ -1656,6 +1658,9 @@ impl ByHand {
                     Order::Ask { ref call, .. } if call.operation == "harness.status" => {
                         self.others.push(order);
                     }
+                    Order::Ask { ref call, .. } if call.operation == "connectors.list" => {
+                        self.others.push(order);
+                    }
                     Order::Ask { number, call, .. } => {
                         let Said::Body(body) = self.vaults.answers(&key(1), &call) else {
                             panic!("it answers");
@@ -1680,6 +1685,10 @@ impl ByHand {
                     }
                     Order::Tap(tap) => {
                         self.others.push(Order::Tap(tap.clone()));
+                        self.taps.push(tap);
+                    }
+                    Order::TapOnce(tap) => {
+                        self.others.push(Order::TapOnce(tap.clone()));
                         self.taps.push(tap);
                     }
                     Order::Sign { number, bytes, .. } => self.signs.push((number, bytes)),
@@ -1884,9 +1893,8 @@ fn a_typed_key_goes_when_the_phone_is_locked_and_the_form_stays() {
     assert!(!hand.form().sealed[0].is_filled);
 }
 
-/// The answer is lost, and the app ends. The vault knows the bytes by their id, and other ones under it would be refused.
 #[test]
-fn a_saving_goes_on_after_a_new_start_with_the_same_bytes() {
+fn a_sealed_save_is_never_written_or_resumed_at_start() {
     let mut hand = ByHand::new();
     hand.fills_a_form();
     hand.others.clear();
@@ -1895,10 +1903,11 @@ fn a_saving_goes_on_after_a_new_start_with_the_same_bytes() {
         panic!("{:?}", hand.taps);
     };
     let (number, params) = (first.number, ByHand::params(first).to_owned());
-    let [Order::Find(line), Order::Tap(_)] = &hand.others[..] else {
-        panic!("it's written down, and then it goes: {:?}", hand.others);
-    };
-    assert_eq!(*line, Key::lasting("savings"));
+    assert!(
+        matches!(&hand.others[..], [Order::TapOnce(_)]),
+        "{:?}",
+        hand.others
+    );
     assert!(!hand.form().sealed[0].is_filled);
     // The value can't be told from the others that were typed, so it's enough that the vault finds it in the seal.
     let sealed: Value = serde_json::from_str(&params).expect("JSON");
@@ -1908,22 +1917,33 @@ fn a_saving_goes_on_after_a_new_start_with_the_same_bytes() {
     hand.hears(Event::Tapped(number, TapEnd::MayHaveRun));
     assert!(matches!(hand.form().saving, Saving::Waits(_)));
     hand.starts();
-    let [again] = &hand.taps[..] else {
-        panic!("{:?}", hand.taps);
-    };
-    assert_eq!(ByHand::params(again), params);
-    let [line] = &hand.list().saving[..] else {
-        panic!("a line says so");
-    };
-    assert_eq!((&*line.name, line.why.is_none()), ("map-api", true));
-    let stored = STORED.to_string().into_bytes();
-    hand.hears(Event::Tapped(again.number, TapEnd::Done(stored)));
-    assert!(hand.list().saving.is_empty());
+    assert!(hand.taps.is_empty());
     assert!(!hand.kept.contains_key(&Key::lasting("savings")));
 }
 
 #[test]
-fn correcting_the_clock_does_not_discard_a_fresh_pending_vault_save() {
+fn a_start_does_not_read_old_savings_of_either_kind() {
+    let mut hand = ByHand::new();
+    let computer = studio(Some(5));
+    let old = |operation| {
+        json!({
+            "format": 1, "vault": computer.key.as_str(), "name": "fixture", "operation": operation,
+            "params": "{}", "since": hand.phone.now.real,
+        })
+        .to_string()
+    };
+    let savings = json!({
+        "01HF7YAT000000000000000001": old("Secret"),
+        "01HF7YAT000000000000000002": old("Service"),
+    });
+    hand.kept
+        .insert(Key::lasting("savings"), savings.to_string().into_bytes());
+    hand.starts();
+    assert!(hand.taps.is_empty(), "neither method should leave");
+}
+
+#[test]
+fn neither_a_new_session_nor_a_page_read_sends_the_deposit_after_a_clock_change() {
     let mut hand = ByHand::new();
     Arc::make_mut(&mut hand.phone.facts).lasting_offset =
         Some(hand.phone.now.real - hand.phone.now.steady);
@@ -1937,9 +1957,12 @@ fn correcting_the_clock_does_not_discard_a_fresh_pending_vault_save() {
     hand.phone.now.real += 2 * 86_400_000;
     hand.hears(Event::Wakes);
     hand.learns(&[studio(Some(6))]);
+    hand.does(OnSecrets::Read);
+    assert!(hand.taps.is_empty());
 
+    hand.does(OnSecrets::TryAgain(hand.form().saving_id.unwrap()));
     let [again] = &hand.taps[..] else {
-        panic!("correcting the date made the phone stop retrying a fresh save");
+        panic!("the open form can still retry after a clock change");
     };
     assert_eq!(ByHand::params(again), ByHand::params(&first));
 }
@@ -1960,7 +1983,63 @@ fn a_computer_that_is_paired_anew_gets_nothing_from_before() {
     hand.learns(&[again]);
     assert_eq!(hand.taps, []);
     assert!(!hand.kept.contains_key(&Key::lasting("savings")));
-    assert!(hand.list().saving.is_empty());
+    assert!(hand.phone.page().sheet.is_none());
+}
+
+#[test]
+fn a_deleted_key_does_not_return_after_reconnect() {
+    let mut hand = ByHand::new();
+    hand.fills_a_form();
+    let sheet = hand.form().id;
+    hand.does(OnSecrets::Save(sheet));
+    let first = hand.taps.pop().unwrap();
+    let Change::Call { call, .. } = &first.change else {
+        panic!("one deposit")
+    };
+    hand.vaults.saves.push((
+        "map-api".to_owned(),
+        vec![b"a-key-that-somebody-has-typed".to_vec()],
+    ));
+    assert!(matches!(hand.vaults.changes(&key(1), call), Said::Body(_)));
+    assert!(
+        hand.vaults
+            .secrets
+            .iter()
+            .any(|secret| secret.name == "map-api")
+    );
+    hand.vaults
+        .secrets
+        .retain(|secret| secret.name != "map-api");
+    // The restored vault no longer remembers which deposits it already processed.
+    hand.vaults.deposits.clear();
+    hand.hears(Event::Tapped(first.number, TapEnd::MayHaveRun));
+    hand.does(OnSecrets::Dismiss(sheet));
+    hand.learns(&[studio(None)]);
+    hand.learns(&[studio(Some(6))]);
+    hand.does(OnSecrets::Read);
+    assert!(hand.taps.is_empty());
+    assert!(
+        !hand
+            .vaults
+            .secrets
+            .iter()
+            .any(|secret| secret.name == "map-api")
+    );
+}
+
+#[test]
+fn signing_out_drops_the_open_forms_deposit() {
+    let mut hand = ByHand::new();
+    hand.fills_a_form();
+    hand.does(OnSecrets::Save(hand.form().id));
+    let first = hand.taps.pop().unwrap();
+    let saving = hand.form().saving_id.unwrap();
+    hand.hears(Event::Tapped(first.number, TapEnd::MayHaveRun));
+    hand.learns(&[]);
+    hand.starts();
+    hand.does(OnSecrets::TryAgain(saving));
+    assert!(hand.phone.page().sheet.is_none());
+    assert!(hand.taps.is_empty());
 }
 
 /// It would wait half a minute for its computer. Whoever opens the lock of the phone meanwhile hasn't signed it.
@@ -1996,6 +2075,135 @@ fn a_signed_delete_leaves_at_once_or_not_at_all() {
         (*check, tap.until),
         (Some(300_000), Some(later(WAITS).steady))
     );
+}
+
+/// A tap can wait half a minute for its computer. What another computer reports can be something else in the next session.
+#[test]
+fn a_yes_about_a_reported_permission_leaves_only_in_its_own_session() {
+    let mut hand = ByHand::new();
+    let laptop = vault_of(&key(3));
+    hand.vaults.reports = json!([{
+        "computer": laptop, "name": "deploy-key", "can_revoke": true,
+        "grant": {
+            "grant_id": "a".repeat(32), "record_digest": "b".repeat(64), "duration": "permanent", "state": "live",
+            "holder": {"kind": "agent", "agent_id": "ada", "workers": false},
+        },
+    }]);
+    hand.phone.facts = Arc::new(Facts {
+        fonsos: Arc::new([crate::by_hand::fonso("ada", "Ada", None)]),
+        ..facts(&[studio(Some(5))])
+    });
+    hand.does(OnSecrets::Read);
+    let row = |hand: &ByHand| {
+        let list = hand.list().list.clone().expect("a list");
+        list.reported[0].secrets[0].rows[0].clone()
+    };
+    assert!(row(&hand).can_revoke);
+    let names: Vec<_> = (hand.phone.page().fonsos.iter())
+        .map(|its| its.name.clone())
+        .collect();
+    assert_eq!(names, [Some("Ada".into())]);
+    for (search, found) in [("ada", 1), ("tides", 0), ("", 1)] {
+        hand.does(OnSecrets::Search(search.to_owned()));
+        assert_eq!(hand.list().list.as_ref().unwrap().reported.len(), found);
+    }
+
+    let says_yes = |hand: &mut ByHand| {
+        hand.does(OnSecrets::RevokeReported(row(hand).key));
+        let sheet = hand.phone.page().sheet.clone();
+        let Some(Sheet::RevokeReported(question)) = sheet.as_deref() else {
+            panic!("the question: {sheet:?}");
+        };
+        hand.does(OnSecrets::Confirm(question.id));
+        hand.taps.pop().expect("it leaves at once")
+    };
+    let tap = says_yes(&mut hand);
+    let params: Value = serde_json::from_str(ByHand::params(&tap)).unwrap();
+    let selector =
+        json!({"computer": laptop, "grant_id": "a".repeat(32), "record_digest": "b".repeat(64)});
+    assert_eq!(params, json!({"shown": selector}));
+    assert!(hand.phone.feature.may_dispatch(tap.number));
+    hand.learns(&[studio(None)]);
+    assert!(!hand.phone.feature.may_dispatch(tap.number));
+    // The same list has come in the new session, and the yes was still for the old one.
+    hand.learns(&[studio(Some(6))]);
+    assert!(!hand.phone.feature.may_dispatch(tap.number));
+    hand.hears(Event::Tapped(tap.number, TapEnd::NotSent));
+    assert_eq!(hand.taps, []);
+    assert_eq!(hand.list().said[0].what, Ended::RevocationNotStarted);
+    assert!(row(&hand).can_revoke, "the list was read again");
+
+    // Nobody knows what became of this one, so it doesn't go again either.
+    let tap = says_yes(&mut hand);
+    hand.hears(Event::Tapped(tap.number, TapEnd::MayHaveRun));
+    assert_eq!(hand.taps, []);
+    assert_eq!(hand.list().said.len(), 1);
+
+    // An older vault that takes no such call.
+    let old = phone_feature::Computer {
+        offers: Offers::new(
+            [("claustrum", "secret.home"), ("claustrum", "secret.list")],
+            true,
+        ),
+        ..studio(Some(6))
+    };
+    hand.learns(&[old]);
+    assert!(!row(&hand).can_revoke);
+}
+
+/// What another computer reports is only its word at that moment. An old copy of it on the phone could be read as the truth.
+#[test]
+fn reports_and_what_was_asked_about_them_are_never_written_down() {
+    let mut hand = ByHand::new();
+    let laptop = vault_of(&key(3));
+    let (id, digest) = ("a".repeat(32), "b".repeat(64));
+    hand.vaults.reports = json!([{
+        "computer": laptop, "name": "a-reported-key", "can_revoke": true,
+        "grant": {
+            "grant_id": id, "record_digest": digest, "duration": "permanent", "state": "live",
+            "holder": {"kind": "agent", "agent_id": "the-reported-one", "workers": false},
+        },
+    }]);
+    let mut others = Vec::new();
+    for end in [
+        TapEnd::Done(br#"{"result": {"outcome": "revoked"}}"#.to_vec()),
+        TapEnd::Done(br#"{"result": {"outcome": "not_found"}}"#.to_vec()),
+        TapEnd::MayHaveRun,
+        TapEnd::NotSent,
+    ] {
+        hand.does(OnSecrets::Read);
+        let list = hand.list().list.clone().expect("a list");
+        let key = list.reported[0].secrets[0].rows[0].key.clone();
+        hand.does(OnSecrets::RevokeReported(key));
+        let sheet = hand.phone.page().sheet.clone();
+        let Some(Sheet::RevokeReported(question)) = sheet.as_deref() else {
+            panic!("the question: {sheet:?}");
+        };
+        hand.does(OnSecrets::Confirm(question.id));
+        let tap = hand.taps.pop().expect("it leaves at once");
+        hand.hears(Event::Tapped(tap.number, end));
+        others.append(&mut hand.others);
+    }
+    assert!(
+        !hand.kept.is_empty(),
+        "the page writes down which vault it is"
+    );
+    let private = [&*laptop, "a-reported-key", &id, &digest, "the-reported-one"];
+    for value in hand.kept.values() {
+        let value = String::from_utf8_lossy(value);
+        assert!(private.iter().all(|one| !value.contains(one)), "{value}");
+    }
+    let notes = others.iter().filter_map(|order| match order {
+        Order::Note(note) => Some(note),
+        _ => None,
+    });
+    assert_eq!(notes.count(), 0);
+
+    // After a new start nothing is left of it, and a list without the report is no word about how the request has ended.
+    hand.vaults.reports = json!([]);
+    hand.starts();
+    assert_eq!(hand.list().list.as_ref().expect("a list").reported, []);
+    assert_eq!(hand.list().said, []);
 }
 
 /// The vault asks who is there, on this phone, and that can take minutes. Until then only the page can tell them so.
@@ -2034,6 +2242,202 @@ fn keeping_a_secret_waits_for_the_computers_owner() {
     assert_eq!(after.keeping.offers, KeepOffer::Share);
     let said = hand.list().said.clone();
     assert_eq!(said[0].what, Ended::KeptOnOne(KeepEnd::Done));
+}
+
+/// Studio, and its vault can change a saved key.
+fn studio_that_edits(session: Option<u64>) -> phone_feature::Computer {
+    let mut its = studio(session);
+    its.extras.edits_keys = true;
+    its
+}
+
+const NEW: &[u8] = b"a-new-key-that-somebody-has-typed";
+
+impl ByHand {
+    fn edited(&self) -> EditPage {
+        match self.phone.page().sheet.as_deref() {
+            Some(Sheet::Edit(page)) => (**page).clone(),
+            other => panic!("no page of a key: {other:?}"),
+        }
+    }
+
+    fn opens_its_page(&mut self) {
+        self.learns(&[studio_that_edits(Some(5))]);
+        let list = self.list();
+        let card = &list.list.as_ref().expect("a list").cards[0];
+        self.does(OnSecrets::Edit(card.key.clone()));
+    }
+
+    fn edits(&mut self, what: OnEdit) {
+        self.does(OnSecrets::OnEdit(self.edited().seen, what));
+    }
+
+    fn types_a_new_key(&mut self) {
+        self.opens_its_page();
+        self.edits(OnEdit::Replace);
+        let sheet = self.edited().seen.sheet;
+        self.does(OnSecrets::Types(sheet, Field::Key, Typed::new(NEW.into())));
+        assert!(self.edited().is_filled);
+    }
+
+    /// The only change that has left. It goes once, and its vault has the time to ask the person.
+    fn only_edit(&mut self) -> phone_feature::Tap {
+        assert_eq!(self.taps.len(), 1);
+        let tap = self.taps.remove(0);
+        let Change::Call { check, .. } = &tap.change else {
+            panic!("it's a call");
+        };
+        assert_eq!(*check, Some(300_000));
+        let is_once = |order: &Order<_, _>| matches!(order, Order::TapOnce(its) if *its == tap);
+        assert!(self.others.iter().any(is_once));
+        tap
+    }
+}
+
+/// What is in the seal, opened as the vault does it: with the fields that stand beside it, and with the row that it replaces.
+fn opened_new_key(tap: &phone_feature::Tap) -> Option<Vec<u8>> {
+    let params: Value = serde_json::from_str(ByHand::params(tap)).expect("JSON");
+    let text = |its: &Value, name: &str| its[name].as_str().unwrap_or_default().to_owned();
+    let replaces = &params["replaces"];
+    let mut bound = vec![
+        "claustrum/secret-deposit-replace/v1".to_owned(),
+        "ck-secret-deposit-aad/v1".to_owned(),
+    ];
+    let fields = [
+        "deposit_id",
+        "member_id",
+        "name",
+        "kind",
+        "host",
+        "path_prefix",
+        "location",
+    ];
+    bound.extend(fields.map(|name| text(&params, name)));
+    bound.extend([
+        text(replaces, "incarnation"),
+        replaces["revision"].to_string(),
+    ]);
+    let items = replaces["items"].as_array().cloned().unwrap_or_default();
+    bound.push(items.len().to_string());
+    for item in &items {
+        bound.extend([text(item, "item_id"), item["version"].to_string()]);
+    }
+    let bound: Vec<&[u8]> = bound.iter().map(String::as_bytes).collect();
+    let info = b"cortexkit/claustrum/secret-deposit/v1";
+    opened(&key(1), &params, info, &framed(&bound))
+}
+
+#[test]
+fn a_new_key_is_sealed_for_its_vault_and_stands_nowhere_else() {
+    let mut hand = ByHand::new();
+    hand.types_a_new_key();
+    hand.others.clear();
+    hand.edits(OnEdit::ReplaceKey);
+    let first = hand.only_edit();
+    let plain = framed(&[b"ck-secret-deposit-plaintext/v1", NEW]);
+    assert_eq!(opened_new_key(&first), Some(plain));
+    let mut watch = Watched::default();
+    watch.hides(NEW);
+    for order in &hand.others {
+        watch.sees_order(order);
+        assert!(!matches!(order, Order::Keep { .. }), "{order:?}");
+    }
+    watch.sees("the page", &format!("{:?}", hand.phone.page()));
+    for value in hand.kept.values() {
+        watch.sees_bytes("what is kept", value);
+    }
+    assert_eq!(watch.found, None);
+
+    // The vault says that somebody else has changed the key. The field still has the new one, and it's sealed anew after a press.
+    let refused = json!({"error": {"code": "row_changed", "class": "permanent"}});
+    let body = json!({"result": refused}).to_string().into_bytes();
+    hand.hears(Event::Tapped(first.number, TapEnd::Done(body)));
+    assert!(hand.edited().is_filled && hand.taps.is_empty());
+    hand.edits(OnEdit::ReplaceKey);
+    let second = hand.only_edit();
+    let plain = framed(&[b"ck-secret-deposit-plaintext/v1", NEW]);
+    assert_eq!(opened_new_key(&second), Some(plain));
+    assert_ne!(ByHand::params(&second), ByHand::params(&first));
+}
+
+/// Not after a lost answer, a new session, a return to the front, or a new start. A press sends the very same bytes.
+#[test]
+fn a_changed_key_goes_again_only_after_a_press() {
+    for is_new_key in [true, false] {
+        let mut hand = ByHand::new();
+        let press = match is_new_key {
+            true => {
+                hand.types_a_new_key();
+                OnEdit::ReplaceKey
+            }
+            false => {
+                hand.opens_its_page();
+                let field = hand.edited().fields[0].id;
+                hand.edits(OnEdit::Website(field, "new.example.com".into()));
+                OnEdit::SaveWebsites
+            }
+        };
+        hand.others.clear();
+        hand.edits(press.clone());
+        let first = hand.only_edit();
+        hand.hears(Event::Tapped(first.number, TapEnd::MayHaveRun));
+        hand.learns(&[studio_that_edits(None)]);
+        hand.phone.now.steady += 60_000;
+        hand.hears(Event::Wakes);
+        hand.learns(&[studio_that_edits(Some(6))]);
+        for in_front in [false, true] {
+            Arc::make_mut(&mut hand.phone.facts).in_front = in_front;
+            hand.hears(Event::Facts);
+        }
+        hand.does(OnSecrets::Read);
+        assert_eq!(hand.taps, []);
+
+        hand.edits(press);
+        let again = hand.only_edit();
+        assert_eq!(ByHand::params(&again), ByHand::params(&first));
+        hand.hears(Event::Tapped(again.number, TapEnd::MayHaveRun));
+        hand.starts();
+        assert_eq!(hand.taps, []);
+        assert!(hand.phone.page().sheet.is_none());
+    }
+}
+
+#[test]
+fn a_locked_phone_or_a_closed_page_overwrites_the_new_key() {
+    let mut hand = ByHand::new();
+    hand.types_a_new_key();
+    hand.hears(Event::Locked);
+    let page = hand.edited();
+    assert!(!page.is_filled && page.page.replace_open);
+    hand.edits(OnEdit::ReplaceKey);
+    assert_eq!(hand.taps, []);
+
+    hand.does(OnSecrets::Types(
+        page.seen.sheet,
+        Field::Key,
+        Typed::new(NEW.into()),
+    ));
+    hand.edits(OnEdit::CancelReplace);
+    hand.edits(OnEdit::Replace);
+    assert!(!hand.edited().is_filled);
+    hand.edits(OnEdit::ReplaceKey);
+    assert_eq!(hand.taps, []);
+}
+
+#[test]
+fn a_key_of_a_computer_that_is_paired_anew_is_not_changed_from_the_earlier_page() {
+    let mut hand = ByHand::new();
+    hand.types_a_new_key();
+    let seen = hand.edited().seen;
+    let again = phone_feature::Computer {
+        id: phone_feature::ComputerId(7),
+        session: Some(9),
+        ..studio_that_edits(None)
+    };
+    hand.learns(&[again]);
+    assert!(hand.phone.page().sheet.is_none());
+    hand.does(OnSecrets::OnEdit(seen, OnEdit::ReplaceKey));
+    assert_eq!(hand.taps, []);
 }
 
 #[test]
@@ -2077,4 +2481,39 @@ fn a_computer_without_a_vault_is_not_asked() {
     hand.does(OnSecrets::Read);
     assert_eq!(hand.list().kept, Kept::Nowhere);
     assert!(hand.vaults.served.is_empty());
+}
+
+#[test]
+fn a_vault_hold_stands_below_any_secrets_that_can_be_read() {
+    let mut hand = ByHand::new();
+    let unavailable = phone_feature::Computer {
+        offers: Offers::new([], true),
+        vault_held: true,
+        ..studio(Some(5))
+    };
+    let other = phone_feature::Computer {
+        vault_held: true,
+        offers: Offers::new([], true),
+        ..computer(2, "attic", Some(6))
+    };
+    let learns = |hand: &mut ByHand, computers: &[phone_feature::Computer]| {
+        hand.phone.facts = Arc::new(Facts {
+            own_device: Some("fictional-phone".into()),
+            ..facts(computers)
+        });
+        hand.hears(Event::Facts);
+    };
+    learns(&mut hand, &[unavailable]);
+    assert_eq!(hand.list().kept, Kept::Nowhere);
+    assert_eq!(hand.phone.page().vault_holds[0].computer, key(1));
+    hand.others.clear();
+    hand.does(OnSecrets::RetryVault(key(1)));
+    assert!(
+        matches!(&hand.others[..], [Order::ReadVaultHold(crate::by_hand::PAGE, which)] if *which == key(1))
+    );
+
+    learns(&mut hand, &[studio(Some(5)), other]);
+    assert_eq!(hand.phone.page().vault_holds.len(), 1);
+    assert_eq!(hand.phone.page().vault_holds[0].computer, key(2));
+    assert_eq!(hand.list().list.as_ref().unwrap().cards.len(), 1);
 }

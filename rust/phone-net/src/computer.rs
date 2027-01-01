@@ -30,6 +30,7 @@ use crate::approving::Approvals;
 use crate::changes::Ahead;
 use crate::chats::{CallOf, Stops};
 use crate::confirming::Place;
+use crate::departing::{Departs, Departures};
 use crate::driver::Numbered;
 use crate::driver::{MoreAddresses, Parts};
 use crate::leaving::ToSign;
@@ -41,6 +42,7 @@ use crate::places::Places;
 use crate::posts::Posts;
 use crate::proofs::Proofs;
 use crate::record::{AccountLine, ComputerNumber, Line, Record};
+use crate::removing::Removals;
 use crate::requests::Requests;
 use crate::roster::{Members, Roster};
 use crate::tasks::{Tasks, words_of};
@@ -54,6 +56,7 @@ type StoreWork = Box<dyn FnOnce(&LibraryStore) -> Box<dyn Any + Send> + Send>;
 pub(crate) struct Shared {
     pub store: Arc<LibraryStore>,
     pub service: RendezvousConfig,
+    pub signing_keys: crate::SigningKeys,
     /// The phone's local name. Other devices use the account's copy, which has to be updated separately.
     pub device_name: Mutex<String>,
     pub name_changed: tokio::sync::Notify,
@@ -83,6 +86,9 @@ pub(crate) struct Shared {
     pub approvals: Approvals,
     /// The question for the signature with which the phone leaves its account.
     pub to_sign: ToSign,
+    /// Reviews and signed retries are held only while this sign-in and registration are current.
+    pub removals: Removals,
+    pub adding: crate::adding::Adding,
     /// The notice of the account that waits for a word.
     pub notices: Notices,
     /// Asks the account's service for ways over its relay.
@@ -92,6 +98,8 @@ pub(crate) struct Shared {
     /// The library's one place for comparing codes and for offers.
     pub place: Place,
     pub offers: Offers,
+    /// Tells computers that were removed that the phone has left.
+    pub departures: Departures,
     /// The computers of the account that aren't paired, as they were told last.
     pub told_account: Mutex<Option<Vec<AccountComputer>>>,
     /// What the account's device list called the phone when it last named it.
@@ -127,11 +135,13 @@ impl Shared {
         outlet: Arc<Outlet>,
         tasks: Tasks,
         relay: RelayControlHandle,
+        departs: Departs,
         #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
     ) -> Self {
         let Parts {
             store,
             service,
+            signing_keys,
             sign_in,
             more_addresses,
             record,
@@ -139,9 +149,11 @@ impl Shared {
         } = parts;
         let proofs = Arc::new(Proofs::new(store.clone(), outlet.clone()));
         let library = ClientCoordinator::new(store.clone()).with_proof(proofs.clone());
+        let adding = crate::adding::Adding::new(&service.control_url);
         Self {
             store,
             service,
+            signing_keys,
             device_name: Mutex::default(),
             name_changed: tokio::sync::Notify::new(),
             enrollment_changed: tokio::sync::watch::Sender::new(()),
@@ -154,6 +166,8 @@ impl Shared {
             traffic,
             approvals: Approvals::default(),
             to_sign: ToSign::default(),
+            removals: Removals::default(),
+            adding,
             notices: Notices::new(outlet.clone()),
             outlet,
             tasks,
@@ -168,6 +182,7 @@ impl Shared {
             pairs_with: Mutex::default(),
             place: Place::default(),
             offers: Offers::default(),
+            departures: Departures::new(departs),
             told_account: Mutex::default(),
             told_own_name: Mutex::default(),
             told_unfinished: Mutex::default(),
@@ -191,7 +206,10 @@ impl Shared {
     /// The phone doesn't belong to its account any more. Whoever hears of it first says so, and it's reported once.
     pub fn account_over(&self, end: AccountEnd) {
         if !self.is_account_over.swap(true, Ordering::Relaxed) {
+            self.removals.end();
+            self.adding.end_account();
             self.note(Line::Account(AccountLine::Over(end)));
+            self.departures.are_over();
             self.outlet.tell(Report::AccountEnded(end));
         }
     }
@@ -319,6 +337,8 @@ impl Computer {
 pub(crate) struct Session {
     pub id: SessionId,
     pub wire: OriginSession,
+    /// The local pairing that opened the link, which may no longer be current.
+    pub pairing: Option<i64>,
     pub since: Instant,
     /// The end was reported, or the link was closed.
     over: CancellationToken,
@@ -333,10 +353,11 @@ pub(crate) struct Session {
 }
 
 impl Session {
-    pub fn new(id: SessionId, wire: OriginSession) -> Self {
+    pub fn new(id: SessionId, wire: OriginSession, pairing: Option<i64>) -> Self {
         Self {
             id,
             wire,
+            pairing,
             since: Instant::now(),
             over: CancellationToken::new(),
             is_lost: CancellationToken::new(),

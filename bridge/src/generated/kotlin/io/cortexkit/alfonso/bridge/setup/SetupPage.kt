@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.setup
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.PersonaInfo
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** The page behind the chat of one Fonso, without the tab "Context". */
 data class Page(
@@ -214,6 +215,14 @@ data class MoveCard(
     val stopNews: StopNews?,
     /** "Try again" is there and can be tapped. */
     val canTryAgain: Boolean,
+)
+
+/** Words for why a move stopped, without service details or actions. */
+data class MoveExplanation(
+    /** Why the move stopped. */
+    val says: Sentence,
+    /** What to do before starting a new move. */
+    val help: Sentence?,
 )
 
 /** How a move stands. */

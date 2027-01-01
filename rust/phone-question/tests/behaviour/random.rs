@@ -767,6 +767,7 @@ impl World {
                 self.changes(&json!({ "kept_for_later": null }));
                 TapEnd::Recorded(phone_question::Recorded::Kept(None))
             }
+            Command::Again { .. } => unreachable!("these questions don't offer reopening"),
         }
     }
 

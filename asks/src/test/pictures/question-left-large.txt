@@ -17,7 +17,7 @@ text “Your answer”  32,559.3 137.7x34.7
     32,559.3 137.7x34.7 Your answer
 text “The map, but please turn it so that the harbour is at the bottom.”  32,594 296x112
     32,594 296x112 in 3 lines The map, but please turn it so that the harbour is at the bottom.
-button “Copy”  32,708.7 111.3x42.3
+button “Copy”  32,706.7 111.3x46.3
     71,714.7 59.3x30.3 Copy
-button “Delete”  151.3,708.7 126.7x42.3
+button “Delete”  151.3,706.7 126.7x46.3
     190.3,714.7 74.7x30.3 Delete

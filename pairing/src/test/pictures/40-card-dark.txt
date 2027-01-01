@@ -1,0 +1,11 @@
+sheet “A computer was added”  0,64 360x756
+heading “A computer was added”  34,110 292x25
+    34,110 292x25 A computer was added
+text ““Test Mac” is in your account, allowed on Juniper’s iPhone.”, is said when it changes  34,142 292x46
+    34,142 292x46 in 2 lines “Test Mac” is in your account, allowed on Juniper’s iPhone.
+text “It works with your other computers from 18:42.”, is said when it changes  34,195 292x46
+    34,195 292x46 in 2 lines It works with your other computers from 18:42.
+button “That wasn’t me: remove it”, is said when it changes  16,662 328x52
+    87,677.7 186x21 That wasn’t me: remove it
+button “Done”, is said when it changes  16,724 328x52
+    161.7,739.7 37x21 Done

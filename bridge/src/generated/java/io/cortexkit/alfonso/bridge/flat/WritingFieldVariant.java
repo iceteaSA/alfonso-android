@@ -8,8 +8,9 @@ public final class WritingFieldVariant {
   public static final int Message = 0;
   public static final int Question = 1;
   public static final int Note = 2;
+  public static final int Feature = 3;
 
-  public static final String[] names = { "Message", "Question", "Note", };
+  public static final String[] names = { "Message", "Question", "Note", "Feature", };
 
   public static String name(int e) { return names[e]; }
 }

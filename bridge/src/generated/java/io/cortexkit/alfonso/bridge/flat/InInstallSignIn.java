@@ -29,24 +29,30 @@ public final class InInstallSignIn extends Table {
 
   public io.cortexkit.alfonso.bridge.flat.InInstallNeed need() { return need(new io.cortexkit.alfonso.bridge.flat.InInstallNeed()); }
   public io.cortexkit.alfonso.bridge.flat.InInstallNeed need(io.cortexkit.alfonso.bridge.flat.InInstallNeed obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String reference() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer referenceAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer referenceInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
   public io.cortexkit.alfonso.bridge.flat.InInstallNeededBy neededBy(int j) { return neededBy(new io.cortexkit.alfonso.bridge.flat.InInstallNeededBy(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InInstallNeededBy neededBy(io.cortexkit.alfonso.bridge.flat.InInstallNeededBy obj, int j) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int neededByLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InInstallNeededBy neededBy(io.cortexkit.alfonso.bridge.flat.InInstallNeededBy obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int neededByLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InInstallNeededBy.Vector neededByVector() { return neededByVector(new io.cortexkit.alfonso.bridge.flat.InInstallNeededBy.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InInstallNeededBy.Vector neededByVector(io.cortexkit.alfonso.bridge.flat.InInstallNeededBy.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InInstallNeededBy.Vector neededByVector(io.cortexkit.alfonso.bridge.flat.InInstallNeededBy.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInInstallSignIn(FlatBufferBuilder builder,
       int needOffset,
+      int referenceOffset,
       int neededByOffset) {
-    builder.startTable(2);
+    builder.startTable(3);
     InInstallSignIn.addNeededBy(builder, neededByOffset);
+    InInstallSignIn.addReference(builder, referenceOffset);
     InInstallSignIn.addNeed(builder, needOffset);
     return InInstallSignIn.endInInstallSignIn(builder);
   }
 
-  public static void startInInstallSignIn(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInInstallSignIn(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addNeed(FlatBufferBuilder builder, int needOffset) { builder.addOffset(0, needOffset, 0); }
-  public static void addNeededBy(FlatBufferBuilder builder, int neededByOffset) { builder.addOffset(1, neededByOffset, 0); }
+  public static void addReference(FlatBufferBuilder builder, int referenceOffset) { builder.addOffset(1, referenceOffset, 0); }
+  public static void addNeededBy(FlatBufferBuilder builder, int neededByOffset) { builder.addOffset(2, neededByOffset, 0); }
   public static int createNeededByVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startNeededByVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInInstallSignIn(FlatBufferBuilder builder) {

@@ -1,52 +1,49 @@
 button “Back”  14,38 44x44
+button “How limits work”  302,38 44x44
 heading “Budgets”  148,50 63.7x19.7
     148,50 63.7x19.7 Budgets
-heading “Fonsos, FONSOS”  22,108 57.7x18
-    22,108 57.7x18 FONSOS
-text “Juniper, At its limit, Uses the limit for every Fonso”  16,134 328x66
-    82,147.7 55x21 Juniper
-    154,149 60.3x18 At its limit
-    82,170 171.3x18 Uses the limit for every Fonso
-text “Today”  32,200 34.7x18
-    32,200 34.7x18 Today
-text “$5.00”  32,222 42x21
-    32,222 42x21 $5.00
-text “of $5.00”  82,223.7 48x18
-    82,223.7 48x18 of $5.00
-text “This month”  190,200 65x18
-    190,200 65x18 This month
-text “$71.90”  190,222 51.3x21
-    190,222 51.3x21 $71.90
-text “no limit”  249.3,223.7 42.7x18
-    249.3,223.7 42.7x18 no limit
-text “Wren, Its own limits”  16,263 328x63
-    82,275 37.7x21 Wren
-    82,296 77x18 Its own limits
-text “Today”  32,326 34.7x18
-    32,326 34.7x18 Today
-text “$8.20”  32,348 42x21
-    32,348 42x21 $8.20
-text “of $10.00”  82,349.7 55.3x18
-    82,349.7 55.3x18 of $10.00
-text “This month”  190,326 65x18
-    190,326 65x18 This month
-text “$60.00”  190,348 51.3x21
-    190,348 51.3x21 $60.00
-text “of $150.00”  249.3,349.7 62.7x18
-    249.3,349.7 62.7x18 of $150.00
-button “14 more haven’t spent this month”, folded  16,389 328x50
-    32,403.7 241.3x21 14 more haven’t spent this month
-heading “Limits reached, LIMITS REACHED”  22,467 117.7x18
-    22,467 117.7x18 LIMITS REACHED
-button “Juniper reached its daily limit of $5.00., Today 2:02 PM · Waiting for your answer, Open the card”  16,493 328x102
-    66,505 163.3x42 in 2 lines Juniper reached its daily limit of $5.00.
-    66,547 163.3x36 in 2 lines Today 2:02 PM · Waiting for your answer
-    241.3,534.3 86.7x19 Open the card
-text “OpenRouter reached its daily limit of $15.00., Yesterday 10:41 PM · Refused”  16,595 328x84
-    66,607 262x42 in 2 lines OpenRouter reached its daily limit of $15.00.
-    66,649 173.7x18 Yesterday 10:41 PM · Refused
-heading “At a limit, AT A LIMIT”  22,707 74.3x18
-    22,707 74.3x18 AT A LIMIT
-text “Refuse, Paid work over a limit is refused. A running job pauses, and goes on when you raise the limit or the day or month ends.”  16,733 328x87
-    32,745 50.7x21 Refuse
-    32,766 296x54 in 3 lines Paid work over a limit is refused. A running job pauses, and goes on when you raise the limit or the day or month ends.
+text “Today $14.20, This month $180.39, Harbour walk, $14.20, $180.39, Town”  16,92 328x59
+    80,102 96.3x21 Harbour walk
+    210,113.3 44x16.3 $14.20
+    276,113.3 52x16.3 $180.39
+    80,123 31.7x18 Town
+heading “Paid per use, PAID PER USE”  22,179 95x18
+    22,179 95x18 PAID PER USE
+text “Today, Month”  186,179 152x18
+    219,179 35x18 Today
+    289.7,179 38.3x18 Month
+text “Today $14.20, This month $150.12, OpenAI, $14.20, $150.12, API key · studio”  16,205 328x59
+    80,215 53x21 OpenAI
+    210,226.3 44x16.3 $14.20
+    276,226.3 52x16.3 $150.12
+    80,236 89.3x18 API key · studio
+text “Today $0.00, This month $62.28, OpenRouter, $0.00, $62.28, API key”  16,264 328x59
+    80,274 86x21 OpenRouter
+    218,285.3 36x16.3 $0.00
+    284,285.3 44x16.3 $62.28
+    80,295 43.3x18 API key
+button “Subscriptions are on Quotas”  16,323 328x50
+    32,337.7 204.7x21 Subscriptions are on Quotas
+heading “Generated media, GENERATED MEDIA”  22,401 133x18
+    22,401 133x18 GENERATED MEDIA
+text “1 rule can’t be shown on this phone.”  24,427 207.3x18
+    24,427 207.3x18 1 rule can’t be shown on this phone.
+text “Juniper · Images, $10.00 a month · $6.40 left”  16,459 328x63
+    82,471 121x21 Juniper · Images
+    82,492 156x18 $10.00 a month · $6.40 left
+text “Everyone · All generated media, Ask every time”  16,522 328x63
+    82,534 223.7x21 Everyone · All generated media
+    82,555 84.7x18 Ask every time
+button “Check a Fonso”  16,585 328x50
+    32,599.7 105.7x21 Check a Fonso
+heading “Rules, RULES”  22,663 44x18
+    22,663 44x18 RULES
+text “Limit for each other Fonso, None”  16,689 328x50
+    32,704.7 163.3x20 Limit for each other Fonso
+    290,703.3 38x21 None
+text “At a limit, Paid work is refused”  16,739 328x50
+    32,754.7 55x20 At a limit
+    180.3,753.3 147.7x21 Paid work is refused
+text “Computers out of contact, Paid work stops”  16,789 328x31
+    32,804.7 159.7x20 Computers out of contact
+    212.3,803.3 115.7x21 Paid work stops

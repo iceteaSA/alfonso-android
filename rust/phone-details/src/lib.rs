@@ -77,8 +77,8 @@ pub use json::Unexpected;
 pub use model::ModelName;
 pub use rows::{
     AsksPage, Card, ClosedAsk, Doing, Event, First, Happened, How, ItemChange, KindChoice, Older,
-    Outcome, Score, Session, TimelinePage, Transcript, WholeRequest, WorkKey, WorkKind, WorkPage,
-    WorkRow, WorkTime,
+    Outcome, Score, Session, TimelinePage, Transcript, WaitRetry, WaitingForLaunch, WholeRequest,
+    WorkKey, WorkKind, WorkPage, WorkRow, WorkTime,
 };
 pub use worker::Worker;
 

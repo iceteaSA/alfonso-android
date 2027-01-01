@@ -341,14 +341,26 @@ fn every_recorded_request_for_several_abilities_is_sent_as_it_was_and_every_answ
                 "@cortexkit/ability-reminders",
             ],
         ),
-        ("titles-too-long", Some(Said::AtMost { most: 3 }), &[]),
+        ("titles-too-long", None, &[]),
+        (
+            "titles-too-long-legacy",
+            Some(Said::AtMost { most: 3 }),
+            &[],
+        ),
     ] {
-        let read =
-            |part: &str| fixture(&format!("ability-access-grant-items-v1/{name}.{part}.json"));
-        let request = read("request");
+        let legacy = name == "titles-too-long-legacy";
+        let request_name = if legacy { "titles-too-long" } else { name };
+        let request = fixture(&format!(
+            "ability-access-grant-items-v1/{request_name}.request.json"
+        ));
+        let reply = if legacy {
+            fixture("ability-access-grant-items-v1-d7868ecf/titles-too-long.reply.json")
+        } else {
+            fixture(&format!("ability-access-grant-items-v1/{name}.reply.json"))
+        };
         let mut phone = as_recorded(&request);
         let count = phone.bar.changes;
-        hears(&mut phone, &read("reply"));
+        hears(&mut phone, &reply);
         let left = if said.is_some() { count } else { 0 };
         assert_eq!(phone.bar.changes, left, "{name}");
         assert_eq!(phone.bar.said, Vec::from_iter(said), "{name}");
@@ -356,6 +368,9 @@ fn every_recorded_request_for_several_abilities_is_sent_as_it_was_and_every_answ
             let id = item["ability"].as_str().expect("an id");
             let expected = rows.contains(&id).then(|| "ability_changed".to_owned());
             assert_eq!(code_at(&phone, id), expected, "{name}: {id}");
+            if name == "titles-too-long" {
+                assert_eq!(phone.ability(id).checked, Some(true), "{name}: {id}");
+            }
         }
     }
 }

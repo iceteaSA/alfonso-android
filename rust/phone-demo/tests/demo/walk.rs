@@ -259,7 +259,7 @@ impl Walk {
                     );
                     continue;
                 }
-                Flows => Open::Automations(phone_automations::View::Groups {
+                Flows => Open::Automations(phone_automations::View::All {
                     search: String::new(),
                     filter: Default::default(),
                 }),
@@ -673,6 +673,9 @@ impl Walk {
         };
         let pages = [
             Open::Programs(all::OpenPrograms::default()),
+            Open::ComputerDevices(all::OpenComputerDevices {
+                computer: computer.clone(),
+            }),
             Open::Run(all::OpenRun {
                 computer: computer.clone(),
                 run: "not-in-the-world".into(),
@@ -693,7 +696,7 @@ impl Walk {
                 computer: computer.clone(),
                 at: all::ReachAt::Services,
             }),
-            Open::Hiring(all::OpenHiring::Places(None)),
+            Open::Hiring(all::OpenHiring::New(None)),
             Open::Setup(all::OpenSetup {
                 fonso: juniper.clone(),
                 place: phone_setup::Place::Setup,
@@ -705,7 +708,7 @@ impl Walk {
             Open::Journey(all::OpenJourney {
                 fonso: juniper.clone(),
             }),
-            Open::Automations(phone_automations::View::Groups {
+            Open::Automations(phone_automations::View::All {
                 search: String::new(),
                 filter: Default::default(),
             }),
@@ -731,6 +734,7 @@ impl Walk {
                 view: all::ContextView::Tab,
             }),
             Open::Notices(all::OpenNotices::List),
+            Open::AllComputers(()),
             Open::Quotas(all::OpenQuotas { account: None }),
             Open::Panel(all::OpenPanel {
                 fonso: juniper.clone(),
@@ -759,6 +763,10 @@ impl Walk {
             Open::Restore(all::OpenRestore {
                 computer: computer.clone(),
             }),
+            Open::Mail(all::OpenMail {
+                fonso: juniper.clone(),
+                place: all::MailPlace::Page,
+            }),
         ];
 
         let mut visited = BTreeSet::new();
@@ -772,13 +780,27 @@ impl Walk {
                 "context" => {
                     self.feature_tap(feature, page, Input::Context(all::OnContext::NearTheEnd))
                 }
+                "computer-devices" => {
+                    let all::Page::ComputerDevices(devices) = self.feature_page(feature, page)
+                    else {
+                        panic!("expected the computer's Devices section");
+                    };
+                    assert_eq!(&devices.computer, computer);
+                    assert_eq!(devices.status, all::DevicesStatus::Current);
+                    let section = devices.section.expect("Studio lists its devices");
+                    let [phone] = section.rows.as_slice() else {
+                        panic!("only the demo phone is paired to Studio");
+                    };
+                    assert_eq!(phone.icon, all::DevicesIcon::Phone);
+                    assert!(phone.button.is_none(), "the demo can't unpair its phone");
+                }
                 "notices" => self.notice_taps(page),
                 "restore" => {
                     let phone_all::Page::Restore(restore) = self.feature_page(feature, page) else {
                         panic!("the page of a restore didn't open");
                     };
                     // This computer was never lost, and its world comes from the iPhone's app and isn't changed here.
-                    assert!(restore.card.is_none());
+                    assert!(restore.run.is_none() && restore.checklist.is_none());
                 }
                 "makeup" => {
                     for tab in [
@@ -833,12 +855,10 @@ impl Walk {
             Open::Connections(all::ConnectionsAt::One(calendar.clone())),
             Open::Connections(all::ConnectionsAt::Tools(calendar.clone())),
             Open::Connections(all::ConnectionsAt::History(calendar)),
-            Open::Automations(phone_automations::View::Group(
-                phone_automations::GroupKey::Single(phone_automations::AutomationKey {
-                    computer: computer.clone(),
-                    id: "morning-note".into(),
-                }),
-            )),
+            Open::Automations(phone_automations::View::Kind {
+                id: "morning-note".into(),
+                filter: Default::default(),
+            }),
             Open::Automations(phone_automations::View::Templates {
                 search: String::new(),
             }),
@@ -973,5 +993,6 @@ fn page_name(page: &OpenPage) -> &'static str {
         OpenPage::Step(_) => "Step",
         OpenPage::Search(_) => "Search",
         OpenPage::Permissions(_) => "Permissions",
+        OpenPage::SetupRequest(_) => "SetupRequest",
     }
 }

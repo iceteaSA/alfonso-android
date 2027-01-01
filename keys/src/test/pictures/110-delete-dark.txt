@@ -3,7 +3,7 @@ heading “Delete printer-api on all your computers?”  22,523 316x50
     22,523 316x50 in 2 lines Delete printer-api on all your computers?
 text “Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.”  22,580 316x66
     22,580 316x66 in 3 lines Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.
-button “Delete with your fingerprint”  16,662 328x52
-    96,677.7 196.3x21 Delete with your fingerprint
+button “Delete, with your fingerprint, Delete”  16,662 328x52
+    171,677.7 46x21 Delete
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

@@ -1,5 +1,5 @@
 sheet “Send to”  0,124.3 360x695.7
-button “Done”  267.3,156.3 80.7x44
+button “Done”  267.3,153.3 80.7x50
     285.3,165.3 44.7x26 Done
 text “Juniper, Sent”, is said when it changes  16,206.3 328x95.7
     82,218.3 95.3x37 Juniper
@@ -7,8 +7,8 @@ text “Juniper, Sent”, is said when it changes  16,206.3 328x95.7
 text “Moss, Alfonso sends it as soon as studio can be reached”, is said when it changes  16,314 328x165
     82,326 69.3x37 Moss
     82,363 210x104 in 3 lines Alfonso sends it as soon as studio can be reached
-text “Wren, Not sent. Wren isn’t running anymore.”, is said when it changes  16,491 328x165
+text “Wren, Not sent. Wren isn’t running any more.”, is said when it changes  16,491 328x165
     82,503 65.3x37 Wren
-    82,540 210x104 in 3 lines Not sent. Wren isn’t running anymore.
+    82,540 210x104 in 3 lines Not sent. Wren isn’t running any more.
 text “What wasn’t sent is in the chat. You can change it or send it again there.”  24,668 312x104
     24,668 312x104 in 3 lines What wasn’t sent is in the chat. You can change it or send it again there.

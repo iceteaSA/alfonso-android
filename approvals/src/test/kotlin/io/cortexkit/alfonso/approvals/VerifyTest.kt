@@ -62,7 +62,7 @@ class VerifyTest : AllowingTest() {
         ),
     )
     private val sheet = Sheet(
-        id(3), "ab".repeat(32), "Approvals", rule, Scope.ThisDevice, steady + 281_000, Stage.Open, Approve.Works, Decline.Works, close = null, back = Back.Declines, failure = null, worksFrom = steady,
+        id(3), "ab".repeat(32), "Approvals", rule, Scope.ThisDevice, steady + 281_000, Stage.Open, keyNote = null, Approve.Works, Decline.Works, close = null, back = Back.Declines, failure = null, worksFrom = steady,
     )
     private val review = sheet.copy(
         askedBy = "Settings", scope = Scope.AllDevices, approve = Approve.ReadFirst, close = Close.WithoutAnswering,
@@ -98,6 +98,33 @@ class VerifyTest : AllowingTest() {
     @Test fun `it's over`() = looks("verify-over", sheet.copy(stage = Stage.Over, approve = Approve.Waits, decline = Decline.Waits, close = Close.WithoutAnswering))
 
     @Test
+    fun `verify a pairing or hub change in the phone language`() {
+        org.junit.Assume.assumeTrue("These pictures are for language runs", pictureLanguage.isNotEmpty())
+        val questions = org.json.JSONObject(checkNotNull(javaClass.getResourceAsStream("/verify-pair-and-hub.json")).bufferedReader().use { it.readText() })
+        for (request in listOf("pair", "hub")) {
+            val question = questions.getJSONObject(request)
+            looks("verify-computer-$request") {
+                val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].toLanguageTag()
+                val askedBy = "Connected Devices"
+                val asks = androidx.compose.runtime.remember(question, language) {
+                    io.cortexkit.alfonso.bridge.PagesInWords(language).verify(question, askedBy, "home-pc", sheet.computer)
+                }
+                Shown(page(sheet.copy(askedBy = askedBy, asks = asks, scope = Scope.AllDevices, close = Close.WithoutAnswering)))
+            }
+        }
+    }
+
+    private fun keyStanding(line: String): Sheet {
+        fun sentence(value: String) = Sentence(Language.English, listOf(Piece.Words(value)))
+        val note = io.cortexkit.alfonso.bridge.approvalwords.Heading(sentence("Confirm this on home-pc"), sentence(line), null)
+        return sheet.copy(keyNote = note, approve = Approve.Not, decline = Decline.Not, close = Close.WithoutAnswering, back = Back.Closes)
+    }
+
+    @Test fun keyStandingWaits() = looks("verify-key-waits", keyStanding("home-pc hasn’t allowed approvals from this phone yet, so a yes from here doesn’t count."), listOf(Display.Light, Display.Large, Display.Small))
+
+    @Test fun keyStandingNotListed() = looks("verify-key-not-listed", keyStanding("home-pc doesn’t accept approvals from this phone, so a yes from here doesn’t count."), listOf(Display.Light, Display.Large, Display.Small))
+
+    @Test
     fun `a request that can't be shown isn't said to wait for this phone alone`() = screen({ Shown(page(sheet.copy(asks = Asks.CannotBeShown, approve = Approve.Not))) }) {
         mainClock.advanceTimeBy(1_000)
         waitForIdle()
@@ -112,7 +139,7 @@ class VerifyTest : AllowingTest() {
         screen({ Shown(page) { heard += it } }) {
             mainClock.advanceTimeBy(1_000)
             waitForIdle()
-            onNodeWithText("Approve with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Approve").performTouchInput { click() }
             onNodeWithText("Decline").performTouchInput { click() }
             onNodeWithText("Close without answering").performTouchInput { click() }
             runOnUiThread { activity!!.onBackPressedDispatcher.onBackPressed() }

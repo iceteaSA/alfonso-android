@@ -1,13 +1,13 @@
-sheet “Install Claude Code on studio?”  0,115.3 360x704.7
-heading “Install Claude Code on studio?”  22,141.3 316x84.7
-    22,141.3 316x84.7 in 2 lines Install Claude Code on studio?
-text “Your Claude subscription works only through Claude Code, Anthropic’s own program. It isn’t on studio yet.”  22,242 316x186.7
-    22,242 316x186.7 in 5 lines Your Claude subscription works only through Claude Code, Anthropic’s own program. It isn’t on studio yet.
-text “studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.”  22,438.7 316x149.3
-    22,438.7 316x149.3 in 4 lines studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.
-button “Anthropic’s terms apply.”  22,603.3 280x37.3
-    22,603.3 280x37.3 Anthropic’s terms apply.
-button “Install”  16,662 328x52
-    141.3,669.7 77.3x37 Install
-button “Not now”  16,724 328x52
-    128,731.7 104.3x37 Not now
+sheet “Install Claude Code on studio?”  0,85.3 360x734.7
+heading “Install Claude Code on studio?”  22,111.3 316x84.7
+    22,111.3 316x84.7 in 2 lines Install Claude Code on studio?
+text “Your Claude subscription works only through Claude Code, Anthropic’s own program. It isn’t on studio yet.”  22,212 316x186.7
+    22,212 316x186.7 in 5 lines Your Claude subscription works only through Claude Code, Anthropic’s own program. It isn’t on studio yet.
+text “studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.”  22,408.7 316x149.3
+    22,408.7 316x149.3 in 4 lines studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.
+button “Anthropic’s terms apply.”  22,573.3 280x37.3
+    22,573.3 280x37.3 Anthropic’s terms apply.
+button “Install”  16,632 328x67
+    141.3,647 77.3x37 Install
+button “Not now”  16,709 328x67
+    128,724 104.3x37 Not now

@@ -412,6 +412,12 @@ data class AbilityRow(
     val acts: Boolean,
     /** Its check box, with what is changed and not saved. `null` if this app doesn't understand how it stands. */
     val checked: Boolean?,
+    /** What is saved, even when the draft says otherwise. */
+    val savedChanges: Boolean,
+    /** The second check box, only while the ability is checked and the computer offers it. */
+    val changes: Boolean?,
+    /** The second check box can be changed once its choices are ready. */
+    val canEditChanges: Boolean,
     /** The check box can be changed. */
     val canChange: Boolean,
     /** It's changed and not saved. */
@@ -446,6 +452,12 @@ sealed interface AbilityNote {
 
     /** What it may reach has changed, and the choice has to be made again. */
     data object ChooseAgain : AbilityNote
+
+    /** The access was saved, but permission to make changes wasn't. */
+    data object ChangesStillOff : AbilityNote
+
+    /** The computer couldn't confirm whether it saved the choice. */
+    data object SaveUnconfirmed : AbilityNote
 
     /** Nobody knows whether it was saved. */
     data object NotKnown : AbilityNote

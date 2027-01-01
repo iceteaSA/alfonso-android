@@ -1,0 +1,76 @@
+button “Back”  14,38 44x44
+heading “studio”  156,50 48x19.7
+    156,50 48x19.7 studio
+text “Connected, 2 Fonsos: Moss and Tally”  16,92 328x63
+    52,104 77.3x21 Connected
+    52,125 146x18 2 Fonsos: Moss and Tally
+heading “Programs, PROGRAMS”  22,183 80.3x18
+    22,183 80.3x18 PROGRAMS
+button “Claude Code”  16,209 328x50
+    66,223.7 91x21 Claude Code
+button “OpenCode 2”  16,259 328x50
+    66,273.7 88x21 OpenCode 2
+button “Antigravity”  16,309 328x50
+    66,323.7 78x21 Antigravity
+button “Pi”  16,359 328x50
+    66,373.7 14.7x21 Pi
+text “Alert me when it isn’t answering, When this is off, the bell never lists studio, even while it isn’t answering.”  66,421 202x120
+    66,433 202x42 in 2 lines Alert me when it isn’t answering
+    66,475 202x54 in 3 lines When this is off, the bell never lists studio, even while it isn’t answering.
+switch “Alert me when it isn’t answering”, on  281,467.3 46x27
+button “Folder approvals”  16,553 328x50
+    66,567.7 120x21 Folder approvals
+button “What this phone may use”  16,603 328x50
+    66,617.7 181.3x21 What this phone may use
+heading “Devices, DEVICES”  22,681 59.7x18
+    22,681 59.7x18 DEVICES
+text “Name, Studio at home”  32,707 87.7x61
+    32,719 37.7x19 Name
+    32,738 87.7x18 Studio at home
+button “Rename, Name, Rename”  250,720.3 78x34
+    263,729.3 52x16.3 Rename
+text “The computer is called Workshop now.”  24,780 223x18
+    24,780 223x18 The computer is called Workshop now.
+text “Laptop, Main computer · Last seen: 11:06 AM”  66,812 182.3x79
+    66,824 44.3x19 Laptop
+    66,843 182.3x36 in 2 lines Main computer · Last seen: 11:06 AM
+button “Unpair, Laptop, Unpair”  260.3,834.3 67.7x34
+    273.3,843.3 41.7x16.3 Unpair
+text “Attic · 42bb44f0, Connected”  66,891 105x61
+    66,903 105x19 Attic · 42bb44f0
+    66,922 62.7x18 Connected
+button “Unpair, Attic · 42bb44f0, Unpair”  260.3,904.3 67.7x34
+    273.3,913.3 41.7x16.3 Unpair
+text “Phone · bae93fea, Connected, This phone can’t approve anything on studio yet, so it can’t unpair this device.”  66,952 182.3x115
+    66,964 113x19 Phone · bae93fea
+    66,983 62.7x18 Connected
+    66,1001 182.3x54 in 3 lines This phone can’t approve anything on studio yet, so it can’t unpair this device.
+button “Unpair, Phone · bae93fea, Unpair”, This phone can’t approve anything on studio yet, so it can’t unpair this device., can't be pressed  260.3,992.3 67.7x34
+    273.3,1001.3 41.7x16.3 Unpair
+text “Phone · f607f615, Not connected”  66,1067 112.7x61
+    66,1079 112.7x19 Phone · f607f615
+    66,1098 85.3x18 Not connected
+button “Unpair, Phone · f607f615, Unpair”  260.3,1080.3 67.7x34
+    273.3,1089.3 41.7x16.3 Unpair
+text “Device without a name · 7f343b4e, Simulator · Not connected”  66,1128 182.3x80
+    66,1140 182.3x38 in 2 lines Device without a name · 7f343b4e
+    66,1178 150.7x18 Simulator · Not connected
+button “Unpair, Device without a name · 7f343b4e, Unpair”  260.3,1151 67.7x34
+    273.3,1160 41.7x16.3 Unpair
+text “Glasses, Connected, studio can’t do this right now.”  66,1208 169x79
+    66,1220 50.7x19 Glasses
+    66,1239 62.7x18 Connected
+    66,1257 169x18 studio can’t do this right now.
+button “Unpair, Glasses, Unpair”, studio can’t do this right now., can't be pressed  260.3,1230.3 67.7x34
+    273.3,1239.3 41.7x16.3 Unpair
+text “Pocket phone, This phone”  16,1287 328x61
+    66,1299 88.3x19 Pocket phone
+    66,1318 63.7x18 This phone
+text “Laptop isn’t paired with Attic · 42bb44f0”  32,1360 197x62
+    32,1372 197x38 in 2 lines Laptop isn’t paired with Attic · 42bb44f0
+button “Pair them, Laptop isn’t paired with Attic · 42bb44f0, Pair them”  241,1374 87x34
+    254,1383 61x16.3 Pair them
+text “What each device may do is set on the computer.”  24,1434 283x18
+    24,1434 283x18 What each device may do is set on the computer.
+button “Remove from this phone”  16,1466 328x50
+    66,1480.7 176.7x21 Remove from this phone

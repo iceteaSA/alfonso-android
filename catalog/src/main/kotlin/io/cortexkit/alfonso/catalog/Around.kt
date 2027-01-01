@@ -11,26 +11,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import io.cortexkit.alfonso.bridge.ComputerKey
-import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
-import io.cortexkit.alfonso.bridge.catalog.ComputerName as CatalogName
 import io.cortexkit.alfonso.bridge.catalog.Kind
 import io.cortexkit.alfonso.bridge.catalog.PackageId
 import io.cortexkit.alfonso.bridge.features.PackagePicture
 import io.cortexkit.alfonso.bridge.install.PackageKind
+import io.cortexkit.alfonso.bridge.packagewords.By
+import io.cortexkit.alfonso.bridge.packagewords.Line
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 import io.cortexkit.alfonso.ui.ChipOf
 import io.cortexkit.alfonso.ui.Named
 import io.cortexkit.alfonso.ui.PackageSign
+import io.cortexkit.alfonso.ui.PageScope
 import io.cortexkit.alfonso.ui.Publisher
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.below
+import io.cortexkit.alfonso.ui.exact
+import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.fonso
-import io.cortexkit.alfonso.words.R
-import io.cortexkit.alfonso.words.Sentence
+import io.cortexkit.alfonso.ui.things.say as shared
+import io.cortexkit.alfonso.words.applicationSentence
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -142,24 +145,27 @@ internal fun signOf(kind: PackageKind) = when (kind) {
 
 internal fun Pictures.sign(kind: Kind, digest: String?) = PackageSign(signOf(kind), of(digest))
 
-/** The line of a publisher, with the seal when the registry has certified it. */
-@Composable
-internal fun publisher(words: Words, isCertified: Boolean) = Publisher(words, if (isCertified) say(R.string.project_certified) else null)
-
-@Composable
-internal fun publisher(sentence: Sentence, isCertified: Boolean) = publisher(say(sentence), isCertified)
-
 /** The Fonsos of a chip each. One whose name nobody knows has its id below it, so that two of them aren't the same. */
 internal fun chipOf(id: String, name: String?, face: Face?) = ChipOf(id, fonso(name, face ?: Face(null, null), if (name == null) id else null))
 
-/** What the catalog calls a computer, as the rest of the app has it. */
-internal fun CatalogName.shown() = ComputerName(name, mark)
-
 internal fun List<Pair<FonsoId, Face>>.faceOf(id: String) = find { it.first.text == id }?.second
-internal fun List<Pair<ComputerKey, ComputerName>>.nameOf(id: String) = find { it.first.text == id }?.second
 
 /** So many of them at first. The others come with a tap on the last chip. */
 internal const val CHIPS_AT_FIRST = 12
 
 /** Several sentences below each other in the small line of a row. Null when there are none. */
 internal fun lines(words: List<Words>): Words? = if (words.isEmpty()) null else words.reduce { all, next -> all.below(next) }
+
+/** Names and publishers' paragraphs are portable text, never links or Markdown. */
+@Composable
+internal fun said(line: Line): Words = when (line) {
+    is Line.Ours -> shared(line.sentence)
+    is Line.Own -> own(line.text)
+    is Line.Prose -> exact(line.prose.shown())
+}
+
+@Composable
+internal fun publisher(by: By): Publisher = Publisher(said(by.name), by.certified?.let { shared(it) })
+
+/** Headings have no times; use the live sentence renderer for the lines below them. */
+internal fun PageScope.heading(sentence: SharedSentence) = section(say(sentence.applicationSentence()))

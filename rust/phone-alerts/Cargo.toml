@@ -6,9 +6,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+card-words.workspace = true
 cortexkit-push-seal.workspace = true
 phone-causes = { path = "../phone-causes" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 phone-store = { path = "../phone-store" }
 phone-wire = { path = "../phone-wire" }
 serde_json.workspace = true

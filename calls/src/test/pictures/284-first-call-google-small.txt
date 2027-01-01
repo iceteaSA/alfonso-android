@@ -1,0 +1,13 @@
+sheet “Your voice goes to Google”  0,158 320x482
+heading “Your voice goes to Google”  22,184 222.7x25
+    22,184 222.7x25 Your voice goes to Google
+text “Your phone sends your voice to Google, the provider you chose on your computer. If you turn on the camera, it sends video too.”  20,233 280x92
+    20,233 280x92 in 4 lines Your phone sends your voice to Google, the provider you chose on your computer. If you turn on the camera, it sends video too.
+text “The provider can also receive the Fonso’s name, instructions, recent chat messages, work summaries, open board items and answers.”  20,337 280x92
+    20,337 280x92 in 4 lines The provider can also receive the Fonso’s name, instructions, recent chat messages, work summaries, open board items and answers.
+text “Your computer keeps a temporary copy of the call text. The parts that reach the Fonso stay in the chat.”  20,441 280x69
+    20,441 280x69 in 3 lines Your computer keeps a temporary copy of the call text. The parts that reach the Fonso stay in the chat.
+button “Not now”  16,528 139x44
+    58,540 55.3x20 Not now
+button “Agree and call”  165,528 139x44
+    186.7,540 95.7x20 Agree and call

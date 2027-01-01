@@ -7,7 +7,7 @@ text “Today”  142.7,101 35x18
 text “The log of the gate. / Code, log, 1240 lines, 12:01 the gate opens / 12:02 the gate closes”  68,148 225x152
 text “Can’t reach studio”  197.3,313 106.7x18
     197.3,313 106.7x18 Can’t reach studio
-text “Your phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.”  55,333 249x54
-    55,333 249x54 in 3 lines Your phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.
+text “This phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.”  55,333 249x54
+    55,333 249x54 in 3 lines This phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.
 field “Message Harbour walk, ”  24,542.7 272x43
     24,542.7 113.3x23 

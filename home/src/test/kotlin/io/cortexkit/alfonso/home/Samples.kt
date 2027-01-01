@@ -27,6 +27,7 @@ import io.cortexkit.alfonso.bridge.Mood
 import io.cortexkit.alfonso.bridge.NeedsKey
 import io.cortexkit.alfonso.bridge.NeedsRow
 import io.cortexkit.alfonso.bridge.OwnWords
+import io.cortexkit.alfonso.bridge.PauseWords
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.Rgb
@@ -111,6 +112,8 @@ internal val counted = Lanes.Listed(
 )
 
 internal val juniper = fonso("Juniper", lanes = counted)
+internal val pausedWords = PauseWords("Paused, next try 2 Jan 23:15", "Paused: the account’s usage limit was reached. Next try: 2 Jan 23:15.")
+internal val pausedJuniper = juniper.copy(standing = Standing.Paused(pausedWords), speech = Speech.NothingPosted)
 internal val moss = fonso(
     "Moss", 0x7f8fb5, says = Speech.Words(plain("I’m waiting for the printer’s answer.")), standing = Standing.Idle(AT - 3 * MINUTE),
     lanes = Lanes.Listed(listOf(Lane("signs", "Signs at the east entrance", 1, 1, 0, 0, 0)), false),
@@ -126,7 +129,7 @@ internal val nothingNew = BoardFacts(BoardState.Board, null, null, 0, emptyList(
 internal fun board(of: HomeRow, vararg lanes: LaneRow, needs: List<NeedsRow> = emptyList(), facts: BoardFacts = nothingNew) = Board(of.fonso, needs, lanes.toList(), facts)
 
 internal fun needs(key: NeedsKey, words: Words, readable: Boolean = true, endsAt: Long? = null) = NeedsRow(
-    key, pc, 1, Asker(juniper.fonso, "Juniper", juniper.face), false, words, approvalWords = null, false, false, null, false, AT - 12 * MINUTE, null, endsAt, false, null, Reach.Answering, readable, false,
+    key, pc, 1, Asker(juniper.fonso, "Juniper", juniper.face), false, words, approvalWords = null, reviewNews = null, false, false, null, false, AT - 12 * MINUTE, null, endsAt, false, null, Reach.Answering, readable, false,
 )
 internal fun question(id: String, words: String) = needs(NeedsKey.Question(QuestionId(id)), Words.Text(words))
 internal val approval = ApprovalKey(pc, ApprovalId("el_1"))

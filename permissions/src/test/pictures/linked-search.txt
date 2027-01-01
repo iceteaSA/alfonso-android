@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, not chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+text “What your Fonsos may do without asking you. / Checked just now”  24,146 264.7x36
+    24,146 264.7x36 in 2 lines What your Fonsos may do without asking you. / Checked just now
+field “harbour”  16,196 328x48
+    16,196 113.3x21 harbour
+button “Clear”  311,211 18x18
+button “Juniper, 4 permissions”  16,254 328x63
+    82,266 55x21 Juniper
+    82,287 81.3x18 4 permissions
+text “Harbour bot in harbour/website, Read, change, send, cancel and repeat test runs, studio”  64,343 179.3x100
+    64,343 179.3x42 in 2 lines Harbour bot in harbour/website
+    64,385 179.3x40 in 2 lines Read, change, send, cancel and repeat test runs
+    64,425 36.3x18 studio
+button “Revoke, Harbour bot in harbour/website, Revoke”  255.3,350 72.7x34
+    268.3,359 46.7x16.3 Revoke
+heading “These end with the bot’s access to the repository.”  64,453 264x36
+    64,453 264x36 in 2 lines These end with the bot’s access to the repository.
+text “Start test runs and releases”  64,495 179.3x44
+    64,495 179.3x44 in 2 lines Start test runs and releases
+button “Revoke, Start test runs and releases, Revoke”  255.3,500 72.7x34
+    268.3,509 46.7x16.3 Revoke
+text “Delete harmful comments from strangers”  64,551 179.3x44
+    64,551 179.3x44 in 2 lines Delete harmful comments from strangers
+button “Revoke, Delete harmful comments from strangers, Revoke”  255.3,556 72.7x34
+    268.3,565 46.7x16.3 Revoke
+text “Set labels on other people’s issues”  64,607 179.3x44
+    64,607 179.3x44 in 2 lines Set labels on other people’s issues
+button “Revoke, Set labels on other people’s issues, Revoke”  255.3,612 72.7x34
+    268.3,621 46.7x16.3 Revoke

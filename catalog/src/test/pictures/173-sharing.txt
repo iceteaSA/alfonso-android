@@ -1,0 +1,36 @@
+button “Back”  14,38 44x44
+heading “Webreader”  138,50 83.7x19.7
+    138,50 83.7x19.7 Webreader
+text “On studio”  22,92 316x20
+    22,92 316x20 On studio
+text “Ask me when a Fonso needs more access”  32,118 236x66
+    32,130 236x42 in 2 lines Ask me when a Fonso needs more access
+switch “Ask me when a Fonso needs more access”, on  281,137.3 46x27
+heading “What Fonsos may do, WHAT FONSOS MAY DO”  22,212 163.3x18
+    22,212 163.3x18 WHAT FONSOS MAY DO
+button “Open pages, Default, Ask first”  16,238 328x63
+    32,250 85.3x21 Open pages
+    32,271 42x18 Default
+    253,260 51x19 Ask first
+button “Take a picture of a page, Allow”  16,301 328x50
+    32,315.7 172.7x21 Take a picture of a page
+    269.7,316.7 34.3x19 Allow
+heading “Rules, RULES”  22,379 44x18
+    22,379 44x18 RULES
+text “No rules. Every call follows the setting above.”  24,405 260.7x18
+    24,405 260.7x18 No rules. Every call follows the setting above.
+text “Allowed on this computer. Sending the permission to your other computers…”  16,437 328x87
+    62,449 266x63 in 3 lines Allowed on this computer. Sending the permission to your other computers…
+button “Add a rule…”  16,536 328x52
+    137.3,551.7 85.3x21 Add a rule…
+heading “Done in your name, DONE IN YOUR NAME”  22,614 148x18
+    22,614 148x18 DONE IN YOUR NAME
+button “Send mail · orders@harbour-print.example, Juniper, 1:48 PM”  16,640 328x105
+    66,652 198x63 in 3 lines Send mail · orders@harbour-print.example
+    66,715 43.7x18 Juniper
+    276,683 52x19 1:48 PM
+button “Read mail, Wren, 11:20 AM”  16,745 328x63
+    66,757 72x21 Read mail
+    66,778 30.3x18 Wren
+    268,767 60x19 11:20 AM
+button “See all”  16,808 328x12

@@ -43,6 +43,8 @@ public final class InSignedFacts extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSignedSecretUse secretUse(io.cortexkit.alfonso.bridge.flat.InSignedSecretUse obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSignedVaultAccess vaultAccess() { return vaultAccess(new io.cortexkit.alfonso.bridge.flat.InSignedVaultAccess()); }
   public io.cortexkit.alfonso.bridge.flat.InSignedVaultAccess vaultAccess(io.cortexkit.alfonso.bridge.flat.InSignedVaultAccess obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSignedRecoveryTransfer recoveryTransfer() { return recoveryTransfer(new io.cortexkit.alfonso.bridge.flat.InSignedRecoveryTransfer()); }
+  public io.cortexkit.alfonso.bridge.flat.InSignedRecoveryTransfer recoveryTransfer(io.cortexkit.alfonso.bridge.flat.InSignedRecoveryTransfer obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInSignedFacts(FlatBufferBuilder builder,
       int variant,
@@ -51,8 +53,10 @@ public final class InSignedFacts extends Table {
       int settingsOffset,
       int installOffset,
       int secretUseOffset,
-      int vaultAccessOffset) {
-    builder.startTable(7);
+      int vaultAccessOffset,
+      int recoveryTransferOffset) {
+    builder.startTable(8);
+    InSignedFacts.addRecoveryTransfer(builder, recoveryTransferOffset);
     InSignedFacts.addVaultAccess(builder, vaultAccessOffset);
     InSignedFacts.addSecretUse(builder, secretUseOffset);
     InSignedFacts.addInstall(builder, installOffset);
@@ -63,7 +67,7 @@ public final class InSignedFacts extends Table {
     return InSignedFacts.endInSignedFacts(builder);
   }
 
-  public static void startInSignedFacts(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInSignedFacts(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addPermission(FlatBufferBuilder builder, int permissionOffset) { builder.addOffset(1, permissionOffset, 0); }
   public static void addPermissions(FlatBufferBuilder builder, int permissionsOffset) { builder.addOffset(2, permissionsOffset, 0); }
@@ -73,6 +77,7 @@ public final class InSignedFacts extends Table {
   public static void addInstall(FlatBufferBuilder builder, int installOffset) { builder.addOffset(4, installOffset, 0); }
   public static void addSecretUse(FlatBufferBuilder builder, int secretUseOffset) { builder.addOffset(5, secretUseOffset, 0); }
   public static void addVaultAccess(FlatBufferBuilder builder, int vaultAccessOffset) { builder.addOffset(6, vaultAccessOffset, 0); }
+  public static void addRecoveryTransfer(FlatBufferBuilder builder, int recoveryTransferOffset) { builder.addOffset(7, recoveryTransferOffset, 0); }
   public static int endInSignedFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

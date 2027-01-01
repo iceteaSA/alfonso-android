@@ -1,0 +1,11 @@
+sheet “Unpair Phone · f607f615 from studio?”  0,138.3 360x681.7
+heading “Unpair Phone · f607f615 from studio?”  22,164.3 316x127
+    22,164.3 316x127 in 3 lines Unpair Phone · f607f615 from studio?
+text “The two devices won’t be able to reach each other until you pair them again.”  22,307.3 316x112
+    22,307.3 316x112 in 3 lines The two devices won’t be able to reach each other until you pair them again.
+text “The device you’re unpairing can approve requests on this computer. Your phone will ask you to verify your identity.”  22,429.3 316x186.7
+    22,429.3 316x186.7 in 5 lines The device you’re unpairing can approve requests on this computer. Your phone will ask you to verify your identity.
+button “Unpair”  16,632 328x67
+    139,647 82.3x37 Unpair
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

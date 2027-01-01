@@ -1,0 +1,56 @@
+button “Back”  14,38 44x44
+heading “studio”  156,50 48x19.7
+    156,50 48x19.7 studio
+text “Connected, 2 Fonsos: Moss and Tally”  16,92 328x63
+    52,104 77.3x21 Connected
+    52,125 146x18 2 Fonsos: Moss and Tally
+heading “Programs, PROGRAMS”  22,183 80.3x18
+    22,183 80.3x18 PROGRAMS
+button “Claude Code”  16,209 328x50
+    66,223.7 91x21 Claude Code
+button “OpenCode 2”  16,259 328x50
+    66,273.7 88x21 OpenCode 2
+button “Antigravity”  16,309 328x50
+    66,323.7 78x21 Antigravity
+button “Pi”  16,359 328x50
+    66,373.7 14.7x21 Pi
+text “Alert me when it isn’t answering, When this is off, the bell never lists studio, even while it isn’t answering.”  66,421 202x120
+    66,433 202x42 in 2 lines Alert me when it isn’t answering
+    66,475 202x54 in 3 lines When this is off, the bell never lists studio, even while it isn’t answering.
+switch “Alert me when it isn’t answering”, on  281,467.3 46x27
+button “Folder approvals”  16,553 328x50
+    66,567.7 120x21 Folder approvals
+button “What this phone may use”  16,603 328x50
+    66,617.7 181.3x21 What this phone may use
+heading “Devices, DEVICES”  22,681 59.7x18
+    22,681 59.7x18 DEVICES
+text “Name, No name”  16,707 328x61
+    32,719 37.7x19 Name
+    32,738 52.7x18 No name
+text “Laptop, Main computer · Last seen: 11:06 AM”  16,780 328x61
+    66,792 44.3x19 Laptop
+    66,811 215.7x18 Main computer · Last seen: 11:06 AM
+text “Attic · 42bb44f0, Connected”  16,841 328x61
+    66,853 105x19 Attic · 42bb44f0
+    66,872 62.7x18 Connected
+text “Phone · bae93fea, Connected”  16,902 328x61
+    66,914 113x19 Phone · bae93fea
+    66,933 62.7x18 Connected
+text “Phone · f607f615, Not connected”  16,963 328x61
+    66,975 112.7x19 Phone · f607f615
+    66,994 85.3x18 Not connected
+text “Device without a name · 7f343b4e, Simulator · Not connected”  16,1024 328x61
+    66,1036 219.7x19 Device without a name · 7f343b4e
+    66,1055 150.7x18 Simulator · Not connected
+text “Glasses, Connected”  16,1085 328x61
+    66,1097 50.7x19 Glasses
+    66,1116 62.7x18 Connected
+text “Pocket phone, This phone”  16,1146 328x61
+    66,1158 88.3x19 Pocket phone
+    66,1177 63.7x18 This phone
+text “Laptop isn’t paired with Attic · 42bb44f0”  16,1219 328x50
+    32,1234.7 258x19 Laptop isn’t paired with Attic · 42bb44f0
+text “What each device may do is set on the computer.”  24,1281 283x18
+    24,1281 283x18 What each device may do is set on the computer.
+button “Remove from this phone”  16,1313 328x50
+    66,1327.7 176.7x21 Remove from this phone

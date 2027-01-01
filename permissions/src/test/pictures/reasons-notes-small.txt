@@ -1,0 +1,25 @@
+button “Back”  14,30 44x44
+heading “Permissions”  112,42 96x19.7
+    112,42 96x19.7 Permissions
+tab “Allowed now”, chosen  16,86 144x44
+    48,100 80.3x16.3 Allowed now
+tab “History”, not chosen  160,86 144x44
+    209.3,100 45.7x16.3 History
+text “What your Fonsos may do without asking you. / Checked just now”  24,138 264.7x36
+    24,138 264.7x36 in 2 lines What your Fonsos may do without asking you. / Checked just now
+field “Search permissions, ”  16,188 288x48
+    16,188 113.3x21 
+    60,200.7 140.7x23 Search permissions
+heading “Fonsos, FONSOS”  22,262 57.7x18
+    22,262 57.7x18 FONSOS
+button “Juniper, 4 permissions”  16,288 288x63
+    82,300 55x21 Juniper
+    82,321 81.3x18 4 permissions
+text “home-pc isn’t answering, Its permissions are from 1:06 PM.”  16,363 288x63
+    66,375 177x21 home-pc isn’t answering
+    66,396 196x18 Its permissions are from 1:06 PM.
+text “Nothing can be approved on home-pc at the moment. Your permissions stay as they are. / The database of Approvals is damaged.”  66,426 222x104
+    66,426 222x60 in 3 lines Nothing can be approved on home-pc at the moment. Your permissions stay as they are.
+    66,490 222x40 in 2 lines The database of Approvals is damaged.
+text “studio isn’t answering, so its permissions aren’t listed here.”  16,542 288x50
+    66,554 222x42 in 2 lines studio isn’t answering, so its permissions aren’t listed here.

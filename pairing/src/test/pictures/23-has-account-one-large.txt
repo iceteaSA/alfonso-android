@@ -4,13 +4,13 @@ text “This address already has a CortexKit account. Sign in with GitHub, as yo
     22,127 316x161.3 in 4 lines This address already has a CortexKit account. Sign in with GitHub, as you did before.
 text “This phone: Pixel 9”  32,304.3 168.7x94
     32,316.3 168.7x70 in 2 lines This phone: Pixel 9
-button “Change, This phone: Pixel 9, Change”  212.7,330 115.3x42.3
+button “Change, This phone: Pixel 9, Change”  212.7,328 115.3x46.3
     225.7,336 89.3x30.3 Change
-button “Sign in with GitHub”  16,410.3 328x86
-    63,416.3 236x74 in 2 lines Sign in with GitHub
-button “Open a second account anyway”  24,506.3 312x74.7
-    24,506.3 312x74.7 in 2 lines Open a second account anyway
-button “Privacy policy”  24,586.3 163x37.3
-    24,586.3 163x37.3 Privacy policy
-button “Terms”  215,586.3 74.3x37.3
-    215,586.3 74.3x37.3 Terms
+button “Sign in with GitHub”  16,410.3 328x104
+    88,425.3 211x74 in 2 lines Sign in with GitHub
+button “Open a second account anyway”  24,524.3 312x74.7
+    24,524.3 312x74.7 in 2 lines Open a second account anyway
+button “Privacy policy”  24,604.3 163x37.3
+    24,604.3 163x37.3 Privacy policy
+button “Terms”  215,604.3 74.3x37.3
+    215,604.3 74.3x37.3 Terms

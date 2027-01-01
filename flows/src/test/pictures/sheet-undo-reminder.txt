@@ -1,0 +1,20 @@
+sheet “One-time reminder”  0,64 360x756
+heading “One-time reminder”  22,100 270x25
+    22,100 270x25 One-time reminder
+button “Close”  302,92 44x44
+text “Removed”  22,142 71x18
+    38,142 55x18 Removed
+text “This reminder came due while a restored copy of the data was in use. It may already have been sent, so it was not sent again.”  22,168 316x60
+    22,168 316x60 in 3 lines This reminder came due while a restored copy of the data was in use. It may already have been sent, so it was not sent again.
+text “Reaches, Every Fonso”  16,242 328x50
+    32,257.7 53.3x20 Reaches
+    240.3,256.3 87.7x21 Every Fonso
+text “When, May 1 at 12:30 AM”  16,292 328x50
+    32,307.7 35x20 When
+    191.3,306.3 136.7x21 May 1 at 12:30 AM
+heading “RUNS”  22,370 37.7x18
+    22,370 37.7x18 RUNS
+text “It hasn’t run yet.”  24,396 92.3x18
+    24,396 92.3x18 It hasn’t run yet.
+button “Details”  24,442 43.7x20
+    24,442 43.7x20 Details

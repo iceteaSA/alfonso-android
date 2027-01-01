@@ -4,18 +4,18 @@
 //! |---|---|---|
 //! | "Add photos", "take it out" | the page of the question | the page says whether it may be. While its page is still being opened, the command waits. The reply comes when the storage has it |
 //! | the page's `Keep` | the storage | the words and the lines of the photos in one transaction, so no photo is ever without its answer |
-//! | `phone_changes`' `Bring` | `phone_files` | with exactly the photos of the tap, in their order |
-//! | `phone_files`: what has become of them | `phone_changes` | the ids, or that they can't be brought. Then nothing goes |
+//! | `phone_changes`' `Bring` | `chat_files` | with exactly the photos of the tap, in their order |
+//! | `chat_files`: what has become of them | `phone_changes` | the ids, or that they can't be brought. Then nothing goes |
 //! | the same, about one photo | the page | which one it was, and why |
 //! | how far they are | the page | twice a second at most |
-//! | the end of a tap | `phone_files` | nobody waits for its photos any more. What is there of them stays good for the next tap |
-//! | an answer without photos on the storage | `phone_files` | it forgets what it knows of their uploads |
+//! | the end of a tap | `chat_files` | nobody waits for its photos any more. What is there of them stays good for the next tap |
+//! | an answer without photos on the storage | `chat_files` | it forgets what it knows of their uploads |
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use chat_files::{Event as Files, File, OwnerId, PhotosSay};
 use chat_outbox::{FileId, FileTrouble, Outcome};
 use phone_changes::{CommandId as TapNumber, Event as Changes, NotBrought};
-use phone_files::{Event as Files, File, OwnerId, PhotosSay};
 use phone_question::{Event, HowFar, KeptPhotos, Photo, PhotoProblem, PhotosOf};
 use phone_store::{Error, QuestionField, SentFile};
 use phone_views::{Millis, Now, QuestionId};
@@ -68,7 +68,7 @@ impl Photos {
     }
 }
 
-/// The owner of the photos beside this field, for `phone_files`. No message has such an id.
+/// The owner of the photos beside this field, for `chat_files`. No message has such an id.
 fn owner_of(question: &QuestionId, of: PhotosOf) -> OwnerId {
     OwnerId::new(match of {
         PhotosOf::Answer => format!("answer to {question}"),

@@ -33,25 +33,67 @@ public final class InFeaturesFoldersPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InFoldersPage its() { return its(new io.cortexkit.alfonso.bridge.flat.InFoldersPage()); }
   public io.cortexkit.alfonso.bridge.flat.InFoldersPage its(io.cortexkit.alfonso.bridge.flat.InFoldersPage obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean itsSame() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFoldersWords words() { return words(new io.cortexkit.alfonso.bridge.flat.InFeaturesFoldersWords()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFoldersWords words(io.cortexkit.alfonso.bridge.flat.InFeaturesFoldersWords obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean wordsSame() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowTrouble rowTroubles(int j) { return rowTroubles(new io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowTrouble(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowTrouble rowTroubles(io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowTrouble obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int rowTroublesLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowTrouble.Vector rowTroublesVector() { return rowTroublesVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowTrouble.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowTrouble.Vector rowTroublesVector(io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowTrouble.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean rowTroublesSame() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFolderTappedTrouble tappedTroubles(int j) { return tappedTroubles(new io.cortexkit.alfonso.bridge.flat.InFeaturesFolderTappedTrouble(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFolderTappedTrouble tappedTroubles(io.cortexkit.alfonso.bridge.flat.InFeaturesFolderTappedTrouble obj, int j) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int tappedTroublesLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFolderTappedTrouble.Vector tappedTroublesVector() { return tappedTroublesVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesFolderTappedTrouble.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFolderTappedTrouble.Vector tappedTroublesVector(io.cortexkit.alfonso.bridge.flat.InFeaturesFolderTappedTrouble.Vector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean tappedTroublesSame() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesFoldersPage(FlatBufferBuilder builder,
       int onOffset,
       boolean isStarting,
       int itsOffset,
-      boolean itsSame) {
-    builder.startTable(4);
+      boolean itsSame,
+      int wordsOffset,
+      boolean wordsSame,
+      int troubleOffset,
+      int rowTroublesOffset,
+      boolean rowTroublesSame,
+      int tappedTroublesOffset,
+      boolean tappedTroublesSame) {
+    builder.startTable(11);
+    InFeaturesFoldersPage.addTappedTroubles(builder, tappedTroublesOffset);
+    InFeaturesFoldersPage.addRowTroubles(builder, rowTroublesOffset);
+    InFeaturesFoldersPage.addTrouble(builder, troubleOffset);
+    InFeaturesFoldersPage.addWords(builder, wordsOffset);
     InFeaturesFoldersPage.addIts(builder, itsOffset);
     InFeaturesFoldersPage.addOn(builder, onOffset);
+    InFeaturesFoldersPage.addTappedTroublesSame(builder, tappedTroublesSame);
+    InFeaturesFoldersPage.addRowTroublesSame(builder, rowTroublesSame);
+    InFeaturesFoldersPage.addWordsSame(builder, wordsSame);
     InFeaturesFoldersPage.addItsSame(builder, itsSame);
     InFeaturesFoldersPage.addIsStarting(builder, isStarting);
     return InFeaturesFoldersPage.endInFeaturesFoldersPage(builder);
   }
 
-  public static void startInFeaturesFoldersPage(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInFeaturesFoldersPage(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addOn(FlatBufferBuilder builder, int onOffset) { builder.addOffset(0, onOffset, 0); }
   public static void addIsStarting(FlatBufferBuilder builder, boolean isStarting) { builder.addBoolean(1, isStarting, false); }
   public static void addIts(FlatBufferBuilder builder, int itsOffset) { builder.addOffset(2, itsOffset, 0); }
   public static void addItsSame(FlatBufferBuilder builder, boolean itsSame) { builder.addBoolean(3, itsSame, false); }
+  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(4, wordsOffset, 0); }
+  public static void addWordsSame(FlatBufferBuilder builder, boolean wordsSame) { builder.addBoolean(5, wordsSame, false); }
+  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(6, troubleOffset, 0); }
+  public static void addRowTroubles(FlatBufferBuilder builder, int rowTroublesOffset) { builder.addOffset(7, rowTroublesOffset, 0); }
+  public static int createRowTroublesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRowTroublesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRowTroublesSame(FlatBufferBuilder builder, boolean rowTroublesSame) { builder.addBoolean(8, rowTroublesSame, false); }
+  public static void addTappedTroubles(FlatBufferBuilder builder, int tappedTroublesOffset) { builder.addOffset(9, tappedTroublesOffset, 0); }
+  public static int createTappedTroublesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTappedTroublesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addTappedTroublesSame(FlatBufferBuilder builder, boolean tappedTroublesSame) { builder.addBoolean(10, tappedTroublesSame, false); }
   public static int endInFeaturesFoldersPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // on

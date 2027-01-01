@@ -1,0 +1,18 @@
+sheet “What counts?”  0,75 320x565
+button “Close”  18,103 44x44
+heading “What counts?”  72,112.7 116x25
+    72,112.7 116x25 What counts?
+text “This address has to be in To or Cc.”  22,153 245x23
+    22,153 245x23 This address has to be in To or Cc.
+text “From is what the email says. It doesn’t prove who wrote it.”  22,188 276x46
+    22,188 276x46 in 2 lines From is what the email says. It doesn’t prove who wrote it.
+text “Alfonso looks at the subject, not at the text.”  22,246 276x46
+    22,246 276x46 in 2 lines Alfonso looks at the subject, not at the text.
+text “An email can quote older ones. Mira sees those quotes, too.”  22,304 276x46
+    22,304 276x46 in 2 lines An email can quote older ones. Mira sees those quotes, too.
+text “An email moved into the inbox can count as new. One that’s moved away before Alfonso looks can be missed.”  22,362 276x69
+    22,362 276x69 in 3 lines An email moved into the inbox can count as new. One that’s moved away before Alfonso looks can be missed.
+text “Google doesn’t make every email available.”  22,443 276x46
+    22,443 276x46 in 2 lines Google doesn’t make every email available.
+text “These rules cover Alfonso’s own mail tools, not a browser, files, commands or servers that you added yourself.”  22,501 276x69
+    22,501 276x69 in 3 lines These rules cover Alfonso’s own mail tools, not a browser, files, commands or servers that you added yourself.

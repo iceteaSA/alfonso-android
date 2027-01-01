@@ -30,16 +30,26 @@ public final class InNoticesResolved extends Table {
   public String words() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer wordsAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer wordsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesParagraph read(int j) { return read(new io.cortexkit.alfonso.bridge.flat.InCausesParagraph(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesParagraph read(io.cortexkit.alfonso.bridge.flat.InCausesParagraph obj, int j) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int readLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesParagraph.Vector readVector() { return readVector(new io.cortexkit.alfonso.bridge.flat.InCausesParagraph.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesParagraph.Vector readVector(io.cortexkit.alfonso.bridge.flat.InCausesParagraph.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInNoticesResolved(FlatBufferBuilder builder,
-      int wordsOffset) {
-    builder.startTable(1);
+      int wordsOffset,
+      int readOffset) {
+    builder.startTable(2);
+    InNoticesResolved.addRead(builder, readOffset);
     InNoticesResolved.addWords(builder, wordsOffset);
     return InNoticesResolved.endInNoticesResolved(builder);
   }
 
-  public static void startInNoticesResolved(FlatBufferBuilder builder) { builder.startTable(1); }
+  public static void startInNoticesResolved(FlatBufferBuilder builder) { builder.startTable(2); }
   public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(0, wordsOffset, 0); }
+  public static void addRead(FlatBufferBuilder builder, int readOffset) { builder.addOffset(1, readOffset, 0); }
+  public static int createReadVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startReadVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInNoticesResolved(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

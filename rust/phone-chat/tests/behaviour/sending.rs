@@ -169,28 +169,52 @@ fn a_refused_message_stays_with_its_words_until_the_person_decides_and_then_goes
 }
 
 #[test]
-fn sent_again_under_another_id_its_row_goes_on_and_the_old_one_is_taken_back() {
+fn a_retry_renames_the_row_without_a_separate_withdrawal() {
     let mut world = world(asks_and_answers);
+    offer_retry(&mut world);
     world.send("one", "w3");
     world.run(500);
     world.write(Chat::gives_up);
     world.run(500);
     let old = keys(&world, 2)[0].clone();
     let since = world.phone.screen.batches.len();
+    let mut visible = world.phone.screen.rows.clone();
     world.outbox(chat_outbox::Event::SendAgain {
         id: MessageId::new("one"),
         new_id: MessageId::new("two"),
     });
     world.run(2_000);
     assert_eq!(rows(&world)[2..], ["own: w3 (taken)"]);
+    for batch in &world.phone.screen.batches[since..] {
+        if batch.is_new {
+            visible.clear();
+        }
+        phone_chat::apply(&mut visible, &batch.changes).unwrap();
+        let screen = visible.iter().map(crate::phone::line).collect::<Vec<_>>();
+        assert_eq!(
+            screen.iter().filter(|line| line.contains("w3")).count(),
+            1,
+            "{screen:?}"
+        );
+    }
     let new = keys(&world, 2)[0].clone();
     let named = format!("put {new} for {:?}", Some(old.as_str()));
     let changes = changes(&world, since);
-    assert_eq!(changes.first(), Some(&named), "{changes:?}");
+    // Disabling the retry buttons updates the old row in place. The first structural change must rename it.
+    let structural: Vec<_> = changes
+        .iter()
+        .filter(|change| !change.starts_with("replace "))
+        .collect();
+    assert_eq!(structural, [&named], "{changes:?}");
     assert!(!changes.contains(&format!("remove {old}")), "{changes:?}");
     let waiting = &world.studio().chat().sends.waiting;
     let ids: Vec<&str> = waiting.iter().map(|its| its.id.as_str()).collect();
     assert_eq!(ids, ["two"]);
+    assert_eq!(
+        world.sent,
+        ["session.enqueue_user_message", "session.retry_unsent"]
+    );
+    assert_eq!(count(&world, "session.chat_take_back"), 0);
 }
 
 #[test]
@@ -229,6 +253,7 @@ fn a_copy_from_before_the_refusal_doesnt_show_a_message_twice() {
 #[test]
 fn a_message_that_is_sent_again_stays_above_the_line_that_says_what_the_fonso_does() {
     let mut world = world(asks_and_answers);
+    offer_retry(&mut world);
     world.send("one", "w3");
     world.run(500);
     world.write(Chat::gives_up);
@@ -281,17 +306,20 @@ fn a_deleted_message_doesnt_come_back_with_a_new_app() {
 
 /// The app ends between "Send again" and the moment in which the computer hears of it.
 #[test]
-fn a_new_app_still_takes_back_what_was_sent_again_under_another_id() {
+fn a_new_app_checks_the_attempt_before_replacing_the_original() {
     let mut world = world(asks_and_answers);
+    offer_retry(&mut world);
     world.send("one", "w3");
     world.run(500);
     world.write(Chat::gives_up);
     world.run(500);
-    world.disconnect(STUDIO);
+    world.hang(STUDIO, true);
     world.outbox(chat_outbox::Event::SendAgain {
         id: MessageId::new("one"),
         new_id: MessageId::new("two"),
     });
+    world.disconnect(STUDIO);
+    world.hang(STUDIO, false);
     let disk = std::mem::take(&mut world.phone.sender.disk);
     let now = world.phone.now;
     world.phone = crate::phone::Phone::new();
@@ -302,10 +330,15 @@ fn a_new_app_still_takes_back_what_was_sent_again_under_another_id() {
     world.tell_own();
     world.connect(STUDIO);
     world.open(Aim::Usual);
+    world.run(500);
+    assert_eq!(world.studio().chat().sends.waiting[0].id, "one");
+    offer_retry(&mut world);
     world.run(5_000);
     assert_eq!(rows(&world)[2..], ["own: w3 (taken)"]);
     let waiting = &world.studio().chat().sends.waiting;
     assert_eq!(waiting.len(), 1);
+    assert_eq!(waiting[0].id, "two");
+    assert_eq!(count(&world, "session.chat_take_back"), 0);
 }
 
 #[test]
@@ -462,6 +495,43 @@ fn unsent_words_stay_when_the_chat_comes_back_without_them() {
         rows(&world),
         ["person: w1", "said: w2", "own: w3 (not sent)"]
     );
+}
+
+#[test]
+fn a_withdrawn_messages_row_keeps_its_name_while_its_chat_moves() {
+    let mut world = world(|chat| {
+        chat.gives_back = true;
+        asks_and_answers(chat);
+    });
+    let id = MessageId::new("one");
+    world.send(id.as_str(), "w3");
+    world.run(500);
+    let with_entry = keys(&world, 2);
+    world.outbox(chat_outbox::Event::Edit(id.clone()));
+    world.run(500);
+    let without_entry = keys(&world, 2);
+    assert_eq!(rows(&world)[2..], ["own: w3 (not sent)"]);
+    assert_ne!(without_entry, with_entry);
+    assert_eq!(world.phone.sender.messages(PAGE)[0].message.id, id);
+
+    let key = world.studio().chat().key.clone();
+    let chat = world.studio().chats.remove(&key).unwrap();
+    let chat = chat.moved_to(&key.0, &key.1);
+    world.add(WORKSHOP, Computer::with(chat));
+    world.hang(WORKSHOP, true);
+    world.lives(WORKSHOP, &key);
+    world.give(Event::Moved {
+        page: PAGE.into(),
+        at: Some(address(WORKSHOP, &key)),
+    });
+    world.phone.fetch();
+    assert_eq!(rows(&world)[2..], ["own: w3 (not sent)"]);
+    assert_eq!(keys(&world, 2), without_entry);
+
+    world.hang(WORKSHOP, false);
+    world.run(500);
+    assert_eq!(rows(&world)[2..], ["own: w3 (not sent)"]);
+    assert_eq!(keys(&world, 2), without_entry);
 }
 
 /// The page still draws the chat at the old place, whose list never had the message. The new place has it, and says in its first answer that it
@@ -676,9 +746,58 @@ fn own(world: &World) -> &Own {
     }
 }
 
-/// The person taps "Edit", or "Send again", as the core tells it to the outbox.
+fn offer_retry(world: &mut World) {
+    let session = world.link(STUDIO).session.unwrap();
+    world.give(Event::RetryAvailable {
+        computer: STUDIO,
+        session,
+        offered: true,
+    });
+    world.write(|chat| {
+        chat.says.insert(
+            "sender".into(),
+            serde_json::json!({"retryUnsent":true,"takeBack":true}),
+        );
+        chat.says.insert(
+            "model".into(),
+            serde_json::json!({"provider":"sample","model":"green"}),
+        );
+    });
+    let key = world.studio().chat().key.clone();
+    world.outbox(chat_outbox::Event::RetryOffer {
+        chat: crate::sender::address(STUDIO, &key),
+        model: Some(chat_outbox::RetryModel {
+            provider: "sample".into(),
+            model: "green".into(),
+            variant: None,
+            service_tier: None,
+        }),
+    });
+}
+
+/// Only an edit brings the words onto this phone.
 fn takes_over(world: &mut World, new_id: Option<&str>) {
     let id = person(world).id.clone().expect("something is offered");
+    if let Some(new_id) = new_id {
+        let refused = world
+            .phone
+            .chats
+            .retry_elsewhere(&id)
+            .expect("a live offer");
+        let at = refused.at.unwrap();
+        assert!(refused.edit.is_none());
+        world.outbox(chat_outbox::Event::RetryListed {
+            chat: crate::sender::address(at.computer.unwrap(), &(at.harness, at.session)),
+            to: chat_outbox::To::Fonso {
+                fonso: chat_outbox::FonsoId::new(PAGE),
+                mode: None,
+            },
+            id,
+            new_id: MessageId::new(new_id),
+            refusal: refused.refusal,
+        });
+        return;
+    }
     let refused = world.phone.chats.refused_elsewhere(&id).expect("its words");
     let at = refused.at.expect("its chat");
     world.outbox(chat_outbox::Event::TakeOver {
@@ -688,12 +807,11 @@ fn takes_over(world: &mut World, new_id: Option<&str>) {
                 fonso: chat_outbox::FonsoId::new(PAGE),
                 mode: None,
             },
-            text: refused.text.into(),
+            text: refused.edit.unwrap().into(),
             files: Vec::new(),
             written: refused.written.unwrap_or_default(),
         },
         chat: crate::sender::address(at.computer.unwrap(), &(at.harness, at.session)),
-        new_id: new_id.map(MessageId::new),
     });
 }
 
@@ -732,12 +850,12 @@ fn a_refused_message_of_another_device_says_why_and_what_can_be_done() {
             "This Fonso’s model isn’t available any more.",
             vec![SendAgain, ChooseModel, Edit, Delete],
         ),
-        // The file is on the other device, so only the words can go anywhere.
+        // Editing would keep the words but discard the file on the other device.
         (
             json!({}),
             a_file,
             "This Fonso was restarting and didn’t come back in time.",
-            vec![Edit, Delete],
+            vec![Delete],
         ),
         // The list has two of three hundred bytes.
         (
@@ -754,7 +872,10 @@ fn a_refused_message_of_another_device_says_why_and_what_can_be_done() {
         ),
     ];
     for (more, parts, why, offers) in cases {
-        let world = refused_elsewhere(more.clone(), parts);
+        let mut world = refused_elsewhere(more.clone(), parts);
+        assert!(!person(&world).offers.contains(&SendAgain));
+        offer_retry(&mut world);
+        world.run(500);
         let person = person(&world);
         assert_eq!(person.stands, Stands::Failed);
         assert_eq!(person.says.as_deref(), Some("Couldn’t be sent"));
@@ -790,6 +911,7 @@ fn cut_elsewhere(text: &str, piece: usize) -> World {
 fn a_long_refused_message_of_another_device_is_offered_once_all_of_it_is_there() {
     let text = "w3 and a very long story about a garden";
     let mut world = cut_elsewhere(text, 12);
+    offer_retry(&mut world);
     world.link(STUDIO).delay = 200;
     let mut offers = Vec::new();
     for _ in 0..200 {
@@ -803,7 +925,10 @@ fn a_long_refused_message_of_another_device_is_offered_once_all_of_it_is_there()
         let is_offered = person.offers.contains(&OnRefused::Edit);
         assert_eq!(is_offered, person.offers.contains(&OnRefused::SendAgain));
         assert!(!is_offered || words.is_some(), "never without the words");
-        assert!(words.is_none_or(|words| words.text == text), "never cut");
+        assert!(
+            words.is_none_or(|words| words.edit.as_deref() == Some(text)),
+            "never cut"
+        );
         offers.push(is_offered);
     }
     assert_eq!((offers.first(), offers.last()), (Some(&false), Some(&true)));
@@ -819,6 +944,43 @@ fn a_long_refused_message_of_another_device_is_offered_once_all_of_it_is_there()
     let chat = world.studio().chat();
     let sent = &chat.sends.waiting[0];
     assert_eq!((sent.id.as_str(), sent.text.as_str()), ("again", text));
+}
+
+#[test]
+fn reading_all_the_words_of_a_refused_message_does_not_recover_its_file() {
+    let mut world = world(asks_and_answers);
+    world.write(|chat| {
+        (chat.sends.shows_at_most, chat.sends.piece) = (Some(10), Some(12));
+        chat.takes(&serde_json::json!({
+            "clientMessageId": "other",
+            "text": "w3 and a very long story about a garden",
+            "parts": [{"type": "file", "name": "plan.pdf", "mime": "application/pdf", "sha256": "a".repeat(64)}],
+        }));
+        assert!(chat.gives_up());
+    });
+    offer_retry(&mut world);
+    world.run(4_000);
+
+    // The computer can retry by ID, but editing here would drop the file.
+    let person = person(&world);
+    assert_eq!(person.offers, [OnRefused::SendAgain, OnRefused::Delete]);
+    let id = person
+        .id
+        .as_ref()
+        .expect("there are actions for the message");
+    assert!(world.phone.chats.refused_elsewhere(id).is_none());
+}
+
+#[test]
+fn reading_the_rest_of_a_quota_refusal_does_not_make_retry_safe() {
+    let mut world = world(asks_and_answers);
+    world.write(|chat| {
+        (chat.sends.shows_at_most, chat.sends.piece) = (Some(10), Some(12));
+        chat.takes(&serde_json::json!({"clientMessageId": "other", "text": "w3 and a very long story about a garden"}));
+        assert!(chat.gives_up_because(serde_json::json!({"runnerCode":"account_limit_exhausted"})));
+    });
+    world.run(4_000);
+    assert_eq!(person(&world).offers, [OnRefused::Edit, OnRefused::Delete]);
 }
 
 #[test]
@@ -857,7 +1019,7 @@ fn the_words_of_another_device_come_only_after_the_computer_has_let_go_of_them()
     world.run(1_000);
     assert_eq!(rows(&world)[2], "own: w3 (being taken back)");
     assert_eq!(keys(&world, 2), key, "it's the same row");
-    assert_eq!(own(&world).offers, chat_outbox::Offers::default());
+    assert!(own(&world).standing.buttons.is_empty());
     assert!(world.phone.sender.field.is_empty());
     world.hang(STUDIO, false);
     world.run(10_000);
@@ -881,25 +1043,24 @@ fn the_words_of_another_device_come_only_after_the_computer_has_let_go_of_them()
 }
 
 #[test]
-fn another_devices_message_goes_again_as_one_of_this_phone_and_stands_there_once() {
+fn another_devices_message_goes_again_by_id_and_stands_there_once() {
     let mut world = plain();
-    let old = keys(&world, 2)[0].clone();
-    let since = world.phone.screen.batches.len();
+    offer_retry(&mut world);
+    world.run(500);
+    let old = keys(&world, 2);
+    world.link(STUDIO).delay = 250;
     takes_over(&mut world, Some("mine"));
+    world.run(100);
+    assert_eq!(keys(&world, 2), old);
+    assert_eq!(person(&world).text, "w3");
+    assert!(world.phone.sender.messages(PAGE).is_empty());
     world.run(2_000);
-    assert_eq!(rows(&world)[2..], ["own: w3 (taken)"]);
-    let new = keys(&world, 2)[0].clone();
-    let changes = changes(&world, since);
-    let named = format!("put {new} for {:?}", Some(old.as_str()));
-    assert!(changes.contains(&named), "{changes:?}");
-    assert!(!changes.contains(&format!("remove {old}")), "{changes:?}");
+    assert_eq!(rows(&world).len(), 3);
+    assert_eq!(person(&world).text, "w3");
     let waiting = &world.studio().chat().sends.waiting;
     let ids: Vec<&str> = waiting.iter().map(|its| its.id.as_str()).collect();
     assert_eq!(ids, ["mine"]);
-    assert_eq!(
-        world.sent,
-        ["session.chat_take_back", "session.enqueue_user_message"]
-    );
+    assert_eq!(world.sent, ["session.retry_unsent"]);
     assert_eq!(count(&world, "session.chat_take_back"), 0);
 }
 
@@ -907,11 +1068,18 @@ fn another_devices_message_goes_again_as_one_of_this_phone_and_stands_there_once
 /// same buttons.
 #[test]
 fn when_the_computer_keeps_it_the_message_of_another_device_stays_as_it_was() {
-    for new_id in [None, Some("mine")] {
+    {
         let mut world = plain();
         let before = world.phone.screen.rows[2].clone();
         world.disconnect(STUDIO);
-        takes_over(&mut world, new_id);
+        assert!(
+            world
+                .phone
+                .chats
+                .retry_elsewhere(&MessageId::new("other"))
+                .is_none()
+        );
+        takes_over(&mut world, None);
         world.run(10_000);
         assert_eq!(rows(&world)[2], "own: w3 (being taken back)");
         world.run(30_000);
@@ -925,16 +1093,21 @@ fn when_the_computer_keeps_it_the_message_of_another_device_stays_as_it_was() {
         assert_eq!(count(&world, "session.chat_take_back"), 0);
         assert!(world.sent.is_empty(), "{:?}", world.sent);
         // And now it works.
+        offer_retry(&mut world);
+        world.run(500);
         takes_over(&mut world, Some("again"));
         world.run(2_000);
-        assert_eq!(rows(&world)[2..], ["own: w3 (taken)"]);
+        assert_eq!(person(&world).text, "w3");
+        assert_eq!(world.sent, ["session.retry_unsent"]);
     }
 }
 
 /// The app ends while the wish is on its way, and the next one finishes it.
 #[test]
-fn a_new_app_still_sends_what_was_taken_over() {
+fn a_new_app_continues_the_same_retry_only_after_a_fresh_offer() {
     let mut world = plain();
+    offer_retry(&mut world);
+    world.run(500);
     world.hang(STUDIO, true);
     takes_over(&mut world, Some("mine"));
     let disk = std::mem::take(&mut world.phone.sender.disk);
@@ -948,16 +1121,23 @@ fn a_new_app_still_sends_what_was_taken_over() {
     world.tell_own();
     world.connect(STUDIO);
     world.open(Aim::Usual);
+    let before = world.sent.len();
+    world.run(500);
+    assert_eq!(world.sent.len(), before);
+    offer_retry(&mut world);
     world.run(10_000);
-    assert_eq!(rows(&world)[2..], ["own: w3 (taken)"]);
+    assert_eq!(person(&world).text, "w3");
+    assert!(world.sent.iter().all(|op| op == "session.retry_unsent"));
     let waiting = &world.studio().chat().sends.waiting;
     assert_eq!(waiting.len(), 1);
+    assert_eq!(waiting[0].id, "mine");
 }
 
 /// This phone's own message ends in the same way, and beside "Send again" there's the way to another model.
 #[test]
 fn a_message_of_this_phone_leads_to_the_models_when_its_model_is_gone() {
     let mut world = world(asks_and_answers);
+    offer_retry(&mut world);
     world.send("one", "w3");
     world.run(500);
     assert!(!own(&world).offers_models);
@@ -967,9 +1147,25 @@ fn a_message_of_this_phone_leads_to_the_models_when_its_model_is_gone() {
     });
     world.run(500);
     let own = own(&world);
-    assert!(own.offers_models && own.offers.send_again && own.offers.edit && own.offers.delete);
+    use chat_outbox::Command;
+    let buttons: Vec<_> = own
+        .standing
+        .buttons
+        .iter()
+        .map(|(command, _)| *command)
+        .collect();
+    assert!(own.offers_models);
+    assert_eq!(
+        buttons,
+        [Command::SendAgain, Command::Edit, Command::Delete]
+    );
+    assert_eq!(
+        own.standing.says.as_ref().and_then(|it| it.helps.as_ref()),
+        Some(&phone_causes::outbox::Help::Models)
+    );
+    let raw = world.phone.sender.messages(PAGE);
     assert!(matches!(
-        &own.state,
+        &raw[0].message.state,
         chat_outbox::State::Stopped {
             why: chat_outbox::Why::ModelGone {
                 provider: None,
@@ -979,6 +1175,32 @@ fn a_message_of_this_phone_leads_to_the_models_when_its_model_is_gone() {
             ..
         }
     ));
+}
+
+#[test]
+fn only_a_confirmed_effort_refusal_names_the_program_and_model() {
+    for (error, expected) in [
+        (
+            serde_json::json!({"class":"permanent", "cause":"effort_unavailable",
+            "detail":{"effort":"xhigh","model":"claude-opus-5-6","program":"opencode2","provider":"anthropic-platform"}}),
+            "OpenCode 2 could not use xhigh with Claude Opus 5.6 on Anthropic Platform. Choose another effort.",
+        ),
+        (
+            serde_json::json!({"class":"permanent"}),
+            "The reply stopped because of an error.",
+        ),
+    ] {
+        let world = world(|chat| {
+            chat.person("w1");
+            chat.rest();
+            chat.says.insert(
+                "lastRun".into(),
+                serde_json::json!({"runId":"r1", "state":"error", "error":error,
+                "awaits":{"party":"nobody", "sinceMs":1_000_000}}),
+            );
+        });
+        assert_eq!(rows(&world), ["person: w1", &format!("note: {expected}")]);
+    }
 }
 
 #[test]

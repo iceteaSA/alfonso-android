@@ -13,7 +13,9 @@ use phone_core::{
 };
 use phone_devices::Event as News;
 use phone_join::{Account, Event};
-use phone_net::fakes::{FakeComputer, FakeHost, FakePhone, FakeService, Offer, Seen, ServiceSeen};
+use phone_net::fakes::{
+    FakeComputer, FakeHost, FakeLeaver, FakePhone, FakeService, Offer, Seen, ServiceSeen,
+};
 use phone_net::{Line, NetDriver};
 use tokio::runtime::{Builder, Runtime};
 
@@ -73,6 +75,8 @@ pub struct Scene {
     pub hears_own_name: bool,
     /// Reports of unsuccessful dial attempts are only relevant to connection-status tests.
     pub hears_away: bool,
+    /// Who tells removed computers that the phone has left, also in the next driver.
+    departs: Option<Option<FakeLeaver>>,
     runtime: Runtime,
 }
 
@@ -94,6 +98,33 @@ impl Scene {
             runtime.spawn(work);
             driver
         })
+    }
+
+    /// A still one whose driver tells removed computers that the phone has left, if this is on. Without a leaver, the client library
+    /// itself has to do it.
+    pub fn departing(leaver: Option<&FakeLeaver>, is_on: bool) -> Self {
+        let leaver = leaver.cloned();
+        let its = leaver.clone();
+        let mut scene = Self::still_using(FakePhone::new, move |parts, reports, runtime| {
+            let (driver, work) =
+                NetDriver::without_thread_departing(parts, reports, its.as_ref(), is_on);
+            runtime.spawn(work);
+            driver
+        });
+        scene.departs = is_on.then_some(leaver);
+        scene
+    }
+
+    /// The same with a thread and the time of this machine, so that the app can be started again.
+    pub fn departing_and_real(leaver: &FakeLeaver) -> Self {
+        let mut runtime = Builder::new_multi_thread();
+        let runtime = runtime.worker_threads(1).enable_all().build().unwrap();
+        let its = leaver.clone();
+        let mut scene = Self::with(runtime, FakePhone::new, None, move |parts, reports, _| {
+            NetDriver::start_departing(parts, reports, Some(&its), true)
+        });
+        scene.departs = Some(Some(leaver.clone()));
+        scene
     }
 
     #[cfg(feature = "traffic")]
@@ -183,6 +214,7 @@ impl Scene {
             hears_account: false,
             hears_own_name: false,
             hears_away: false,
+            departs: None,
             runtime,
         }
     }
@@ -314,6 +346,8 @@ impl Scene {
         self.changes += 1;
         let change = ChangeNumber(self.changes);
         self.order(Order::Change {
+            report_handoff: false,
+            session: None,
             change,
             computer: computer.clone(),
             sequence,
@@ -410,7 +444,11 @@ impl Scene {
         self.standing = RefCell::default();
         self.is_gone.set(false);
         self.heard = heard;
-        self.driver = Some(NetDriver::start(self.phone.parts(), reports));
+        let parts = self.phone.parts();
+        self.driver = Some(match &self.departs {
+            Some(leaver) => NetDriver::start_departing(parts, reports, leaver.as_ref(), true),
+            None => NetDriver::start(parts, reports),
+        });
         self.order(Order::Named(NAME.to_owned()));
     }
 
@@ -432,7 +470,7 @@ impl Scene {
     fn asks_nobody(&mut self) -> Report {
         let nobody: ComputerKey = "09".repeat(32).as_str().into();
         let look = self.look(&nobody, call(READ, "{}"), LONG);
-        Report::Looked(look, None)
+        Report::Looked(look, None, None)
     }
 
     /// The same with everything that the others don't hear about.

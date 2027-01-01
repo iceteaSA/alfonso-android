@@ -19,11 +19,11 @@ button “Calendar, @cortexkit · version 1.0.0 · It can read., “Calendar” 
     66,376.7 112.3x37 Calendar
     66,413.7 237x69.3 in 2 lines @cortexkit · version 1.0.0 · It can read.
     66,483 237x104 in 3 lines “Calendar” stays off. Verifying it’s you didn’t complete.
-button “Contacts, @cortexkit · version 1.0.0 · It can read., Reads: All contacts”, folded  66,599 278x46
+button “Contacts, @cortexkit · version 1.0.0 · It can read., Reads: All contacts”, folded  66,599 278x22
     66,611 112.7x37 Contacts
-text “1 change”  22,647 115x37
-    22,647 115x37 1 change
-button “Cancel”  16,736 328x48
-    138.7,742 82.7x36 Cancel
-button “Verify it’s you to save”  16,688 328x48
-    51.7,694 256.7x36 Verify it’s you to save
+text “1 change”  22,623 115x37
+    22,623 115x37 1 change
+button “Cancel”  16,724 328x60
+    138.7,736 82.7x36 Cancel
+button “Verify it’s you to save”  16,664 328x60
+    51.7,676 256.7x36 Verify it’s you to save

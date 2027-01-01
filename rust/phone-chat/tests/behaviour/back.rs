@@ -35,7 +35,16 @@ fn rows(world: &World) -> Vec<String> {
 
 fn offers(world: &World) -> Offers {
     match &world.phone.screen.rows[2].says {
-        Says::Own(own) => own.offers,
+        Says::Own(own) => {
+            let has = |command| own.standing.buttons.iter().any(|(it, _)| *it == command);
+            Offers {
+                try_now: has(Command::TryNow),
+                send_again: has(Command::SendAgain),
+                edit: has(Command::Edit),
+                delete: has(Command::Delete),
+                agree: has(Command::Agree),
+            }
+        }
         other => panic!("{other:?}"),
     }
 }
@@ -45,7 +54,6 @@ fn wants(world: &mut World, what: TakingBack) {
     world.outbox(match what {
         TakingBack::Edit => chat_outbox::Event::Edit(id),
         TakingBack::Delete => chat_outbox::Event::Delete(id),
-        TakingBack::SendAgain => unreachable!("only for a message of another device"),
     });
     world.phone.fetch();
 }

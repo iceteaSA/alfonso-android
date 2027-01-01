@@ -1,0 +1,23 @@
+{
+  "frame": "error",
+  "reply": {
+    "code": "ask_not_reopenable",
+    "detail": {
+      "reason": "asker_gone"
+    },
+    "message": "This question can't be opened again, because something has already happened on its answer or nobody is there any more who asked it."
+  },
+  "request": {
+    "method": "ask.reopen",
+    "params": {
+      "id": "ask-open-again-gone",
+      "revision": 1
+    }
+  },
+  "route": {
+    "harness": "ck-desktop",
+    "principal": "direct",
+    "scope": null,
+    "session": "ckdesk-install"
+  }
+}

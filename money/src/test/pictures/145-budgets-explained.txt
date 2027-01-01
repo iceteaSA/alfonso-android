@@ -1,0 +1,38 @@
+sheet “How limits work”  0,64 360x756
+heading “How limits work”  22,100 270x25
+    22,100 270x25 How limits work
+button “Close”  302,92 44x44
+heading “What counts”  22,142 79.3x16.3
+    22,142 79.3x16.3 What counts
+text “Only money that is really charged: API keys, gateways, prepaid credit, paid media and searches. Subscriptions count as $0.”  22,160.3 316x60
+    22,160.3 316x60 in 3 lines Only money that is really charged: API keys, gateways, prepaid credit, paid media and searches. Subscriptions count as $0.
+text “What you use beyond a plan and pay for counts, too.”  22,222.3 316x40
+    22,222.3 316x40 in 2 lines What you use beyond a plan and pay for counts, too.
+heading “Whose limits these are”  22,276.3 144x16.3
+    22,276.3 144x16.3 Whose limits these are
+text “These limits apply on studio. Totals include spending that other computers reported for the same day or month.”  22,294.7 316x60
+    22,294.7 316x60 in 3 lines These limits apply on studio. Totals include spending that other computers reported for the same day or month.
+text “Days and months follow Central European Time.”  22,356.7 298.3x20
+    22,356.7 298.3x20 Days and months follow Central European Time.
+heading “At a limit”  22,390.7 56x16.3
+    22,390.7 56x16.3 At a limit
+text “Paid work over a limit is refused. A running job pauses, and goes on when you raise the limit or the day or month ends.”  22,409 316x60
+    22,409 316x60 in 3 lines Paid work over a limit is refused. A running job pauses, and goes on when you raise the limit or the day or month ends.
+heading “If other computers can’t be reached”  22,483 224.3x16.3
+    22,483 224.3x16.3 If other computers can’t be reached
+text “If studio hasn’t synced for 60 seconds, work covered by a regular spending limit stops until studio syncs.”  22,501.3 316x60
+    22,501.3 316x60 in 3 lines If studio hasn’t synced for 60 seconds, work covered by a regular spending limit stops until studio syncs.
+text “Only media allowances still use the last known totals.”  22,563.3 316x40
+    22,563.3 316x40 in 2 lines Only media allowances still use the last known totals.
+heading “Why today’s amount can change”  22,617.3 203x16.3
+    22,617.3 203x16.3 Why today’s amount can change
+text “Running jobs hold some money until their real cost is known. Calls without a price are added once they have one.”  22,635.7 316x60
+    22,635.7 316x60 in 3 lines Running jobs hold some money until their real cost is known. Calls without a price are added once they have one.
+heading “Differences between computers”  22,709.7 202x16.3
+    22,709.7 202x16.3 Differences between computers
+text “home-pc · At a limit, it asks you first.”  22,728 223.7x20
+    22,728 223.7x20 home-pc · At a limit, it asks you first.
+heading “Generated media”  22,762 108.3x16.3
+    22,762 108.3x16.3 Generated media
+text “These rules apply on studio. Media allowances count only spending on studio. Voice messages, dictation and calls don’t count.”  22,780.3 316x5.7
+    22,780.3 316x60 in 3 lines These rules apply on studio. Media allowances count only spending on studio. Voice messages, dictation and calls don’t count.

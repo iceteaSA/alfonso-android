@@ -123,6 +123,7 @@ fun CallScreen(page: CallPage, around: AroundCall, does: (OnCall) -> Unit, goes:
         isOver = isOver && !around.hasHungUp && !page.closesByItself,
         picture = if (showsCamera) ({ Picture(page.camera, does, camera) }) else null,
         meanwhile = around.face,
+        said = if (isOver || around.isLocked) null else CallWords.said(page)?.let { said -> CallWords.speakerLabel(page)?.let { SaidOnCall(say(it), say(said)) } },
     ) {
         val color = around.face.color
         when {
@@ -131,9 +132,6 @@ fun CallScreen(page: CallPage, around: AroundCall, does: (OnCall) -> Unit, goes:
                 TroubleLines(trouble, around.troubleActions, look = TroubleLook.Call)
             } else CallIsOver(say(CallWords.why(state.why, state.wasRunning, page.name, around.computer)))
             else -> {
-                val said = CallWords.said(page)
-                val who = CallWords.speakerLabel(page)
-                if (said != null && who != null && !around.isLocked) SaidOnCall(say(who), say(said))
                 // "Looking it up" and "Passed to Juniper" say what the talk is about, so a locked phone shows only how the call itself stands.
                 val stands = if (around.isLocked) CallWords.status(page.copy(doing = null)) else CallWords.status(page)
                 if (stands != null) CallStands(say(stands), color)
@@ -234,7 +232,7 @@ private fun AfterCall(page: CallPage, around: AroundCall, does: (OnCall) -> Unit
     if (card != null) MainButton(say(R.string.open_card), { goes(ToCall.Card(card)) })
     else step?.let { (label, open) -> MainButton(label, open) }
     // As long as nobody has answered the card, another call ends at the same limit, so that one comes second.
-    if (page.canTryAgain) MainButton(say(CallWords.tryAgainLabel()), { does(OnCall.Begin(page.fonso)) }, look = if (card == null && step == null) ButtonLook.Dark else ButtonLook.Plain)
+    if (page.canTryAgain) MainButton(say(CallWords.tryAgainLabel()), { does(OnCall.Begin(page.fonso, language = null)) }, look = if (card == null && step == null) ButtonLook.Dark else ButtonLook.Plain)
     else if (isMicrophone) MainButton(say(R.string.open_settings), { goes(ToCall.Settings) })
     MainButton(say(CallWords.closeLabel()), { does(OnCall.Close) }, look = ButtonLook.Plain)
 }

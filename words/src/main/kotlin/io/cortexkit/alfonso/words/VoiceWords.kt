@@ -141,6 +141,7 @@ object VoiceWords {
     // ---- Static words that a screen draws while the microphone is off or the hold ends ----
 
     fun buttonLabel(): Sentence = say(R.string.voice_button)
+    fun dictateLabel(): Sentence = say(R.string.voice_dictate)
     fun releaseToCancel(): Sentence = say(R.string.voice_release_cancel)
     fun micOff(): Sentence = say(R.string.voice_mic_off)
     fun settingsLabel(): Sentence = say(R.string.voice_mic_settings)

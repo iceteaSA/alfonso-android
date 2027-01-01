@@ -3,17 +3,19 @@ package io.cortexkit.alfonso.ui.things
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.permissions.HolderKey
 import io.cortexkit.alfonso.bridge.permissions.HolderRow
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.Named
-import io.cortexkit.alfonso.words.PermissionWords
+import io.cortexkit.alfonso.words.applicationSentence
 
 /**
  * The Fonso that may do something without asking, alone or with its workers. Null for every other holder: those have no face.
  *
+ * @param name how the core calls it.
  * @param face null for one whose picture this phone doesn't have.
  */
-fun HolderRow.named(face: Face?): Named.Fonso? = when (key) {
-    is HolderKey.Fonso, is HolderKey.FonsoAndWorkers -> Named.Fonso(PermissionWords.holder(this), face?.shown() ?: FaceOf(null), if (needsId) key.id else null)
+fun HolderRow.named(name: Sentence, face: Face?): Named.Fonso? = when (key) {
+    is HolderKey.Fonso, is HolderKey.FonsoAndWorkers -> Named.Fonso(name.applicationSentence(), face?.shown() ?: FaceOf(null), if (needsId) key.id else null)
     HolderKey.AnyFonso, is HolderKey.Project, HolderKey.Modules, is HolderKey.Installed, HolderKey.Programs, HolderKey.Flows, HolderKey.Yours, HolderKey.Others -> null
 }
 

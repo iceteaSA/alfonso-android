@@ -128,16 +128,30 @@ pub struct OwnMessage {
     pub is_new: bool,
 }
 
-/// A message of another device that couldn't be sent, for [`chat_outbox::Event::TakeOver`].
+/// A selection on a live watch. Neither a default effort nor a temporary
+/// fallback is a choice the person made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RetrySelection<'a> {
+    /// The provider's identifier.
+    pub provider: &'a str,
+    /// The model's identifier.
+    pub model: &'a str,
+    /// Only an explicit choice of effort.
+    pub variant: Option<&'a str>,
+    /// The tier on the chat, not on the running turn.
+    pub service_tier: Option<&'a str>,
+}
+
+/// A refused entry from another device. Only an edit needs its words.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RefusedElsewhere {
-    /// All of its words.
-    pub text: String,
-    /// Files belong to it, and they are on the other device.
-    pub has_files: bool,
+    /// The entry's refusal, never inferred from what the row says.
+    pub refusal: chat_outbox::Unsent,
+    /// All the words for an edit. A retry leaves them on the computer.
+    pub edit: Option<String>,
     /// When it was sent, in milliseconds since 1970.
     pub written: Option<i64>,
-    /// The chat that lists it. `None` while the page still draws another one than that of its Fonso.
+    /// The chat that lists it. `None` while moving or if a quota refusal is only a saved copy.
     pub at: Option<Address>,
 }
 
@@ -227,6 +241,13 @@ pub enum Event {
         /// The session.
         session: Option<Session>,
     },
+    /// What the phone calls a computer. A chat names it when it says why nothing comes from there.
+    ComputerName {
+        /// The computer.
+        computer: ComputerId,
+        /// None when the current list of computers no longer names it.
+        name: Option<Arc<str>>,
+    },
     /// Whether a computer answers, as the keeper has decided. No Fonso of one that doesn't looks busy.
     Answers {
         /// The computer.
@@ -311,9 +332,37 @@ pub enum Event {
         messages: Vec<OwnMessage>,
     },
     /// The outbox sends nothing under these ids any more, because the messages have arrived, were deleted, or were sent again under
-    /// another id. To be said once, before the first page is opened. An entry that the chat still has of a message like that was
-    /// refused, and the person has settled it: it doesn't show, and the computer is told to take it back.
+    /// another id. Give the stored ids before the first page opens. A refused entry under one of these ids is hidden and taken
+    /// back from the computer.
     Settled(Vec<MessageId>),
+    /// The complete set of pending replacements, by original chat and message id.
+    RetryPairs(Vec<(Address, MessageId, MessageId)>),
+    /// The session's current operation list permits or no longer permits retry.
+    RetryAvailable {
+        /// The paired computer.
+        computer: ComputerId,
+        /// The connection whose operation list this is.
+        session: Session,
+        /// Both retry and ordinary enqueue are permitted.
+        offered: bool,
+    },
+    /// Whether this computer gives files to this phone now, and by which id the calls name it. To be said whenever any of it changes. On the
+    /// page of a call only a file of the chat's own computer has a button.
+    Files {
+        /// The computer.
+        computer: ComputerId,
+        /// What it can do.
+        reader: phone_display::FileReader,
+    },
+    /// Ask about the two ids of a replacement, including an entry outside the visible stretch.
+    ReadRetry {
+        /// The original chat, not a new one after a move.
+        at: Address,
+        /// The refused entry.
+        previous: MessageId,
+        /// The id reserved for this retry.
+        replacement: MessageId,
+    },
     /// The page that is open should go to this place: a hit of the search, an alert, a link. The page shows the stretch of the
     /// chat around it, reads on from there on both sides, and [`Batch::opens`](crate::Batch::opens) says where it is.
     /// [`Facts::looking`](crate::Facts::looking) says how that goes.

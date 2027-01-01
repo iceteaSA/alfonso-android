@@ -3,5 +3,5 @@ text “Earlier spending wasn’t added up in time.”, is said when it changes 
     80,630 252x112 in 3 lines Earlier spending wasn’t added up in time.
 button “Discard”  99.3,747.3 107.7x37.3
     109.3,747.3 87.7x37.3 Discard
-button “Try again”  207,744.7 135x42.3
+button “Try again”  207,742.7 135x46.3
     220,750.7 109x30.3 Try again

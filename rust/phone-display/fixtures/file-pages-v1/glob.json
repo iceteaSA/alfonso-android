@@ -1,0 +1,57 @@
+{
+  "input": {
+    "pattern": "**/*.rs",
+    "path": "src"
+  },
+  "record": {
+    "outcome": "success",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "pattern": "**/*.rs",
+    "folder": "src",
+    "shownNames": 1,
+    "coverage": "complete",
+    "totalNames": 1
+  },
+  "completion": null,
+  "detail": {
+    "names": [
+      "src/display.rs"
+    ],
+    "wholeOutput": true,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "folder": "src"
+  },
+  "output": "1 file matching **/*.rs\n\nsrc/display.rs",
+  "isError": false,
+  "tool": "glob",
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "**/*.rs",
+        "subtitle": "src"
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "1 file",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "src/display.rs",
+            "open": "file:src/display.rs"
+          }
+        ]
+      }
+    }
+  ]
+}

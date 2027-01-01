@@ -16,7 +16,7 @@ text “4., seven”  32,464.7 127x60.7
     59.7,464.7 99.3x60.7 seven
 text “Waiting for home-pc…”  16,551.3 328x98
     62,563.3 266x74 in 2 lines Waiting for home-pc…
-text “If home-pc shows no prompt for the words, this phone reached some other computer. Cancel, and don’t add it.”  24,661.3 312x64.7
+text “If home-pc shows no prompt for the words, this phone reached some other computer. Cancel, and don’t add it.”  24,661.3 312x49.7
     24,661.3 312x173.3 in 5 lines If home-pc shows no prompt for the words, this phone reached some other computer. Cancel, and don’t add it.
-button “Cancel”  16,728 328x52
-    137,735.7 86x37 Cancel
+button “Cancel”  16,713 328x67
+    137,728 86x37 Cancel

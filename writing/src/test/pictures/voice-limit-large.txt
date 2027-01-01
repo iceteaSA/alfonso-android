@@ -2,7 +2,7 @@ button “Juniper”  12,746 44x44
 text “Not turned into text: a spending limit was reached. Approve the card, then try again.”, is said when it changes  80,571.3 252x74.7
 button “Discard”  234.3,651.3 107.7x37.3
     244.3,651.3 87.7x37.3 Discard
-button “Open approval”  147.7,696.7 194.3x42.3
+button “Open approval”  147.7,694.7 194.3x46.3
     160.7,702.7 168.3x30.3 Open approval
-button “Try again”  207,744.7 135x42.3
+button “Try again”  207,742.7 135x46.3
     220,750.7 109x30.3 Try again

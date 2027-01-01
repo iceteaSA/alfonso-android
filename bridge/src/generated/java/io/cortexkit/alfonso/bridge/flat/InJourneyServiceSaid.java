@@ -5,12 +5,12 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InJourneyServiceSaid {
   private InJourneyServiceSaid() { }
-  public static final int HasNewerData = 0;
+  public static final int HasOtherData = 0;
   public static final int CouldntVerify = 1;
   public static final int CouldntPrepare = 2;
   public static final int Refused = 3;
 
-  public static final String[] names = { "HasNewerData", "CouldntVerify", "CouldntPrepare", "Refused", };
+  public static final String[] names = { "HasOtherData", "CouldntVerify", "CouldntPrepare", "Refused", };
 
   public static String name(int e) { return names[e]; }
 }

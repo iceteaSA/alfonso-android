@@ -150,7 +150,7 @@ internal object PagesOfTools {
             "MATCHES" -> {
                 val groups = ArrayList<MatchGroup>()
                 for (line in body) if (line.startsWith("    ")) groups += groups.removeAt(groups.lastIndex).let { it.copy(lines = it.lines + numbered(line)) }
-                else line.trim().let { groups += MatchGroup(it.substringBefore(" · "), it.substringAfter(" · ", "").substringBefore("   → "), opens(it), emptyList()) }
+                else line.trim().let { groups += MatchGroup(it.substringBefore(" · "), it.substringAfter(" · ", "").substringBefore("   → "), opens(it), null, emptyList()) }
                 Shows.Matches(Matches(groups, null, null, 0))
             }
             "ROWS" -> {
@@ -158,7 +158,7 @@ internal object PagesOfTools {
                 for (line in body) if (line.startsWith("        ")) rows += rows.removeAt(rows.lastIndex).let { it.copy(detail = (it.detail + "\n" + line.drop(8)).trim()) }
                 else {
                     val state = Regex("   \\[(\\w+): (.*?)]").find(line)?.destructured?.let { (kind, words) -> io.cortexkit.alfonso.bridge.display.State(StateKind.valueOf(kind), words, false) }
-                    rows += StateRow(line.drop(4).substringBefore("   "), "", state, opens(line))
+                    rows += StateRow(line.drop(4).substringBefore("   "), "", state, opens(line), false)
                 }
                 Shows.Rows(rows, 0)
             }
@@ -183,7 +183,7 @@ internal object PagesOfTools {
             at = from + mark.groupValues[1].length
             from.toLong() to at.toLong()
         }
-        return NumberedLine(number, text, marks.toList())
+        return NumberedLine(number, text, marks.toList(), null)
     }
 
     private fun opens(line: String): Opens? {

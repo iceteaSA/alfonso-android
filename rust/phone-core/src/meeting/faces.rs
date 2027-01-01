@@ -81,6 +81,8 @@ fn place_of(size: PortraitSize) -> (Use, FaceIn) {
     match size {
         PortraitSize::Row => (Use::List, FaceIn::Bell),
         PortraitSize::Head => (Use::Sheet, FaceIn::Sheet),
+        // No row of a Fonso is that large, so one shows its picture from the head of a sheet.
+        PortraitSize::Large => (Use::Look, FaceIn::Sheet),
     }
 }
 
@@ -446,6 +448,8 @@ impl Meeting {
                         }
                         return;
                     }
+                    // Only a creature that no computer knows is shown there, and that was told above.
+                    Use::Look => return,
                 };
                 shown.push(NewFace { fonso, rows, face });
             }

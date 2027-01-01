@@ -17,7 +17,13 @@ import io.cortexkit.alfonso.words.R as Words
 import kotlin.math.roundToInt
 
 /** Holds the one core of the app. Screens come and go, and it stays. In the processes of single pages there is none. */
-class AlfonsoApplication : Application() {
+open class AlfonsoApplication : Application() {
+    /** Which invented computers stand in the place of real ones. Null in the released app. A test of the whole app says another one. */
+    protected open val world: String? get() = BuildConfig.WORLD
+
+    /** The project at Google through which alerts come. A test has none. */
+    protected open val project: GoogleProject? get() = BuildConfig.FIREBASE?.let { (number, id, app, key) -> GoogleProject(number, id, app, key) }
+
     lateinit var core: Core
         private set
 
@@ -31,6 +37,9 @@ class AlfonsoApplication : Application() {
 
     /** The one door for a web link in a text, with the sheet it asks with. */
     internal val linksInTexts by lazy { LinksInTexts { address -> exchange.follow(this, address) } }
+
+    /** The form in which somebody reports what a Fonso wrote. */
+    internal val reports = Reports()
 
     /** Everything that comes in from other apps and goes out to them. */
     lateinit var exchange: Exchange
@@ -65,10 +74,9 @@ class AlfonsoApplication : Application() {
         // Before the first screen, because the core counts the screens that start. Android also starts the app only for an alert. Then none
         // of this opens a file.
         val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
-        val project = BuildConfig.FIREBASE?.let { (number, id, app, key) -> GoogleProject(number, id, app, key) }
         alerts = PhoneAlerts(this, version, project, MainActivity::class.java)
         core = startCore(
-            this, version, alerts, pictureSizes(resources.displayMetrics.density), BuildConfig.WORLD,
+            this, version, alerts, pictureSizes(resources.displayMetrics.density), world,
             appLanguage = { getString(Words.string.app_language) },
         ) ?: return
         whatWaits = jobsForWhatWaits(this, core, send = { then -> core.command(Kind.SendWhatWaits) { then() } }, end = core::workEnds)
@@ -115,5 +123,6 @@ private fun pictureSizes(density: Float): Sizes {
         // Every row, and the small faces in lines and posts.
         list = pixels(38),
         call = pixels(250),
+        look = pixels(148),
     )
 }

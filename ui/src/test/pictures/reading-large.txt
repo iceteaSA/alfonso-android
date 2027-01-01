@@ -27,5 +27,5 @@ button “Suggest change, The stone lookout, Not sent”  16,474.3 328x141
 button “Notes, 1 note not sent · 3 open, It wasn’t sent. Try again.”  14,566.7 322x163.3
     59,575.7 265x76 in 2 lines 1 note not sent · 3 open
     59,651.7 265x69.3 in 2 lines It wasn’t sent. Try again.
-button “Send to Juniper”  24,736.7 210x42.3
+button “Send to Juniper”  24,734.7 210x46.3
     37,742.7 184x30.3 Send to Juniper

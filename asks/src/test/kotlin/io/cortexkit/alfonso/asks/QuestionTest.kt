@@ -37,6 +37,7 @@ import io.cortexkit.alfonso.bridge.question.Answering
 import io.cortexkit.alfonso.bridge.question.Armed
 import io.cortexkit.alfonso.bridge.question.Attachment
 import io.cortexkit.alfonso.bridge.question.AttachmentKind
+import io.cortexkit.alfonso.bridge.question.AttachmentNews
 import io.cortexkit.alfonso.bridge.question.Canceled
 import io.cortexkit.alfonso.bridge.question.CannotAnswer
 import io.cortexkit.alfonso.bridge.question.ChosenBy
@@ -60,6 +61,7 @@ import io.cortexkit.alfonso.bridge.question.Photos
 import io.cortexkit.alfonso.bridge.question.PhotosOf
 import io.cortexkit.alfonso.bridge.question.Problem
 import io.cortexkit.alfonso.bridge.question.QuestionText
+import io.cortexkit.alfonso.bridge.question.QuestionReviewNews
 import io.cortexkit.alfonso.bridge.question.RecordedAnswer
 import io.cortexkit.alfonso.bridge.question.RecordedItem
 import io.cortexkit.alfonso.bridge.question.RecordedWhole
@@ -117,10 +119,17 @@ class QuestionTest : ScreenTest() {
     }
 
     @Test
+    fun `where an answer is chosen, the button for the own words doesn't ask to choose one`() =
+        screen({ Shown(page(Answering.Plain(options.map { it.copy(isChosen = it == options[0]) }, field()))) }) {
+            to("Type an answer first.")
+            onNodeWithText("Choose an answer first.").assertDoesNotExist()
+        }
+
+    @Test
     fun `everything that can stand above the answer`() = looks("question-marks") {
         val attachments = listOf(
-            Attachment("Map of the walk", AttachmentKind.Artifact, null, null, null, Opens.Artifact("m")), Attachment("ramp.jpg", AttachmentKind.File, "image/jpeg", 90_000, 800L to 600L, Opens.Inline(1)),
-            Attachment("The printer’s prices", AttachmentKind.Link, null, null, null, Opens.Web("https://harbour-print.example")), Attachment(null, AttachmentKind.Other("tape"), null, null, null, null),
+            Attachment("Map of the walk", AttachmentKind.Artifact, null, null, null, Opens.Artifact("m"), null), Attachment("ramp.jpg", AttachmentKind.File, "image/jpeg", 90_000, 800L to 600L, Opens.Inline(1), null),
+            Attachment("The printer’s prices", AttachmentKind.Link, null, null, null, Opens.Web("https://harbour-print.example"), null), Attachment(null, AttachmentKind.Other("tape"), null, null, null, null, null),
         )
         val about = about().copy(stops = true, damage = true, hardToUndo = true, urgency = "urgent", why = written("The printer closes at five."), scope = written("Only the first page."), defaultDecision = "I print the map.", attachments = attachments)
         Shown(page().copy(about = about, silence = Silence.AheadAt(NOW + 3 * HOUR)))
@@ -270,6 +279,38 @@ class QuestionTest : ScreenTest() {
         val heard = ArrayList<Any>()
         screen({ Shown(page, does = { heard += it }, goes = { heard += it }) }) { does() }
         return heard
+    }
+
+    private val earlierReply = "Juniper answered your notes on the earlier version"
+    private val otherReply = "Juniper answered your notes"
+
+    private fun news(text: String) = io.cortexkit.alfonso.bridge.sentences.Sentence(
+        io.cortexkit.alfonso.bridge.sentences.Language.English,
+        listOf(io.cortexkit.alfonso.bridge.sentences.Piece.Words(text)),
+    )
+
+    private fun withReviewUpdates(): Page {
+        val map = Attachment(
+            "Map of the walk", AttachmentKind.Artifact, "text/markdown", null, null, Opens.Artifact("new"),
+            reviewNews = AttachmentNews(sentence = news(earlierReply), opens = "old"),
+        )
+        return page().copy(
+            about = about().copy(attachments = listOf(map)),
+            reviewNews = QuestionReviewNews(sentence = news(otherReply), review = ReviewId("other")),
+        )
+    }
+
+    @Test
+    fun reviewUpdates() = looks("question-review-updates", Display.all, before = { to(earlierReply) }) { Shown(withReviewUpdates()) }
+
+    @Test
+    fun reviewDestinations() {
+        val shown = withReviewUpdates()
+        val title = "Map of the walk"
+        val current = shown.about!!.attachments.single()
+        assertEquals(listOf<Any>(ToQuestion.Opens(shown.question, current)), taps(shown) { to(title); press(title) })
+        assertEquals(listOf<Any>(ToQuestion.Artifact("old")), taps(shown) { to(earlierReply); press(earlierReply) })
+        assertEquals(listOf<Any>(ToQuestion.Review(ReviewId("other"))), taps(shown) { to(otherReply); press(otherReply) })
     }
 
     /** Each text of the page can have something long in it, and the core finds it only by the text in which it stands. */

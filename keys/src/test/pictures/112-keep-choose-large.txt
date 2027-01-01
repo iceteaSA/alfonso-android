@@ -1,16 +1,16 @@
-sheet “Which computer keeps atlas-api?”  0,219.3 360x600.7
-heading “Which computer keeps atlas-api?”  22,245.3 316x84.7
-    22,245.3 316x84.7 in 2 lines Which computer keeps atlas-api?
-text “Your other computers delete it.”  22,337 316x79.3
-    22,337 316x79.3 in 2 lines Your other computers delete it.
-one of several “studio”, chosen  16,432.3 328x61
-    64,444.3 78.3x37 studio
-one of several “home-pc”, not chosen  16,493.3 328x61
-    64,505.3 112.3x37 home-pc
-one of several “mila-laptop, Not connected”, not chosen, can't be pressed  16,554.3 328x95.7
-    64,566.3 143.7x37 mila-laptop
-    64,603.3 163.7x34.7 Not connected
-button “Keep only on studio”  16,662 328x52
-    52,669.7 247x37 Keep only on studio
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+sheet “Which computer keeps atlas-api?”  0,189.3 360x630.7
+heading “Which computer keeps atlas-api?”  22,215.3 316x84.7
+    22,215.3 316x84.7 in 2 lines Which computer keeps atlas-api?
+text “Your other computers delete it.”  22,307 316x79.3
+    22,307 316x79.3 in 2 lines Your other computers delete it.
+one of several “studio”, chosen  16,402.3 328x61
+    64,414.3 78.3x37 studio
+one of several “home-pc”, not chosen  16,463.3 328x61
+    64,475.3 112.3x37 home-pc
+one of several “mila-laptop, Not connected”, not chosen, can't be pressed  16,524.3 328x95.7
+    64,536.3 143.7x37 mila-laptop
+    64,573.3 163.7x34.7 Not connected
+button “Keep only on studio”  16,632 328x67
+    52,647 247x37 Keep only on studio
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

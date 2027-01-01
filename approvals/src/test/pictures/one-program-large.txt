@@ -1,0 +1,20 @@
+heading “Juniper asks, On studio”  16,36 282x50.7
+    64,36 115.7x26.7 Juniper asks
+    83,62.7 72.3x24 On studio
+button “Close”  300,39.3 44x44
+heading “Juniper wants to run restic on studio”  30,106.7 300x84.7
+    30,106.7 300x84.7 in 2 lines Juniper wants to run restic on studio
+text “restic gets the password named “Garden backup”. CortexKit can’t check what restic does with it.”  30,196.3 300x149.3
+    30,196.3 300x149.3 in 4 lines restic gets the password named “Garden backup”. CortexKit can’t check what restic does with it.
+text “Expires in 9 min”  30,350.7 300x45.3
+    57,354.7 273x37.3 Expires in 9 min
+text “Program”  32,434 95.7x34.7
+    32,434 95.7x34.7 Program
+text “/opt/homebrew/bin/restic”  32,468.7 296x74.7
+    32,468.7 296x74.7 in 2 lines /opt/homebrew/bin/restic
+text “Scroll to the end to see what you allow.”  24,545.3 312x82.7
+    51,549.3 285x74.7 in 2 lines Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,636 328x67
+    46,651 253x37 Scroll down to allow
+button “Decline”  16,713 328x67
+    133.3,728 93.3x37 Decline

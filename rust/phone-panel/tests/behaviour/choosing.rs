@@ -1,8 +1,285 @@
 //! Choosing another model, from the tap to what the computer says.
 
+use model_change::{About, Language, Turn};
+use phone_panel::{
+    AskId, ChangeFacts, Choice, CostRead, DecisionId, Listed, NextModel, Offered, OnPanel,
+    change_model, set_model,
+};
 use phone_panel::{Below, ChangeId, ComputerKey, End, Event, NotChanged, Order, Stands};
+use serde_json::{Value, json};
+use std::sync::Arc;
 
 use crate::phone::{MOSS, Phone, choice, details, done, moss, there};
+
+const ACTOR: &str = "agent_00000011";
+const COSTS: &str = include_str!("../../fixtures/runner-head-model-change-v1/costs.json");
+const NOW: &str = include_str!("../../fixtures/runner-head-model-change-v1/next-step.json");
+const STALE: &str =
+    include_str!("../../fixtures/runner-head-model-change-v1/next-run-because-old-basis.json");
+const UNSUPPORTED: &str =
+    include_str!("../../fixtures/runner-head-model-change-v1/costs-unsupported.json");
+
+fn recorded(sample: &str) -> Value {
+    serde_json::from_str(sample).expect("recorded exchange")
+}
+
+fn during(phone: &mut Phone, run: Option<&str>, pending: Option<model_change::ModelChange>) {
+    phone.hears(Event::ChangeFacts(
+        ACTOR.into(),
+        Arc::new(ChangeFacts {
+            language: Language::English,
+            about: About::Fonso("Moss".into()),
+            turn: run.map_or(Turn::None, |run| Turn::Running {
+                run_id: Some(run.into()),
+            }),
+            pending,
+        }),
+    ));
+}
+
+fn hears_model(phone: &mut Phone, model: Choice) {
+    phone.hears(Event::NextModel(
+        ACTOR.into(),
+        Arc::new(NextModel {
+            model,
+            default_variant: None,
+            stands_in: None,
+        }),
+    ));
+}
+
+fn in_a_turn(offered: Offered) -> Phone {
+    let sample = recorded(COSTS);
+    let before: Choice = serde_json::from_value(sample["reply"]["current"].clone()).unwrap();
+    let picked: Choice =
+        serde_json::from_value(sample["request"]["params"]["model"].clone()).unwrap();
+    let mut phone = Phone::new();
+    phone.opens(ACTOR, 1);
+    phone.hears(Event::Stands(
+        ACTOR.into(),
+        Stands {
+            costs: offered,
+            ..there(1)
+        },
+    ));
+    phone.says_details(&before);
+    phone.says_models(Some(vec![
+        Listed {
+            provider: before.provider.clone(),
+            model: before.model.clone(),
+            ..Listed::default()
+        },
+        Listed {
+            provider: picked.provider,
+            model: picked.model,
+            default_variant: picked.variant.clone(),
+            variants: picked.variant.into_iter().collect(),
+            service_tiers: picked.service_tier.into_iter().collect(),
+            ..Listed::default()
+        },
+    ]));
+    hears_model(&mut phone, before);
+    during(&mut phone, Some("run-1"), None);
+    phone
+}
+
+fn pick(phone: &mut Phone) {
+    phone.hears(Event::Does(OnPanel::TapsRow {
+        provider: "anthropic".into(),
+        model: "claude-opus-5-5".into(),
+    }));
+}
+
+fn asks_costs(phone: &mut Phone) -> AskId {
+    let index = phone
+        .orders
+        .iter()
+        .position(|it| matches!(it, Order::ReadCosts { .. }))
+        .expect("one costs reading");
+    let Order::ReadCosts {
+        id, fonso, choice, ..
+    } = phone.orders.remove(index)
+    else {
+        unreachable!()
+    };
+    assert!(
+        !phone
+            .orders
+            .iter()
+            .any(|it| matches!(it, Order::ReadCosts { .. }))
+    );
+    assert_eq!(
+        recorded(&set_model(&fonso, &choice)),
+        recorded(COSTS)["request"]["params"]
+    );
+    id
+}
+
+fn says_costs(phone: &mut Phone, id: AskId, reply: &Value) {
+    phone.hears(Event::Costs(
+        id,
+        CostRead::Answered(reply.to_string().into_bytes()),
+    ));
+}
+
+fn press(phone: &mut Phone, seen: DecisionId, button: &str) {
+    phone.hears(Event::Does(OnPanel::PressesChange {
+        seen,
+        button: button.into(),
+    }));
+}
+
+fn sent(phone: &Phone) -> Value {
+    let order = phone
+        .orders
+        .iter()
+        .find(|it| matches!(it, Order::Change { .. }))
+        .expect("one change");
+    let Order::Change {
+        fonso,
+        choice,
+        model_from,
+        model_basis,
+        ..
+    } = order
+    else {
+        unreachable!()
+    };
+    recorded(&change_model(
+        fonso,
+        choice,
+        *model_from,
+        model_basis.as_deref(),
+    ))
+}
+
+#[test]
+fn choosing_during_a_turn_sends_only_the_basis_shown_on_the_current_sheet() {
+    let mut phone = in_a_turn(Offered::Yes);
+    let checked = phone.checked();
+    pick(&mut phone);
+    pick(&mut phone);
+    let first = asks_costs(&mut phone);
+    assert!(phone.change().is_none() && phone.page().sheet.is_none());
+    assert_eq!(phone.checked(), checked);
+    let due = phone.now + model_change::OPENS_AFTER.as_millis() as i64;
+    assert_eq!(phone.panel.wake_at(), Some(due));
+    phone.now = due;
+    phone.hears(Event::Tick);
+    let checking = phone.page().sheet.unwrap();
+    assert!(!checking.buttons.iter().any(|button| &*button.id == "now"));
+    let reply = recorded(COSTS)["reply"].clone();
+    says_costs(&mut phone, first, &reply);
+    let old = phone.page().sheet.unwrap().seen;
+    assert_eq!(phone.checked(), checked);
+    phone.hears(Event::InFront(false));
+    during(&mut phone, Some("run-2"), None);
+    let second = asks_costs(&mut phone);
+    assert_ne!(first, second);
+    says_costs(&mut phone, first, &reply);
+    phone.hears(Event::InFront(true));
+    press(&mut phone, old, "now");
+    assert!(phone.change().is_none());
+    let mut new = reply;
+    new["run_id"] = json!("run-2");
+    new["basis"] = json!("run-2/model-1");
+    says_costs(&mut phone, second, &new);
+    press(&mut phone, old, "now");
+    assert!(phone.change().is_none());
+    let seen = phone.page().sheet.unwrap().seen;
+    press(&mut phone, seen, "now");
+    press(&mut phone, seen, "now");
+    let mut expected = recorded(NOW)["request"]["params"].clone();
+    expected["model_basis"] = json!("run-2/model-1");
+    assert_eq!(sent(&phone), expected);
+    assert_ne!(checked, phone.checked());
+    assert!(phone.change().is_some() && phone.page().sheet.is_none());
+}
+
+#[test]
+fn choosing_ignores_a_reply_to_an_earlier_opening_and_accepts_a_server_downgrade() {
+    let mut phone = in_a_turn(Offered::Yes);
+    pick(&mut phone);
+    let first = asks_costs(&mut phone);
+    phone.hears(Event::Closes);
+    phone.opens(ACTOR, 1);
+    phone.hears(Event::Stands(
+        ACTOR.into(),
+        Stands {
+            costs: Offered::Yes,
+            ..there(1)
+        },
+    ));
+    phone.says_details(
+        &serde_json::from_value(recorded(COSTS)["reply"]["current"].clone()).unwrap(),
+    );
+    pick(&mut phone);
+    let second = asks_costs(&mut phone);
+    let reply = recorded(COSTS)["reply"].clone();
+    says_costs(&mut phone, first, &reply);
+    assert!(phone.page().sheet.is_none() && phone.change().is_none());
+    let mut reply = reply;
+    reply["basis"] = recorded(STALE)["request"]["params"]["model_basis"].clone();
+    says_costs(&mut phone, second, &reply);
+    let seen = phone.page().sheet.unwrap().seen;
+    press(&mut phone, seen, "now");
+    assert_eq!(sent(&phone), recorded(STALE)["request"]["params"]);
+    let end = recorded(STALE)["reply"].clone();
+    let picked = phone.ends(End::Answered(end.to_string().into_bytes()));
+    hears_model(&mut phone, picked.clone());
+    let pending = json!({"running": reply["current"], "from": end["model_from"], "sinceMs": 5});
+    during(
+        &mut phone,
+        Some("run-1"),
+        model_change::ModelChange::read(pending.to_string().as_bytes()),
+    );
+    phone.says_details(&picked);
+    let page = phone.page();
+    assert_eq!(page.below, Below::Nothing);
+    assert!(page.change.is_some());
+    assert_eq!(phone.line().0, "anthropic/claude-sonnet-4-6");
+    let keep = Event::Does(OnPanel::KeepsModel(page.change.unwrap().seen));
+    phone.hears(keep.clone());
+    phone.hears(keep);
+    assert_eq!(sent(&phone)["model"], reply["current"]);
+    assert_eq!(sent(&phone)["model_from"], "next_run");
+    assert!(sent(&phone).get("model_basis").is_none());
+}
+
+#[test]
+fn choosing_never_attaches_a_basis_to_a_legacy_send_or_to_the_end_of_a_turn() {
+    let mut legacy = in_a_turn(Offered::No);
+    pick(&mut legacy);
+    assert_eq!(sent(&legacy), recorded(COSTS)["request"]["params"]);
+    assert!(legacy.page().sheet.is_none());
+    let mut unsupported = in_a_turn(Offered::Yes);
+    pick(&mut unsupported);
+    let id = asks_costs(&mut unsupported);
+    says_costs(&mut unsupported, id, &recorded(UNSUPPORTED)["reply"]);
+    assert!(unsupported.page().sheet.is_none());
+    assert!(sent(&unsupported).get("model_basis").is_none());
+    let mut phone = in_a_turn(Offered::Yes);
+    pick(&mut phone);
+    let id = asks_costs(&mut phone);
+    phone.hears(Event::Costs(id, CostRead::Lost));
+    assert!(
+        !phone
+            .page()
+            .sheet
+            .unwrap()
+            .buttons
+            .iter()
+            .any(|button| &*button.id == "now")
+    );
+    during(&mut phone, None, None);
+    let sheet = phone.page().sheet.unwrap();
+    assert_eq!(
+        sheet.buttons.iter().map(|it| &*it.id).collect::<Vec<_>>(),
+        ["change", "cancel"]
+    );
+    press(&mut phone, sheet.seen, "change");
+    assert!(sent(&phone).get("model_basis").is_none());
+}
 
 #[test]
 fn three_quick_taps_send_the_first_and_the_last_and_the_line_waits_for_the_computer() {
@@ -11,7 +288,7 @@ fn three_quick_taps_send_the_first_and_the_last_and_the_line_waits_for_the_compu
     let line = phone.line();
     for effort in ["low", "medium", "high"] {
         phone.taps_effort("terra", effort);
-        let filled = vec![effort.to_owned(), "Standard".to_owned()];
+        let filled = vec!["low".to_owned(), "Standard".to_owned()];
         assert_eq!(phone.checked(), Some(("terra".to_owned(), filled)));
         assert_eq!(
             (phone.line(), phone.page().below),
@@ -21,6 +298,13 @@ fn three_quick_taps_send_the_first_and_the_last_and_the_line_waits_for_the_compu
     assert_eq!(
         phone.ends(done(true)),
         choice("terra", Some("low"), Some("standard"))
+    );
+    assert_eq!(
+        phone.checked(),
+        Some((
+            "terra".to_owned(),
+            vec!["high".to_owned(), "Standard".to_owned()]
+        ))
     );
     // Between the two nothing is said but that it goes on.
     assert_eq!(

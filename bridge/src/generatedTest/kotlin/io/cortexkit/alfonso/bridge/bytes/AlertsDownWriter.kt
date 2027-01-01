@@ -94,6 +94,11 @@ internal class AlertsDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInAlertsFixed.addVariant(to, FlatInAlertsFixedVariant.Security)
             FlatInAlertsFixed.endInAlertsFixed(to)
         }
+        FixedOfAlerts.ComputerAdded -> {
+            FlatInAlertsFixed.startInAlertsFixed(to)
+            FlatInAlertsFixed.addVariant(to, FlatInAlertsFixedVariant.ComputerAdded)
+            FlatInAlertsFixed.endInAlertsFixed(to)
+        }
         FixedOfAlerts.Decision -> {
             FlatInAlertsFixed.startInAlertsFixed(to)
             FlatInAlertsFixed.addVariant(to, FlatInAlertsFixedVariant.Decision)
@@ -323,6 +328,11 @@ internal class AlertsDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInAlertsTarget.addVariant(to, FlatInAlertsTargetVariant.Account)
             FlatInAlertsTarget.endInAlertsTarget(to)
         }
+        TargetOfAlerts.Additions -> {
+            FlatInAlertsTarget.startInAlertsTarget(to)
+            FlatInAlertsTarget.addVariant(to, FlatInAlertsTargetVariant.Additions)
+            FlatInAlertsTarget.endInAlertsTarget(to)
+        }
     }
 
     fun inAlertsTells(from: TellsOfAlerts): Int = when (from) {
@@ -336,6 +346,11 @@ internal class AlertsDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInAlertsTells.startInAlertsTells(to)
             FlatInAlertsTells.addVariant(to, FlatInAlertsTellsVariant.Review)
             FlatInAlertsTells.addReview(to, review)
+            FlatInAlertsTells.endInAlertsTells(to)
+        }
+        TellsOfAlerts.Additions -> {
+            FlatInAlertsTells.startInAlertsTells(to)
+            FlatInAlertsTells.addVariant(to, FlatInAlertsTellsVariant.Additions)
             FlatInAlertsTells.endInAlertsTells(to)
         }
     }

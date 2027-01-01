@@ -598,6 +598,7 @@ impl World {
             Action::Confirm(_) => {}
             Action::CancelDeletion(_) | Action::KeepDeletion(_) => panic!("nobody deletes it"),
             Action::AccountEnded(_) => panic!("nobody has ended it"),
+            Action::RemovalKeyed(..) => panic!("nobody requested key setup for a removal"),
         }
     }
 
@@ -697,7 +698,7 @@ impl World {
                 _ if rows.is_empty() => Event::LookAgain,
                 _ => match self.random.of(&rows) {
                     Row::Card(row) => Event::Open(row.id.clone()),
-                    Row::Unreadable { .. } | Row::Deletion => return,
+                    Row::Unreadable { .. } | Row::Deletion | Row::Addition(_) => return,
                 },
             };
             return self.does(event);

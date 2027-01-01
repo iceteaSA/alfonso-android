@@ -29,15 +29,19 @@ public final class Prompt extends Table {
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public int what() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int kind() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int sentence() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.AddingPrompt addingPrompt() { return addingPrompt(new io.cortexkit.alfonso.bridge.flat.AddingPrompt()); }
+  public io.cortexkit.alfonso.bridge.flat.AddingPrompt addingPrompt(io.cortexkit.alfonso.bridge.flat.AddingPrompt obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int kind() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int sentence() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createPrompt(FlatBufferBuilder builder,
       int variant,
       int what,
+      int addingPromptOffset,
       int kind,
       int sentence) {
-    builder.startTable(4);
+    builder.startTable(5);
+    Prompt.addAddingPrompt(builder, addingPromptOffset);
     Prompt.addSentence(builder, sentence);
     Prompt.addKind(builder, kind);
     Prompt.addWhat(builder, what);
@@ -45,11 +49,12 @@ public final class Prompt extends Table {
     return Prompt.endPrompt(builder);
   }
 
-  public static void startPrompt(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startPrompt(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addWhat(FlatBufferBuilder builder, int what) { builder.addByte(1, (byte) what, (byte) 0); }
-  public static void addKind(FlatBufferBuilder builder, int kind) { builder.addByte(2, (byte) kind, (byte) 0); }
-  public static void addSentence(FlatBufferBuilder builder, int sentence) { builder.addByte(3, (byte) sentence, (byte) 0); }
+  public static void addAddingPrompt(FlatBufferBuilder builder, int addingPromptOffset) { builder.addOffset(2, addingPromptOffset, 0); }
+  public static void addKind(FlatBufferBuilder builder, int kind) { builder.addByte(3, (byte) kind, (byte) 0); }
+  public static void addSentence(FlatBufferBuilder builder, int sentence) { builder.addByte(4, (byte) sentence, (byte) 0); }
   public static int endPrompt(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

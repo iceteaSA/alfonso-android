@@ -9,7 +9,7 @@ publish.workspace = true
 phone-causes = { path = "../phone-causes" }
 # Its taps on a room are those that this crate orders.
 phone-changes = { path = "../phone-changes" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For the open room, read from the same answers as its page.
 phone-rooms = { path = "../phone-rooms" }
 serde = { workspace = true }

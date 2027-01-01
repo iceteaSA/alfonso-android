@@ -3,8 +3,8 @@ heading “Key Guard”  120.3,42 79x19.7
     120.3,42 79x19.7 Key Guard
 text “key-guard”  24,84 66x19
     24,84 66x19 key-guard
-text “A module you installed”  24,103 132.7x18
-    24,103 132.7x18 A module you installed
+text “Installed plugin”  24,103 88.7x18
+    24,103 88.7x18 Installed plugin
 text “Your chats, Can read your messages and change them before the model sees them. Can see what tools return and change it before the model or a program sees it., studio, home-pc”  32,149 171.3x159
     32,149 77.3x21 Your chats
     32,170 171.3x120 in 6 lines Can read your messages and change them before the model sees them. Can see what tools return and change it before the model or a program sees it.

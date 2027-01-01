@@ -2,5 +2,5 @@ heading “Add a computer”  22,68 257.7x45
     22,68 257.7x45 Add a computer
 text “Alfonso uses the camera only to read the pairing code.”  24,541 312x104
     24,541 312x104 in 3 lines Alfonso uses the camera only to read the pairing code.
-button “Paste the code instead”  16,659 328x86
-    36,665 263x74 in 2 lines Paste the code instead
+button “Paste the code instead”  16,659 328x104
+    61,674 238x74 in 2 lines Paste the code instead

@@ -38,6 +38,7 @@ object DeviceWords {
         Row.Deletion -> say(R.string.deletion_title)
         is Row.Card -> title(row.row.about, row.row.who)
         is Row.Unreadable -> say(R.string.device_unreadable)
+        is Row.Addition -> row.additionRow.title.applicationSentence()
     }
 
     /** The title of the page. Once it's over, it says what it was about and not what is happening. */
@@ -146,9 +147,6 @@ object DeviceWords {
             About.GetsNewToken -> say(R.string.device_replace_now)
         }
     }
-
-    /** The yes once the code is typed, with what this phone asks for before it. */
-    fun confirm(about: About, means: Means): Sentence = means.with(button(Button.Yes, about))
 
     /** What to type into the field for the code. */
     fun typing(page: Page): Sentence = when {

@@ -48,9 +48,21 @@ import io.cortexkit.alfonso.words.R
  * What has to happen on the other computer first. That one answers nothing before it's asked there, and from "Continue" on the time runs.
  *
  * @param copies the command, exactly as it stands here.
+ * @param removal for somebody who doesn't have this computer any more. Null where nothing can be removed.
  */
 @Composable
-internal fun ConfirmFirstPage(row: AccountRow, goesOn: () -> Unit, copies: (String) -> Unit) = FullPage(say(R.string.confirm_title)) {
+internal fun ConfirmFirstPage(row: AccountRow, goesOn: () -> Unit, copies: (String) -> Unit, removal: UnpairedRemoval? = null) {
+    SeesUnpaired(row.key, removal)
+    val line = removal.lineFor(row.key)
+    val isAtFoot = isLineAtFoot()
+    FullPage(say(R.string.confirm_title), foot = if (line == null || !isAtFoot) null else ({ line() })) {
+        ConfirmFirst(row, goesOn, copies)
+        if (!isAtFoot) line?.invoke()
+    }
+}
+
+@Composable
+private fun ConfirmFirst(row: AccountRow, goesOn: () -> Unit, copies: (String) -> Unit) = Column {
     FullWords(say(JoinWords.confirmFirst(row)), listOf(Mark(say(R.string.pair_app_computers)), Mark(say(R.string.confirm_add))))
     val command = row.command
     if (command != null) Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) { CodeBox(command, isWhole = true) }

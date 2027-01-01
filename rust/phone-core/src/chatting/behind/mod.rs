@@ -16,8 +16,10 @@ mod search;
 mod step;
 
 use phone_chat::{Copied, Event, Goal, Hit, PageId, SearchAct, Step, StepAct, StepLines};
+use phone_feature::{Facts, causes::Quoted};
 
 use phone_views::{Face, FonsoId};
+use sentences::{Language, Sentence};
 
 use super::covering::{Stays, stays_under};
 use super::{Chatting, ToDo};
@@ -134,6 +136,19 @@ pub struct SearchNews {
     pub hits: Vec<std::sync::Arc<Hit>>,
     /// "More results" can stand there.
     pub has_more: bool,
+    /// What to say when some older messages couldn't be searched.
+    pub gap: Option<SearchGapWords>,
+}
+
+/// A quiet note about what the search couldn't reach, never a retry prompt.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SearchGapWords {
+    /// The shared catalog has a sentence for the service's reason.
+    Explained(Sentence),
+    /// Only the service has words for the reason.
+    Quoted(Quoted),
+    /// The service didn't give a readable reason.
+    Unexplained,
 }
 
 /// What is open over the chat, and under it.
@@ -322,13 +337,16 @@ impl Chatting {
         Some(news)
     }
 
-    pub fn search_has_news(&self) -> bool {
+    pub fn search_has_news(&self, language: Language) -> bool {
         let search = self.behind.search.as_ref();
-        search.is_some_and(|search| search.has_news(&self.chats))
+        search.is_some_and(|search| search.has_news(&self.chats, language))
     }
 
-    pub fn take_search(&mut self) -> Option<SearchNews> {
-        self.behind.search.as_mut()?.take(&mut self.chats)
+    pub fn take_search(&mut self, facts: &Facts, language: Language) -> Option<SearchNews> {
+        self.behind
+            .search
+            .as_mut()?
+            .take(&mut self.chats, facts, language)
     }
 
     /// The screen has lost the page of the step.
@@ -357,6 +375,18 @@ impl Chatting {
             harness: at.harness.into(),
             session: at.session.into(),
         })
+    }
+
+    /// The same for a file that the page of a call names. `None` also when the chat is on another computer than the call was: the same path
+    /// is another file there.
+    pub fn chat_with_file(
+        &self,
+        page: PageNumber,
+        file: &phone_chat::phone_display::CallFile,
+    ) -> Option<phone_documents::Chat> {
+        let chat = self.chat_with_files(page)?;
+        let its = self.computers.iter().find(|its| its.key == chat.computer)?;
+        (its.files.computer.as_deref() == Some(&*file.computer)).then_some(chat)
     }
 
     /// For the tests: how many bytes of texts are held for the open step.
@@ -433,9 +463,9 @@ impl Work {
         {
             tell(View::Step, Content::Step(Box::new(news)));
         }
-        if chatting.search_has_news()
+        if chatting.search_has_news(self.app_language)
             && self.shared.has_room(&View::Search)
-            && let Some(news) = chatting.take_search()
+            && let Some(news) = chatting.take_search(self.features.facts(), self.app_language)
         {
             tell(View::Search, Content::Search(Box::new(news)));
         }

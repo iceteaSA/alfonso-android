@@ -1,4 +1,4 @@
 01de8f1c51113d76ef796216cfe44774e91929926097b42e791939cea23b2a17  device-approval-pair/pair-flow.json
 f57cba51448a66cef6e6b6c36c7d151632cae75308f63729d71d0a4f68d1e29f  device-approval-phone/reads.json
 604c43bdc8782d5b9dc6257da24bb36bb8cf34768d05f6ec37740ba4125ff5fe  device-approval-phone/routes.json
-e3abfd990041b596c6f2080866be401a5272a610b21646f4e95435e3219b8c06  device-approval-server/enroll-flow.json
+eee3e6928297eb488970066098e4252bbe8471f737a3d375d102fafaa1aa4a8d  device-approval-server/enroll-flow.json

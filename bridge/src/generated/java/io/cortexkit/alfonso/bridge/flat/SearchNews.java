@@ -36,15 +36,19 @@ public final class SearchNews extends Table {
   public io.cortexkit.alfonso.bridge.flat.InChatHit.Vector hitsVector() { return hitsVector(new io.cortexkit.alfonso.bridge.flat.InChatHit.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InChatHit.Vector hitsVector(io.cortexkit.alfonso.bridge.flat.InChatHit.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean hasMore() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.SearchGapWords gap() { return gap(new io.cortexkit.alfonso.bridge.flat.SearchGapWords()); }
+  public io.cortexkit.alfonso.bridge.flat.SearchGapWords gap(io.cortexkit.alfonso.bridge.flat.SearchGapWords obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSearchNews(FlatBufferBuilder builder,
       long number,
       boolean isWhole,
       int state,
       int hitsOffset,
-      boolean hasMore) {
-    builder.startTable(5);
+      boolean hasMore,
+      int gapOffset) {
+    builder.startTable(6);
     SearchNews.addNumber(builder, number);
+    SearchNews.addGap(builder, gapOffset);
     SearchNews.addHits(builder, hitsOffset);
     SearchNews.addHasMore(builder, hasMore);
     SearchNews.addState(builder, state);
@@ -52,7 +56,7 @@ public final class SearchNews extends Table {
     return SearchNews.endSearchNews(builder);
   }
 
-  public static void startSearchNews(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startSearchNews(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addNumber(FlatBufferBuilder builder, long number) { builder.addLong(0, number, 0L); }
   public static void addIsWhole(FlatBufferBuilder builder, boolean isWhole) { builder.addBoolean(1, isWhole, false); }
   public static void addState(FlatBufferBuilder builder, int state) { builder.addByte(2, (byte) state, (byte) 0); }
@@ -60,6 +64,7 @@ public final class SearchNews extends Table {
   public static int createHitsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startHitsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addHasMore(FlatBufferBuilder builder, boolean hasMore) { builder.addBoolean(4, hasMore, false); }
+  public static void addGap(FlatBufferBuilder builder, int gapOffset) { builder.addOffset(5, gapOffset, 0); }
   public static int endSearchNews(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

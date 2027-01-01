@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-install/src/review.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-install/src/review.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.install
 
 import io.cortexkit.alfonso.bridge.approval.Paragraph
@@ -124,6 +124,8 @@ data class Package(
     val skills: List<String>,
     /** The computer doesn't run it before somebody has approved it there. */
     val needsApprovalHere: Boolean,
+    /** What its publisher says is new. `null` if the computer has sent nothing about it that can be shown. */
+    val changelog: Changelog?,
 )
 
 /** What would happen to a package. */
@@ -206,6 +208,12 @@ sealed interface Content {
 data class SignIn(
     /** With whom. The person can have several accounts there, and nothing in a review says which. */
     val need: Need,
+    /**
+     * The computer's own name for the sign-ins of this review. It goes back exactly as it came when the person adds a
+     * key right here, and it means nothing to them, so no page shows it. A review has only one. `null` when it names
+     * two or an empty one: nobody could say which of them the key would be saved for, so an app offers no form for it.
+     */
+    val reference: String?,
     /** The packages that need it. */
     val neededBy: List<NeededBy>,
 )
@@ -226,6 +234,11 @@ data class Update(
     val files: List<Files>,
     /** Who uses them now. `null` if the computer doesn't say it. */
     val usedBy: UsedBy?,
+    /**
+     * "No additional access." The computer has compared every package that changes, and none of them can do more than
+     * before. When this is `false`, the page says nothing about it: something may be new, or nobody has looked.
+     */
+    val addsNoAccess: Boolean,
 )
 
 /** The files of one package before and after. */

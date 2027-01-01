@@ -3,7 +3,7 @@ heading “Delete the saved password sudo for studio?”  22,501 316x50
     22,501 316x50 in 2 lines Delete the saved password sudo for studio?
 text “It’s deleted from all of your computers. When studio syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to studio.”  22,558 316x88
     22,558 316x88 in 4 lines It’s deleted from all of your computers. When studio syncs again, it removes this version but keeps a newer one. This doesn’t change the password with which you sign in to studio.
-button “Delete with your fingerprint”  16,662 328x52
-    96,677.7 196.3x21 Delete with your fingerprint
+button “Delete, with your fingerprint, Delete”  16,662 328x52
+    171,677.7 46x21 Delete
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

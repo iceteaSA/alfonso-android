@@ -452,6 +452,7 @@ impl Vaults {
             at: page.at.clone(),
             search: page.search.clone(),
             list: Arc::new(rules.search(&page.search, 0)),
+            vault_holds: Arc::new([]),
             focus: None,
             row,
             one: one.map(|place| Arc::new(rules.sign_in(&place))),
@@ -833,6 +834,32 @@ impl Desk {
 
 fn place(number: u32, id: &str) -> Place {
     Place::new(key(number), id)
+}
+
+#[test]
+fn the_sign_ins_list_ages_even_when_the_phone_date_changes() {
+    const FIVE_MINUTES: i64 = 5 * 60_000;
+    const DAY: i64 = 24 * 60 * 60_000;
+    for date_change in [-DAY, DAY] {
+        let mut desk = Desk::new();
+        let orders = desk.phone.hears(Event::Opened(PAGE, SignInsAt::List));
+        desk.phone.now = later(2_000);
+        desk.answers(orders);
+        let read = desk.phone.now.steady;
+        let deadline = read + FIVE_MINUTES;
+        assert_eq!(desk.phone.feature.wake_at(), Some(deadline));
+
+        desk.phone.now = later(2_000 + FIVE_MINUTES - 1);
+        desk.phone.now.real += date_change;
+        desk.phone.hears(Event::Wakes);
+        assert_eq!(desk.phone.page().list.checked_at, None);
+
+        desk.phone.now.steady += 1;
+        desk.phone.now.real += 1;
+        desk.phone.hears(Event::Wakes);
+        let list = &desk.phone.page().list;
+        assert_eq!((list.checked_at, list.changes_at), (Some(read), None));
+    }
 }
 
 #[test]
@@ -1273,6 +1300,53 @@ fn a_page_that_opens_again_calls_nobody_silent() {
     desk.answers(orders);
     let list = &desk.phone.page().list;
     assert!(list.notes.is_empty() && !list.is_reading);
+}
+
+#[test]
+fn a_vault_hold_replaces_just_its_computers_unavailable_note() {
+    let mut desk = Desk::new();
+    let allowed = paired(&[1, 2]);
+    let mut computers = allowed.computers.to_vec();
+    computers[0].offers = phone_feature::Offers::new([], true);
+    computers[0].vault_held = true;
+    computers[1].offers = phone_feature::Offers::new([], true);
+    desk.phone.facts = Arc::new(Facts {
+        own_device: Some("fictional-phone".into()),
+        ..facts(&computers)
+    });
+    let orders = desk.phone.hears(Event::Opened(PAGE, SignInsAt::List));
+    assert!(orders.is_empty());
+    let shown = desk.phone.page();
+    assert_eq!(shown.vault_holds.len(), 1);
+    assert_eq!(shown.vault_holds[0].computer, key(1));
+    assert_eq!(
+        shown.vault_holds[0].words.command,
+        "ck callosum vault-hold clear fictional-phone"
+    );
+    assert!(matches!(&shown.list.notes[..], [Note::NotOffered(other)] if other.key == key(2)));
+    assert!(
+        matches!(&desk.does(OnSignIns::RetryVault(key(1)))[..], [Order::ReadVaultHold(PAGE, which)] if *which == key(1))
+    );
+    assert!(desk.does(OnSignIns::RetryVault(key(2))).is_empty());
+
+    computers[1] = allowed.computers[1].clone();
+    desk.phone.facts = Arc::new(Facts {
+        own_device: Some("fictional-phone".into()),
+        ..facts(&computers)
+    });
+    let orders = desk.phone.hears(Event::Facts);
+    assert!(desk.answers(orders).is_empty());
+    assert_eq!(desk.phone.page().vault_holds.len(), 1);
+    assert!(!desk.phone.page().list.groups.is_empty());
+
+    desk.phone.facts = Arc::new(Facts {
+        own_device: Some("fictional-phone".into()),
+        ..allowed
+    });
+    let orders = desk.phone.hears(Event::Facts);
+    assert!(desk.answers(orders).is_empty());
+    assert!(desk.phone.page().vault_holds.is_empty());
+    assert!(desk.phone.page().list.notes.is_empty());
 }
 
 /// The plans are read once more before a chosen one is saved. That goes on when the person leaves meanwhile.

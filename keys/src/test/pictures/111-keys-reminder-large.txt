@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Sign-ins & keys”  108,47.7 143.7x24.3
+    108,47.7 143.7x24.3 Sign-ins & keys
+tab “Sign-ins & keys”, chosen  16,92.7 215.7x46.3
+    33.3,100.7 181.3x30.3 Sign-ins & keys
+tab “Secrets”, not chosen  231.7,92.7 112.3x46.3
+    249,100.7 89x30.3 Secrets
+field “Search sign-ins and keys, ”  16,140 328x80.7
+    16,140 200x37 
+    60,140 284x80.7 in 2 lines Search sign-ins and keys
+button “5 keys and passwords to change, Anna’s laptop had them.”  16,230.7 328x171
+    30,242.7 275x69.3 in 2 lines 5 keys and passwords to change
+    30,315 275x74.7 in 2 lines Anna’s laptop had them.
+heading “AI models, AI MODELS”  22,429.7 155x35.3
+    22,429.7 155x35.3 AI MODELS
+button “Claude, home-pc, studio · mila@example.com, Max 20x”, Works  16,473 328x165.7
+    82,485 87x37 Claude
+    82,522 221x69.3 in 2 lines home-pc, studio · mila@example.com
+    82,591.3 98.3x35.3 Max 20x
+button “ChatGPT, studio · mila@example.com, Needs a new sign-in · Sign in again on studio”  16,638.7 328x181.3
+    82,650.7 112.7x37 ChatGPT
+    82,687.7 221x69.3 in 2 lines studio · mila@example.com
+    82,757 221x104 in 3 lines Needs a new sign-in · Sign in again on studio

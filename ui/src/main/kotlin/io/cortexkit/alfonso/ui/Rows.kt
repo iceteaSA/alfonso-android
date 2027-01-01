@@ -56,8 +56,8 @@ sealed interface Start {
     /** One of several boxes. The whole row changes it. */
     data class ACheck(val on: Boolean) : Start
 
-    /** One of several, of which only one can be chosen. */
-    data class AChoice(val on: Boolean, val face: FaceOf? = null) : Start
+    /** One of several, of which only one can be chosen. @property tone the color of the chosen one. */
+    data class AChoice(val on: Boolean, val face: FaceOf? = null, val tone: Tone = Tone.Amber) : Start
 
     /** A step that is being done now. */
     data object AWheel : Start
@@ -90,6 +90,9 @@ sealed interface End {
     data class Tick(val on: Boolean) : One
     data class Dot(val stands: Stands) : One
 
+    /** Who is behind the thing, such as the head of a project. **The words of the row have to say it, too,** because nobody hears a picture. */
+    data class AFace(val face: FaceOf) : One
+
     /** What has become of something that was sent to whoever the row is about. The second line of the row says it in words, or else TalkBack gets [says]. */
     data class HowItCame(val came: Came, val says: Words? = null) : One
     @ConsistentCopyVisibility
@@ -116,22 +119,25 @@ sealed interface End {
  * @param badges small labels after the title. They move as a group when they don't fit beside it and are read in the same row.
  * @param secondLetters [Letters.Code] for a word that only programs use, such as the name of an event.
  * @param secondDot a dot before the [second] line. **Words around the row have to say the same,** because not everybody can see the color.
+ * @param meter how much of something is there, from 0 to 1, as a bar below all the words. **They have to say it, too.**
+ * @param isCard it's a card of its own that tells several things: each has a little room above it, and the signs stand beside the title.
  */
 @Composable
 fun Row(
     title: Words?, second: Words? = null, start: Start? = null, end: End? = null, onTap: (() -> Unit)? = null, press: Press = Press.Yes,
     tone: Tone = Tone.Ink, over: Words? = null, note: Words? = null, noteTone: Tone = Tone.Amber, noteMarks: List<Mark> = emptyList(), isFromTop: Boolean = false,
     badges: List<RowBadge> = emptyList(), titleLetters: Letters = Letters.Title, seal: Words? = null, more: List<Marked> = emptyList(), aside: Words? = null, corner: Words? = null,
-    mark: End.ASign? = null, secondLetters: Letters = Letters.Small, secondDot: Stands? = null, cornerTone: Tone = Tone.Soft,
+    mark: End.ASign? = null, secondLetters: Letters = Letters.Small, secondDot: Stands? = null, cornerTone: Tone = Tone.Soft, meter: Float? = null,
+    isCard: Boolean = false,
 ) {
     val touch = when {
         // What has become of something is said by itself as soon as it's known.
         onTap == null -> Modifier.semantics(mergeDescendants = true) { if (end is End.HowItCame && end.came != Came.UnderWay) liveRegion = LiveRegionMode.Polite }.stateOf(start, end)
         else -> Modifier.stateOf(start, end, onTap).pressed(press, 13.dp, roleOf(start, end), inside = 4.dp, onPress = onTap)
     }
-    WithStart(start, touch.alpha(if (press.isPale) 0.45f else 1f), isFromTop = isFromTop) {
-        Ended(end, isFromTop, press == Press.UnderWay) {
-            RowWords(title, second, tone, over, note, noteTone, press.reason, noteMarks, badges, titleLetters, null, seal, more, aside, corner, mark, secondLetters, secondDot, cornerTone)
+    WithStart(start, touch.alpha(if (press.isPale) 0.45f else 1f), isFromTop = isFromTop || isCard) {
+        Ended(end, isFromTop || isCard, press == Press.UnderWay, areSignsAtTop = isCard) {
+            RowWords(title, second, tone, over, note, noteTone, press.reason, noteMarks, badges, titleLetters, null, seal, more, aside, corner, mark, secondLetters, secondDot, cornerTone, meter, isCard)
         }
     }
 }
@@ -211,11 +217,12 @@ sealed interface Action {
  *
  * @param third one more line below the second.
  * @param note how it stands, below all of them.
+ * @param about what the button is about, for TalkBack. It needs more than the title when several rows with the same title stand on one page.
  */
 @Composable
 fun ActionRow(
     title: Words, action: Action, second: Words? = null, start: Start? = null, tone: Tone = Tone.Ink, note: Words? = null, noteTone: Tone = Tone.Amber,
-    third: Words? = null,
+    third: Words? = null, about: Words = title,
 ) {
     val reason = when (action) {
         // The button has its own words below it.
@@ -229,7 +236,7 @@ fun ActionRow(
                 when (action) {
                     // As much room below the reason as between it and the button, so that it doesn't touch the next row.
                     is Action.Button -> Box(if (action.press.reason == null) Modifier else Modifier.padding(bottom = 13.dp)) {
-                        SmallButton(action.name, action.onPress, action.press, action.look, action.sign, about = title)
+                        SmallButton(action.name, action.onPress, action.press, action.look, action.sign, about = about)
                     }
                     is Action.Switch -> Switch(action.on, title, action.onChange, action.press)
                 }
@@ -301,10 +308,10 @@ internal fun Started(start: Start) = when (start) {
     is Start.ALetter -> Box(Modifier.size(FaceSize.Row.size).box(colors.chosen, FaceSize.Row.size / 2), Alignment.Center) { Letter(start.of, isLarge = false) }
     is Start.AnIcon -> Icon(start.name)
     is Start.ACheck -> CheckBox(start.on)
-    is Start.AChoice -> if (start.face == null) ChoiceRing(start.on) else androidx.compose.foundation.layout.Row(
+    is Start.AChoice -> if (start.face == null) ChoiceRing(start.on, start.tone) else androidx.compose.foundation.layout.Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
-        ChoiceRing(start.on)
+        ChoiceRing(start.on, start.tone)
         Face(start.face, FaceSize.Row)
     }
     Start.AWheel -> Wheel(18.dp)
@@ -315,6 +322,7 @@ private fun RowWords(
     title: Words?, second: Words?, tone: Tone, over: Words?, note: Words?, noteTone: Tone, reason: Words?, noteMarks: List<Mark> = emptyList(),
     badges: List<RowBadge> = emptyList(), titleLetters: Letters = Letters.Title, third: Words? = null, seal: Words? = null, more: List<Marked> = emptyList(),
     aside: Words? = null, corner: Words? = null, mark: End.ASign? = null, secondLetters: Letters = Letters.Small, secondDot: Stands? = null, cornerTone: Tone = Tone.Soft,
+    meter: Float? = null, isCard: Boolean = false,
 ) {
     val look = colors
     Column {
@@ -336,11 +344,12 @@ private fun RowWords(
         ) {
             Dot(secondDot)
             Text(second, secondLetters.look, look.soft)
-        } else if (second != null) Text(second, secondLetters.look, look.soft)
+        } else if (second != null) Text(second, secondLetters.look, look.soft, if (isCard) Modifier.padding(top = 3.dp) else Modifier)
         if (third != null) Text(third, TextLook.toolDetail, look.soft)
         if (note != null) Text(note, noteMarks, TextLook.toolDetail, noteTone.color(look))
-        for (line in more) Text(line.words, TextLook.toolDetail, line.tone.color(look))
+        for (line in more) Text(line.words, TextLook.toolDetail, line.tone.color(look), if (isCard) Modifier.padding(top = 5.dp) else Modifier)
         if (reason != null) Text(reason, TextLook.toolDetail, look.soft)
+        if (meter != null) Box(Modifier.padding(top = 10.dp, bottom = 2.dp)) { Meter(meter) }
     }
 }
 
@@ -369,7 +378,7 @@ private fun Titled(title: Words, letters: Letters, tone: Tone, aside: Words?, ma
 
 /** The ends that are words go below the title when they don't fit beside it. The signs stay where they are. */
 @Composable
-private fun Ended(end: End?, isFromTop: Boolean = false, isUnderWay: Boolean = false, words: @Composable () -> Unit) {
+private fun Ended(end: End?, isFromTop: Boolean = false, isUnderWay: Boolean = false, areSignsAtTop: Boolean = false, words: @Composable () -> Unit) {
     val parts = when (end) {
         null -> if (isUnderWay) emptyList() else return words()
         is End.One -> listOf(end)
@@ -377,7 +386,7 @@ private fun Ended(end: End?, isFromTop: Boolean = false, isUnderWay: Boolean = f
     }
     val said = parts.filter { it is End.Value }
     val signs = parts - said.toSet()
-    androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+    androidx.compose.foundation.layout.Row(verticalAlignment = if (areSignsAtTop) Alignment.Top else Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             if (said.isEmpty()) words() else WordsAndEnd(words, { said.forEach { Ending(it) } }, isAtTop = isFromTop)
         }
@@ -386,7 +395,7 @@ private fun Ended(end: End?, isFromTop: Boolean = false, isUnderWay: Boolean = f
             Wheel()
         } else for (sign in signs) {
             Spacer(Modifier.width(8.dp))
-            Signed(sign)
+            Box(if (areSignsAtTop) Modifier.padding(top = 2.dp) else Modifier) { Signed(sign) }
         }
     }
 }
@@ -406,6 +415,7 @@ private fun Signed(end: End.One) = when (end) {
     is End.Check -> CheckBox(end.on, paleTick = end.paleTick)
     is End.Tick -> TickMark(end.on)
     is End.Dot -> Dot(end.stands)
+    is End.AFace -> Face(end.face, FaceSize.Choice)
     is End.HowItCame -> CameSign(end.came, 28.dp)
     is End.Value -> Unit
 }

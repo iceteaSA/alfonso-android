@@ -14,8 +14,8 @@ text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print
     32,266 36.3x18 studio
 button “Revoke, Send mail as Mila, Revoke”  255.3,227.3 72.7x34
     268.3,236.3 46.7x16.3 Revoke
-text “Needs your confirmation on home-pc”  32,299 214x18
-    32,299 214x18 Needs your confirmation on home-pc
+text “Needs your confirmation for home-pc”  32,299 215.7x18
+    32,299 215.7x18 Needs your confirmation for home-pc
 button “Confirm…, Send mail as Mila, Confirm…”  266.7,298 61.3x20
     266.7,298 61.3x20 Confirm…
 text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, studio, home-pc”  32,372 200.3x117

@@ -1,16 +1,15 @@
 button “Back”  14,38 44x44
+button “How limits work”  302,38 44x44
 heading “Budgets”  148,50 63.7x19.7
     148,50 63.7x19.7 Budgets
-heading “Generated media, GENERATED MEDIA”  22,108 133x18
-    22,108 133x18 GENERATED MEDIA
-text “These rules apply on studio. Media allowances count only spending on studio. Voice messages, dictation and calls don’t count.”  32,146 296x60
-    32,146 296x60 in 3 lines These rules apply on studio. Media allowances count only spending on studio. Voice messages, dictation and calls don’t count.
-text “1 rule can’t be shown on this phone.”  32,214 221.7x20
-    32,214 221.7x20 1 rule can’t be shown on this phone.
-text “Ask every time (default), Applies when no rule matches.”  16,246 328x63
-    32,258 173.3x21 Ask every time (default)
-    32,279 176.7x18 Applies when no rule matches.
-button “Check a Fonso”  16,334 119x34
-    29,343 93x16.3 Check a Fonso
-button “Quotas”  25.3,401 45.3x20
-    25.3,401 45.3x20 Quotas
+button “Subscriptions are on Quotas”  16,92 328x50
+    32,106.7 204.7x21 Subscriptions are on Quotas
+heading “Generated media, GENERATED MEDIA”  22,170 133x18
+    22,170 133x18 GENERATED MEDIA
+text “1 rule can’t be shown on this phone.”  24,196 207.3x18
+    24,196 207.3x18 1 rule can’t be shown on this phone.
+text “All generated media, Asks every time”  16,228 328x50
+    32,243.7 123.7x20 All generated media
+    212.3,242.3 115.7x21 Asks every time
+button “Check a Fonso”  16,278 328x50
+    32,292.7 105.7x21 Check a Fonso

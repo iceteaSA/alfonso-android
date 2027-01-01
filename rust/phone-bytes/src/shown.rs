@@ -215,7 +215,7 @@ pub enum CardWording {
     /// The app's paragraphs in the person's language.
     Ours {
         /// Keep sentence pieces typed so names and values are still formatted by the screen.
-        paragraphs: phone_causes::filed::Paragraphs,
+        paragraphs: card_words::filed::Paragraphs,
     },
     /// The card's own words, with no known language.
     AsWritten,
@@ -229,7 +229,7 @@ pub(crate) fn approval_card(from: &Option<approval_words::CardSays>) -> Option<A
             .all()
             .map(|(path, text)| ApprovalCardLine {
                 path: path.into(),
-                wording: phone_causes::filed::paragraphs(text)
+                wording: card_words::filed::paragraphs(text)
                     .map_or(CardWording::AsWritten, |paragraphs| CardWording::Ours {
                         paragraphs,
                     }),

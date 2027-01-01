@@ -1,0 +1,28 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Working, Harbour walk · studio”  0,92 360x70
+    104,100 53x19.3 Working
+    89,122.3 123.7x18 Harbour walk · studio
+tab “Work 2”, chosen  16,168 80.7x36
+    34.3,178 44x16.3 Work 2
+tab “Asks 1”, not chosen  96.7,168 79.3x36
+    115,178 42.7x16.3 Asks 1
+tab “Timeline”, not chosen  176,168 91.7x36
+    194.3,178 55x16.3 Timeline
+tab “Shells”, not chosen  267.7,168 75.7x36
+    286,178 39x16.3 Shells
+one of several “All”, chosen  16,217 48x34
+    32,224.3 16x19.3 All
+one of several “Masons 1”, not chosen  71,217 83.3x34
+    84,224.3 57.3x19.3 Masons 1
+one of several “Sidekicks 1”, not chosen  161.3,217 93.3x34
+    174.3,224.3 67.3x19.3 Sidekicks 1
+one of several “Athena”, not chosen  261.7,217 71.7x34
+    274.7,224.3 45.7x19.3 Athena
+heading “Today, TODAY”  22,274 46.7x18
+    22,274 46.7x18 TODAY
+button “Port the parser, Failed: “No model was available for it. This project's settings don't allow the model providers that could do this work.” · <1m”  16,300 328x65
+    78,312 108.7x21 Port the parser
+    93,335 210x18 Failed: “No model was available for it. This project's settings don't allow the model providers that could do this work.” · <1m

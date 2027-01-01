@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Oak server”  129.7,47.7 100.7x24.3
+    129.7,47.7 100.7x24.3 Oak server
+text “Connected, 2 Fonsos: Moss and Tally”  16,92 328x130.3
+    52,104 135.3x37 Connected
+    52,141 276x69.3 in 2 lines 2 Fonsos: Moss and Tally
+button “CortexKit, 2 older than on Birch, 0.25.76”  16,234.3 328x130.3
+    66,246.3 118.7x37 CortexKit
+    66,283.3 137.7x69.3 in 2 lines 2 older than on Birch
+    215.7,281.7 87.3x35.3 0.25.76
+heading “Programs, PROGRAMS”  22,392.7 160.3x35.3
+    22,392.7 160.3x35.3 PROGRAMS
+button “Claude Code”  16,436 328x61
+    66,448 159x37 Claude Code
+button “OpenCode 2”  16,497 328x61
+    66,509 153.7x37 OpenCode 2
+button “Antigravity”  16,558 328x61
+    66,570 136.7x37 Antigravity
+button “Pi”  16,619 328x61
+    66,631 25.3x37 Pi
+text “Alert me when it isn’t answering, When this is off, the bell never lists Oak server, even while it isn’t answering.”  66,692 202x128
+    66,704 202x111 in 3 lines Alert me when it isn’t answering
+    66,815 202x173.3 in 5 lines When this is off, the bell never lists Oak server, even while it isn’t answering.

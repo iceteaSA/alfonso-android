@@ -1,15 +1,15 @@
-sheet “Let Juniper ask again?”  0,138.7 360x681.3
-heading “Let Juniper ask again?”  22,164.7 316x84.7
-    22,164.7 316x84.7 in 2 lines Let Juniper ask again?
-text “Juniper may not send email with Gmail to press@harbour.example.”  32,279.3 296x112
-    32,279.3 296x112 in 3 lines Juniper may not send email with Gmail to press@harbour.example.
-text “On studio and home-pc”  32,397.3 276.7x35.3
-    32,397.3 276.7x35.3 On studio and home-pc
-text “This “no” goes away on studio and home-pc.”  22,458.7 316x74.7
-    22,458.7 316x74.7 in 2 lines This “no” goes away on studio and home-pc.
-text “Juniper will ask you the next time.”  22,539.3 316x74.7
-    22,539.3 316x74.7 in 2 lines Juniper will ask you the next time.
-button “Allow again with your fingerprint”  16,628 328x86
-    64,634 235x74 in 2 lines Allow again with your fingerprint
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+sheet “Let Juniper ask again?”  0,142.7 360x677.3
+heading “Let Juniper ask again?”  22,168.7 316x84.7
+    22,168.7 316x84.7 in 2 lines Let Juniper ask again?
+text “Juniper may not send email with Gmail to press@harbour.example.”  32,283.3 296x112
+    32,283.3 296x112 in 3 lines Juniper may not send email with Gmail to press@harbour.example.
+text “On studio and home-pc”  32,401.3 276.7x35.3
+    32,401.3 276.7x35.3 On studio and home-pc
+text “This “no” goes away on studio and home-pc.”  22,462.7 316x74.7
+    22,462.7 316x74.7 in 2 lines This “no” goes away on studio and home-pc.
+text “Juniper will ask you the next time.”  22,543.3 316x74.7
+    22,543.3 316x74.7 in 2 lines Juniper will ask you the next time.
+button “Allow again, with your fingerprint, Allow again”  16,632 328x67
+    121,647 146.3x37 Allow again
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

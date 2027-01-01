@@ -40,23 +40,24 @@ pub use android::AndroidKind;
 pub use android::{AndroidEnd, AskAndroid, PasskeyGave, WipedBytes};
 pub use boxed::{Boxed, Parcel};
 pub use events::{
-    Call, Change, CheckFor, Checked, DepositSecret, Event, Failure, Fetched, Found, GoTo, Key,
-    LONGEST_CHECK, Lane, NoCheck, Number, Order, PageNumber, Place, Sentence, Session, SignEnd,
-    Tap, TapEnd,
+    Call, Change, CheckFor, Checked, DepositSecret, Event, ExpectedQuestions, Failure, Fetched,
+    Found, GoTo, Key, LONGEST_CHECK, Lane, NoCheck, Number, Order, PageNumber, Place, Said,
+    Sentence, Session, SignEnd, SpokenField, Tap, TapEnd, TapGrant,
 };
 pub use facts::{
-    Computer, Creature, Facts, Fonso, KeyLabels, NextModel, NotHere, Offer, Offers, OpenReview,
-    OpenWork, Portrait, PortraitSize, Removable, SavedLabels, ServiceRules, SigningHere, StandIn,
-    Whose,
+    Computer, Creature, Facts, Fonso, KeyLabels, ModelChangeState, NextModel, NotHere, Offer,
+    Offered, Offers, OpenReview, OpenWork, Portrait, PortraitSize, Removable, SavedLabels,
+    ServiceRules, SigningHere, StandIn, Whose,
 };
-pub use feature::{Feature, MessageWords};
+pub use feature::{Dispatch, Feature, MessageWords};
 pub use hires::OpenHire;
 #[doc(hidden)]
 pub use hires::OpenHires;
 pub use numbers::Numbers;
 pub use owed::{NotOwed, OwedThere, REFUSALS_KEPT, SawNotices, is_about_a_notice, may_be_ordered};
 pub use phone_changes::{
-    MayUse, MuteScope, MuteTime, OpenReset, OpenResets, Owed, ResetState, SavedReset,
+    AllRead, HowRead, MayUse, MuteScope, MuteTime, OpenReset, OpenResets, Owed, ResetState,
+    SavedReset,
 };
 /// What a hire is made of, and how it stands.
 pub use phone_hiring::{Heard, HireFacts, HireNow, HireRequest, Stage, Standing};

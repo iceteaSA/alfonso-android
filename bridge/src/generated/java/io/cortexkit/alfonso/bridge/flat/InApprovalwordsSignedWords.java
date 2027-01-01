@@ -72,6 +72,8 @@ public final class InApprovalwordsSignedWords extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsInstallWords install(io.cortexkit.alfonso.bridge.flat.InApprovalwordsInstallWords obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultWords vault() { return vault(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultWords()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultWords vault(io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultWords obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsRecoveryTransferWords transfer() { return transfer(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsRecoveryTransferWords()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsRecoveryTransferWords transfer(io.cortexkit.alfonso.bridge.flat.InApprovalwordsRecoveryTransferWords obj) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsSignedWords(FlatBufferBuilder builder,
       int questionOffset,
@@ -88,8 +90,10 @@ public final class InApprovalwordsSignedWords extends Table {
       int permissionsOffset,
       int settingsOffset,
       int installOffset,
-      int vaultOffset) {
-    builder.startTable(15);
+      int vaultOffset,
+      int transferOffset) {
+    builder.startTable(16);
+    InApprovalwordsSignedWords.addTransfer(builder, transferOffset);
     InApprovalwordsSignedWords.addVault(builder, vaultOffset);
     InApprovalwordsSignedWords.addInstall(builder, installOffset);
     InApprovalwordsSignedWords.addSettings(builder, settingsOffset);
@@ -108,7 +112,7 @@ public final class InApprovalwordsSignedWords extends Table {
     return InApprovalwordsSignedWords.endInApprovalwordsSignedWords(builder);
   }
 
-  public static void startInApprovalwordsSignedWords(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startInApprovalwordsSignedWords(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(0, questionOffset, 0); }
   public static void addAskerNote(FlatBufferBuilder builder, int askerNoteOffset) { builder.addOffset(1, askerNoteOffset, 0); }
   public static void addRequests(FlatBufferBuilder builder, int requestsOffset) { builder.addOffset(2, requestsOffset, 0); }
@@ -134,6 +138,7 @@ public final class InApprovalwordsSignedWords extends Table {
   public static void addSettings(FlatBufferBuilder builder, int settingsOffset) { builder.addOffset(12, settingsOffset, 0); }
   public static void addInstall(FlatBufferBuilder builder, int installOffset) { builder.addOffset(13, installOffset, 0); }
   public static void addVault(FlatBufferBuilder builder, int vaultOffset) { builder.addOffset(14, vaultOffset, 0); }
+  public static void addTransfer(FlatBufferBuilder builder, int transferOffset) { builder.addOffset(15, transferOffset, 0); }
   public static int endInApprovalwordsSignedWords(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // question

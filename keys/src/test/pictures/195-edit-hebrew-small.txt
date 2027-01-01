@@ -1,0 +1,18 @@
+button “Back”  14,30 44x44
+heading “Edit ⁨מפתח-פריסה⁩”  91.3,40.3 137x23.3
+    91.3,40.3 137x23.3 Edit ⁨מפתח-פריסה⁩
+heading “Websites, WEBSITES”  22,100 70x18
+    22,100 70x18 WEBSITES
+field “Websites, api.example.com”  18,126 286x48
+    18,126 122x21 api.example.com
+button “Add a website…”  16,174 288x50
+    32,188.7 113.3x21 Add a website…
+heading “Key, KEY”  22,252 26.7x18
+    22,252 26.7x18 KEY
+text “Saved, It’s never shown.”  32,278 96.7x61
+    32,290 39.3x19 Saved
+    32,309 96.7x18 It’s never shown.
+button “Replace…, New key, Replace…”  200.7,291.3 87.3x34
+    213.7,300.3 61.3x16.3 Replace…
+button “Save websites”, can't be pressed  16,524 288x52
+    108.3,539.7 103.7x21 Save websites

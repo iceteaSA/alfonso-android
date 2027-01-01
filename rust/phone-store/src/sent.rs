@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 use std::fmt;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 
 use cortexkit_store::Migration;
@@ -15,7 +16,7 @@ use crate::commands::WaitingEnd;
 use crate::error::{Error, NotOpened, Unusable};
 use crate::file::{Commit, File, Folder, Shape, read_all};
 use crate::identity::{Counter, Identity, Line, Numbers, WrappedKey};
-use crate::library::{Membership, read_members};
+use crate::library::{AddRunRow, KeyListRow, LiveDepartures, Membership, read_members};
 use crate::owed::{self, OwedThing};
 use crate::seal::{OpenKey, Place};
 use crate::sort::ForSent;
@@ -24,14 +25,31 @@ use crate::{calls, features, hires, quiet, records, vault, words};
 pub(crate) const SENT: Shape = Shape {
     file: "sent.db",
     versions_of: "sent",
-    // Until the app is released, no phone has a file that must be carried over, and a change goes into the first version. From then
-    // on each one is a step of its own behind it. A step that gives a table another column makes the table anew and fills it from
-    // the old one: `ALTER TABLE` leaves a text in the file that no version has written, and each opening compares the texts. Tables
-    // that are wholly new come last in a step. They take the pages that the old ones leave.
-    migrations: &[Migration {
-        version: 1,
-        statements: include_str!("sent-1.sql"),
-    }],
+    // Test builds can already hold unsent messages. Leave earlier versions intact. To add a column, recreate the table and
+    // copy the rows: ALTER TABLE can leave SQL that no migration contains, and each opening compares the texts. Create new
+    // tables last so they can reuse the pages the old ones leave.
+    migrations: &[
+        Migration {
+            version: 1,
+            statements: include_str!("sent-1.sql"),
+        },
+        Migration {
+            version: 2,
+            statements: include_str!("sent-2.sql"),
+        },
+        Migration {
+            version: 3,
+            statements: include_str!("sent-3.sql"),
+        },
+        Migration {
+            version: 4,
+            statements: include_str!("sent-4.sql"),
+        },
+        Migration {
+            version: 5,
+            statements: include_str!("sent-5.sql"),
+        },
+    ],
     commit: Commit::OnStorage,
     every_row: Some(|connection| read_everything(connection).map(|_| ())),
 };
@@ -43,7 +61,10 @@ const NEXT: Shape = Shape {
 };
 
 /// What each table holds, for reading all of it once. A column that isn't there any more shows itself, too.
-const EVERYTHING: [&str; 46] = [
+const EVERYTHING: [&str; 59] = [
+    "SELECT request, account, pairing, connected, taken_in_at FROM added_pairings",
+    "SELECT pairing, remote, account, approval_key, ready FROM add_readiness",
+    "SELECT proof, account FROM add_proof_offers",
     "SELECT reason, file FROM put_aside",
     "SELECT note FROM signed_out",
     "SELECT name, value FROM settings",
@@ -68,6 +89,7 @@ const EVERYTHING: [&str; 46] = [
     "SELECT content FROM account_address",
     "SELECT content, good_until FROM sign_in_begun",
     "SELECT name, content FROM enrollment",
+    "SELECT root_id, root_key, slot, sequence, digest, envelope FROM signing_key_lists",
     "SELECT key, challenge FROM enrollment_submissions",
     "SELECT content FROM device_key",
     "SELECT public, secret, standing FROM alert_keys",
@@ -91,6 +113,15 @@ const EVERYTHING: [&str; 46] = [
     "SELECT feature, key, computer, value FROM sealed_for_features",
     "SELECT content FROM digest_key",
     "SELECT call, computer, content, since FROM call_ends",
+    "SELECT pairing, remote_id, conflicted FROM pairing_bindings",
+    "SELECT computer, pairing, remote_id, machine_id, account, proof_key, expires_at, state, attempt FROM departures",
+    "SELECT computer, position, address FROM departure_addresses",
+    "SELECT id, account, content FROM checklists",
+    "SELECT digest, started_at, outcome FROM add_runs",
+    "SELECT id, revision FROM last_add_revision",
+    "SELECT id, account, phase, revision, content FROM current_add",
+    "SELECT request, account, content FROM noticed_additions",
+    "SELECT id, account, joined_at, since, marks, answered FROM additions_read",
 ];
 
 /// Where the proof of the right key stands.
@@ -116,6 +147,10 @@ pub struct Sent {
     /// The line as it is on the disk, and the numbers it allows. Held during a change of the line.
     line: Mutex<(Line, Numbers)>,
     key: RwLock<Option<OpenKey>>,
+    /// Shared by every library over this open file, but not carried over to a reopen.
+    pub(crate) live_departures: Arc<LiveDepartures>,
+    /// Whether somebody may send departures from this open file now, see `LibraryStore::own_departures`.
+    pub(crate) departures_owned: Arc<AtomicBool>,
     /// What goes along with the next write, in the order in which it came.
     pub(crate) waiting: Mutex<Vec<Waiting>>,
     /// The names of files that have no line any more and that nobody has asked for yet.
@@ -231,7 +266,7 @@ impl Sent {
             Err(NotOpened::Error(error)) => return Err(error),
             Ok(opened) => return Ok(opened),
         };
-        Self::replace(folder, cache, reason.name(), None, None)
+        Self::replace(folder, cache, reason.name(), None, None, (&[], &[]))
     }
 
     /// Puts the file aside and begins a new one that knows of it.
@@ -244,6 +279,7 @@ impl Sent {
         reason: &str,
         note: Option<&str>,
         bell_order: Option<BellOrder>,
+        (key_lists, add_runs): (&[KeyListRow], &[AddRunRow]),
     ) -> Result<(Self, Found), Error> {
         let aside = folder.name_aside(SENT.file)?;
         let made = with_room(cache, || {
@@ -261,6 +297,12 @@ impl Sent {
                 }
                 if let Some(order) = bell_order {
                     set(transaction, BELL_ORDER, Some(bell_order_name(order)))?;
+                }
+                for row in key_lists {
+                    row.insert(transaction)?;
+                }
+                for row in add_runs {
+                    row.insert(transaction)?;
                 }
                 Ok(())
             })?;
@@ -283,6 +325,9 @@ impl Sent {
                 Some(line) => line,
                 None => file.write(Line::create)?,
             };
+            if file.read(features::has_old_savings)? {
+                file.write(features::drop_old_savings)?;
+            }
             Ok::<_, NotOpened>((file, start, line))
         })?;
         let sent = Self {
@@ -291,6 +336,8 @@ impl Sent {
             cache: cache.clone(),
             line: Mutex::new((line, Numbers::default())),
             key: RwLock::default(),
+            live_departures: Arc::default(),
+            departures_owned: Arc::default(),
             waiting: Mutex::default(),
             freed: Mutex::default(),
         };
@@ -344,6 +391,14 @@ impl Sent {
                 || drop(lock(&self.waiting).drain(..written.get())),
             )
         })
+    }
+
+    /// Writes only the supplied change, even when making room requires a retry.
+    pub(crate) fn write_isolated<T>(
+        &self,
+        change: impl Fn(&Transaction) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        with_room(&self.cache, || self.file.write(&change))
     }
 
     /// What computers know this file's records by. It stays the same as long as the file lives.
@@ -452,8 +507,18 @@ impl Sent {
 
     fn put_aside(self, reason: Reason) -> Result<(Self, PutAside), Error> {
         let (folder, cache) = (self.folder.clone(), self.cache.clone());
+        // They're public and belong to nobody, so what makes the rest of the file useless doesn't concern them.
+        let key_lists = self.file.read(KeyListRow::read_for_new_file)?;
+        let add_runs = self.file.read(AddRunRow::read_for_new_file)?;
         drop(self);
-        let (sent, found) = Self::replace(&folder, &cache, reason.name(), None, None)?;
+        let (sent, found) = Self::replace(
+            &folder,
+            &cache,
+            reason.name(),
+            None,
+            None,
+            (&key_lists, &add_runs),
+        )?;
         // The new file was made with it a moment ago.
         Ok((sent, found.put_aside.ok_or(Error::Damaged)?))
     }
@@ -461,8 +526,8 @@ impl Sent {
     /// Signs out: a new, empty `sent.db` takes the place of this one in one step, and this one is deleted. When the app ends
     /// in between, the next opening finishes it.
     ///
-    /// Everything in the file goes: the account, the pairings, the phone's own keys, the send log, unsent words, settings. Only the order
-    /// in which the bell lists what waits stays, because it's how this person reads and says nothing about the account.
+    /// The account, pairings, phone's own keys, send log, unsent words and settings go. The order in which the bell lists what
+    /// waits, CortexKit's public signing key lists and the count of computer-add runs stay. None belongs to the account.
     /// **The keys and the send log must go together.** Computers know this phone's changes by its key. Asked under a new key
     /// about an old change, a computer would say that it never ran, and it could run twice.
     ///
@@ -483,8 +548,19 @@ impl Sent {
         let (folder, cache) = (self.folder.clone(), self.cache.clone());
         // Nobody has to stay signed in because of a setting that can't be read.
         let bell_order = (self.file.read(read_settings).ok()).map(|its| its.bell_order);
+        // A list that is damaged goes along, too: it still says how new it was, and no older one may take its place.
+        let key_lists = self.file.read(KeyListRow::read_for_new_file)?;
+        let add_runs = self.file.read(AddRunRow::read_for_new_file)?;
         drop(self);
-        Ok(Self::replace(&folder, &cache, SIGNED_OUT, note, bell_order)?.0)
+        Ok(Self::replace(
+            &folder,
+            &cache,
+            SIGNED_OUT,
+            note,
+            bell_order,
+            (&key_lists, &add_runs),
+        )?
+        .0)
     }
 
     /// Deletes the note of [`start_over`](Self::start_over), once the person has read it.
@@ -670,8 +746,13 @@ impl Sent {
         &self,
         work: impl FnOnce(&OpenKey) -> Result<T, Error>,
     ) -> Result<T, Error> {
+        self.with_optional_key(|key| work(key.ok_or(Error::Locked)?))
+    }
+
+    /// Also used when a locked key must not prevent a change that doesn't need secrets.
+    pub(crate) fn with_optional_key<T>(&self, work: impl FnOnce(Option<&OpenKey>) -> T) -> T {
         let key = self.key.read().unwrap_or_else(PoisonError::into_inner);
-        work(key.as_ref().ok_or(Error::Locked)?)
+        work(key.as_ref())
     }
 
     fn has_open_key(&self) -> bool {

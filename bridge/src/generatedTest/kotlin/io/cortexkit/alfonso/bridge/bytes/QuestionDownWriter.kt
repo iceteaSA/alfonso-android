@@ -11,6 +11,7 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionAnsweringVariant as FlatInQues
 import io.cortexkit.alfonso.bridge.flat.InQuestionAttachment as FlatInQuestionAttachment
 import io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentKind as FlatInQuestionAttachmentKind
 import io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentKindVariant as FlatInQuestionAttachmentKindVariant
+import io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentNews as FlatInQuestionAttachmentNews
 import io.cortexkit.alfonso.bridge.flat.InQuestionCan as FlatInQuestionCan
 import io.cortexkit.alfonso.bridge.flat.InQuestionCanceled as FlatInQuestionCanceled
 import io.cortexkit.alfonso.bridge.flat.InQuestionCanceledVariant as FlatInQuestionCanceledVariant
@@ -18,8 +19,12 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionCannotAnswer as FlatInQuestion
 import io.cortexkit.alfonso.bridge.flat.InQuestionCannotAnswerVariant as FlatInQuestionCannotAnswerVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionChosenBy as FlatInQuestionChosenBy
 import io.cortexkit.alfonso.bridge.flat.InQuestionChosenByVariant as FlatInQuestionChosenByVariant
+import io.cortexkit.alfonso.bridge.flat.InQuestionClosedActions as FlatInQuestionClosedActions
+import io.cortexkit.alfonso.bridge.flat.InQuestionClosedActionsVariant as FlatInQuestionClosedActionsVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionDocumentNotes as FlatInQuestionDocumentNotes
 import io.cortexkit.alfonso.bridge.flat.InQuestionEarlierNotes as FlatInQuestionEarlierNotes
+import io.cortexkit.alfonso.bridge.flat.InQuestionEarlierOutcome as FlatInQuestionEarlierOutcome
+import io.cortexkit.alfonso.bridge.flat.InQuestionEarlierOutcomeVariant as FlatInQuestionEarlierOutcomeVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionEntry as FlatInQuestionEntry
 import io.cortexkit.alfonso.bridge.flat.InQuestionField as FlatInQuestionField
 import io.cortexkit.alfonso.bridge.flat.InQuestionFieldVariant as FlatInQuestionFieldVariant
@@ -45,8 +50,10 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionPhotoProblem as FlatInQuestion
 import io.cortexkit.alfonso.bridge.flat.InQuestionPhotoProblemVariant as FlatInQuestionPhotoProblemVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionPhotoRow as FlatInQuestionPhotoRow
 import io.cortexkit.alfonso.bridge.flat.InQuestionPhotos as FlatInQuestionPhotos
+import io.cortexkit.alfonso.bridge.flat.InQuestionPrevious as FlatInQuestionPrevious
 import io.cortexkit.alfonso.bridge.flat.InQuestionProblem as FlatInQuestionProblem
 import io.cortexkit.alfonso.bridge.flat.InQuestionProblemVariant as FlatInQuestionProblemVariant
+import io.cortexkit.alfonso.bridge.flat.InQuestionQuestionReviewNews as FlatInQuestionQuestionReviewNews
 import io.cortexkit.alfonso.bridge.flat.InQuestionRecipient as FlatInQuestionRecipient
 import io.cortexkit.alfonso.bridge.flat.InQuestionRecordedAnswer as FlatInQuestionRecordedAnswer
 import io.cortexkit.alfonso.bridge.flat.InQuestionRecordedAnswerVariant as FlatInQuestionRecordedAnswerVariant
@@ -79,12 +86,15 @@ import io.cortexkit.alfonso.bridge.question.Along as AlongOfQuestion
 import io.cortexkit.alfonso.bridge.question.Answering as AnsweringOfQuestion
 import io.cortexkit.alfonso.bridge.question.Attachment as AttachmentOfQuestion
 import io.cortexkit.alfonso.bridge.question.AttachmentKind as AttachmentKindOfQuestion
+import io.cortexkit.alfonso.bridge.question.AttachmentNews as AttachmentNewsOfQuestion
 import io.cortexkit.alfonso.bridge.question.Can as CanOfQuestion
 import io.cortexkit.alfonso.bridge.question.Canceled as CanceledOfQuestion
 import io.cortexkit.alfonso.bridge.question.CannotAnswer as CannotAnswerOfQuestion
 import io.cortexkit.alfonso.bridge.question.ChosenBy as ChosenByOfQuestion
+import io.cortexkit.alfonso.bridge.question.ClosedActions as ClosedActionsOfQuestion
 import io.cortexkit.alfonso.bridge.question.DocumentNotes as DocumentNotesOfQuestion
 import io.cortexkit.alfonso.bridge.question.EarlierNotes as EarlierNotesOfQuestion
+import io.cortexkit.alfonso.bridge.question.EarlierOutcome as EarlierOutcomeOfQuestion
 import io.cortexkit.alfonso.bridge.question.Entry as EntryOfQuestion
 import io.cortexkit.alfonso.bridge.question.Field as FieldOfQuestion
 import io.cortexkit.alfonso.bridge.question.FormField as FormFieldOfQuestion
@@ -103,7 +113,9 @@ import io.cortexkit.alfonso.bridge.question.Page as PageOfQuestion
 import io.cortexkit.alfonso.bridge.question.PhotoProblem as PhotoProblemOfQuestion
 import io.cortexkit.alfonso.bridge.question.PhotoRow as PhotoRowOfQuestion
 import io.cortexkit.alfonso.bridge.question.Photos as PhotosOfQuestion
+import io.cortexkit.alfonso.bridge.question.Previous as PreviousOfQuestion
 import io.cortexkit.alfonso.bridge.question.Problem as ProblemOfQuestion
+import io.cortexkit.alfonso.bridge.question.QuestionReviewNews as QuestionReviewNewsOfQuestion
 import io.cortexkit.alfonso.bridge.question.Recipient as RecipientOfQuestion
 import io.cortexkit.alfonso.bridge.question.RecordedAnswer as RecordedAnswerOfQuestion
 import io.cortexkit.alfonso.bridge.question.RecordedItem as RecordedItemOfQuestion
@@ -165,8 +177,11 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         val computer = from.computer?.let { all.views.computerName(it) } ?: 0
         val about = from.about?.let { inQuestionAbout(it) } ?: 0
         val kept = from.kept?.let { inQuestionKept(it) } ?: 0
+        val closedActions = from.closedActions?.let { inQuestionClosedActions(it) } ?: 0
+        val previous = from.previous?.let { inQuestionPrevious(it) } ?: 0
         val silence = from.silence?.let { inQuestionSilence(it) } ?: 0
         val document = from.document?.let { inQuestionReviewedDocument(it) } ?: 0
+        val reviewNews = from.reviewNews?.let { inQuestionQuestionReviewNews(it) } ?: 0
         val waiting = inQuestionWaitingNotes(from.waiting)
         val proposal = from.proposal?.let { all.hiring.inHiringProposalPage(it) } ?: 0
         val answering = from.answering?.let { inQuestionAnswering(it) } ?: 0
@@ -188,8 +203,11 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInQuestionPage.addComputer(to, computer)
         FlatInQuestionPage.addAbout(to, about)
         FlatInQuestionPage.addKept(to, kept)
+        FlatInQuestionPage.addClosedActions(to, closedActions)
+        FlatInQuestionPage.addPrevious(to, previous)
         FlatInQuestionPage.addSilence(to, silence)
         FlatInQuestionPage.addDocument(to, document)
+        FlatInQuestionPage.addReviewNews(to, reviewNews)
         FlatInQuestionPage.addWaiting(to, waiting)
         FlatInQuestionPage.addProposal(to, proposal)
         FlatInQuestionPage.addAnswering(to, answering)
@@ -254,6 +272,7 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         val mime = from.mime?.let { text(it) } ?: 0
         val pixels = from.pixels?.let { pairOfU32AndU32(it) } ?: 0
         val opens = from.opens?.let { inQuestionOpens(it) } ?: 0
+        val reviewNews = from.reviewNews?.let { inQuestionAttachmentNews(it) } ?: 0
         FlatInQuestionAttachment.startInQuestionAttachment(to)
         FlatInQuestionAttachment.addTitle(to, title)
         FlatInQuestionAttachment.addKind(to, kind)
@@ -261,6 +280,7 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         from.bytes?.let { present { FlatInQuestionAttachment.addBytes(to, it) } }
         FlatInQuestionAttachment.addPixels(to, pixels)
         FlatInQuestionAttachment.addOpens(to, opens)
+        FlatInQuestionAttachment.addReviewNews(to, reviewNews)
         return FlatInQuestionAttachment.endInQuestionAttachment(to)
     }
 
@@ -312,12 +332,180 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         }
     }
 
+    fun inQuestionAttachmentNews(from: AttachmentNewsOfQuestion): Int {
+        val sentence = all.sentences.inSentencesSentence(from.sentence)
+        val opens = text(from.opens)
+        FlatInQuestionAttachmentNews.startInQuestionAttachmentNews(to)
+        FlatInQuestionAttachmentNews.addSentence(to, sentence)
+        FlatInQuestionAttachmentNews.addOpens(to, opens)
+        return FlatInQuestionAttachmentNews.endInQuestionAttachmentNews(to)
+    }
+
     fun inQuestionKept(from: KeptOfQuestion): Int {
         val note = from.note?.let { text(it) } ?: 0
         FlatInQuestionKept.startInQuestionKept(to)
         from.at?.let { present { FlatInQuestionKept.addAt(to, it) } }
         FlatInQuestionKept.addNote(to, note)
         return FlatInQuestionKept.endInQuestionKept(to)
+    }
+
+    fun inQuestionClosedActions(from: ClosedActionsOfQuestion): Int = when (from) {
+        is ClosedActionsOfQuestion.Blocked -> {
+            FlatInQuestionClosedActions.startInQuestionClosedActions(to)
+            FlatInQuestionClosedActions.addVariant(to, FlatInQuestionClosedActionsVariant.Blocked)
+            FlatInQuestionClosedActions.addReason(to, from.reason.ordinal)
+            FlatInQuestionClosedActions.endInQuestionClosedActions(to)
+        }
+        is ClosedActionsOfQuestion.Offered -> {
+            val note = from.note?.let { inQuestionTextField(it) } ?: 0
+            FlatInQuestionClosedActions.startInQuestionClosedActions(to)
+            FlatInQuestionClosedActions.addVariant(to, FlatInQuestionClosedActionsVariant.Offered)
+            FlatInQuestionClosedActions.addOpen(to, from.open)
+            FlatInQuestionClosedActions.addPark(to, from.park)
+            FlatInQuestionClosedActions.addReady(to, from.ready)
+            FlatInQuestionClosedActions.addNoteFits(to, from.noteFits)
+            from.editing?.let { present { FlatInQuestionClosedActions.addEditing(to, it.ordinal) } }
+            FlatInQuestionClosedActions.addNote(to, note)
+            FlatInQuestionClosedActions.endInQuestionClosedActions(to)
+        }
+    }
+
+    fun inQuestionTextField(from: TextFieldOfQuestion): Int {
+        val text = text(from.text)
+        FlatInQuestionTextField.startInQuestionTextField(to)
+        FlatInQuestionTextField.addNumber(to, from.number)
+        FlatInQuestionTextField.addText(to, text)
+        FlatInQuestionTextField.addLocked(to, from.locked)
+        return FlatInQuestionTextField.endInQuestionTextField(to)
+    }
+
+    fun inQuestionPrevious(from: PreviousOfQuestion): Int {
+        val note = from.note?.let { text(it) } ?: 0
+        val outcome = inQuestionEarlierOutcome(from.outcome)
+        FlatInQuestionPrevious.startInQuestionPrevious(to)
+        from.by?.let { present { FlatInQuestionPrevious.addBy(to, it.ordinal) } }
+        from.at?.let { present { FlatInQuestionPrevious.addAt(to, it) } }
+        FlatInQuestionPrevious.addNote(to, note)
+        FlatInQuestionPrevious.addOutcome(to, outcome)
+        return FlatInQuestionPrevious.endInQuestionPrevious(to)
+    }
+
+    fun inQuestionEarlierOutcome(from: EarlierOutcomeOfQuestion): Int = when (from) {
+        is EarlierOutcomeOfQuestion.Answered -> {
+            val answer = from.answer?.let { inQuestionRecordedWhole(it) } ?: 0
+            FlatInQuestionEarlierOutcome.startInQuestionEarlierOutcome(to)
+            FlatInQuestionEarlierOutcome.addVariant(to, FlatInQuestionEarlierOutcomeVariant.Answered)
+            FlatInQuestionEarlierOutcome.addAnswer(to, answer)
+            FlatInQuestionEarlierOutcome.endInQuestionEarlierOutcome(to)
+        }
+        is EarlierOutcomeOfQuestion.Defaulted -> {
+            val answer = from.answer?.let { inQuestionRecordedWhole(it) } ?: 0
+            FlatInQuestionEarlierOutcome.startInQuestionEarlierOutcome(to)
+            FlatInQuestionEarlierOutcome.addVariant(to, FlatInQuestionEarlierOutcomeVariant.Defaulted)
+            FlatInQuestionEarlierOutcome.addAnswer(to, answer)
+            FlatInQuestionEarlierOutcome.endInQuestionEarlierOutcome(to)
+        }
+        EarlierOutcomeOfQuestion.Dismissed -> {
+            FlatInQuestionEarlierOutcome.startInQuestionEarlierOutcome(to)
+            FlatInQuestionEarlierOutcome.addVariant(to, FlatInQuestionEarlierOutcomeVariant.Dismissed)
+            FlatInQuestionEarlierOutcome.endInQuestionEarlierOutcome(to)
+        }
+        EarlierOutcomeOfQuestion.Unknown -> {
+            FlatInQuestionEarlierOutcome.startInQuestionEarlierOutcome(to)
+            FlatInQuestionEarlierOutcome.addVariant(to, FlatInQuestionEarlierOutcomeVariant.Unknown)
+            FlatInQuestionEarlierOutcome.endInQuestionEarlierOutcome(to)
+        }
+    }
+
+    fun inQuestionRecordedWhole(from: RecordedWholeOfQuestion): Int = when (from) {
+        is RecordedWholeOfQuestion.Words -> {
+            val text = text(from.text)
+            FlatInQuestionRecordedWhole.startInQuestionRecordedWhole(to)
+            FlatInQuestionRecordedWhole.addVariant(to, FlatInQuestionRecordedWholeVariant.Words)
+            FlatInQuestionRecordedWhole.addText(to, text)
+            FlatInQuestionRecordedWhole.endInQuestionRecordedWhole(to)
+        }
+        is RecordedWholeOfQuestion.Rounds -> {
+            val rounds = places(from.rounds) { inQuestionRound(it) }
+            FlatInQuestionRecordedWhole.startInQuestionRecordedWhole(to)
+            FlatInQuestionRecordedWhole.addVariant(to, FlatInQuestionRecordedWholeVariant.Rounds)
+            FlatInQuestionRecordedWhole.addRounds(to, rounds)
+            FlatInQuestionRecordedWhole.endInQuestionRecordedWhole(to)
+        }
+    }
+
+    fun inQuestionRound(from: RoundOfQuestion): Int {
+        val items = places(from.items) { inQuestionRecordedItem(it) }
+        FlatInQuestionRound.startInQuestionRound(to)
+        FlatInQuestionRound.addRound(to, from.round)
+        FlatInQuestionRound.addItems(to, items)
+        return FlatInQuestionRound.endInQuestionRound(to)
+    }
+
+    fun inQuestionRecordedItem(from: RecordedItemOfQuestion): Int {
+        val title = text(from.title)
+        val answer = from.answer?.let { inQuestionRecordedAnswer(it) } ?: 0
+        val by = from.by?.let { inQuestionChosenBy(it) } ?: 0
+        FlatInQuestionRecordedItem.startInQuestionRecordedItem(to)
+        FlatInQuestionRecordedItem.addTitle(to, title)
+        FlatInQuestionRecordedItem.addAnswer(to, answer)
+        FlatInQuestionRecordedItem.addBy(to, by)
+        return FlatInQuestionRecordedItem.endInQuestionRecordedItem(to)
+    }
+
+    fun inQuestionRecordedAnswer(from: RecordedAnswerOfQuestion): Int = when (from) {
+        is RecordedAnswerOfQuestion.Options -> {
+            val labels = places(from.labels) { text(it) }
+            val own = from.own?.let { text(it) } ?: 0
+            FlatInQuestionRecordedAnswer.startInQuestionRecordedAnswer(to)
+            FlatInQuestionRecordedAnswer.addVariant(to, FlatInQuestionRecordedAnswerVariant.Options)
+            FlatInQuestionRecordedAnswer.addLabels(to, labels)
+            FlatInQuestionRecordedAnswer.addOwn(to, own)
+            FlatInQuestionRecordedAnswer.endInQuestionRecordedAnswer(to)
+        }
+        is RecordedAnswerOfQuestion.Text -> {
+            val text = text(from.text)
+            FlatInQuestionRecordedAnswer.startInQuestionRecordedAnswer(to)
+            FlatInQuestionRecordedAnswer.addVariant(to, FlatInQuestionRecordedAnswerVariant.Text)
+            FlatInQuestionRecordedAnswer.addText(to, text)
+            FlatInQuestionRecordedAnswer.endInQuestionRecordedAnswer(to)
+        }
+        is RecordedAnswerOfQuestion.Number -> {
+            val number = text(from.number)
+            val unit = from.unit?.let { text(it) } ?: 0
+            FlatInQuestionRecordedAnswer.startInQuestionRecordedAnswer(to)
+            FlatInQuestionRecordedAnswer.addVariant(to, FlatInQuestionRecordedAnswerVariant.Number)
+            FlatInQuestionRecordedAnswer.addNumber(to, number)
+            FlatInQuestionRecordedAnswer.addUnit(to, unit)
+            FlatInQuestionRecordedAnswer.endInQuestionRecordedAnswer(to)
+        }
+        is RecordedAnswerOfQuestion.Other -> {
+            val word = text(from.word)
+            FlatInQuestionRecordedAnswer.startInQuestionRecordedAnswer(to)
+            FlatInQuestionRecordedAnswer.addVariant(to, FlatInQuestionRecordedAnswerVariant.Other)
+            FlatInQuestionRecordedAnswer.addWord(to, word)
+            FlatInQuestionRecordedAnswer.endInQuestionRecordedAnswer(to)
+        }
+    }
+
+    fun inQuestionChosenBy(from: ChosenByOfQuestion): Int = when (from) {
+        ChosenByOfQuestion.Person -> {
+            FlatInQuestionChosenBy.startInQuestionChosenBy(to)
+            FlatInQuestionChosenBy.addVariant(to, FlatInQuestionChosenByVariant.Person)
+            FlatInQuestionChosenBy.endInQuestionChosenBy(to)
+        }
+        ChosenByOfQuestion.Recommended -> {
+            FlatInQuestionChosenBy.startInQuestionChosenBy(to)
+            FlatInQuestionChosenBy.addVariant(to, FlatInQuestionChosenByVariant.Recommended)
+            FlatInQuestionChosenBy.endInQuestionChosenBy(to)
+        }
+        is ChosenByOfQuestion.Other -> {
+            val word = text(from.word)
+            FlatInQuestionChosenBy.startInQuestionChosenBy(to)
+            FlatInQuestionChosenBy.addVariant(to, FlatInQuestionChosenByVariant.Other)
+            FlatInQuestionChosenBy.addWord(to, word)
+            FlatInQuestionChosenBy.endInQuestionChosenBy(to)
+        }
     }
 
     fun inQuestionSilence(from: SilenceOfQuestion): Int = when (from) {
@@ -391,6 +579,15 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInQuestionAlong.addVariant(to, FlatInQuestionAlongVariant.Sent)
             FlatInQuestionAlong.endInQuestionAlong(to)
         }
+    }
+
+    fun inQuestionQuestionReviewNews(from: QuestionReviewNewsOfQuestion): Int {
+        val sentence = all.sentences.inSentencesSentence(from.sentence)
+        val review = from.review?.let { text(it.text) } ?: 0
+        FlatInQuestionQuestionReviewNews.startInQuestionQuestionReviewNews(to)
+        FlatInQuestionQuestionReviewNews.addSentence(to, sentence)
+        FlatInQuestionQuestionReviewNews.addReview(to, review)
+        return FlatInQuestionQuestionReviewNews.endInQuestionQuestionReviewNews(to)
     }
 
     fun inQuestionWaitingNotes(from: WaitingNotesOfQuestion): Int {
@@ -480,15 +677,6 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInQuestionLeaves.addText(to, from.text)
         FlatInQuestionLeaves.addNotes(to, notes)
         return FlatInQuestionLeaves.endInQuestionLeaves(to)
-    }
-
-    fun inQuestionTextField(from: TextFieldOfQuestion): Int {
-        val text = text(from.text)
-        FlatInQuestionTextField.startInQuestionTextField(to)
-        FlatInQuestionTextField.addNumber(to, from.number)
-        FlatInQuestionTextField.addText(to, text)
-        FlatInQuestionTextField.addLocked(to, from.locked)
-        return FlatInQuestionTextField.endInQuestionTextField(to)
     }
 
     fun inQuestionFormRow(from: FormRowOfQuestion): Int {
@@ -626,80 +814,6 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInQuestionProblem.addVariant(to, FlatInQuestionProblemVariant.Refused)
             FlatInQuestionProblem.addCode(to, code)
             FlatInQuestionProblem.endInQuestionProblem(to)
-        }
-    }
-
-    fun inQuestionRound(from: RoundOfQuestion): Int {
-        val items = places(from.items) { inQuestionRecordedItem(it) }
-        FlatInQuestionRound.startInQuestionRound(to)
-        FlatInQuestionRound.addRound(to, from.round)
-        FlatInQuestionRound.addItems(to, items)
-        return FlatInQuestionRound.endInQuestionRound(to)
-    }
-
-    fun inQuestionRecordedItem(from: RecordedItemOfQuestion): Int {
-        val title = text(from.title)
-        val answer = from.answer?.let { inQuestionRecordedAnswer(it) } ?: 0
-        val by = from.by?.let { inQuestionChosenBy(it) } ?: 0
-        FlatInQuestionRecordedItem.startInQuestionRecordedItem(to)
-        FlatInQuestionRecordedItem.addTitle(to, title)
-        FlatInQuestionRecordedItem.addAnswer(to, answer)
-        FlatInQuestionRecordedItem.addBy(to, by)
-        return FlatInQuestionRecordedItem.endInQuestionRecordedItem(to)
-    }
-
-    fun inQuestionRecordedAnswer(from: RecordedAnswerOfQuestion): Int = when (from) {
-        is RecordedAnswerOfQuestion.Options -> {
-            val labels = places(from.labels) { text(it) }
-            val own = from.own?.let { text(it) } ?: 0
-            FlatInQuestionRecordedAnswer.startInQuestionRecordedAnswer(to)
-            FlatInQuestionRecordedAnswer.addVariant(to, FlatInQuestionRecordedAnswerVariant.Options)
-            FlatInQuestionRecordedAnswer.addLabels(to, labels)
-            FlatInQuestionRecordedAnswer.addOwn(to, own)
-            FlatInQuestionRecordedAnswer.endInQuestionRecordedAnswer(to)
-        }
-        is RecordedAnswerOfQuestion.Text -> {
-            val text = text(from.text)
-            FlatInQuestionRecordedAnswer.startInQuestionRecordedAnswer(to)
-            FlatInQuestionRecordedAnswer.addVariant(to, FlatInQuestionRecordedAnswerVariant.Text)
-            FlatInQuestionRecordedAnswer.addText(to, text)
-            FlatInQuestionRecordedAnswer.endInQuestionRecordedAnswer(to)
-        }
-        is RecordedAnswerOfQuestion.Number -> {
-            val number = text(from.number)
-            val unit = from.unit?.let { text(it) } ?: 0
-            FlatInQuestionRecordedAnswer.startInQuestionRecordedAnswer(to)
-            FlatInQuestionRecordedAnswer.addVariant(to, FlatInQuestionRecordedAnswerVariant.Number)
-            FlatInQuestionRecordedAnswer.addNumber(to, number)
-            FlatInQuestionRecordedAnswer.addUnit(to, unit)
-            FlatInQuestionRecordedAnswer.endInQuestionRecordedAnswer(to)
-        }
-        is RecordedAnswerOfQuestion.Other -> {
-            val word = text(from.word)
-            FlatInQuestionRecordedAnswer.startInQuestionRecordedAnswer(to)
-            FlatInQuestionRecordedAnswer.addVariant(to, FlatInQuestionRecordedAnswerVariant.Other)
-            FlatInQuestionRecordedAnswer.addWord(to, word)
-            FlatInQuestionRecordedAnswer.endInQuestionRecordedAnswer(to)
-        }
-    }
-
-    fun inQuestionChosenBy(from: ChosenByOfQuestion): Int = when (from) {
-        ChosenByOfQuestion.Person -> {
-            FlatInQuestionChosenBy.startInQuestionChosenBy(to)
-            FlatInQuestionChosenBy.addVariant(to, FlatInQuestionChosenByVariant.Person)
-            FlatInQuestionChosenBy.endInQuestionChosenBy(to)
-        }
-        ChosenByOfQuestion.Recommended -> {
-            FlatInQuestionChosenBy.startInQuestionChosenBy(to)
-            FlatInQuestionChosenBy.addVariant(to, FlatInQuestionChosenByVariant.Recommended)
-            FlatInQuestionChosenBy.endInQuestionChosenBy(to)
-        }
-        is ChosenByOfQuestion.Other -> {
-            val word = text(from.word)
-            FlatInQuestionChosenBy.startInQuestionChosenBy(to)
-            FlatInQuestionChosenBy.addVariant(to, FlatInQuestionChosenByVariant.Other)
-            FlatInQuestionChosenBy.addWord(to, word)
-            FlatInQuestionChosenBy.endInQuestionChosenBy(to)
         }
     }
 
@@ -933,23 +1047,6 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         }
     }
 
-    fun inQuestionRecordedWhole(from: RecordedWholeOfQuestion): Int = when (from) {
-        is RecordedWholeOfQuestion.Words -> {
-            val text = text(from.text)
-            FlatInQuestionRecordedWhole.startInQuestionRecordedWhole(to)
-            FlatInQuestionRecordedWhole.addVariant(to, FlatInQuestionRecordedWholeVariant.Words)
-            FlatInQuestionRecordedWhole.addText(to, text)
-            FlatInQuestionRecordedWhole.endInQuestionRecordedWhole(to)
-        }
-        is RecordedWholeOfQuestion.Rounds -> {
-            val rounds = places(from.rounds) { inQuestionRound(it) }
-            FlatInQuestionRecordedWhole.startInQuestionRecordedWhole(to)
-            FlatInQuestionRecordedWhole.addVariant(to, FlatInQuestionRecordedWholeVariant.Rounds)
-            FlatInQuestionRecordedWhole.addRounds(to, rounds)
-            FlatInQuestionRecordedWhole.endInQuestionRecordedWhole(to)
-        }
-    }
-
     fun inQuestionCanceled(from: CanceledOfQuestion): Int = when (from) {
         CanceledOfQuestion.WorkEnded -> {
             FlatInQuestionCanceled.startInQuestionCanceled(to)
@@ -1026,6 +1123,12 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inQuestionWhy(from: WhyOfQuestion): Int = when (from) {
+        is WhyOfQuestion.AgainBlocked -> {
+            FlatInQuestionWhy.startInQuestionWhy(to)
+            FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.AgainBlocked)
+            FlatInQuestionWhy.addReason(to, from.reason.ordinal)
+            FlatInQuestionWhy.endInQuestionWhy(to)
+        }
         WhyOfQuestion.Unreachable -> {
             FlatInQuestionWhy.startInQuestionWhy(to)
             FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.Unreachable)
@@ -1182,6 +1285,11 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         FieldOfQuestion.Note -> {
             FlatInQuestionField.startInQuestionField(to)
             FlatInQuestionField.addVariant(to, FlatInQuestionFieldVariant.Note)
+            FlatInQuestionField.endInQuestionField(to)
+        }
+        FieldOfQuestion.AgainNote -> {
+            FlatInQuestionField.startInQuestionField(to)
+            FlatInQuestionField.addVariant(to, FlatInQuestionFieldVariant.AgainNote)
             FlatInQuestionField.endInQuestionField(to)
         }
     }

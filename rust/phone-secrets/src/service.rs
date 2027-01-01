@@ -33,7 +33,7 @@ pub(crate) struct ServiceSheet {
     pub saved: Option<SavedSignIn>,
 }
 
-pub(crate) struct SavedSignIn(pub String);
+pub(crate) struct SavedSignIn(pub Option<String>);
 
 impl fmt::Debug for SavedSignIn {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -189,7 +189,7 @@ impl Secrets {
         let Sheet::Service(service) = &open.what else {
             return None;
         };
-        let sign_in = service.saved.as_ref()?.0.as_str();
+        let sign_in = service.saved.as_ref()?.0.as_deref()?;
         (!sign_in.trim().is_empty() && sign_in.len() <= limits::ID).then_some((
             open.id,
             &open.vault,

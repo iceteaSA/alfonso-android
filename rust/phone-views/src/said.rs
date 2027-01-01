@@ -23,7 +23,7 @@ use crate::{
     bell::BellPart,
     disk::Pace,
     facts::{self, Facts, Move, NameFacts, Picture, Who},
-    input::{Asked, PairedComputer, Part, Reach},
+    input::{Asked, NoticesRead, PairedComputer, Part, Reach},
     slot::Slot,
 };
 
@@ -61,6 +61,7 @@ pub(crate) struct Said {
     pub names: Option<Names>,
     places: Places,
     fleet: Fleet,
+    notices_read: Option<ReadHere>,
     questions: Questions,
     approvals: ApprovalList,
     /// The approvals without a readable id. The list can't hold them, but they wait like all others.
@@ -116,6 +117,15 @@ struct Fleet {
     follows: bool,
 }
 
+/// The notices that were all read on this phone, as long as the number of the computer may still count them.
+#[derive(Clone, Copy)]
+struct ReadHere {
+    /// So many of those that it counts. `None` until it has said a number.
+    less: Option<u64>,
+    /// The computer has heard it when this many readings had begun anywhere. An answer to a later one knows of it.
+    heard_after: Option<u64>,
+}
+
 #[derive(Default)]
 struct Questions {
     list: AskList,
@@ -141,6 +151,7 @@ impl Said {
             names: None,
             places: Places::default(),
             fleet: Fleet::default(),
+            notices_read: None,
             questions: Questions::default(),
             approvals: ApprovalList::default(),
             nameless_approvals: Vec::new(),
@@ -191,10 +202,56 @@ impl Said {
         self.fleet_is_new() && self.fleet.follows && self.fleet.list.is_read()
     }
 
-    /// How many notices to the person are unread there, as far as the list is held that says it.
+    /// How many notices to the person are unread there, as far as the list is held that says it, and without those that were read here.
     pub(crate) fn unread_notices(&self) -> u64 {
+        let less = self.notices_read.and_then(|read| read.less).unwrap_or(0);
+        self.counted_notices().unwrap_or(0).saturating_sub(less)
+    }
+
+    /// The number of the computer itself.
+    fn counted_notices(&self) -> Option<u64> {
         let list = Some(&self.fleet.list).filter(|list| list.is_read());
-        list.and_then(FleetList::unread_notices).unwrap_or(0)
+        list.and_then(FleetList::unread_notices)
+    }
+
+    /// The person has read all notices with one tap, or this has become of it. `last` is the number of the last reading begun anywhere.
+    pub(crate) fn notices_were_read(&mut self, how: NoticesRead, last: u64) {
+        match how {
+            NoticesRead::Here => {
+                self.notices_read = Some(ReadHere {
+                    less: self.counted_notices(),
+                    heard_after: None,
+                });
+            }
+            NoticesRead::Heard => {
+                if let Some(read) = &mut self.notices_read {
+                    read.heard_after = Some(last);
+                    // The watch may have said its new number before the answer, or never say one because as many are new as were read.
+                    self.slot(Part::Fleet).need(last);
+                }
+            }
+            NoticesRead::NotAtAll => self.notices_read = None,
+        }
+    }
+
+    /// The computer may have said another number than `before`. When it has fallen, some of those that were read here aren't in it any more.
+    fn notices_are_counted(&mut self, before: Option<u64>) {
+        let now = self.counted_notices();
+        if let Some(read) = &mut self.notices_read {
+            read.less = match (read.less, now) {
+                (None, now) => now,
+                (Some(less), Some(now)) => {
+                    let gone = before.unwrap_or(now).saturating_sub(now);
+                    Some(less.saturating_sub(gone))
+                }
+                (less, None) => less,
+            };
+        }
+    }
+
+    /// The number that is held is newer than the word that all were read.
+    fn number_knows_of_it(&mut self) {
+        self.notices_read = None;
     }
 
     /// Whether it's known from itself since the app was started where it says that the Fonsos are.
@@ -615,6 +672,7 @@ impl Said {
                     return false;
                 };
                 let changes = self.fleet.list.replace(full);
+                self.notices_are_counted(None);
                 self.show_fleet(&changes.agents, merge)
             }
             Part::Rooms => {
@@ -626,6 +684,12 @@ impl Said {
             }
             Part::Questions | Part::Approvals => false,
         }
+    }
+
+    /// The reading that this part awaits has begun after the computer had heard that all notices were read.
+    fn reads_after_all_were_read(&self, part: Part) -> bool {
+        let heard = self.notices_read.and_then(|read| read.heard_after);
+        part == Part::Fleet && heard.is_some_and(|after| self.slot_of(part).awaits_later(after))
     }
 
     /// Takes in the answer to the reading that the part awaits. `next` gets the page to ask for next, if the answer has
@@ -640,6 +704,7 @@ impl Said {
     ) -> Result<bool, Garbled> {
         let Told { merge, real, last } = now;
         let body = bodies.first().ok_or_else(Garbled::without_body)?;
+        let is_after_all_were_read = self.reads_after_all_were_read(part);
         let mark = || mark.ok_or_else(|| Garbled("a reading without a mark".to_owned()));
         let changed = match part {
             Part::Names => {
@@ -696,6 +761,9 @@ impl Said {
         if next.is_none() {
             self.slot(part).settle();
         }
+        if is_after_all_were_read {
+            self.number_knows_of_it();
+        }
         Ok(changed)
     }
 
@@ -732,12 +800,17 @@ impl Said {
                     return false;
                 };
                 self.fleet.token = None;
-                let mut whole = false;
+                let (mut whole, mut counts) = (false, false);
                 let changed = self.change_fleet(merge, |list| {
                     let changes = list.apply(notice);
                     whole = changes.replaced;
+                    counts = changes.unread_notices;
                     changes
                 });
+                let is_heard = (self.notices_read).is_some_and(|read| read.heard_after.is_some());
+                if is_heard && (whole || counts) {
+                    self.number_knows_of_it();
+                }
                 if whole {
                     self.slot(part).settle_by_watch();
                 }
@@ -793,7 +866,9 @@ impl Said {
         change: impl FnOnce(&mut FleetList) -> phone_wire::FleetChanges,
     ) -> bool {
         let was_read = self.fleet.list.is_read();
+        let counted = self.counted_notices();
         let changes = change(&mut self.fleet.list);
+        self.notices_are_counted(counted);
         if !changes.agents.is_empty() || changes.unread_notices || !was_read {
             self.pace(Part::Fleet).touch();
         }

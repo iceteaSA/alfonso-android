@@ -7,8 +7,8 @@ text “Send mail as Mila”  32,521 128.3x21
     32,521 128.3x21 Send mail as Mila
 text “Account: mila@harbour.example”  32,542 202x20
     32,542 202x20 Account: mila@harbour.example
-text “To: anyone at harbour.example”  32,562 190.7x20
-    32,562 190.7x20 To: anyone at harbour.example
+text “To: Anyone at harbour.example”  32,562 192x20
+    32,562 192x20 To: Anyone at harbour.example
 text “Sent from studio · 5c0e91ab”  32,582 176.3x20
     32,582 176.3x20 Sent from studio · 5c0e91ab
 text “Juniper will have to ask again.”  22,628 185.7x20

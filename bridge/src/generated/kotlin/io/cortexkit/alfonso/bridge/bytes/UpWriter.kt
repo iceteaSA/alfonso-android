@@ -30,6 +30,9 @@ internal class UpWriter(private val to: FlatBufferBuilder) {
     private var cachedCommands: CommandsWriter? = null
     internal val commands: CommandsWriter
         get() = cachedCommands ?: CommandsWriter(this, to).also { cachedCommands = it }
+    private var cachedComputers: ComputersWriter? = null
+    internal val computers: ComputersWriter
+        get() = cachedComputers ?: ComputersWriter(this, to).also { cachedComputers = it }
     private var cachedConnections: ConnectionsWriter? = null
     internal val connections: ConnectionsWriter
         get() = cachedConnections ?: ConnectionsWriter(this, to).also { cachedConnections = it }
@@ -42,6 +45,9 @@ internal class UpWriter(private val to: FlatBufferBuilder) {
     private var cachedDevices: DevicesWriter? = null
     internal val devices: DevicesWriter
         get() = cachedDevices ?: DevicesWriter(this, to).also { cachedDevices = it }
+    private var cachedDisplay: DisplayWriter? = null
+    internal val display: DisplayWriter
+        get() = cachedDisplay ?: DisplayWriter(this, to).also { cachedDisplay = it }
     private var cachedDocuments: DocumentsWriter? = null
     internal val documents: DocumentsWriter
         get() = cachedDocuments ?: DocumentsWriter(this, to).also { cachedDocuments = it }
@@ -63,6 +69,9 @@ internal class UpWriter(private val to: FlatBufferBuilder) {
     private var cachedJoin: JoinWriter? = null
     internal val join: JoinWriter
         get() = cachedJoin ?: JoinWriter(this, to).also { cachedJoin = it }
+    private var cachedMail: MailWriter? = null
+    internal val mail: MailWriter
+        get() = cachedMail ?: MailWriter(this, to).also { cachedMail = it }
     private var cachedMakeup: MakeupWriter? = null
     internal val makeup: MakeupWriter
         get() = cachedMakeup ?: MakeupWriter(this, to).also { cachedMakeup = it }
@@ -108,6 +117,9 @@ internal class UpWriter(private val to: FlatBufferBuilder) {
     private var cachedSecrets: SecretsWriter? = null
     internal val secrets: SecretsWriter
         get() = cachedSecrets ?: SecretsWriter(this, to).also { cachedSecrets = it }
+    private var cachedSentences: SentencesWriter? = null
+    internal val sentences: SentencesWriter
+        get() = cachedSentences ?: SentencesWriter(this, to).also { cachedSentences = it }
     private var cachedSetup: SetupWriter? = null
     internal val setup: SetupWriter
         get() = cachedSetup ?: SetupWriter(this, to).also { cachedSetup = it }

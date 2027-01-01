@@ -8,13 +8,14 @@ public final class InPermissionsNoteVariant {
   public static final int NotYetRead = 0;
   public static final int Silent = 1;
   public static final int NotAllowed = 2;
-  public static final int ModuleOff = 3;
-  public static final int ModuleUnread = 4;
-  public static final int NotKept = 5;
-  public static final int ModuleIncomplete = 6;
-  public static final int RowsUnreadable = 7;
+  public static final int StillStarting = 3;
+  public static final int ModuleOff = 4;
+  public static final int ModuleUnread = 5;
+  public static final int NotKept = 6;
+  public static final int ModuleIncomplete = 7;
+  public static final int RowsUnreadable = 8;
 
-  public static final String[] names = { "NotYetRead", "Silent", "NotAllowed", "ModuleOff", "ModuleUnread", "NotKept", "ModuleIncomplete", "RowsUnreadable", };
+  public static final String[] names = { "NotYetRead", "Silent", "NotAllowed", "StillStarting", "ModuleOff", "ModuleUnread", "NotKept", "ModuleIncomplete", "RowsUnreadable", };
 
   public static String name(int e) { return names[e]; }
 }

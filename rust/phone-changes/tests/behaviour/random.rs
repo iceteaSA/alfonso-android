@@ -4,11 +4,11 @@ use std::collections::BTreeSet;
 use std::sync::Mutex;
 
 use phone_changes::{
-    AgreeToPost, AnswerQuestion, Answers, ApplyPlan, Approve, Call, Clarify, ClearDnd, ComputerId,
-    CreateRoom, Dismiss, EarlierMove, End, EndRoom, Invite, Keep, KeepForLater, Kind, Leave,
-    Member, Model, MuteScope, MuteTime, NotBrought, OfAFeature, Order, Owed, Photo, Remove, Revoke,
-    RunCommand, SavedReset, SetDnd, StartMove, Stop, StopMove, Tap, Unmute, UseSavedReset, When,
-    Whom, Why,
+    AgreeToPost, AllRead, AnswerQuestion, Answers, ApplyPlan, Approve, Call, Clarify, ClearDnd,
+    ComputerId, CreateRoom, Dismiss, EarlierMove, End, EndRoom, HowRead, Invite, Keep,
+    KeepForLater, Kind, Leave, Member, Model, MuteScope, MuteTime, NotBrought, OfAFeature, Order,
+    Owed, Photo, PublishPermission, Remove, Revoke, RunCommand, SavedReset, SetDnd, StartMove,
+    Stop, StopMove, Tap, Unmute, UseSavedReset, When, Whom, Why,
 };
 use serde_json::json;
 
@@ -33,7 +33,13 @@ fn any_tap(world: &mut World, computer: ComputerId) {
         Of::ItsWorker => lists,
         Of::AtHome | Of::Traveller => computer,
     };
-    let kind = world.random.one_of(Kind::ALL);
+    // This world starts each question open. Reopening's own tests drive the closed revision and its lost reply.
+    let kinds: Vec<_> = Kind::ALL
+        .iter()
+        .copied()
+        .filter(|kind| !matches!(kind, Kind::OpenAgain | Kind::ParkClosed))
+        .collect();
+    let kind = world.random.one_of(&kinds);
     if world.random.once_in(12) {
         // The page still has it.
         let server = world.computer_server(lists);
@@ -94,6 +100,7 @@ fn any_tap(world: &mut World, computer: ComputerId) {
                 revision,
                 words: chance.then(|| words.into()),
             }),
+            Kind::OpenAgain | Kind::ParkClosed => unreachable!(),
             Kind::Stop => Tap::Stop(Stop {
                 harness: "broca".into(),
                 session: "ses_1".into(),
@@ -161,6 +168,9 @@ fn any_tap(world: &mut World, computer: ComputerId) {
             Kind::Revoke => Tap::Revoke(Revoke {
                 params: raw(&json!({"module": "claustrum", "id": words})),
             }),
+            Kind::PublishPermission => Tap::PublishPermission(PublishPermission {
+                params: raw(&json!({"containers_b64url": [words]})),
+            }),
             // Each is about an account of its own. How several get on with each other is played in `phone-quotas`, whose page offers them.
             Kind::UseSavedReset => {
                 let reset = SavedReset {
@@ -186,6 +196,7 @@ fn any_tap(world: &mut World, computer: ComputerId) {
                     lane => Order::feature("small", &lane.to_string()),
                 },
                 check: chance.then_some(120 * SECOND),
+                once: false,
             }),
         }
     });
@@ -193,7 +204,13 @@ fn any_tap(world: &mut World, computer: ComputerId) {
 
 fn any_owed(random: &mut Random) -> Owed {
     let notice = random.below(15) as i64;
-    match random.below(6) {
+    match random.below(7) {
+        // A later moment has all that an earlier one has.
+        6 => Owed::NoticesRead(AllRead {
+            through: notice,
+            unread: (0..=notice).rev().collect(),
+            how: HowRead::AtOnce,
+        }),
         0 => Owed::NoticeDismissed { notice },
         3 => Owed::PostSettled {
             room: "rm_0".into(),
@@ -339,6 +356,9 @@ fn whatever_happens_the_promises_hold() {
     if std::env::var("PHONE_CHANGES_CASE").is_err() {
         let seen = seen.into_inner().expect("no thread panicked");
         for kind in Kind::ALL {
+            if matches!(kind, Kind::OpenAgain | Kind::ParkClosed) {
+                continue;
+            }
             let goes_along = matches!(
                 kind,
                 Kind::Answer | Kind::Clarify | Kind::KeepForLater | Kind::Dismiss

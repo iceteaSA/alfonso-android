@@ -7,7 +7,7 @@ use crate::world::World;
 
 #[test]
 fn a_script_reads_what_a_fonso_has_made() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.has_artifacts();
     let mut script = Script::starts(&folder);
     script.does("open", json!({"folder": folder.path(), "check": "yes"}));

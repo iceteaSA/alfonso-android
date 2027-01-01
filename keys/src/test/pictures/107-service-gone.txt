@@ -1,5 +1,5 @@
-sheet “Its computer isn’t paired with this phone anymore.”  0,632 360x188
-heading “Its computer isn’t paired with this phone anymore.”  22,658 316x50
-    22,658 316x50 in 2 lines Its computer isn’t paired with this phone anymore.
+sheet “The computer isn’t paired with this phone anymore.”  0,632 360x188
+heading “The computer isn’t paired with this phone anymore.”  22,658 316x50
+    22,658 316x50 in 2 lines The computer isn’t paired with this phone anymore.
 button “Done”  16,724 328x52
     161.7,739.7 37x21 Done

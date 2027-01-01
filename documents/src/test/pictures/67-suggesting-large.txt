@@ -1,22 +1,22 @@
 sheet “Note”  0,64 360x756
-button “Discard”  16,92 102x44
-    34,101 66x26 Discard
-button “Done”  263.3,92 80.7x44
-    281.3,101 44.7x26 Done
-heading “Note”  131,99 48x30
-    131,99 48x30 Note
-text “A ramp of 8 m with a rail leads down to the landing stage”  30,173 300x119
-    30,173 300x119 in 3 lines A ramp of 8 m with a rail leads down to the landing stage
-one of several “Comment”, not chosen  16,315 148.3x50.7
-    29,322 122.3x36.7 Comment
-one of several “Ask”, not chosen  171.3,315 70x50.7
-    184.3,322 44x36.7 Ask
-one of several “Suggest change”, chosen  16,365.7 222x50.7
-    29,372.7 196x36.7 Suggest change
-field “New wording, Leave it empty to suggest deleting the passage., An 8 m ramp with a handrail on each side leads down to the landing stage”  16,422.3 328x287
-    16,422.3 300x148 in 4 lines An 8 m ramp with a handrail on each side leads down to the landing stage
-    22,422.3 146.3x34.7 New wording
-    22,640 316x69.3 in 2 lines Leave it empty to suggest deleting the passage.
-field “Why (optional), People asked which side to hold.”  16,721.3 328x64.7
-    16,721.3 300x74 in 2 lines People asked which side to hold.
-    22,721.3 163.3x34.7 Why (optional)
+button “Discard”  16,90 102x50
+    34,102 66x26 Discard
+button “Done”  263.3,90 80.7x50
+    281.3,102 44.7x26 Done
+heading “Note”  131,100 48x30
+    131,100 48x30 Note
+text “A ramp of 8 m with a rail leads down to the landing stage”  30,175 300x119
+    30,175 300x119 in 3 lines A ramp of 8 m with a rail leads down to the landing stage
+one of several “Comment”, not chosen  16,317 148.3x50.7
+    29,324 122.3x36.7 Comment
+one of several “Ask”, not chosen  171.3,317 70x50.7
+    184.3,324 44x36.7 Ask
+one of several “Suggest change”, chosen  16,367.7 222x50.7
+    29,374.7 196x36.7 Suggest change
+field “New wording, Leave it empty to suggest deleting the passage., An 8 m ramp with a handrail on each side leads down to the landing stage”  16,424.3 328x287
+    16,424.3 300x148 in 4 lines An 8 m ramp with a handrail on each side leads down to the landing stage
+    22,424.3 146.3x34.7 New wording
+    22,642 316x69.3 in 2 lines Leave it empty to suggest deleting the passage.
+field “Why (optional), People asked which side to hold.”  16,723.3 328x62.7
+    16,723.3 300x74 in 2 lines People asked which side to hold.
+    22,723.3 163.3x34.7 Why (optional)

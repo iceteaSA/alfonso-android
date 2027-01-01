@@ -1,0 +1,26 @@
+sheet “Details”  0,64 320x576
+button “Back”  14,96 44x44
+button “Close”  262,96 44x44
+heading “Details”  133.3,108 53x19.7
+    133.3,108 53x19.7 Details
+text “github-watch_1d40e2f9a7b3”  22,150 183.3x19
+    22,150 183.3x19 github-watch_1d40e2f9a7b3
+text “Came from, Made from GitHub watches by Juniper”  32,193 256x44
+    32,195 64.7x18 Came from
+    142,193 146x44 in 2 lines Made from GitHub watches by Juniper
+text “Stops, After the first match / Tomorrow at 2:06 PM”  32,244 256x44
+    32,246 33.3x18 Stops
+    142,244 143.7x44 in 2 lines After the first match / Tomorrow at 2:06 PM
+text “Current version, 3”  32,295 256x22
+    32,297 88.3x18 Current version
+    142,295 8.3x22 3
+text “Version 4 is waiting for approval.”  24,343 188.3x18
+    24,343 188.3x18 Version 4 is waiting for approval.
+text “The Alfonso persona puts this automation back if it’s removed.”  24,375 272x36
+    24,375 272x36 in 2 lines The Alfonso persona puts this automation back if it’s removed.
+heading “What changed, WHAT CHANGED”  22,441 114.3x18
+    22,441 114.3x18 WHAT CHANGED
+text “It also looks at the checks now.”  32,481 193.7x20
+    32,481 193.7x20 It also looks at the checks now.
+heading “What it does, WHAT IT DOES”  22,543 100.7x18
+    22,543 100.7x18 WHAT IT DOES

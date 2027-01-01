@@ -13,8 +13,10 @@ public final class InDevicesPromptFor {
   public static final int CancelRemoval = 5;
   public static final int StopLink = 6;
   public static final int Leave = 7;
+  public static final int RemoveComputer = 8;
+  public static final int RemoveEntry = 9;
 
-  public static final String[] names = { "SetUp", "ApproveDevice", "CancelDevice", "RemoveDevice", "ReplaceToken", "CancelRemoval", "StopLink", "Leave", };
+  public static final String[] names = { "SetUp", "ApproveDevice", "CancelDevice", "RemoveDevice", "ReplaceToken", "CancelRemoval", "StopLink", "Leave", "RemoveComputer", "RemoveEntry", };
 
   public static String name(int e) { return names[e]; }
 }

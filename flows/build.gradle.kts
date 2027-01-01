@@ -13,6 +13,8 @@ dependencies {
     implementation(project(":design"))
     implementation(project(":ui:things"))
     implementation(project(":words"))
+    // The pages behind the card of a review close before the area does.
+    implementation(libs.androidx.activity.compose)
     // Its canvas takes a change of place back by itself.
     implementation(libs.androidx.core)
     // No area knows another one. Only a picture here shows the place for a key, which is another area's, over the sheet of a flow.

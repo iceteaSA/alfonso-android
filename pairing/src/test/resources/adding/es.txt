@@ -1,0 +1,738 @@
+the scanner
+  title   Añadir un equipo
+  text    Apunta la cámara al código del equipo nuevo.
+  field   Scanner
+  button  Escribir el código en vez de escanearlo
+  button  Cancelar
+
+the camera is forbidden
+  title   Añadir un equipo
+  text    Alfonso no puede usar la cámara. Permítelo en Ajustes o escribe el código.
+  button  Abrir Ajustes
+  button  Escribir el código
+
+the digits
+  title   Añadir un equipo
+  text    Escribe los 12 dígitos que muestra el equipo nuevo.
+  field   Digits
+  button  Continuar
+  button  Cancelar
+
+looking
+  title   Añadir un equipo
+  text    Buscando el equipo…
+  button  Cancelar
+
+the same network
+  title   ¿Añadir «Test Mac» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  check   Añadir
+  button  No añadir
+
+another network
+  title   ¿Añadir «Test Mac» a tus equipos?
+  strong  No está en la red de este teléfono.
+  text    CortexKit lo ve cerca de Frankfurt, Germany. Añádelo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Tus otros equipos lo dejan entrar después de diez minutos. Hasta entonces todavía puedes quitarlo.
+  button  Añadir de todos modos
+  button  No añadir
+
+another network, no place
+  title   ¿Añadir «Test Mac» a tus equipos?
+  strong  No está en la red de este teléfono.
+  text    Añádelo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Tus otros equipos lo dejan entrar después de diez minutos. Hasta entonces todavía puedes quitarlo.
+  button  Añadir de todos modos
+  button  No añadir
+
+another network, only the country
+  title   ¿Añadir «Test Mac» a tus equipos?
+  strong  No está en la red de este teléfono.
+  text    CortexKit lo ve en este país: Germany. Añádelo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Tus otros equipos lo dejan entrar después de diez minutos. Hasta entonces todavía puedes quitarlo.
+  button  Añadir de todos modos
+  button  No añadir
+
+another network, after the first press
+  title   ¿Añadir «Test Mac» a tus equipos?
+  strong  No está en la red de este teléfono.
+  text    CortexKit lo ve cerca de Frankfurt, Germany. Añádelo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Tus otros equipos lo dejan entrar después de diez minutos. Hasta entonces todavía puedes quitarlo.
+  check   Pulsar otra vez para añadirlo
+  button  No añadir
+
+the first computer of a phone, the same network
+  title   ¿Añadir «Test Mac» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  below   Es el primer equipo de este teléfono. Este teléfono puede usarlo enseguida y responder a sus preguntas.
+  check   Añadir
+  button  No añadir
+
+the first computer of a phone, another network
+  title   ¿Añadir «Test Mac» a tus equipos?
+  strong  No está en la red de este teléfono.
+  text    Añádelo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  below   Es el primer equipo de este teléfono. Este teléfono puede usarlo después de diez minutos y responder a sus preguntas. Hasta entonces todavía puedes quitarlo.
+  button  Añadir de todos modos
+  button  No añadir
+
+a very long name
+  title   ¿Añadir «The big old computer from the office on the second floor by the…» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    The big old computer from the office on the second floor by the window
+             encendido ahora
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  check   Añadir
+  button  No añadir
+
+one computer
+  title   ¿Añadir «M» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  check   Añadir
+  button  No añadir
+
+one that can’t take the yes
+  title   ¿Añadir «Test Mac» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    den
+             encendido ahora
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Sin conexión con server. Puedes conectarlo allí más tarde.
+  check   Añadir
+  button  No añadir
+
+two that can’t take the yes
+  title   ¿Añadir «Test Mac» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Sin conexión con server y den. Puedes conectarlo más tarde en cada uno de ellos.
+  check   Añadir
+  button  No añadir
+
+none can take the yes
+  title   ¿Añadir «Test Mac» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  below   Este teléfono puede usarlo enseguida y responder a sus preguntas.
+  below   Sin conexión con mac-studio, Test VM, server y den. Puedes conectarlo más tarde en cada uno de ellos.
+  check   Añadir
+  button  No añadir
+
+none can take the yes, another network
+  title   ¿Añadir «Test Mac» a tus equipos?
+  strong  No está en la red de este teléfono.
+  text    Añádelo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  below   Este teléfono puede usarlo después de diez minutos y responder a sus preguntas. Hasta entonces todavía puedes quitarlo.
+  below   Sin conexión con mac-studio, Test VM, server y den. Puedes conectarlo más tarde en cada uno de ellos.
+  button  Añadir de todos modos
+  button  No añadir
+
+none can take the yes, it only gets connected
+  title   ¿Conectar «Test Mac» con tus equipos?
+  strong  No está en la red de este teléfono.
+  text    Conéctalo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  below   Este teléfono puede usarlo después de diez minutos y responder a sus preguntas.
+  below   Sin conexión con mac-studio, Test VM, server y den. Puedes conectarlo más tarde en cada uno de ellos.
+  button  Conectar de todos modos
+  button  Ahora no
+
+an earlier entry
+  title   ¿Añadir «Test Mac» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Sustituye la entrada anterior «Test VM».
+  check   Añadir
+  button  No añadir
+
+only connect
+  title   ¿Conectar «Test Mac» con tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  check   Conectar
+  button  Ahora no
+
+only connect, another network
+  title   ¿Conectar «Test Mac» con tus equipos?
+  strong  No está en la red de este teléfono.
+  text    CortexKit lo ve cerca de Frankfurt, Germany. Conéctalo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Tus otros equipos lo dejan entrar después de diez minutos.
+  button  Conectar de todos modos
+  button  Ahora no
+
+only connect, another network, after the first press
+  title   ¿Conectar «Test Mac» con tus equipos?
+  strong  No está en la red de este teléfono.
+  text    CortexKit lo ve cerca de Frankfurt, Germany. Conéctalo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Tus otros equipos lo dejan entrar después de diez minutos.
+  check   Pulsar otra vez para conectarlo
+  button  Ahora no
+
+only connect, only the country
+  title   ¿Conectar «Test Mac» con tus equipos?
+  strong  No está en la red de este teléfono.
+  text    CortexKit lo ve en este país: Germany. Conéctalo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Tus otros equipos lo dejan entrar después de diez minutos.
+  button  Conectar de todos modos
+  button  Ahora no
+
+only connect, the first computer, another network
+  title   ¿Conectar «Test Mac» con tus equipos?
+  strong  No está en la red de este teléfono.
+  text    Conéctalo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  below   Es el primer equipo de este teléfono. Este teléfono puede usarlo después de diez minutos y responder a sus preguntas.
+  button  Conectar de todos modos
+  button  Ahora no
+
+the check is open
+  title   ¿Añadir «Test Mac» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  gray    Añadir
+  button  No añadir
+
+the check couldn’t reach the service
+  title   ¿Añadir «Test Mac» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  note    Este teléfono no puede conectar con CortexKit.
+  check   Añadir
+  button  No añadir
+
+the device has no lock
+  title   ¿Añadir «Test Mac» a tus equipos?
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  note    Este teléfono no tiene código, así que no puede verificar que eres tú. Configura antes uno en Ajustes.
+  check   Añadir
+  button  No añadir
+
+adding
+  title   Añadiendo «Test Mac»…
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  gray    Añadir
+  button  Cerrar
+
+adding, another network
+  title   Añadiendo «Test Mac»…
+  strong  No está en la red de este teléfono.
+  text    CortexKit lo ve cerca de Frankfurt, Germany. Añádelo solo si lo estás configurando tú. Si alguien te envió este código, no lo hagas.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Tus otros equipos lo dejan entrar después de diez minutos. Hasta entonces todavía puedes quitarlo.
+  gray    Añadir de todos modos
+  button  Cerrar
+
+almost done
+  title   Añadiendo «Test Mac»…
+  text    Ya casi está. Este teléfono todavía tiene que conectar con CortexKit.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Tus otros equipos lo dejan entrar después de diez minutos. Hasta entonces todavía puedes quitarlo.
+  gray    Añadir de todos modos
+  button  Cerrar
+
+connecting
+  title   Conectando «Test Mac»…
+  text    Solo si es tuyo y lo estás configurando ahora mismo. Está en la red de este teléfono.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  gray    Conectar
+  button  Cerrar
+
+can connect
+  title   «Test Mac» ya puede conectarse
+  text    Ahora pulsa «Continuar» en «Test Mac». Después funciona junto con tus equipos.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             se conecta cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  button  Listo
+  button  Abrir «Test Mac»
+
+done
+  title   Se añadió «Test Mac»
+  text    Ahora pulsa «Continuar» en «Test Mac». Después funciona junto con tus equipos.
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             se conecta cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  button  Listo
+  button  Abrir «Test Mac»
+
+done, after “Continue”
+  title   Se añadió «Test Mac»
+  heading Funciona junto con
+     -    mac-studio
+             conectado
+     -    Test VM
+             se conecta cuando vuelva a encenderse
+     -    den 0
+             lo deja entrar a las 18:42
+     -    den 1
+             antes pregunta a alguien allí
+     -    den 2
+             antes necesita una actualización
+     -    den 3
+             encendido ahora
+     -    den 4
+             encendido ahora
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  button  Listo
+  button  Abrir «Test Mac»
+
+done, and four didn’t take it
+  title   Se añadió «Test Mac»
+  heading Funciona junto con
+     -    mac-studio
+             no lo aceptó
+     -    Test VM
+             no lo aceptó
+     -    den 0
+             no lo aceptó
+     -    den 1
+             no lo aceptó
+     -    den 2
+             encendido ahora
+     -    den 3
+             encendido ahora
+     -    den 4
+             encendido ahora
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   mac-studio no aceptó «Test Mac»: alguien lo quitó allí.
+  below   Test VM no aceptó «Test Mac»: los dos equipos ya están vinculados.
+  below   den 0 no aceptó «Test Mac»: tardó demasiado.
+  below   den 1 no aceptó «Test Mac».
+  button  Listo
+  button  Abrir «Test Mac»
+
+done, the first computer, another network
+  title   Se añadió «Test Mac»
+  text    Ahora pulsa «Continuar» en «Test Mac».
+  below   Este teléfono puede usarlo a partir de las 18:42. Hasta entonces todavía puedes quitarlo.
+  button  Listo
+  button  Quitar
+
+removing, the first computer
+  title   Quitando «Test Mac»…
+  below   Este teléfono puede usarlo a partir de las 18:42.
+  button  Cerrar
+  gray    Quitar
+
+done, another network
+  title   Se añadió «Test Mac»
+  text    Ahora pulsa «Continuar» en «Test Mac».
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             se conecta cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Funciona con tus otros equipos a partir de las 18:42. Hasta entonces todavía puedes quitarlo.
+  button  Listo
+  button  Quitar
+
+removing
+  title   Quitando «Test Mac»…
+  heading Funciona junto con
+     -    mac-studio
+             encendido ahora
+     -    Test VM
+             se conecta cuando vuelva a encenderse
+     -    Este teléfono
+  below   A partir de entonces, el equipo nuevo puede usar tus sesiones, tus claves de API guardadas y tus Fonsos. Este teléfono puede usarlo y responder a sus preguntas. Alfonso muestra tus Fonsos en el equipo nuevo.
+  below   Funciona con tus otros equipos a partir de las 18:42.
+  button  Cerrar
+  gray    Quitar
+
+removed
+  title   Se quitó «Test Mac»
+  text    No ha pasado nada en tus equipos.
+  button  Cerrar
+
+NoMatch
+  title   Añadir un equipo
+  text    Ese código no coincide. Usa el que muestra ahora el equipo nuevo.
+  button  Escanear otra vez
+  button  Cerrar
+
+CodeOver
+  title   Añadir un equipo
+  text    Ese código ya no sirve. El equipo nuevo muestra otro.
+  button  Escanear otra vez
+  button  Cerrar
+
+NoCode
+  title   Añadir un equipo
+  text    Eso no es un código para añadir un equipo. Usa el que muestra el equipo nuevo.
+  button  Escanear otra vez
+  button  Cerrar
+
+OtherUse
+  title   Añadir un equipo
+  text    Ese código es para otra cosa. Usa el que muestra el equipo nuevo.
+  button  Escanear otra vez
+  button  Cerrar
+
+NoAnswer
+  title   Añadir un equipo
+  text    El equipo nuevo no respondió. Usa el código que muestra ahora.
+  button  Escanear otra vez
+  button  Cerrar
+
+TooManyWrong
+  title   Añadir un equipo
+  text    Demasiados códigos no coincidieron.
+  button  Escanear otra vez
+  button  Cerrar
+
+TooOften
+  title   Añadir un equipo
+  text    Demasiados intentos en poco tiempo.
+  button  Escanear otra vez
+  button  Cerrar
+
+UpdateHere
+  title   Añadir un equipo
+  text    Actualiza Alfonso en este teléfono. Después usa el código que muestra el equipo nuevo.
+  button  Escanear otra vez
+  button  Cerrar
+
+UpdateThere
+  title   Añadir un equipo
+  text    El equipo nuevo necesita un CortexKit más reciente.
+  button  Escanear otra vez
+  button  Cerrar
+
+Full
+  title   Añadir un equipo
+  text    Tu cuenta tiene todos los equipos que puede tener. Quita uno primero.
+  button  Escanear otra vez
+  button  Cerrar
+
+Elsewhere
+  title   Añadir un equipo
+  text    «Test Mac» pertenece a otra cuenta. Quítalo primero de allí.
+  button  Escanear otra vez
+  button  Cerrar
+
+Here
+  title   Añadir un equipo
+  text    «Test Mac» ya está en tu cuenta.
+  button  Escanear otra vez
+  button  Cerrar
+
+KeyRetired
+  title   Añadir un equipo
+  text    «Test Mac» no se puede añadir así. Empieza allí de nuevo.
+  button  Escanear otra vez
+  button  Cerrar
+
+Deleting
+  title   Añadir un equipo
+  text    Tu cuenta se está eliminando. Detén primero la eliminación.
+  button  Escanear otra vez
+  button  Cerrar
+
+ThreeFar
+  title   Añadir un equipo
+  text    Has añadido tres equipos de otras redes en las últimas 24 horas.
+  button  Escanear otra vez
+  button  Cerrar
+
+SignedOut
+  title   Añadir un equipo
+  text    Primero inicia sesión. Después usa el código otra vez.
+  button  Escanear otra vez
+  button  Cerrar
+
+NoKey
+  title   Añadir un equipo
+  text    Este teléfono todavía no puede aprobar nada en tu cuenta.
+  button  Escanear otra vez
+  button  Cerrar
+
+SwitchedOff
+  title   Añadir un equipo
+  text    Todavía no se pueden añadir equipos a tu cuenta de esta forma.
+  button  Escanear otra vez
+  button  Cerrar
+
+Busy
+  title   Añadir un equipo
+  text    CortexKit no puede añadir un equipo en este momento.
+  button  Escanear otra vez
+  button  Cerrar
+
+NotReached
+  title   Añadir un equipo
+  text    Este teléfono no puede conectar con CortexKit.
+  button  Escanear otra vez
+  button  Cerrar
+
+Refused
+  title   Añadir un equipo
+  text    CortexKit lo rechazó. Empieza de nuevo con otro código.
+  button  Escanear otra vez
+  button  Cerrar
+
+AccountNotAccepted
+  title   Añadir un equipo
+  text    «Test Mac» no aceptó la cuenta. Empieza allí de nuevo.
+  button  Escanear otra vez
+  button  Cerrar
+
+Storage
+  title   Añadir un equipo
+  text    «Test Mac» no pudo guardarlo. Mira si su disco está lleno.
+  button  Escanear otra vez
+  button  Cerrar
+
+NotStoredHere
+  title   Añadir un equipo
+  text    Este teléfono no pudo guardarlo. Mira si queda espacio libre.
+  button  Escanear otra vez
+  button  Cerrar
+
+NoScreenLock
+  title   Añadir un equipo
+  text    Este teléfono no tiene código, así que no puede verificar que eres tú. Configura antes uno en Ajustes.
+  button  Escanear otra vez
+  button  Cerrar
+
+TooLong
+  title   Añadir un equipo
+  text    Tardó demasiado. El equipo nuevo muestra otro código.
+  button  Escanear otra vez
+  button  Cerrar
+
+NotConfirmed
+  title   Añadir un equipo
+  text    «Test Mac» no se añadió. El equipo nuevo no lo confirmó a tiempo.
+  button  Escanear otra vez
+  button  Cerrar
+
+NotConfirmedConnect
+  title   Añadir un equipo
+  text    «Test Mac» no se conectó. El equipo nuevo no lo confirmó a tiempo.
+  button  Escanear otra vez
+  button  Cerrar
+
+AddedUnknown
+  title   Añadir un equipo
+  text    No se sabe si se añadió «Test Mac». Mira la lista de tus equipos.
+  button  Escanear otra vez
+  button  Cerrar
+
+ConnectedUnknown
+  title   Añadir un equipo
+  text    No se sabe si «Test Mac» puede conectarse. Mira la lista de tus equipos.
+  button  Escanear otra vez
+  button  Cerrar
+
+RemovedUnknown
+  title   Añadir un equipo
+  text    No se sabe si se quitó «Test Mac». Mira la lista de tus equipos.
+  button  Escanear otra vez
+  button  Cerrar
+
+NotListed
+  title   Añadir un equipo
+  text    No se sabe en qué estado está «Test Mac». Mira la lista de tus equipos.
+  button  Escanear otra vez
+  button  Cerrar
+
+SignInFirst
+  title   Añadir un equipo
+  text    Primero inicia sesión.
+  button  Escanear otra vez
+  button  Cerrar
+
+NotNow
+  title   Añadir un equipo
+  text    CortexKit no puede hacerlo en este momento. Vuelve a intentarlo más tarde.
+  button  Escanear otra vez
+  button  Cerrar
+
+Joined
+  title   Añadir un equipo
+  text    «Test Mac» ya está en tu cuenta. Quítalo en la lista de tus equipos.
+  button  Escanear otra vez
+  button  Cerrar
+
+when to try again
+  title   Añadir un equipo
+  text    Vuelve a intentarlo a las 18:42.
+  text    Vuelve a intentarlo mañana a las 08:42.
+  text    Vuelve a intentarlo más tarde.
+  text    O hazlo en la misma red.
+  button  Escanear otra vez
+  button  Cerrar
+
+a full account
+  title   Añadir un equipo
+  text    Tu cuenta tiene todos los equipos que puede tener. Quita uno primero.
+  button  Abrir la lista de equipos
+  button  Cerrar
+
+signed out
+  title   Añadir un equipo
+  text    Primero inicia sesión. Después usa el código otra vez.
+  button  Iniciar sesión
+  button  Cerrar
+
+the card on another device
+  title   Se añadió un equipo
+  text    «Test Mac» está en tu cuenta. La autorización se dio en «Juniper’s iPhone».
+  text    Funciona con tus otros equipos a partir de las 18:42.
+  button  No fui yo: quitarlo
+  button  Listo
+
+the card, nothing was sent
+  title   Se añadió un equipo
+  text    «Test Mac» está en tu cuenta.
+  text    Funciona con tus otros equipos a partir de las 18:42.
+  note    Este teléfono todavía no lo ha quitado. Puedes volver a intentarlo.
+  button  No fui yo: quitarlo
+  button  Listo
+
+the card, the answer got lost
+  title   Se añadió un equipo
+  text    «Test Mac» está en tu cuenta.
+  text    Funciona con tus otros equipos a partir de las 18:42.
+  text    Todavía no se sabe si se quitó. Puedes volver a intentarlo.
+  note    Este teléfono no puede conectar con CortexKit.
+  button  No fui yo: quitarlo
+  button  Listo

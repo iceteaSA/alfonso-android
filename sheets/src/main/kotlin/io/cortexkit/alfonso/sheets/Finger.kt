@@ -47,6 +47,7 @@ internal fun fingerEnd(number: Int): FingerEnd = when (number) {
     FingerNumber.USER_CANCELED, FingerNumber.NEGATIVE_BUTTON, FingerNumber.TIMEOUT -> FingerEnd.Cancelled
     // The phone was turned, somebody has called, or another app has come to the front.
     FingerNumber.CANCELED -> FingerEnd.NobodyDecided
+    // The screen lock counts, too, so without a finger or a sensor this only comes when there's no lock either.
     FingerNumber.NO_BIOMETRICS, FingerNumber.NO_DEVICE_CREDENTIAL, FingerNumber.NO_HARDWARE -> FingerEnd.NoScreenLock
     FingerNumber.HARDWARE_UNAVAILABLE -> FingerEnd.NotNow
     // After too many wrong fingers, Android has said so itself. The others are faults of the sensor.
@@ -75,12 +76,13 @@ internal class FingerErrand<S>(
     override val kind: String,
     private val sheet: FingerSheet,
     private val android: FingerPage<S>,
+    private val retryInterruptions: Boolean = true,
     private val words: (S) -> FingerWords,
 ) : Errand<S> {
     override fun open(screen: S, opening: Opening) = sheet.begin { signature ->
         when {
             signature == null -> opening.ended(End.Decided("no signature to begin with") {})
-            !opening.mayShow() -> opening.ended(End.NotShown)
+            !opening.mayShow() -> opening.ended(if (retryInterruptions) End.NotShown else gaveUp("not in front"))
             else -> try {
                 val close = android.open(screen, words(screen), signature) { opening.ended(end(it)) }
                 opening.shown(Shown.WithScreen, close)
@@ -95,18 +97,22 @@ internal class FingerErrand<S>(
         is FingerSays.Passed ->
             if (says.signature == null) gaveUp("passed without a signature") else End.Decided("passed") { sheet.confirmed(says.signature) }
         is FingerSays.Ended -> when (fingerEnd(says.number)) {
-            FingerEnd.Cancelled -> End.Decided("cancelled", says.number, tell = sheet::cancelled)
+            // Nobody has pressed anything when the time is over, and a removal goes on then.
+            FingerEnd.Cancelled -> if (says.number == FingerNumber.TIMEOUT && !retryInterruptions) undecided(says.number) else End.Decided("cancelled", says.number, tell = sheet::cancelled)
             FingerEnd.Failed -> End.Decided("failed", says.number, tell = sheet::failed)
             FingerEnd.NoScreenLock -> End.Decided("no screen lock", says.number, tell = sheet::noScreenLock)
-            FingerEnd.NotNow -> End.Undecided(
+            FingerEnd.NotNow -> if (!retryInterruptions) End.Decided("not now", says.number, tell = sheet::notNow) else End.Undecided(
                 "not now", says.number, most = 1, waitsForReturn = false, End.Decided("not now", says.number, tell = sheet::notNow),
             )
             FingerEnd.NobodyDecided -> undecided(says.number)
         }
     }
 
-    private fun undecided(said: Int?) =
-        End.Undecided("nobody has decided", said, MOST_AGAIN, waitsForReturn = true, End.Decided("nobody has decided, and that's enough", said, tell = sheet::failed))
+    private fun undecided(said: Int?): End {
+        val interrupted = End.Decided("nobody has decided", said, tell = sheet::failed)
+        if (!retryInterruptions) return interrupted
+        return End.Undecided("nobody has decided", said, MOST_AGAIN, waitsForReturn = true, End.Decided("nobody has decided, and that's enough", said, tell = sheet::failed))
+    }
 
     override fun lost() = undecided(null)
     override fun gaveUp(name: String) = End.Decided(name, null, tell = sheet::failed)

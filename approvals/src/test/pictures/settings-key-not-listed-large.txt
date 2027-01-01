@@ -1,0 +1,18 @@
+heading “Approval needed, On studio”  16,36 282x50.7
+    16,36 150.7x26.7 Approval needed
+    35,62.7 72.3x24 On studio
+button “Close”  300,39.3 44x44
+heading “A setting was changed in CortexKit’s files”  30,106.7 300x127
+    30,106.7 300x127 in 3 lines A setting was changed in CortexKit’s files
+text “It doesn’t count until you approve it.”  30,238.7 300x74.7
+    30,238.7 300x74.7 in 2 lines It doesn’t count until you approve it.
+heading “Code Tools, CODE TOOLS”  22,353.3 179.7x35.3
+    22,353.3 179.7x35.3 CODE TOOLS
+heading “This phone can’t approve on studio”  30,417.3 300x69.3
+    30,417.3 300x69.3 in 2 lines This phone can’t approve on studio
+text “studio doesn’t accept answers from this phone. Approve or undo this change on studio itself.”  30,491.7 300x149.3
+    30,491.7 300x149.3 in 4 lines studio doesn’t accept answers from this phone. Approve or undo this change on studio itself.
+button “This phone on studio”  24,670.3 245x37.3
+    24,670.3 245x37.3 This phone on studio
+button “Close”  16,713 328x67
+    144.7,728 71x37 Close

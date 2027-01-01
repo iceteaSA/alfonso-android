@@ -64,23 +64,3 @@ internal fun mmssTimer(since: Long, steady: Long): Pair<String, Long?> {
         clockText(candidate - 1) == text && clockText(candidate) != text
     return text to (if (changes) candidate else null)
 }
-
-/** "Delete with your fingerprint": what a button does, and what this phone asks for before it. */
-internal fun Means.with(action: Int): Sentence = say(
-    when (this) {
-        Means.Fingerprint -> R.string.with_fingerprint
-        Means.Face -> R.string.with_face
-        Means.ScreenLock -> R.string.with_screen_lock
-    },
-    words(action),
-)
-
-/** The same with a label that has a name of a computer in it. */
-internal fun Means.with(action: Sentence): Sentence = say(
-    when (this) {
-        Means.Fingerprint -> R.string.with_fingerprint
-        Means.Face -> R.string.with_face
-        Means.ScreenLock -> R.string.with_screen_lock
-    },
-    Filling.Words(action),
-)

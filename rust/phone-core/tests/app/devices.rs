@@ -345,7 +345,24 @@ fn signing_out_deletes_the_approval_key_and_the_next_account_gets_another_one() 
         keys.push(key.clone());
         world.command(Kind::Leave(OnLeaving::Ask));
         world.settle();
-        world.command(Kind::Leave(OnLeaving::Yes));
+        if !is_registered {
+            let leaving = world
+                .screens
+                .app
+                .as_ref()
+                .and_then(|app| app.leaving.as_ref());
+            assert_eq!(
+                leaving.map(|facts| &facts.step),
+                Some(&LeavingStep::Checking)
+            );
+            assert_eq!(
+                world.screens.prompts[0].2,
+                Prompt::Account(PromptFor::SetUp)
+            );
+            world.answers_the_prompt(Answer::Cancelled);
+            assert!(world.screens.approval_keys.contains(&key));
+        }
+        world.remove_phone();
         world.settle();
         let leaving = world.screens.app.clone().and_then(|app| app.leaving);
         assert_eq!(leaving.map(|facts| facts.step), Some(LeavingStep::UnderWay));

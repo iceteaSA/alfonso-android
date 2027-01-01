@@ -277,6 +277,8 @@ impl SearchPage {
             state: news.state,
             hits,
             has_more: news.has_more,
+            // The bridge has it as words, which no command of this program reads.
+            gap: None,
         });
         self.batches += 1;
         Ok(true)

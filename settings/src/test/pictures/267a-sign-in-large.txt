@@ -5,13 +5,13 @@ heading “Confirm it’s you”  22,100 252x45
     22,100 252x45 Confirm it’s you
 text “mila@example.com”  22,149 228.7x37.3
     22,149 228.7x37.3 mila@example.com
-button “Sign in with Google”  16,200.3 328x86
-    63,206.3 236x74 in 2 lines Sign in with Google
-button “Sign in with GitHub”  16,296.3 328x86
-    63,302.3 236x74 in 2 lines Sign in with GitHub
-button “Use a passkey”  16,392.3 328x52
-    104.3,400 179.7x37 Use a passkey
-button “Sign in with Apple”  16,454.3 328x52
-    73.3,462 225.7x37 Sign in with Apple
-button “Sign in with email”  16,516.3 328x52
-    76.7,524 222.3x37 Sign in with email
+button “Sign in with Google”  16,200.3 328x104
+    88,215.3 211x74 in 2 lines Sign in with Google
+button “Sign in with GitHub”  16,314.3 328x104
+    88,329.3 211x74 in 2 lines Sign in with GitHub
+button “Use a passkey”  16,428.3 328x67
+    104.3,443.3 179.7x37 Use a passkey
+button “Sign in with Apple”  16,505.3 328x67
+    73.3,520.3 225.7x37 Sign in with Apple
+button “Sign in with email”  16,582.3 328x67
+    76.7,597.3 222.3x37 Sign in with email

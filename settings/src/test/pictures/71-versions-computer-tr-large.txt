@@ -1,0 +1,22 @@
+button “Geri”  14,38 44x44
+heading “Oak server”  129.7,47.7 100.7x24.3
+    129.7,47.7 100.7x24.3 Oak server
+text “Bağlı, 2 Fonso: Moss ve Tally”  16,92 328x95.7
+    52,104 64x37 Bağlı
+    52,141 252.3x34.7 2 Fonso: Moss ve Tally
+button “CortexKit, 2 bölümün sürümü Birch bilgisayarındakinden eski, 0.25.76”  16,199.7 328x235
+    66,211.7 118.7x37 CortexKit
+    66,248.7 237x138.7 in 4 lines 2 bölümün sürümü Birch bilgisayarındakinden eski
+    66,387.3 87.3x35.3 0.25.76
+heading “Programlar, PROGRAMLAR”  22,462.7 198.3x35.3
+    22,462.7 198.3x35.3 PROGRAMLAR
+button “Claude Code”  16,506 328x61
+    66,518 159x37 Claude Code
+button “OpenCode 2”  16,567 328x61
+    66,579 153.7x37 OpenCode 2
+button “Antigravity”  16,628 328x61
+    66,640 136.7x37 Antigravity
+button “Pi”  16,689 328x61
+    66,701 25.3x37 Pi
+text “Yanıt vermediğinde bana bildir, Bu ayarı kapatırsanız Oak server yanıt vermediğinde bile zil simgesine dokununca açılan listede görünmez.”  66,762 202x58
+    66,774 202x111 in 3 lines Yanıt vermediğinde bana bildir

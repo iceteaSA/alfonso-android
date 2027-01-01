@@ -9,6 +9,8 @@ import io.cortexkit.alfonso.bridge.install.Choice
 import io.cortexkit.alfonso.bridge.install.ChoiceKind
 import io.cortexkit.alfonso.bridge.install.Choices
 import io.cortexkit.alfonso.bridge.install.Changed
+import io.cortexkit.alfonso.bridge.install.Changelog
+import io.cortexkit.alfonso.bridge.install.ChangelogEntry
 import io.cortexkit.alfonso.bridge.install.Comparison
 import io.cortexkit.alfonso.bridge.install.Content
 import io.cortexkit.alfonso.bridge.install.Files
@@ -95,12 +97,14 @@ object FourthReviews {
             name = "@example/flow-tide", version = "2.0.0", kind = PackageKind.Flow, status = Status.Added,
             from = From.Publisher("@cortexkit", "fp-1", true), parents = emptyList(), summary = prose("A flow for the tides."),
             skills = listOf("tide-notes"), needsApprovalHere = false,
+            changelog = Changelog(listOf(ChangelogEntry("2.0.0", listOf(prose("Reads the tides of every harbour.")))), earlierAreMissing = false),
         )
         val pluginPkg = ReviewPackage(
             name = "@example/harbour-plugin", version = "1.4.0", kind = PackageKind.Plugin,
             status = Status.Updated("1.3.0"), from = From.Publisher("@harbour", "fp-2", false),
             parents = listOf("@example/flow-tide"), summary = prose("Talks to the harbour service."),
             skills = emptyList(), needsApprovalHere = true,
+            changelog = Changelog(listOf(ChangelogEntry("1.4.0", listOf(prose("Small fixes.")))), earlierAreMissing = true),
         )
         val textSection = Section(
             module = "basal", label = "Notes from the checker",
@@ -119,7 +123,7 @@ object FourthReviews {
                 Section(module = "basal", label = "Flows", content = Content.Flows(listOf(flow))),
                 Section(module = "plexus", label = "Plugins", content = Content.Plugins(listOf(plugin))),
             ),
-            signIns = listOf(SignIn(Need("google-workspace", null), listOf(NeededBy("@example/harbour-plugin", "1.4.0", "plexus")))),
+            signIns = listOf(SignIn(Need("google-workspace", null), null, listOf(NeededBy("@example/harbour-plugin", "1.4.0", "plexus")))),
             choices = listOf(
                 Choices("fonsos", "For which Fonsos?", prose("Choose at least one"), listOf("@example/flow-tide" to "2.0.0"), ChoiceKind.Fonsos, 1, 2, listOf(
                     Choice("juniper", "Juniper", false), Choice("wren", "Wren", false),
@@ -128,6 +132,7 @@ object FourthReviews {
             update = ReviewUpdate(
                 files = listOf(Files("@example/flow-tide", Archive("1.0.0", "d1"), Archive("2.0.0", "d2"), canBeCompared = true)),
                 usedBy = UsedBy(listOf(User("fonso-1", "@example/flow-tide", "auto")), total = 2, isCut = true),
+                addsNoAccess = true,
             ),
             flaws = emptyList(),
         )

@@ -1,9 +1,9 @@
 button “Back”  14,38 44x44
-heading “Flows”  157.7,50 44.7x19.7
-    157.7,50 44.7x19.7 Flows
-heading “No flows yet”  123,208 114.3x28.7
-    123,208 114.3x28.7 No flows yet
-text “A flow does something again and again, or when something happens.”  32,244.7 296x44
-    32,244.7 296x44 in 2 lines A flow does something again and again, or when something happens.
+heading “Automations”  131,50 98x19.7
+    131,50 98x19.7 Automations
+heading “No automations yet”  88.7,208 182.7x28.7
+    88.7,208 182.7x28.7 No automations yet
+text “An automation does something again and again, or when something happens.”  32,244.7 296x44
+    32,244.7 296x44 in 2 lines An automation does something again and again, or when something happens.
 button “Look at the templates”  98.7,313.7 163x34
     111.7,322.7 137x16.3 Look at the templates

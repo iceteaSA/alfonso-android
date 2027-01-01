@@ -12,9 +12,8 @@ data class Sizes(
     val sheet: Long,
     /** For `Use::List`. */
     val list: Long,
-    /**
-     * For `Use::Call`. In pixels, and larger than all the other sizes here: 250 dp (`250 × density` pixels) against at
-     * most 66 dp today.
-     */
+    /** For `Use::Call`. In pixels, and larger than all the other sizes here: 250 dp (`250 × density` pixels). */
     val call: Long,
+    /** For `Use::Look`: larger than all rows and smaller than the page of a call. */
+    val look: Long,
 )

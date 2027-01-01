@@ -27,7 +27,8 @@ impl LibraryStore {
         self.device_keys_or_new()?;
         let account = Account {
             token: "a token".into(),
-            account: "an account".into(),
+            // The id of a real one has no space either, and whoever checks it would refuse this one.
+            account: "an-account".into(),
             key_id: "a key".into(),
             public_key: "22".repeat(32),
         };
@@ -47,6 +48,7 @@ impl LibraryStore {
         let are_first = wanted.starts_with(&stay);
         self.sent.write(|transaction| {
             transaction.execute("DELETE FROM account", [])?;
+            transaction.execute("DELETE FROM checklists", [])?;
             if membership.signed_in {
                 let query = "INSERT INTO account (id, content) VALUES (1, ?1)";
                 transaction.execute(query, [&sealed])?;

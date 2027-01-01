@@ -50,40 +50,41 @@ public final class InJoinPage extends Table {
   public ByteBuffer codeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
   public long since() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public int stopping() { int o = __offset(28); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean afterAll() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String name() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
-  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
-  public boolean provesAgain() { int o = __offset(34); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean accountKeyUnproven() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean afterAll() { int o = __offset(32); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String name() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  public boolean provesAgain() { int o = __offset(36); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InJoinPhase phase() { return phase(new io.cortexkit.alfonso.bridge.flat.InJoinPhase()); }
-  public io.cortexkit.alfonso.bridge.flat.InJoinPhase phase(io.cortexkit.alfonso.bridge.flat.InJoinPhase obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String pairedName() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer pairedNameAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
-  public ByteBuffer pairedNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InJoinPhase phase(io.cortexkit.alfonso.bridge.flat.InJoinPhase obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String pairedName() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer pairedNameAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
+  public ByteBuffer pairedNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
   public io.cortexkit.alfonso.bridge.flat.InJoinProof proof() { return proof(new io.cortexkit.alfonso.bridge.flat.InJoinProof()); }
-  public io.cortexkit.alfonso.bridge.flat.InJoinProof proof(io.cortexkit.alfonso.bridge.flat.InJoinProof obj) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InJoinProof proof(io.cortexkit.alfonso.bridge.flat.InJoinProof obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InJoinPairingEnd why() { return why(new io.cortexkit.alfonso.bridge.flat.InJoinPairingEnd()); }
-  public io.cortexkit.alfonso.bridge.flat.InJoinPairingEnd why(io.cortexkit.alfonso.bridge.flat.InJoinPairingEnd obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int again() { int o = __offset(44); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String computer() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
-  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
-  public String confirmingName() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer confirmingNameAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
-  public ByteBuffer confirmingNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InJoinPairingEnd why(io.cortexkit.alfonso.bridge.flat.InJoinPairingEnd obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int again() { int o = __offset(46); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String computer() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  public String confirmingName() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer confirmingNameAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer confirmingNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
   public io.cortexkit.alfonso.bridge.flat.InJoinConfirmPhase confirmingPhase() { return confirmingPhase(new io.cortexkit.alfonso.bridge.flat.InJoinConfirmPhase()); }
-  public io.cortexkit.alfonso.bridge.flat.InJoinConfirmPhase confirmingPhase(io.cortexkit.alfonso.bridge.flat.InJoinConfirmPhase obj) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String confirmingEndedName() { int o = __offset(52); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer confirmingEndedNameAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
-  public ByteBuffer confirmingEndedNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
-  public String confirmer() { int o = __offset(54); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer confirmerAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
-  public ByteBuffer confirmerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
-  public int confirmingEndedWhy() { int o = __offset(56); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int confirmingEndedAgain() { int o = __offset(58); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean isChecking() { int o = __offset(60); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InJoinConfirmPhase confirmingPhase(io.cortexkit.alfonso.bridge.flat.InJoinConfirmPhase obj) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String confirmingEndedName() { int o = __offset(54); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer confirmingEndedNameAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
+  public ByteBuffer confirmingEndedNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
+  public String confirmer() { int o = __offset(56); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer confirmerAsByteBuffer() { return __vector_as_bytebuffer(56, 1); }
+  public ByteBuffer confirmerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 56, 1); }
+  public int confirmingEndedWhy() { int o = __offset(58); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int confirmingEndedAgain() { int o = __offset(60); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean isChecking() { int o = __offset(62); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InCausesTrouble confirmingEndedTrouble() { return confirmingEndedTrouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
-  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble confirmingEndedTrouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble confirmingEndedTrouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInJoinPage(FlatBufferBuilder builder,
       int variant,
@@ -99,6 +100,7 @@ public final class InJoinPage extends Table {
       int codeOffset,
       long since,
       int stopping,
+      boolean accountKeyUnproven,
       boolean afterAll,
       int nameOffset,
       boolean provesAgain,
@@ -116,7 +118,7 @@ public final class InJoinPage extends Table {
       int confirmingEndedAgain,
       boolean isChecking,
       int confirmingEndedTroubleOffset) {
-    builder.startTable(30);
+    builder.startTable(31);
     InJoinPage.addSince(builder, since);
     InJoinPage.addSendAgainAt(builder, sendAgainAt);
     InJoinPage.addConfirmingEndedTrouble(builder, confirmingEndedTroubleOffset);
@@ -141,6 +143,7 @@ public final class InJoinPage extends Table {
     InJoinPage.addAgain(builder, again);
     InJoinPage.addProvesAgain(builder, provesAgain);
     InJoinPage.addAfterAll(builder, afterAll);
+    InJoinPage.addAccountKeyUnproven(builder, accountKeyUnproven);
     InJoinPage.addStopping(builder, stopping);
     InJoinPage.addChecking(builder, checking);
     InJoinPage.addSending(builder, sending);
@@ -150,7 +153,7 @@ public final class InJoinPage extends Table {
     return InJoinPage.endInJoinPage(builder);
   }
 
-  public static void startInJoinPage(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startInJoinPage(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addUnderWay(FlatBufferBuilder builder, int underWay) { builder.addByte(1, (byte) underWay, (byte) 0); }
   public static void addAddress(FlatBufferBuilder builder, int addressOffset) { builder.addOffset(2, addressOffset, 0); }
@@ -164,23 +167,24 @@ public final class InJoinPage extends Table {
   public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(10, codeOffset, 0); }
   public static void addSince(FlatBufferBuilder builder, long since) { builder.addLong(11, since, 0L); }
   public static void addStopping(FlatBufferBuilder builder, int stopping) { builder.addByte(12, (byte) stopping, (byte) 0); }
-  public static void addAfterAll(FlatBufferBuilder builder, boolean afterAll) { builder.addBoolean(13, afterAll, false); }
-  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(14, nameOffset, 0); }
-  public static void addProvesAgain(FlatBufferBuilder builder, boolean provesAgain) { builder.addBoolean(15, provesAgain, false); }
-  public static void addPhase(FlatBufferBuilder builder, int phaseOffset) { builder.addOffset(16, phaseOffset, 0); }
-  public static void addPairedName(FlatBufferBuilder builder, int pairedNameOffset) { builder.addOffset(17, pairedNameOffset, 0); }
-  public static void addProof(FlatBufferBuilder builder, int proofOffset) { builder.addOffset(18, proofOffset, 0); }
-  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(19, whyOffset, 0); }
-  public static void addAgain(FlatBufferBuilder builder, int again) { builder.addByte(20, (byte) again, (byte) 0); }
-  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(21, computerOffset, 0); }
-  public static void addConfirmingName(FlatBufferBuilder builder, int confirmingNameOffset) { builder.addOffset(22, confirmingNameOffset, 0); }
-  public static void addConfirmingPhase(FlatBufferBuilder builder, int confirmingPhaseOffset) { builder.addOffset(23, confirmingPhaseOffset, 0); }
-  public static void addConfirmingEndedName(FlatBufferBuilder builder, int confirmingEndedNameOffset) { builder.addOffset(24, confirmingEndedNameOffset, 0); }
-  public static void addConfirmer(FlatBufferBuilder builder, int confirmerOffset) { builder.addOffset(25, confirmerOffset, 0); }
-  public static void addConfirmingEndedWhy(FlatBufferBuilder builder, int confirmingEndedWhy) { builder.addByte(26, (byte) confirmingEndedWhy, (byte) 0); }
-  public static void addConfirmingEndedAgain(FlatBufferBuilder builder, int confirmingEndedAgain) { builder.addByte(27, (byte) confirmingEndedAgain, (byte) 0); }
-  public static void addIsChecking(FlatBufferBuilder builder, boolean isChecking) { builder.addBoolean(28, isChecking, false); }
-  public static void addConfirmingEndedTrouble(FlatBufferBuilder builder, int confirmingEndedTroubleOffset) { builder.addOffset(29, confirmingEndedTroubleOffset, 0); }
+  public static void addAccountKeyUnproven(FlatBufferBuilder builder, boolean accountKeyUnproven) { builder.addBoolean(13, accountKeyUnproven, false); }
+  public static void addAfterAll(FlatBufferBuilder builder, boolean afterAll) { builder.addBoolean(14, afterAll, false); }
+  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(15, nameOffset, 0); }
+  public static void addProvesAgain(FlatBufferBuilder builder, boolean provesAgain) { builder.addBoolean(16, provesAgain, false); }
+  public static void addPhase(FlatBufferBuilder builder, int phaseOffset) { builder.addOffset(17, phaseOffset, 0); }
+  public static void addPairedName(FlatBufferBuilder builder, int pairedNameOffset) { builder.addOffset(18, pairedNameOffset, 0); }
+  public static void addProof(FlatBufferBuilder builder, int proofOffset) { builder.addOffset(19, proofOffset, 0); }
+  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(20, whyOffset, 0); }
+  public static void addAgain(FlatBufferBuilder builder, int again) { builder.addByte(21, (byte) again, (byte) 0); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(22, computerOffset, 0); }
+  public static void addConfirmingName(FlatBufferBuilder builder, int confirmingNameOffset) { builder.addOffset(23, confirmingNameOffset, 0); }
+  public static void addConfirmingPhase(FlatBufferBuilder builder, int confirmingPhaseOffset) { builder.addOffset(24, confirmingPhaseOffset, 0); }
+  public static void addConfirmingEndedName(FlatBufferBuilder builder, int confirmingEndedNameOffset) { builder.addOffset(25, confirmingEndedNameOffset, 0); }
+  public static void addConfirmer(FlatBufferBuilder builder, int confirmerOffset) { builder.addOffset(26, confirmerOffset, 0); }
+  public static void addConfirmingEndedWhy(FlatBufferBuilder builder, int confirmingEndedWhy) { builder.addByte(27, (byte) confirmingEndedWhy, (byte) 0); }
+  public static void addConfirmingEndedAgain(FlatBufferBuilder builder, int confirmingEndedAgain) { builder.addByte(28, (byte) confirmingEndedAgain, (byte) 0); }
+  public static void addIsChecking(FlatBufferBuilder builder, boolean isChecking) { builder.addBoolean(29, isChecking, false); }
+  public static void addConfirmingEndedTrouble(FlatBufferBuilder builder, int confirmingEndedTroubleOffset) { builder.addOffset(30, confirmingEndedTroubleOffset, 0); }
   public static int endInJoinPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

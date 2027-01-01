@@ -1,0 +1,9 @@
+sheet “Removing “Test Mac”…”  0,64 360x756
+heading “Removing “Test Mac”…”  34,110 292x25
+    34,110 292x25 Removing “Test Mac”…
+text “This phone can use it from 18:42.”, is said when it changes  0,163 241x32
+    24,163 193x18 This phone can use it from 18:42.
+button “Close”, is said when it changes  16,662 328x52
+    159.7,677.7 40.7x21 Close
+button “Remove”, can't be pressed, under way, is said when it changes  16,724 328x52
+    150.7,739.7 58.7x21 Remove

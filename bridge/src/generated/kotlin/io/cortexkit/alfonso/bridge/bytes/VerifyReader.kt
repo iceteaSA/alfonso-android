@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.flat.InApprovalNotHere as FlatInApprovalNotHere
 import io.cortexkit.alfonso.bridge.flat.InApprovalParagraph as FlatInApprovalParagraph
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading as FlatInApprovalwordsHeading
 import io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph as FlatInCardwordsParagraph
 import io.cortexkit.alfonso.bridge.flat.InVerifyApprove as FlatInVerifyApprove
 import io.cortexkit.alfonso.bridge.flat.InVerifyApproveVariant as FlatInVerifyApproveVariant
@@ -43,6 +44,7 @@ internal class VerifyReader(private val all: DownReader) {
     private val inVerifySheetApprove = FlatInVerifyApprove()
     private val inVerifySheetAsks = FlatInVerifyAsks()
     private val inVerifySheetFailure = FlatInVerifyFailure()
+    private val inVerifySheetKeyNote = FlatInApprovalwordsHeading()
 
     fun inVerifySheet(from: FlatInVerifySheet, last: SheetOfVerify? = null): SheetOfVerify = SheetOfVerify(
         id = SheetIdOfVerify(from.id()),
@@ -52,6 +54,7 @@ internal class VerifyReader(private val all: DownReader) {
         scope = inVerifyScope(from.scope()),
         endsAt = if (from.hasEndsAt()) from.endsAt() else null,
         stage = inVerifyStage(from.stage()),
+        keyNote = from.keyNote(inVerifySheetKeyNote)?.let { all.approvalwords.inApprovalwordsHeading(it) },
         approve = inVerifyApprove(from.approve(inVerifySheetApprove)),
         decline = inVerifyDecline(from.decline()),
         close = if (from.hasClose()) inVerifyClose(from.close()) else null,

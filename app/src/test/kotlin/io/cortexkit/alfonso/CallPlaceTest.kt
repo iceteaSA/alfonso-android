@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso
 
+import io.cortexkit.alfonso.bridge.CallConsent
 import io.cortexkit.alfonso.bridge.CallNumber
 import io.cortexkit.alfonso.bridge.CallPage
 import io.cortexkit.alfonso.bridge.End
@@ -18,14 +19,19 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private const val HARBOUR = "Harbour Voices"
+
 class CallPlaceTest {
     private val did = ArrayList<Any>()
     private var then: (End) -> Unit = {}
+    private var appLanguage: String? = null
+    private var phoneLanguage: String? = null
 
     /** What Android was told last: whether the app may stand before the lock. */
     private var mayStand: Boolean? = null
     private val place = CallPlace(
-        { call, what, then -> did += call to what; this.then = then }, { did += "hangs up $it" }, { did += "asks for the camera" }, { did += "lock" },
+        { call, what, then -> did += call to what; this.then = then }, { did += "hangs up $it" }, { did += "asks for the camera" },
+        language = { callLanguage({ appLanguage }, { phoneLanguage }) }, onLock = { did += "lock" },
     ).apply { follows { mayStand = it } }
 
     private val juniper = FonsoId("juniper")
@@ -53,10 +59,24 @@ class CallPlaceTest {
     @Test
     fun `no number comes twice`() {
         place.begins(juniper)
-        place.does(one, OnCall.Begin(juniper))
+        place.does(one, OnCall.Begin(juniper, language = null))
         val numbers = did.map { (it as Pair<*, *>).first }
         assertEquals(2, numbers.toSet().size)
         assertNotEquals(one, numbers[1])
+    }
+
+    @Test
+    fun `a new call reads the app language first and a retry reads it again`() {
+        appLanguage = "tr-TR"
+        phoneLanguage = "nl-NL"
+        place.begins(juniper)
+        assertEquals(OnCall.Begin(juniper, "tr-TR"), (did.single() as Pair<*, *>).second)
+        then(End.Done)
+        stands(failed)
+
+        appLanguage = null
+        place.does(one, OnCall.Begin(juniper, "tr-TR"))
+        assertEquals(OnCall.Begin(juniper, "nl-NL"), (did.last() as Pair<*, *>).second)
     }
 
     @Test
@@ -69,7 +89,7 @@ class CallPlaceTest {
         // On the page of a call that is over, "Try again" leaves that page where it was.
         place.opens()
         stands(failed)
-        place.does(one, OnCall.Begin(juniper))
+        place.does(one, OnCall.Begin(juniper, language = null))
         then(End.Refused(Refused.NotNow))
         assertTrue(place.isShown)
     }
@@ -81,6 +101,175 @@ class CallPlaceTest {
         assertTrue(place.hasHungUp(runs))
         assertFalse("the core knows more: the microphone couldn't be used", place.hasHungUp(failed))
         assertFalse("the next call", place.hasHungUp(runs.copy(call = CallNumber(3, 4))))
+    }
+
+    // ---- The question before the first call ----
+
+    private fun notice(call: CallNumber, provider: String = HARBOUR) = CallConsent(call, juniper, provider, getsUpdates = true)
+
+    private val question = notice(one)
+
+    @Test
+    fun `the route uses the connecting page until the notice is ready`() {
+        place.begins(juniper)
+        val number = (did.single() as Pair<*, *>).first as CallNumber
+        then(End.Done)
+        val connecting = runs.copy(call = number, state = State.Connecting)
+        stands(connecting)
+        assertTrue(place.isShown)
+        val notice = notice(number)
+        place.stands(connecting, isLeaving = false, notice)
+        assertEquals(notice, place.consent)
+        assertFalse(place.isShown)
+        place.agrees(notice)
+        assertTrue(place.isShown)
+        assertEquals(number to OnCall.Agree(HARBOUR), did.last())
+    }
+
+    @Test
+    fun `navigation cancels the route even before the connecting page arrives`() {
+        place.begins(juniper)
+        val number = (did.single() as Pair<*, *>).first as CallNumber
+        val navigator = Navigator {}
+        navigator.open(Destination.Computers)
+        place.navigationChanged(navigator.where.value)
+        assertEquals(number to OnCall.NotNow, did.last())
+        val notice = notice(number)
+        place.stands(runs.copy(call = number, state = State.Connecting), isLeaving = false, notice)
+        assertFalse(place.isShown)
+        assertEquals(null, place.consent)
+        place.agrees(notice)
+        assertEquals(2, did.size)
+    }
+
+    @Test
+    fun `the call page follows the actual number in the first question`() {
+        place.begins(juniper)
+        val begin = did.single() as Pair<*, *>
+        val number = begin.first as CallNumber
+        assertEquals(OnCall.Begin(juniper, language = null), begin.second)
+        then(End.Done)
+        val drawn = notice(number)
+        place.stands(null, isLeaving = false, drawn)
+        assertFalse(place.isShown)
+        place.agrees(drawn)
+        assertEquals(number to OnCall.Agree(HARBOUR), did.last())
+        then(End.Done)
+        stands(runs.copy(call = number))
+        assertTrue(place.isShown)
+    }
+
+    private fun asks(page: CallPage? = null) = place.stands(page, isLeaving = false, question)
+
+    @Test
+    fun `neither button on an old question can answer a later call`() {
+        for (yes in listOf(true, false)) {
+            asks()
+            val drawn = checkNotNull(place.consent)
+            val tap = { if (yes) place.agrees(drawn) else place.declines(drawn) }
+            stands(null)
+            val next = notice(CallNumber(10, 11))
+            place.stands(null, isLeaving = false, next)
+            did.clear()
+            tap()
+            assertTrue("The earlier button answered a new call: $did", did.isEmpty())
+            assertEquals(next, place.consent)
+            stands(null)
+        }
+    }
+
+    @Test
+    fun `the page opens after the yes, and a second tap says nothing more`() {
+        place.begins(juniper)
+        then(End.Done)
+        asks()
+        assertEquals(question, place.consent)
+        assertFalse(place.isShown)
+        did.clear()
+        place.agrees(question)
+        assertEquals("it goes before the core has said anything", null, place.consent)
+        place.agrees(question)
+        place.declines(question)
+        assertEquals(listOf<Any>(one to OnCall.Agree(HARBOUR)), did)
+        // What the core has said before it heard of the yes.
+        asks()
+        assertEquals(null, place.consent)
+        then(End.Done)
+        stands(runs)
+        assertTrue(place.isShown)
+    }
+
+    @Test
+    fun `the notice about another provider comes for the same call, and no button of the first one answers it`() {
+        place.begins(juniper)
+        then(End.Done)
+        asks()
+        place.agrees(question)
+        did.clear()
+        val second = notice(one, "Meadow Speech")
+        place.stands(runs.copy(state = State.Connecting), isLeaving = false, second)
+        assertEquals(second, place.consent)
+        assertFalse("it stands over the chat", place.isShown)
+        place.agrees(question)
+        place.declines(question)
+        assertTrue("The first notice answered the second one: $did", did.isEmpty())
+        assertEquals(second, place.consent)
+        place.agrees(second)
+        assertEquals(listOf<Any>(one to OnCall.Agree("Meadow Speech")), did)
+        assertEquals(null, place.consent)
+        assertTrue(place.isShown)
+    }
+
+    @Test
+    fun `after Not now nothing opens, and Try again leaves its page where it was`() {
+        place.begins(juniper)
+        asks()
+        did.clear()
+        place.declines(question)
+        place.agrees(question)
+        assertEquals(listOf<Any>(one to OnCall.Decline(HARBOUR)), did)
+        stands(null)
+        stands(runs)
+        assertFalse(place.isShown)
+
+        place.opens()
+        stands(failed)
+        place.does(one, OnCall.Begin(juniper, language = null))
+        val second = notice(CallNumber(5, 6))
+        place.stands(failed, isLeaving = false, second)
+        assertEquals("each attempt asks for itself", second, place.consent)
+        place.declines(second)
+        assertTrue(place.isShown)
+    }
+
+    @Test
+    fun `the question goes with the page below it, with the account and when the core takes it back`() {
+        val navigator = Navigator {}
+        navigator.open(Destination.Computers)
+        val ends = listOf({ place.navigationChanged(navigator.where.value) }, { place.stands(null, isLeaving = true, question) }, { stands(null) })
+        for (end in ends) {
+            place.begins(juniper)
+            place.stands(null, isLeaving = false, notice(CallNumber(did.size.toLong(), 1)))
+            assertNotEquals(null, place.consent)
+            end()
+            assertEquals(null, place.consent)
+            stands(null)
+            stands(runs)
+            assertFalse("no old tap opens the page of a later call", place.isShown)
+            stands(null)
+        }
+        assertFalse(did.any { it is Pair<*, *> && it.second is OnCall.Agree })
+    }
+
+    @Test
+    fun `a yes that comes too late says why there's no call`() {
+        place.begins(juniper)
+        asks()
+        place.agrees(question)
+        then(End.Refused(Refused.Moving))
+        assertEquals(juniper to End.Refused(Refused.Moving), place.refused)
+        stands(runs)
+        assertFalse(place.isShown)
     }
 
     // ---- The border before the lock. Android has heard it when each call returns, so nothing can be drawn in between. ----

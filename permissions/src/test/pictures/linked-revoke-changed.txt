@@ -1,0 +1,29 @@
+sheet “Revoke this permission?”  0,123 360x697
+heading “Revoke this permission?”  22,149 208x25
+    22,149 208x25 Revoke this permission?
+text “For: Juniper”  22,181 79.3x22
+    22,181 79.3x22 For: Juniper
+text “Harbour bot in harbour/website”  32,233 226.3x21
+    32,233 226.3x21 Harbour bot in harbour/website
+text “Read, change, send, cancel and repeat test runs”  32,254 294x20
+    32,254 294x20 Read, change, send, cancel and repeat test runs
+text “Juniper will have to ask again.”  22,300 185.7x20
+    22,300 185.7x20 Juniper will have to ask again.
+one of several “On all computers, home-pc, studio and attic”, not chosen  16,334 328x66
+    30,346 113.7x21 On all computers
+    30,368 157.3x20 home-pc, studio and attic
+one of several “Only on home-pc, This permission stays on studio and attic.”, not chosen  16,409 328x66
+    30,421 113.7x21 Only on home-pc
+    30,443 259x20 This permission stays on studio and attic.
+one of several “Only on studio, This permission stays on home-pc and attic.”, not chosen  16,484 328x66
+    30,496 96x21 Only on studio
+    30,518 274.7x20 This permission stays on home-pc and attic.
+one of several “Only on attic, This permission stays on home-pc and studio.”, not chosen  16,559 328x66
+    30,571 84x21 Only on attic
+    30,593 286x20 This permission stays on home-pc and studio.
+button “Revoke”, can't be pressed  16,634 328x52
+    153.7,649.7 53x21 Revoke
+text “The computers have changed. Choose again.”  24,692 259.7x18
+    24,692 259.7x18 The computers have changed. Choose again.
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

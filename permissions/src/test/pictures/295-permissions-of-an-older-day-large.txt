@@ -5,19 +5,20 @@ tab “Allowed now”, chosen  16,92.7 196x46.3
     39.7,100.7 148.7x30.3 Allowed now
 tab “History”, not chosen  212,92.7 131.7x46.3
     235.7,100.7 84.3x30.3 History
-text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x104
-    24,146 312x104 in 3 lines What your Fonsos may do without asking you. Checked just now.
-text “The permissions on home-pc were restored from December 20. Some that you revoked since then may be back.”  62,278 266x224
-    62,278 266x224 in 6 lines The permissions on home-pc were restored from December 20. Some that you revoked since then may be back.
-button “Dismiss”  62,502 133x48
-    80,508 97x36 Dismiss
-field “Search permissions, ”  16,576 328x48
-    16,576 200x37 
-    60,580 245.7x40.3 Search permissions
-heading “Fonsos, FONSOS”  22,650 114.3x35.3
-    22,650 114.3x35.3 FONSOS
-button “Harbour, 3 permissions”  16,693.3 328x95.7
-    82,705.3 102.7x37 Harbour
-    82,742.3 157x34.7 3 permissions
-button “Juniper, 4 permissions”  16,789 328x31
-    82,801 95.3x37 Juniper
+text “What your Fonsos may do without asking you. / Checked just now”  24,146 312x104
+    24,146 312x104 in 3 lines What your Fonsos may do without asking you. / Checked just now
+text “The permissions on home-pc were restored from Dec 20. Some that you revoked since then may be back.”  62,278 266x186.7
+    62,278 266x186.7 in 5 lines The permissions on home-pc were restored from Dec 20. Some that you revoked since then may be back.
+button “Dismiss”  62,464.7 133x60
+    80,476.7 97x36 Dismiss
+field “Search permissions, ”  16,550.7 328x48
+    16,550.7 200x37 
+    60,554.7 245.7x40.3 Search permissions
+heading “Fonsos, FONSOS”  22,624.7 114.3x35.3
+    22,624.7 114.3x35.3 FONSOS
+button “Harbour, 3 permissions”  16,668 328x95.7
+    82,680 102.7x37 Harbour
+    82,717 157x34.7 3 permissions
+button “Juniper, 4 permissions”  16,763.7 328x56.3
+    82,775.7 95.3x37 Juniper
+    82,812.7 157x34.7 4 permissions

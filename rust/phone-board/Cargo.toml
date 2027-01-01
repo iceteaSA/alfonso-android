@@ -6,7 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For the links and marks in the texts of a board.
 phone-words = { path = "../phone-words" }
 serde.workspace = true

@@ -1,0 +1,23 @@
+sheet “A computer wants to join your account”  0,0 320x640
+heading “Your account, reader@example.com”  16,32.7 242x39
+    16,32.7 95.3x21 Your account
+    16,53.7 126.3x18 reader@example.com
+button “Close”  260,30 44x44
+heading “A computer wants to join your account”  30,143 260x50
+    30,143 260x50 in 2 lines A computer wants to join your account
+text “It calls itself “Juniper laptop””  30,198 260x20
+    30,198 260x20 It calls itself “Juniper laptop”
+text “Signed in with GitHub”  32,256 256x28
+    59,260 229x20 Signed in with GitHub
+text “Linux”  32,284 256x28
+    59,288 229x20 Linux
+text “Asked 2:02 PM”  32,312 256x28
+    59,316 229x20 Asked 2:02 PM
+text “Joins on Friday at 2:06 PM at the earliest, unless cancelled”  58,378 232x46
+    58,378 232x46 in 2 lines Joins on Friday at 2:06 PM at the earliest, unless cancelled
+text “Approving lets it use your account and connect to your other devices.”  24,448 272x12
+    24,448 272x36 in 2 lines Approving lets it use your account and connect to your other devices.
+button “Cancel request”  16,462 288x52
+    106,477.7 108.3x21 Cancel request
+button “Approve”  16,524 288x52
+    130.3,539.7 59.7x21 Approve

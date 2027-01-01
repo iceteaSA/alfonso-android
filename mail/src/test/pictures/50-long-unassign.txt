@@ -1,0 +1,9 @@
+sheet “Unassign accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com?”  0,420 360x400
+heading “Unassign accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com?”  22,446 316x100
+    22,446 316x100 in 4 lines Unassign accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com?
+text “Maximiliane Konstantinopel no longer gets or opens mail to it. What’s already in Maximiliane Konstantinopel’s chats stays. Access to the whole mailbox doesn’t come back by itself.”  22,562 316x88
+    22,562 316x88 in 4 lines Maximiliane Konstantinopel no longer gets or opens mail to it. What’s already in Maximiliane Konstantinopel’s chats stays. Access to the whole mailbox doesn’t come back by itself.
+button “Unassign”  16,662 328x52
+    146.3,677.7 67.3x21 Unassign
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

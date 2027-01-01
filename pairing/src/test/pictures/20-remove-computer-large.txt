@@ -1,13 +1,13 @@
-sheet “Remove studio from this phone?”  0,222.7 360x597.3
-heading “Remove studio from this phone?”  22,248.7 316x84.7
-    22,248.7 316x84.7 in 2 lines Remove studio from this phone?
-text “Its Fonsos, asks, approval cards and rooms leave this phone until you pair it again.”  22,340.3 316x158.7
-    22,340.3 316x158.7 in 4 lines Its Fonsos, asks, approval cards and rooms leave this phone until you pair it again.
-heading “Lost if you remove studio”  30,527 284.7x34.7
-    30,527 284.7x34.7 Lost if you remove studio
-text “To Moss: The wider sign is fine. Please order it.”  30,566.7 300x37.3
-    30,566.7 300x37.3 To Moss: The wider sign is fine. Please order it.
-button “Remove from this phone”  16,628 328x86
-    36,634 263x74 in 2 lines Remove from this phone
-button “Keep it”  16,724 328x52
-    136.7,731.7 86.7x37 Keep it
+sheet “Remove studio from this phone?”  0,189.7 360x630.3
+heading “Remove studio from this phone?”  22,215.7 316x84.7
+    22,215.7 316x84.7 in 2 lines Remove studio from this phone?
+text “Its Fonsos, asks, approval cards and rooms leave this phone until you pair it again.”  22,307.3 316x158.7
+    22,307.3 316x158.7 in 4 lines Its Fonsos, asks, approval cards and rooms leave this phone until you pair it again.
+heading “Lost if you remove studio”  30,494 284.7x34.7
+    30,494 284.7x34.7 Lost if you remove studio
+text “To Moss: The wider sign is fine. Please order it.”  30,533.7 300x37.3
+    30,533.7 300x37.3 To Moss: The wider sign is fine. Please order it.
+button “Remove from this phone”  16,595 328x104
+    61,610 238x74 in 2 lines Remove from this phone
+button “Keep it”  16,709 328x67
+    136.7,724 86.7x37 Keep it

@@ -1,9 +1,0 @@
-sheet “Hire a Fonso”  0,563 360x257
-heading “Hire a Fonso”  22,589 107x25
-    22,589 107x25 Hire a Fonso
-text “Couldn’t read the places on studio. Trying again…”  24,630 282x18
-    24,630 282x18 Couldn’t read the places on studio. Trying again…
-button “Try again”  16,662 328x52
-    146.3,677.7 67.3x21 Try again
-button “Cancel”  16,724 328x52
-    155.3,739.7 49.3x21 Cancel

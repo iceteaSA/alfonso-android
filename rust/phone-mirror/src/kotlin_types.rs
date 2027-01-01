@@ -250,6 +250,9 @@ pub fn files(model: &Model) -> BTreeMap<String, String> {
 /// `rust/phone-views/src/home.rs` becomes `ViewsHome`. What stands before the crate's own folder doesn't count, so the file keeps its name when
 /// the crate moves into another repository.
 fn file_name(file: &str) -> String {
+    if file.ends_with("/card-words/src/filed.rs") {
+        return "CausesFiled".to_owned();
+    }
     let parts: Vec<&str> = file.trim_end_matches(".rs").split('/').collect();
     let source = parts.iter().position(|part| *part == "src");
     let from = source.map_or(0, |at| at.saturating_sub(1));

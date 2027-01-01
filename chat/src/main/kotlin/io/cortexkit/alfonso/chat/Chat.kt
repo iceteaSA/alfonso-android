@@ -61,17 +61,14 @@ fun ChatPage.shown(): ChatShown = OfCore(this)
  *
  * @property name of the Fonso. Null while this phone doesn't know it.
  * @property computer where it runs, for the sentences about it.
- * @property computers what the person calls a computer. Null when it isn't paired any more.
- * @property isOffline the phone itself has no network.
  * @property waiting how many things wait for the person, for the bell.
  * @property looksFor the message or the call that the person has asked for last, whatever names it. When the chat gets there, it has a color for a moment.
  * @property on the key of that computer, for what is offered there. Null when nobody knows it.
  */
 @Immutable
 data class AroundChat(
-    val fonso: FonsoId, val name: String?, val face: FaceOf, val computer: ComputerName?, val computers: (ComputerKey) -> ComputerName?, val isOffline: Boolean,
+    val fonso: FonsoId, val name: String?, val face: FaceOf, val computer: ComputerName?,
     val waiting: Long, val looksFor: String? = null, val on: ComputerKey? = null,
-    val modelName: (provider: String, model: String) -> String? = { _, _ -> null },
 )
 
 /**
@@ -80,9 +77,10 @@ data class AroundChat(
  * @property calls the Fonso can be called just now.
  * @property quotes words can be put above the message field.
  * @property takesBackWaiting "Edit" and "Delete" for a message that has reached its computer and waits there. Not in a chat that can only be read.
+ * @property reports marked words of a reply can be reported to CortexKit.
  */
 @Immutable
-data class OfferedInChat(val calls: Boolean, val quotes: Boolean, val takesBackWaiting: Boolean)
+data class OfferedInChat(val calls: Boolean, val quotes: Boolean, val takesBackWaiting: Boolean, val reports: Boolean = false)
 
 /** What the person does in a chat. */
 sealed interface OnChatPage {
@@ -112,6 +110,11 @@ sealed interface ToChat {
     /** These words stand above the message field then. */
     data class Quote(val text: String) : ToChat {
         override fun toString() = "Quote(..)"
+    }
+
+    /** To the form in which marked words of a reply are reported. @property words exactly what is marked, and nothing around it. */
+    data class Report(val words: String) : ToChat {
+        override fun toString() = "Report(..)"
     }
     data class File(val file: FileOpens) : ToChat
 

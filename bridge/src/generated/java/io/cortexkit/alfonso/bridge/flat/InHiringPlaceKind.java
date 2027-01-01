@@ -38,13 +38,21 @@ public final class InHiringPlaceKind extends Table {
   public int headsLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.Asker.Vector headsVector() { return headsVector(new io.cortexkit.alfonso.bridge.flat.Asker.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.Asker.Vector headsVector(io.cortexkit.alfonso.bridge.flat.Asker.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringNewProject project() { return project(new io.cortexkit.alfonso.bridge.flat.InHiringNewProject()); }
+  public io.cortexkit.alfonso.bridge.flat.InHiringNewProject project(io.cortexkit.alfonso.bridge.flat.InHiringNewProject obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringNewWorkspace workspace() { return workspace(new io.cortexkit.alfonso.bridge.flat.InHiringNewWorkspace()); }
+  public io.cortexkit.alfonso.bridge.flat.InHiringNewWorkspace workspace(io.cortexkit.alfonso.bridge.flat.InHiringNewWorkspace obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInHiringPlaceKind(FlatBufferBuilder builder,
       int variant,
       int idOffset,
       int headOffset,
-      int headsOffset) {
-    builder.startTable(4);
+      int headsOffset,
+      int projectOffset,
+      int workspaceOffset) {
+    builder.startTable(6);
+    InHiringPlaceKind.addWorkspace(builder, workspaceOffset);
+    InHiringPlaceKind.addProject(builder, projectOffset);
     InHiringPlaceKind.addHeads(builder, headsOffset);
     InHiringPlaceKind.addHead(builder, headOffset);
     InHiringPlaceKind.addId(builder, idOffset);
@@ -52,13 +60,15 @@ public final class InHiringPlaceKind extends Table {
     return InHiringPlaceKind.endInHiringPlaceKind(builder);
   }
 
-  public static void startInHiringPlaceKind(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInHiringPlaceKind(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(1, idOffset, 0); }
   public static void addHead(FlatBufferBuilder builder, int headOffset) { builder.addOffset(2, headOffset, 0); }
   public static void addHeads(FlatBufferBuilder builder, int headsOffset) { builder.addOffset(3, headsOffset, 0); }
   public static int createHeadsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startHeadsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addProject(FlatBufferBuilder builder, int projectOffset) { builder.addOffset(4, projectOffset, 0); }
+  public static void addWorkspace(FlatBufferBuilder builder, int workspaceOffset) { builder.addOffset(5, workspaceOffset, 0); }
   public static int endInHiringPlaceKind(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

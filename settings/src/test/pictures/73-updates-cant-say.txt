@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Updates”  148.3,50 63.3x19.7
+    148.3,50 63.3x19.7 Updates
+heading “Your computers, YOUR COMPUTERS”  22,108 130x18
+    22,108 130x18 YOUR COMPUTERS
+text “Birch, Up to date”  16,134 328x50
+    52,148.7 38x21 Birch
+    264,149.7 64x19 Up to date
+text “Oak server, Its CortexKit is too old to show its parts here.”  16,184 328x63
+    52,196 78.3x21 Oak server
+    52,217 259x18 Its CortexKit is too old to show its parts here.
+text “Willow, Doesn’t show its parts to this device., “An administrator has locked this.””  16,247 328x81
+    52,259 47.7x21 Willow
+    52,280 211.3x18 Doesn’t show its parts to this device.
+    52,298 196.3x18 “An administrator has locked this.”

@@ -1,17 +1,18 @@
 button “Back”  14,38 44x44
+button “How limits work”  302,38 44x44
 heading “Budgets”  141.3,47.7 77.3x24.3
     141.3,47.7 77.3x24.3 Budgets
-heading “Generated media, GENERATED MEDIA”  22,108 268x35.3
-    22,108 268x35.3 GENERATED MEDIA
-text “These rules apply on studio. Media allowances count only spending on studio. Voice messages, dictation and calls don’t count.”  32,163.3 296x224
-    32,163.3 296x224 in 6 lines These rules apply on studio. Media allowances count only spending on studio. Voice messages, dictation and calls don’t count.
-text “1 rule can’t be shown on this phone.”  32,395.3 296x74.7
-    32,395.3 296x74.7 in 2 lines 1 rule can’t be shown on this phone.
-text “Juniper · Images, $10.00 a month · $6.40 left”  16,482 328x130.3
-    32,494 210.7x37 Juniper · Images
-    32,531 296x69.3 in 2 lines $10.00 a month · $6.40 left
-text “Everyone · All generated media, Ask every time”  16,612.3 328x132.7
-    32,624.3 296x74 in 2 lines Everyone · All generated media
-    32,698.3 163x34.7 Ask every time
-button “Check a Fonso”  16,765.7 197.7x42.3
-    29,771.7 171.7x30.3 Check a Fonso
+button “Subscriptions are on Quotas”  16,92 328x98
+    32,104 271x74 in 2 lines Subscriptions are on Quotas
+heading “Generated media, GENERATED MEDIA”  22,218 268x35.3
+    22,218 268x35.3 GENERATED MEDIA
+text “1 rule can’t be shown on this phone.”  24,261.3 312x69.3
+    24,261.3 312x69.3 in 2 lines 1 rule can’t be shown on this phone.
+text “Juniper · Images, $10.00 a month · $6.40 left”  16,344.7 328x130.3
+    82,356.7 210.7x37 Juniper · Images
+    82,393.7 246x69.3 in 2 lines $10.00 a month · $6.40 left
+text “Everyone · All generated media, Ask every time”  16,475 328x132.7
+    82,487 246x74 in 2 lines Everyone · All generated media
+    82,561 163x34.7 Ask every time
+button “Check a Fonso”  16,607.7 328x61
+    32,619.7 185x37 Check a Fonso

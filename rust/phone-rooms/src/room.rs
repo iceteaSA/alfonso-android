@@ -1117,6 +1117,14 @@ impl Room {
             .filter_map(|held| held.event.id.as_deref())
     }
 
+    /// The send ids of committed posts, which are known even if the sending computer never answered.
+    pub fn sent_posts(&self) -> impl Iterator<Item = &str> {
+        self.events.values().filter_map(|held| {
+            let post = held.event.post()?;
+            post.send_id.as_deref()
+        })
+    }
+
     /// The moment from which on nothing is missing up to the newest event. `None` if nobody can say it.
     pub fn whole_since(&self) -> Option<Millis> {
         let (first, last) = self.spans.last()?;

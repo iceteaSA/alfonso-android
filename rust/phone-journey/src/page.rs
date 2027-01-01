@@ -408,8 +408,8 @@ pub enum WhyStopped {
 /// Why a service has refused a move.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServiceSaid {
-    /// It has newer data on the other computer.
-    HasNewerData,
+    /// The receiving computer has data for the Fonso that the arriving copy lacks. Neither copy is known to be newer.
+    HasOtherData,
     /// It couldn't verify the data there.
     CouldntVerify,
     /// It couldn't prepare the data for the move.

@@ -14,15 +14,15 @@ text “Yes, 2 km is right for a sign.”  32,225 196x23
     32,225 196x23 Yes, 2 km is right for a sign.
 text “May not have arrived”  203.3,251 122.7x18
     203.3,251 122.7x18 May not have arrived
-text “The connection dropped while this message was sending, so studio may already have it. It disappears from here when studio shows it arrived.”  32,271 294x72
-    32,271 294x72 in 4 lines The connection dropped while this message was sending, so studio may already have it. It disappears from here when studio shows it arrived.
-button “Send again”  96.7,352 96.7x34
-    109.7,361 70.7x16.3 Send again
-button “Edit”  201.3,352 50.3x34
-    214.3,361 24.3x16.3 Edit
-button “Delete”  259.7,352 66.3x34
-    272.7,361 40.3x16.3 Delete
-text “A post from another version of Alfonso. This one can’t show it.”  32,433 296x40
-    32,433 296x40 in 2 lines A post from another version of Alfonso. This one can’t show it.
-button “Delete”  32,480 66.3x34
-    45,489 40.3x16.3 Delete
+text “studio may already have this message. It disappears from here when the computer shows it arrived.”  32,271 294x54
+    32,271 294x54 in 3 lines studio may already have this message. It disappears from here when the computer shows it arrived.
+button “Send again”  96.7,334 96.7x34
+    109.7,343 70.7x16.3 Send again
+button “Edit”  201.3,334 50.3x34
+    214.3,343 24.3x16.3 Edit
+button “Delete”  259.7,334 66.3x34
+    272.7,343 40.3x16.3 Delete
+text “A post from another version of Alfonso. This one can’t show it.”  32,415 296x40
+    32,415 296x40 in 2 lines A post from another version of Alfonso. This one can’t show it.
+button “Delete”  32,462 66.3x34
+    45,471 40.3x16.3 Delete

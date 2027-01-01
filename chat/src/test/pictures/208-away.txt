@@ -1,8 +1,8 @@
 sheet “Can’t reach studio”  44,496 300x159
 text “Can’t reach studio”  85,510 129.7x21
     85,510 129.7x21 Can’t reach studio
-text “Your phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.”  60,537 268x60
-    60,537 268x60 in 3 lines Your phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.
+text “This phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.”  60,537 268x60
+    60,537 268x60 in 3 lines This phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.
 button “Try now”  60,607 76.3x34
     73,616 50.3x16.3 Try now
 button “Edit”  144.3,607 50.3x34

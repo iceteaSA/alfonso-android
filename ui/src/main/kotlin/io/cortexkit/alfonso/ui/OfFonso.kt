@@ -218,7 +218,7 @@ private fun Pill(name: Words) = Box(
  *   a list have a color for each of [stands].
  */
 @Immutable
-data class Standing(val stands: Stands, val words: Words, val tone: Tone = Tone.Soft)
+data class Standing(val stands: Stands, val words: Words, val tone: Tone = Tone.Soft, val showsDot: Boolean = true)
 
 /**
  * The head of a Fonso's page: its creature, what it says, and how it stands.
@@ -243,7 +243,7 @@ fun Says(
             Bubble(words, isWhole, onWhole, isOurs, onTap, onLink)
             if (standing != null) {
                 Row(Modifier.semantics(mergeDescendants = true) {}.padding(start = 3.dp, top = 9.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
-                    Dot(standing.stands)
+                    if (standing.showsDot) Dot(standing.stands)
                     Text(standing.words, TextLook.state, standing.tone.color(colors))
                 }
             }
@@ -278,7 +278,7 @@ fun StandsRow(face: FaceOf, whose: String, standing: Standing?, where: Words?, i
     Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
         if (standing != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Dot(standing.stands)
+                if (standing.showsDot) Dot(standing.stands)
                 Text(standing.words, TextLook.state, standing.tone.color(colors))
             }
         }

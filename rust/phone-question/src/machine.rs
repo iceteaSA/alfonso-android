@@ -35,6 +35,8 @@ pub struct Question {
     /// The computer that gets what is sent: the one that lists the question, or else the one where it was read.
     pub(crate) place: Option<ComputerKey>,
     pub(crate) record: Option<Record>,
+    /// Review facts can change without changing the page number used to guard answers.
+    review_facts_changed: bool,
     /// A newer version that has come while an answer was on its way. The page shows what was sent until its end is known.
     pub(crate) waiting: Option<Record>,
     /// How often a row has come or the record has changed, so that a reading can tell whether it's older than what is here.
@@ -131,6 +133,9 @@ impl Question {
     /// Opens the page of a question.
     pub fn open(opening: Opening, now: Now) -> (Self, Output) {
         let half = opening.kept.as_ref().map(Half::read).unwrap_or_default();
+        let notice = half
+            .pending_again
+            .map(|pending| Notice::Settling(pending.action.what()));
         let mut question = Self {
             page: Page::empty(opening.question.clone()),
             id: opening.question,
@@ -140,6 +145,7 @@ impl Question {
             listed: InList::Unknown,
             place: None,
             record: None,
+            review_facts_changed: false,
             waiting: None,
             changes: 0,
             half,
@@ -164,7 +170,7 @@ impl Question {
             checking: false,
             was_open: false,
             ours: None,
-            notice: None,
+            notice,
             shown: (None, 0),
             own_words_since: 0,
             back_since: 0,
@@ -338,6 +344,12 @@ impl Question {
                 }
             }
             Event::Keep => self.keeps(true),
+            Event::Again {
+                page,
+                action,
+                confirm,
+            } => self.start_again(page, action, confirm),
+            Event::CancelAgain { page } => self.cancel_again(page),
             Event::TakeBack => self.keeps(false),
             Event::Recall => self.recalls(),
             Event::DeleteWords { page } => {
@@ -384,6 +396,8 @@ impl Question {
 
     fn is_listed(&mut self, listed: Listed) {
         let has_moved = self.place.as_ref() != Some(&listed.computer);
+        let checking_closed =
+            self.checking && self.record.as_ref().is_some_and(|record| !record.is_open());
         self.listed = InList::Yes {
             moving: listed.moving,
         };
@@ -395,6 +409,16 @@ impl Question {
         self.look.has_news(&self.turn);
         if let Some(record) = read_record(&listed.record, self.mark) {
             self.takes(record, false);
+        }
+        if self.record.as_ref().is_some_and(|record| !record.is_open())
+            && (checking_closed || self.half.pending_again.is_some())
+        {
+            // A delayed open row may be from before the question closed. Only a newer record or a fresh read can settle it.
+            self.checking = checking_closed;
+            if has_moved {
+                self.looks_for_certainty(None);
+            }
+            return;
         }
         if self.is_in_doubt() {
             if has_moved {
@@ -454,8 +478,17 @@ impl Question {
                 }
                 self.look.end();
                 self.checking = false;
-                self.takes(record.clone(), reading.changes != self.changes);
-                if self.is_in_doubt() {
+                let stale = reading.changes != self.changes;
+                self.takes(record.clone(), stale);
+                if self.half.pending_again.is_some()
+                    && self.tap.as_ref().is_none_or(|tap| tap.in_doubt)
+                {
+                    if stale {
+                        self.looks_for_certainty(Some(self.turn.after(UNWATCHED)));
+                    } else {
+                        self.decides_again(&record);
+                    }
+                } else if self.is_in_doubt() {
                     self.decides(&record);
                 }
             }
@@ -564,6 +597,20 @@ impl Question {
             None => self.half.revision,
         };
         if record.is_open() {
+            let reopening = record.previous.as_ref().map(crate::Previous::opening);
+            let was_closed = self.record.as_ref().is_some_and(|held| !held.is_open());
+            let is_new_opening =
+                reopening.is_some() && (reopening != self.half.reopening || was_closed);
+            if is_new_opening && self.half.revision < record.revision {
+                self.half.chosen = None;
+                self.half.words.clear();
+                self.half.reply.clear();
+                self.half.touched.clear();
+                self.half.answer_photos.clear();
+                self.half.follows_the_spoken();
+                self.saves_now();
+            }
+            self.half.reopening = reopening;
             // Nothing could be done with it before, so nothing has to be looked at again.
             let was_for_another =
                 (self.record.as_ref()).is_some_and(|held| held.recipient.is_some());
@@ -589,11 +636,17 @@ impl Question {
                 self.photos_go();
             }
         }
+        self.review_facts_changed |= (self
+            .record
+            .as_ref()
+            .and_then(|held| held.review_facts.as_ref()))
+            != record.review_facts.as_ref();
         self.record = Some(record);
         self.changes += 1;
         self.gone = false;
         self.away = None;
         self.sees_what_arrived();
+        self.sees_again();
     }
 
     /// Something that was in doubt or on its way has an end, so the line about it goes.
@@ -612,6 +665,9 @@ impl Question {
         }
         let old = self.screen.get(&field).cloned();
         let is_known = old.as_ref().is_some_and(|(newest, _)| *newest == number);
+        if field == Field::AgainNote && !is_known {
+            return;
+        }
         let number = old.as_ref().map_or(1, |(newest, _)| *newest);
         if self.is_locked(&field) {
             // It was typed before the screen had closed the field. The screen shows again what was sent.
@@ -653,6 +709,7 @@ impl Question {
             Field::Reply => self.half.reply = text,
             Field::Back => self.half.back = text,
             Field::Note => self.half.note = text,
+            Field::AgainNote => self.half.again_note = text,
             Field::Question(id) => {
                 self.refused.remove(&id);
                 self.half.touch(round, &id).text = Some(text);
@@ -836,6 +893,7 @@ impl Question {
             Field::Words | Field::Reply | Field::Question(_) | Field::Own(_) => What::Answer,
             Field::Back => What::AskBack,
             Field::Note => What::Keep,
+            Field::AgainNote => return !self.can_edit_again(),
         })
     }
 
@@ -853,7 +911,7 @@ impl Question {
     // Looking for the question.
 
     fn looks_at_the_opening(&mut self) {
-        if self.is_in_doubt() || self.checking {
+        if self.is_in_doubt() || self.checking || self.half.pending_again.is_some() {
             self.looks_for_certainty(None);
         } else if self.record.is_some() {
             self.look.begin(How::Once, self.place.clone(), None);
@@ -866,7 +924,10 @@ impl Question {
     fn looks_after_the_return(&mut self) {
         // After a doubt the answer may still be on its way through the computer. A reading too early would find the question open
         // and say so.
-        self.look.returns(self.is_in_doubt(), &self.turn);
+        self.look.returns(
+            self.is_in_doubt() || self.half.pending_again.is_some(),
+            &self.turn,
+        );
         let nobody_tells = !matches!(self.listed, InList::Yes { .. });
         if !self.look.is_wanted() && self.is_open() && nobody_tells {
             self.looks_for_certainty(None);
@@ -910,7 +971,10 @@ impl Question {
         }
         page.number = self.page.number;
         self.page.has_typed(&page);
-        let has_changed = page != self.page;
+        let revision = self.record.as_ref().and_then(|record| record.revision);
+        // A confirm button belongs to the revision it was drawn for, even when the new revision says the same words.
+        let changes_confirm = page.closed_actions.is_some() && self.shown.0 != revision;
+        let has_changed = page != self.page || changes_confirm;
         if has_changed {
             page.number += 1;
         }
@@ -928,7 +992,6 @@ impl Question {
             self.proposal_since = page.number;
         }
         self.page = page;
-        let revision = self.record.as_ref().and_then(|record| record.revision);
         if self.shown.0 != revision {
             self.shown = (revision, self.page.number);
         }
@@ -939,7 +1002,7 @@ impl Question {
         self.saves();
         Output {
             actions: std::mem::take(&mut self.turn.actions),
-            has_changed,
+            has_changed: has_changed || std::mem::take(&mut self.review_facts_changed),
         }
     }
 
@@ -977,8 +1040,9 @@ impl Question {
                 }
                 self.look.end();
                 self.away = None;
+                let was_rechecking = self.checking || self.half.pending_again.is_some();
                 self.checking = false;
-                if self.record.as_ref().is_none_or(Record::is_open) {
+                if was_rechecking || self.record.as_ref().is_none_or(Record::is_open) {
                     self.gone = true;
                     self.is_gone();
                 }

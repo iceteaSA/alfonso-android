@@ -1,0 +1,16 @@
+sheet “Report this”  0,64 320x576
+button “Cancel”  16,92 81.7x44
+    34,104 45.7x20 Cancel
+button “Send”  234,92 70x44
+    252,104 34x20 Send
+heading “Report this”  110.7,101.3 94x25
+    110.7,101.3 94x25 Report this
+one of several “Help with something illegal or dangerous”, not chosen  16,146 288x34
+    64,122 224x46 in 2 lines Help with something illegal or dangerous
+one of several “Deceives people”, not chosen  16,180 288x50
+    64,193.7 115.7x23 Deceives people
+one of several “Something else”, chosen  16,230 288x50
+    64,243.7 110x23 Something else
+field “Say more (optional), ”  16,292 288x48
+    16,292 113.3x21 
+    30,304.7 139.7x23 Say more (optional)

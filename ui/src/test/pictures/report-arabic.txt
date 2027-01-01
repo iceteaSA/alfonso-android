@@ -1,0 +1,28 @@
+sheet “Report this”  0,64 360x756
+button “Cancel”  16,92 81.7x44
+    34,104 45.7x20 Cancel
+button “Send”, What’s wrong with it?, can't be pressed  274,92 70x44
+    292,104 34x20 Send
+heading “Report this”  110.7,101.3 94x25
+    110.7,101.3 94x25 Report this
+text “المنحدر عند lookout: 8 m”  30,162 314x26
+    30,162 314x26 المنحدر عند lookout: 8 m
+heading “What’s wrong with it?”  22,206 152x21
+    22,206 152x21 What’s wrong with it?
+one of several “Sexual content”, not chosen  16,236 328x50
+    64,249.7 105.7x23 Sexual content
+one of several “Hate or harassment”, not chosen  16,286 328x50
+    64,299.7 140.7x23 Hate or harassment
+one of several “Violence or self-harm”, not chosen  16,336 328x50
+    64,349.7 151x23 Violence or self-harm
+one of several “Help with something illegal or dangerous”, not chosen  16,386 328x70
+    64,398 264x46 in 2 lines Help with something illegal or dangerous
+one of several “Deceives people”, not chosen  16,456 328x50
+    64,469.7 115.7x23 Deceives people
+one of several “Something else”, not chosen  16,506 328x50
+    64,519.7 110x23 Something else
+field “Say more (optional), ”  16,568 328x48
+    16,568 113.3x21 
+    30,580.7 139.7x23 Say more (optional)
+text “Sent to CortexKit: the words above, what you choose and write here, and this app’s version. Nothing else of the chat goes along, and your name and address don’t either. It’s deleted after 90 days.”  22,628 316x72
+    22,628 316x72 in 4 lines Sent to CortexKit: the words above, what you choose and write here, and this app’s version. Nothing else of the chat goes along, and your name and address don’t either. It’s deleted after 90 days.

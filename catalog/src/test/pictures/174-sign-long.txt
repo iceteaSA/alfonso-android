@@ -1,0 +1,37 @@
+sheet “Confirm this permission?”  0,64 360x756
+heading “Confirm this permission?”  22,90 214x25
+    22,90 214x25 Confirm this permission?
+text “Juniper may use “Open pages” of Webreader without asking, part 1.”  32,145 296x42
+    32,145 296x42 in 2 lines Juniper may use “Open pages” of Webreader without asking, part 1.
+text “@cortexkit/plugin-webreader”  32,192 198x19
+    32,192 198x19 @cortexkit/plugin-webreader
+text “Juniper may use “Open pages” of Webreader without asking, part 2.”  32,216 296x42
+    32,216 296x42 in 2 lines Juniper may use “Open pages” of Webreader without asking, part 2.
+text “@cortexkit/plugin-webreader”  32,263 198x19
+    32,263 198x19 @cortexkit/plugin-webreader
+text “Juniper may use “Open pages” of Webreader without asking, part 3.”  32,287 296x42
+    32,287 296x42 in 2 lines Juniper may use “Open pages” of Webreader without asking, part 3.
+text “@cortexkit/plugin-webreader”  32,334 198x19
+    32,334 198x19 @cortexkit/plugin-webreader
+text “Juniper may use “Open pages” of Webreader without asking, part 4.”  32,358 296x42
+    32,358 296x42 in 2 lines Juniper may use “Open pages” of Webreader without asking, part 4.
+text “@cortexkit/plugin-webreader”  32,405 198x19
+    32,405 198x19 @cortexkit/plugin-webreader
+text “Juniper may use “Open pages” of Webreader without asking, part 5.”  32,429 296x42
+    32,429 296x42 in 2 lines Juniper may use “Open pages” of Webreader without asking, part 5.
+text “@cortexkit/plugin-webreader”  32,476 198x19
+    32,476 198x19 @cortexkit/plugin-webreader
+text “Juniper may use “Open pages” of Webreader without asking, part 6.”  32,500 296x42
+    32,500 296x42 in 2 lines Juniper may use “Open pages” of Webreader without asking, part 6.
+text “@cortexkit/plugin-webreader”  32,547 198x19
+    32,547 198x19 @cortexkit/plugin-webreader
+text “Juniper may use “Open pages” of Webreader without asking, part 7.”  32,571 296x42
+    32,571 296x42 in 2 lines Juniper may use “Open pages” of Webreader without asking, part 7.
+text “@cortexkit/plugin-webreader”  32,618 198x19
+    32,618 198x19 @cortexkit/plugin-webreader
+text “Juniper may use “Open pages” of Webreader without asking, part 8.”  32,642 296x20
+    32,642 296x42 in 2 lines Juniper may use “Open pages” of Webreader without asking, part 8.
+button “Scroll down to allow”  16,662 328x52
+    107.7,677.7 144.7x21 Scroll down to allow
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

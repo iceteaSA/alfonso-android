@@ -25,6 +25,7 @@ import io.cortexkit.alfonso.bridge.approval.Settled
 import io.cortexkit.alfonso.bridge.approval.State
 import io.cortexkit.alfonso.bridge.approval.TextIs
 import io.cortexkit.alfonso.bridge.approval.TicksAllow
+import io.cortexkit.alfonso.bridge.approval.Without
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.CodeBox
@@ -45,8 +46,10 @@ import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.saidAs
 import io.cortexkit.alfonso.ui.things.packagesOf
 import io.cortexkit.alfonso.ui.things.rememberOffers
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.bridge.approvalwords.Shown
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords
 
 /**
  * Everything at the foot of an approval: the answers, or how it stands once one was given.
@@ -64,26 +67,44 @@ internal class Foot(
     private val page: Page, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val wasSeen: Boolean, private val goesOn: () -> Unit,
     private val opensRows: (String) -> Unit, private val answers: (String) -> Unit,
     private val words: Shown,
+    private val means: Means?,
     private val computerRefusesPhone: Boolean,
+    private val vaultHold: VaultHoldWords?,
 ) {
     /** While a newer card is on its way the page stands as it was, and the core does nothing with what is pressed. */
     private val isOpen = page.state is State.Open || page.state == State.GivesWay
-    private val offers = if (isOpen) page.options else emptyList()
+    private val isKeyNotListed = (page.state as? State.Open)?.without == Without.KeyNotListed
+    private val offers = if (isOpen && !isKeyNotListed) page.options else emptyList()
 
     /** What reaches much further than what was asked for stands apart, in the page. */
-    private val yeses = offers.filter { it.allows && !it.isDangerous }
+    private val yeses = yesesWithFolderChoice(offers.filter { it.allows && !it.isDangerous })
     val dangerous = offers.filter { it.isDangerous }
     val noes = offers.filter { !it.allows && !it.isDangerous }
     private val waits = page.text?.takeIf { isOpen && offers.any { one -> one.allows } }?.`is`
     private val signed = page.signed?.takeIf { isOpen }
 
+    private fun yesesWithFolderChoice(yeses: List<Offer>): List<Offer> {
+        val group = words.folderChoice ?: return yeses
+        val first = yeses.firstOrNull { optionWords(it)?.inFolderChoice == true } ?: return yeses
+        val chosen = yeses.firstOrNull { it.id == group.option && optionWords(it)?.inFolderChoice == true }
+        return yeses.mapNotNull {
+            when {
+                it == first -> chosen
+                optionWords(it)?.inFolderChoice == true -> null
+                else -> it
+            }
+        }
+    }
+
     /** What the no does when it doesn't put the approved settings back. */
     private val noNote = words.signed?.settings?.noNote?.takeIf { noes.isNotEmpty() }
 
-    val hasFoot = page.line != null || words.state != null || yeses.isNotEmpty() || page.onlyDecline != null || signed?.let { it.yes != null || it.noYes != null } == true || waits != null || noNote != null
+    val hasFoot = words.keyNote != null || isKeyNotListed || page.line != null || words.state != null || yeses.isNotEmpty() || page.onlyDecline != null || signed?.let { it.yes != null || it.noYes != null } == true || waits != null || noNote != null
 
     @Composable
     fun Answers() {
+        words.keyNote?.let { SettingsKeyNote(it) { goes(ToApproval.Computer) } }
+        if (isKeyNotListed) return MainButton(say(R.string.page_close), { goes(ToApproval.Close) }, look = ButtonLook.Plain)
         val said = if (page.line == Line.NotSent && computerRefusesPhone) say(R.string.refused_not_paired)
             else words.line?.takeUnless { page.line == Line.NotSent && page.what?.field?.cleared == true }?.let { say(it) }
         if (said != null) News { Noted(Sign.Warning, said, Tone.Amber) }
@@ -101,7 +122,7 @@ internal class Foot(
         // What they allow stands further down on the page. When there are too many rows for the page, the button opens a sheet with them, and the
         // yes on that sheet waits until its last row was seen. So only options whose rows stand on this page wait here.
         val (unread, others) = yeses.partition { !wasSeen || it.waitsForTheEnd && it.signs?.rows?.onASheet == false }
-        val signsLater = !wasSeen && signed?.yes != null
+        val signsLater = !wasSeen && signed?.yes != null && signed.programCanBeShown(words.signed)
         if (unread.isNotEmpty() || signsLater) {
             val wait = unread.firstNotNullOfOrNull { one -> optionWords(one)?.waits.takeIf { one.waitsForTheEnd } }
             Noted(Sign.Down, wait?.let { say(it) } ?: say(R.string.ticks_to_the_end), Tone.Soft)
@@ -126,7 +147,8 @@ internal class Foot(
 
     @Composable
     private fun Yes(one: Offer, isFirst: Boolean) {
-        val press = press(one)
+        val folder = words.folderChoice?.takeIf { it.option == one.id && optionWords(one)?.inFolderChoice == true }
+        val press = if (folder != null && page.state !is State.Open) Press.Not(null) else press(one)
         val look = when {
             one.isArmed -> ButtonLook.Armed
             isFirst && press is Press.Not && press.isSaidElsewhere -> ButtonLook.Quiet
@@ -134,8 +156,8 @@ internal class Foot(
             else -> ButtonLook.Plain
         }
         MainButton(
-            titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press, look,
-            if (one.needsCheck) Sign.Finger else null, below = belowOf(one),
+            folder?.let { say(it.button) } ?: titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press, look,
+            below = belowOf(one), check = checkOf(one),
         )
         if ((one.pale as? Pale.NotHere)?.why == NotHere.NoScreenLock) SetsUpLock()
     }
@@ -143,7 +165,7 @@ internal class Foot(
     /** The yes itself, on the sheet with everything that it allows. */
     @Composable
     fun YesOnSheet(one: Offer) = key(one.id) {
-        MainButton(titleOf(one), { answers(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(hintOf(one), thenATap(one)))
+        MainButton(titleOf(one), { answers(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, below = listOfNotNull(hintOf(one), thenATap(one)), check = checkOf(one))
     }
 
     /** One that stands apart. The first press only arms it, and then its words say what the next one does. */
@@ -152,12 +174,14 @@ internal class Foot(
         Column {
             MainButton(
                 titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press(one), if (one.isArmed) ButtonLook.Armed else if (one.allows) ButtonLook.DangerPlain else ButtonLook.Plain,
-                if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(one.detail?.cardWords()) + allowedBy(one),
+                below = listOfNotNull(one.detail?.cardWords()) + allowedBy(one), check = checkOf(one),
             )
             // Below the button and not on it: so nothing moves under a finger that is about to press again.
             hintOf(one)?.let { News { Box(Modifier.padding(horizontal = 24.dp).padding(bottom = 10.dp)) { Paragraph(it, Letters.Second, if (one.isArmed) Tone.Amber else Tone.Soft) } } }
         }
     }
+
+    private fun checkOf(one: Offer) = means.takeIf { one.needsCheck }
 
     private val Offer.opensRows get() = signs?.rows?.let { it.onASheet && !it.wasRead } == true
 
@@ -216,19 +240,16 @@ internal class Foot(
     private fun Signs(signed: io.cortexkit.alfonso.bridge.approval.Signed) {
         val yes = signed.yes
         val noYes = signed.noYes
-        if (yes != null) key("yes ${yes.choice.id}") {
-            words.signed?.yes?.let { MainButton(say(it), taps::allow, look = if (yes.isArmed) ButtonLook.Armed else ButtonLook.Dark, sign = Sign.Finger) }
+        if (yes != null && signed.programCanBeShown(words.signed)) key("yes ${yes.choice.id}") {
+            words.signed?.yes?.let { MainButton(say(it), taps::allow, look = if (yes.isArmed) ButtonLook.Armed else ButtonLook.Dark, check = means) }
         } else if (noYes != null) {
             val isWorking = noYes == NoYes.NotReadYet || (noYes as? NoYes.NotHere)?.why == NotHere.Preparing
-            words.signed?.noYes.orEmpty().forEach { Because(say(it), isWorking) }
-            when (val why = (noYes as? NoYes.NotHere)?.why) {
-                NotHere.NoScreenLock -> SetsUpLock()
-                // The sentence above speaks of the command below it.
-                is NotHere.VaultWantsAWord -> {
-                    val command = "ck callosum vault-hold clear ${why.phone}"
-                    Card { CodeBox(command, say(R.string.copy), isWhole = true) { goes(ToApproval.Copy(command)) } }
-                }
-                else -> Unit
+            if (vaultHold != null) {
+                Because(say(vaultHold.text), isWorking)
+                Card { CodeBox(vaultHold.command, say(R.string.copy), isWhole = true) { goes(ToApproval.Copy(vaultHold.command)) } }
+            } else {
+                words.signed?.noYes.orEmpty().forEach { Because(say(it), isWorking) }
+                if ((noYes as? NoYes.NotHere)?.why == NotHere.NoScreenLock) SetsUpLock()
             }
         }
     }
@@ -279,9 +300,9 @@ internal class Foot(
         State.Away -> Start.ASign(Sign.Away, Tone.Soft)
         State.NotKnown -> Start.ASign(Sign.Warning, Tone.Amber)
         is State.Settled -> when (state.settled.how) {
-            is Ending.Allowed, Ending.AccessAdded -> Start.ASign(Sign.Good, Tone.Moss)
+            is Ending.Allowed, Ending.AccessAdded, Ending.ApprovalRecorded -> Start.ASign(Sign.Good, Tone.Moss)
             is Ending.Declined -> Start.ASign(Sign.Bad, Tone.Soft)
-            is Ending.Unclear, Ending.Expired, Ending.Withdrawn -> Start.ASign(Sign.Clock, Tone.Soft)
+            is Ending.Unclear, Ending.Expired, Ending.Withdrawn, Ending.PersonStopped -> Start.ASign(Sign.Clock, Tone.Soft)
         }
         is State.Open -> Start.ASign(Sign.Devices, Tone.Soft)
         is State.Gone, State.HasItsOwnPage, State.Unreadable -> Start.ASign(Sign.Devices, Tone.Soft)

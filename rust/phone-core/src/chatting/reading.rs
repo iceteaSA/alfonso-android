@@ -4,7 +4,7 @@
 //! form: what is asked, how often and what an answer means is decided in [`phone_chat`].
 
 use phone_changes::Answer;
-use phone_chat::{Event, Failure, Number, Order, Service, refused};
+use phone_chat::{Event, Failure, Number, Order, Service, held_for_restore, refused};
 use phone_link::ComputerId;
 use phone_views::{ComputerKey, Millis};
 use phone_wire::operations::{self, Kind};
@@ -153,6 +153,8 @@ fn call(service: Service, operation: &'static str, params: &Value) -> Call {
     }
 }
 
+/// What a refusal says to the chat. It keeps the words of a computer that is being brought back from a backup, because the chat has a sentence
+/// for that. Every other computer that can't reach its service has only lost the way.
 fn meaning(refusal: ChatRefusal) -> Failure {
     match refusal {
         ChatRefusal::Service {
@@ -160,6 +162,14 @@ fn meaning(refusal: ChatRefusal) -> Failure {
             message,
             detail,
         } => refused(code, message, detail),
-        ChatRefusal::WayLost(_) | ChatRefusal::NotThere { .. } => Failure::RouteDead,
+        ChatRefusal::WayLost(_) => Failure::RouteDead,
+        ChatRefusal::NotThere { code, detail, .. } => {
+            let failure = refused(code, String::new(), detail.map(|detail| *detail));
+            if held_for_restore(&failure) {
+                failure
+            } else {
+                Failure::RouteDead
+            }
+        }
     }
 }

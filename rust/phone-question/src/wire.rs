@@ -2,7 +2,10 @@
 
 use serde_json::{Value, json, value::RawValue};
 
-use crate::events::{AnswerError, Command, Recorded, TapEnd};
+use crate::{
+    AgainAction, AgainBlocked,
+    events::{AnswerError, Command, Recorded, TapEnd},
+};
 
 impl Command {
     /// The name of the operation.
@@ -11,6 +14,14 @@ impl Command {
             Self::Answer { .. } => "ask.persist_answer",
             Self::AskBack { .. } => "ask.request_clarification",
             Self::Keep { .. } | Self::TakeBack { .. } => "ask.keep_for_later",
+            Self::Again {
+                action: AgainAction::Open,
+                ..
+            } => "ask.reopen",
+            Self::Again {
+                action: AgainAction::Park,
+                ..
+            } => "ask.keep_for_later",
             Self::Dismiss { .. } => "ask.resolve_user_ask_checked",
         }
     }
@@ -61,6 +72,18 @@ impl Command {
             Self::Keep { question, note } => json!({ "id": question.as_str(), "note": note }),
             // To leave the note out would put the question off once more.
             Self::TakeBack { question } => json!({ "id": question.as_str(), "note": null }),
+            Self::Again {
+                question,
+                revision,
+                note,
+                ..
+            } => {
+                let mut params = json!({ "id": question.as_str(), "revision": revision });
+                if let Some(note) = note {
+                    params["note"] = json!(note);
+                }
+                params
+            }
             Self::Dismiss {
                 question,
                 revision,
@@ -90,6 +113,11 @@ impl TapEnd {
             Some(_) => return None,
         }
         if let Some(code) = text(&value, "code") {
+            if code == "ask_not_reopenable" {
+                let reason = value.get("detail").and_then(|detail| detail.get("reason"));
+                let reason = reason.and_then(Value::as_str).unwrap_or_default();
+                return Some(Self::AgainBlocked(AgainBlocked::read(reason)));
+            }
             let errors = value.get("errors").and_then(Value::as_array);
             let error = |error: &Value| {
                 Some(AnswerError {
@@ -105,6 +133,12 @@ impl TapEnd {
         }
         if value.get("thread").is_some_and(Value::is_array) {
             return copy("thread").map(|thread| Self::Recorded(Recorded::Thread(thread)));
+        }
+        if value.get("id").is_some_and(Value::is_string)
+            && value.get("revision").and_then(Value::as_u64).is_some()
+            && value.get("previous").is_some_and(Value::is_object)
+        {
+            return Some(Self::Recorded(Recorded::Again));
         }
         value
             .get("kept_for_later")

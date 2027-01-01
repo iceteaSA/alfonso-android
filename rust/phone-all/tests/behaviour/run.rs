@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, LazyLock};
 
 use phone_all::{OnRun, OpenRun, Run, RunPage, RunsOn, StartedBy};
+use phone_feature::causes::KnownNames;
 use phone_feature::world::{Dice, Said, Toy, run};
 use phone_feature::{
     Call, ComputerKey, Event, Facts, Failure, Feature, Now, Number, Offers, Order, Random,
@@ -142,7 +143,7 @@ impl Runs {
     }
 }
 
-/// The page of this answer, as the rules make it without a core.
+/// The page of this answer, as the rules make it without a core, and without the words for why a step has failed.
 fn expected(answer: &str, text: u16) -> Arc<Shown> {
     let mut rules = Rules::new("any");
     rules.handle(Its::TextSize(text), 0);
@@ -292,7 +293,11 @@ impl Toy for Runs {
         if cards != nodes {
             return Err(format!("{nodes:?} are there, and the page has {cards:?}"));
         }
-        match **shown == *expected(&graph.to_string(), self.text.get()) {
+        // What a listener hears about a failed step is said by the facts of this moment.
+        let names = KnownNames::new(facts, &what.computer);
+        let expected = expected(&graph.to_string(), self.text.get())
+            .with_cause_words(&names.view("prefrontal"), None);
+        match **shown == *expected {
             true => Ok(()),
             false => Err(format!("the page has another state than the {at}. one")),
         }

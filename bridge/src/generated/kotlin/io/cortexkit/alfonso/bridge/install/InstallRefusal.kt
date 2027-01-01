@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-install/src/refusal.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-install/src/refusal.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.install
 
 /** Why a computer has refused something. After each of these, nothing was installed by the request that got it. */

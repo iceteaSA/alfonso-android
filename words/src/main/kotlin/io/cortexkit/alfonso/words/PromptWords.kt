@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.bridge.AddingPrompt
 import io.cortexkit.alfonso.bridge.CheckFor
 import io.cortexkit.alfonso.bridge.Prompt
 import io.cortexkit.alfonso.bridge.PromptSheet
@@ -18,6 +19,7 @@ data class PromptPage(val title: Line, val second: Line? = null, val text: Sente
 object PromptWords {
     fun page(sheet: PromptSheet): PromptPage = when (sheet) {
         is Sheet.CheckPerson -> shared(sheet.words)
+        is Sheet.CheckAdding -> adding(sheet.words).let { PromptPage(Line.Ours(it.title), text = it.text) }
         is Sheet.CheckFor -> checkFor(sheet.what)
         is Sheet.CheckToRun -> checkToRun(sheet.title)
         is Sheet.SignApproval -> sheet.words?.let(::shared) ?: prompt(sheet.what).let { PromptPage(Line.Ours(it.title), text = it.text) }
@@ -33,6 +35,9 @@ object PromptWords {
         return PromptPage(title, Line.Ours(check.line.applicationSentence()), titleLanguage = language)
     }
 
+    /** The question that the person has just answered on the sheet. It names the new computer, and the core has put that name between quotation marks. */
+    private fun adding(words: AddingPrompt) = Heading(words.title.applicationSentence(), words.line?.applicationSentence())
+
     /** Its own sentence isn't written yet. The page behind it says what it's for. */
     @Suppress("UNUSED_PARAMETER")
     fun checkFor(what: CheckFor) = PromptPage(Line.Ours(say(R.string.prompt_its_you)))
@@ -45,10 +50,12 @@ object PromptWords {
      * The words when this phone signs something.
      *
      * **They are always the same for each kind,** and nothing that came from outside can get into them: the function has no place for a
-     * name. A device could call itself something that changes what a person believes to allow.
+     * name. A device could call itself something that changes what a person believes to allow. The one exception is a computer that is added:
+     * the question is whether it's this very one, so the core gives a finished sentence with its name in quotation marks.
      */
     fun prompt(prompt: Prompt): Heading = when (prompt) {
         is Prompt.Account -> account(prompt.what)
+        is Prompt.Adding -> adding(prompt.addingPrompt)
         // A signature from a standalone permission screen does not have approval words.
         is Prompt.Card -> Heading(say(R.string.prompt_permission), say(R.string.prompt_card_text))
         is Prompt.Feature -> Heading(
@@ -72,5 +79,7 @@ object PromptWords {
         PromptFor.CancelRemoval -> Heading(say(R.string.prompt_cancel_removal))
         PromptFor.StopLink -> Heading(say(R.string.prompt_stop_link))
         PromptFor.Leave -> Heading(say(R.string.prompt_leave), say(R.string.prompt_leave_text))
+        PromptFor.RemoveComputer -> Heading(say(R.string.prompt_remove_computer), say(R.string.prompt_remove_computer_text))
+        PromptFor.RemoveEntry -> Heading(say(R.string.prompt_remove_entry), say(R.string.prompt_remove_computer_text))
     }
 }

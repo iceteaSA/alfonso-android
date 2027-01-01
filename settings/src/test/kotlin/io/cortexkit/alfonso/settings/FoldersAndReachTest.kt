@@ -3,13 +3,20 @@
 package io.cortexkit.alfonso.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import io.cortexkit.alfonso.bridge.PagesInWords
 import io.cortexkit.alfonso.bridge.approval.Part
 import io.cortexkit.alfonso.bridge.approval.PathStep
+import io.cortexkit.alfonso.bridge.causes.Leads
+import io.cortexkit.alfonso.bridge.causes.Trouble as Cause
+import io.cortexkit.alfonso.bridge.features.FolderRowTrouble
+import io.cortexkit.alfonso.bridge.features.FolderTappedTrouble
 import io.cortexkit.alfonso.bridge.features.FoldersPage
 import io.cortexkit.alfonso.bridge.features.OnFolders
 import io.cortexkit.alfonso.bridge.features.OnReach
@@ -40,8 +47,12 @@ import io.cortexkit.alfonso.bridge.reach.Stands
 import io.cortexkit.alfonso.bridge.reach.Thing
 import io.cortexkit.alfonso.bridge.reach.Title
 import io.cortexkit.alfonso.bridge.reach.Trouble as NoReach
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -57,7 +68,17 @@ class FoldersAndReachTest : ScreenTest() {
         nothing = false, isReading = false, trouble = null, unreadable = 0, tapped = emptyList(), wasChanged = false, sheet = null,
     )
     private val none = its.copy(workspaces = emptyList(), projects = emptyList())
-    private fun folders(its: Folders, isStarting: Boolean = false): @Composable () -> Unit = { FoldersScreen(FoldersPage(studioName, isStarting, its), {}, {}) }
+    private fun plain(its: Folders, isStarting: Boolean = false) = PagesInWords().folders(its, studioName, isStarting)
+
+    /** The page with the sentences that the core has for what stands on it by now, in the language of the phone. */
+    @Composable
+    private fun Shown(page: FoldersPage, does: (OnFolders) -> Unit = {}, back: () -> Unit = {}, actions: TroubleActions? = null) {
+        val language = LocalConfiguration.current.locales[0].toLanguageTag()
+        val worded = remember(page, language) { page.run { copy(words = PagesInWords(language).folders(its, on, isStarting, isExplained = trouble != null).words) } }
+        FoldersScreen(worded, does, back, actions)
+    }
+
+    private fun folders(its: Folders, isStarting: Boolean = false): @Composable () -> Unit = { Shown(plain(its, isStarting), {}, {}) }
 
     @Test
     fun folders() {
@@ -77,6 +98,74 @@ class FoldersAndReachTest : ScreenTest() {
             Tapped(Kind.Workspace, listOf(Part.Words("Shore")), path("/Users/mila/shore"), TappedState.Waiting),
         )
         looks("178-folders-every-state", content = folders(none.copy(projects = every, tapped = gone, unreadable = 2, wasChanged = true)))
+    }
+
+    private fun line(words: String) = Sentence(Language.English, listOf(Piece.Words(words)))
+    private val full = Cause(
+        says = line("The disk is full, so Fonsos and Projects can’t save anything."), short = line("The disk is full"), help = line("Free up some space, then try again."),
+        doubt = null, reason = null, command = null, link = null, quotes = emptyList(), step = null, canTryAgain = true, code = null, details = null, computer = studioKey.text,
+    )
+    private val unknown = full.copy(
+        says = line("Fonsos and Projects is missing a permission."), short = null, help = null, doubt = line("It may have gone through. Look before you try again."),
+        step = Leads.Permissions, code = "folders_on_hold", details = "entorhinal: folders_on_hold\nComputer: studio",
+    )
+    private val refused = plain(its.copy(trouble = Trouble.Refused)).copy(trouble = full)
+
+    @Test
+    fun `why a computer refused`() {
+        val quiet = TroubleActions({ _, _ -> }, {}, { false })
+        looks("178-folders-refused-reason", listOf(Display.Light, Display.Dark, Display.Large)) { Shown(refused, {}, {}, quiet) }
+        looks("178-folders-refused-unknown") { Shown(plain(none.copy(trouble = Trouble.Refused)).copy(trouble = unknown), {}, {}, quiet) }
+        val rows = listOf(
+            row("Garden", "/Users/mila/garden", State.ToApprove, Why.Refused), row("Shore", "/Users/mila/shore", State.NotNow(NotNow.NotRead), Why.Refused),
+            row("Kites", "/Users/mila/kites", State.ToApprove, Why.Refused), row("Declined", "/Users/mila/declined", State.ToApprove, Why.Declined),
+        )
+        fun gone(name: String) = Tapped(Kind.Project, listOf(Part.Words(name)), path("/Users/mila/${name.lowercase()}"), TappedState.Ended(Why.Refused))
+        val page = plain(none.copy(projects = rows, tapped = listOf(gone("Maps"), gone("Boats"))))
+        val reasons = page.copy(
+            rowTroubles = listOf(FolderRowTrouble(rows[0].key, full), FolderRowTrouble(rows[1].key, unknown)), tappedTroubles = listOf(FolderTappedTrouble(1, full)),
+        )
+        looks("178-folders-reasons-of-rows", listOf(Display.Light, Display.Large)) { Shown(reasons, {}, {}, quiet) }
+    }
+
+    @Test
+    fun `a reason on the page can be copied and followed and is tried again with one button`() {
+        val heard = ArrayList<Any>()
+        val actions = TroubleActions({ step, computer -> heard += step to computer }, {}, { heard += it; true })
+        fun page(page: FoldersPage): @Composable () -> Unit = { Shown(page, { heard += it }, {}, actions) }
+        val unread = plain(none.copy(trouble = Trouble.Refused)).copy(trouble = unknown)
+        screen(page(unread)) {
+            onNodeWithText("Copy details").performTouchInput { click() }
+            onNodeWithText("Copied").assertExists()
+            onNodeWithText("Open Permissions").performTouchInput { click() }
+            onNodeWithContentDescription("folders_on_hold").assertExists()
+            onNodeWithText("refused to show", substring = true).assertDoesNotExist()
+            assertEquals(listOf<Any>("entorhinal: folders_on_hold\nComputer: studio", Leads.Permissions to studioKey.text), heard)
+        }
+        heard.clear()
+        screen(page(refused)) {
+            // Exactly one, although the reason says that it can be tried again.
+            onNodeWithText("Try again").performTouchInput { click() }
+            assertEquals(listOf<Any>(OnFolders.Look), heard)
+        }
+        // A list that was empty before is refused now, and the reason isn't lost.
+        screen(page(refused.copy(its = none.copy(nothing = true, trouble = Trouble.Refused)))) {
+            onNodeWithContentDescription("The disk is full", substring = true).assertExists()
+            onNodeWithText("No folders.").assertExists()
+        }
+    }
+
+    @Test
+    fun `a reason on a row has no button and never stands on the sheet`() {
+        val row = garden.copy(why = Why.Refused)
+        val quiet = TroubleActions({ _, _ -> }, {}, { false })
+        val page = plain(none.copy(projects = listOf(row))).copy(rowTroubles = listOf(FolderRowTrouble(row.key, unknown)))
+        screen({ Shown(page, {}, {}, quiet) }) {
+            onNodeWithText("It may have gone through.", substring = true).assertExists()
+            onNodeWithContentDescription("folders_on_hold", substring = true).assertDoesNotExist()
+            for (button in listOf("Open Permissions", "Copy details", "Try again")) onNodeWithText(button).assertDoesNotExist()
+        }
+        looks("178a-approve-after-reason") { Shown(page.copy(its = page.its.copy(sheet = sheet(SheetState.Ready))), {}, {}, quiet) }
     }
 
     private fun sheet(state: SheetState) = Sheet(madeByCore<SheetId, Long>(3L), Kind.Project, listOf(Part.Words("Garden")), path("/Users/mila/garden/2026/drawings-and-photos"), state)
@@ -131,7 +220,7 @@ class FoldersAndReachTest : ScreenTest() {
     @Test
     fun `each thing to press`() {
         val heard = ArrayList<Any>()
-        fun page(its: Folders): @Composable () -> Unit = { FoldersScreen(FoldersPage(studioName, false, its), { heard += it }, { heard += "back" }) }
+        fun page(its: Folders): @Composable () -> Unit = { Shown(plain(its), { heard += it }, { heard += "back" }) }
         screen(page(its)) {
             onNodeWithText("Garden").performTouchInput { click() }
             onNodeWithContentDescription("Back").performTouchInput { click() }

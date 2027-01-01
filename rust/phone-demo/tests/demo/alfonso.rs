@@ -4,7 +4,7 @@ use phone_all::worker::{OnWorker, OpenWorker};
 use phone_core::phone_approval::{State as ApprovalState, Tap as ApprovalTap};
 use phone_core::phone_chat::{Aim, Shows};
 use phone_core::phone_details::{WorkKey, WorkKind};
-use phone_core::phone_question::{Settled, State};
+use phone_core::phone_question::{Field, Settled, State};
 use phone_core::{
     End, FonsoId, Kind, NeedsKey, OnApproval, OnJoining, OnLeaving, OnQuestion, OpenChat, OpenPage,
     PageInput, Post, Refused, RoomId, Stage, ToFonso, View,
@@ -195,6 +195,8 @@ fn studio_has_three_fonsos_a_question_an_approval_and_a_room() {
 fn each_message_gets_an_answer_and_the_second_another_one() {
     let mut app = demo();
     opens_the_chat(&mut app, "Juniper");
+    // It waits for the answer to its question, and "Working" would stand there until the person does something.
+    assert!(!app.chat_facts.works, "{:?}", app.chat_facts);
     let before = app.said().len();
     says(&mut app, "Find the \"west\" entrance, please. 🌱");
     waits(&mut app, 1);
@@ -229,6 +231,28 @@ fn each_message_gets_an_answer_and_the_second_another_one() {
     assert!(answers[1].1.starts_with("This is as far as the demo goes"));
 }
 
+/// Opens the question and gives this answer.
+fn answers(app: &mut App, option: &str) {
+    let page = OpenPage::Question {
+        question: QUESTION.into(),
+        sender: None,
+    };
+    app.command(None, Kind::Open(page));
+    waits(app, 1);
+    let (page, its) = app.question.clone().expect("the page is there");
+    assert_eq!(its.state, State::Open);
+    let chose = OnQuestion::Chose {
+        question: None,
+        option: option.into(),
+    };
+    app.on_page(page, PageInput::Question(chose));
+    let seen = app.question.as_ref().expect("the page is there").1.number;
+    app.on_page(page, PageInput::Question(OnQuestion::Send { page: seen }));
+    let its = &app.question.as_ref().expect("the page is there").1;
+    let is_answered = matches!(its.state, State::Settled(Settled::Answered { .. }));
+    assert!(is_answered, "{:?} {:?}", its.state, its.notice);
+}
+
 #[test]
 fn an_answer_settles_the_question_and_the_chat_goes_on_with_it() {
     for (option, words) in [
@@ -236,24 +260,7 @@ fn an_answer_settles_the_question_and_the_chat_goes_on_with_it() {
         ("Take the earlier one", "The earlier train, then."),
     ] {
         let mut app = demo();
-        let page = OpenPage::Question {
-            question: QUESTION.into(),
-            sender: None,
-        };
-        app.command(None, Kind::Open(page));
-        waits(&mut app, 1);
-        let (page, its) = app.question.clone().expect("the page is there");
-        assert_eq!(its.state, State::Open);
-        let chose = OnQuestion::Chose {
-            question: None,
-            option: option.into(),
-        };
-        app.on_page(page, PageInput::Question(chose));
-        let seen = app.question.as_ref().expect("the page is there").1.number;
-        app.on_page(page, PageInput::Question(OnQuestion::Send { page: seen }));
-        let its = &app.question.as_ref().expect("the page is there").1;
-        let is_answered = matches!(its.state, State::Settled(Settled::Answered { .. }));
-        assert!(is_answered, "{:?} {:?}", its.state, its.notice);
+        answers(&mut app, option);
         waits(&mut app, 5);
         assert_eq!(app.bell_facts.questions, 0);
         opens_the_chat(&mut app, "Juniper");
@@ -262,28 +269,126 @@ fn an_answer_settles_the_question_and_the_chat_goes_on_with_it() {
     }
 }
 
-/// Nothing real is allowed in a demo. So nobody is asked who they are.
+/// The person can also answer in their own words or dismiss the question, and the Fonso says something to both.
+#[test]
+fn own_words_and_a_dismissed_question_are_heard_as_well() {
+    for (is_dismissed, words) in [
+        (false, "Got it. I'll put that"),
+        (true, "All right, the train back stays open"),
+    ] {
+        let mut app = demo();
+        let page = OpenPage::Question {
+            question: QUESTION.into(),
+            sender: None,
+        };
+        app.command(None, Kind::Open(page));
+        waits(&mut app, 1);
+        let ask = app.question.as_ref().expect("the page is there").0;
+        let on = |app: &mut App, what: &dyn Fn(u64) -> OnQuestion| {
+            let seen = app.question.as_ref().expect("the page is there").1.number;
+            app.on_page(ask, PageInput::Question(what(seen)));
+            waits(app, 1);
+        };
+        if is_dismissed {
+            // The first tap only asks whether it was meant.
+            on(&mut app, &|page| OnQuestion::Dismiss { page });
+            assert_eq!(app.bell_facts.questions, 1);
+            on(&mut app, &|page| OnQuestion::Dismiss { page });
+        } else {
+            on(&mut app, &|_| OnQuestion::Typed {
+                field: Field::Words,
+                number: 1,
+                text: "Whichever is cheaper".into(),
+            });
+            // Here, too, it's the second tap that sends.
+            on(&mut app, &|page| OnQuestion::SendWords { page });
+            on(&mut app, &|page| OnQuestion::SendWords { page });
+        }
+        waits(&mut app, 5);
+        assert_eq!(app.bell_facts.questions, 0, "{words}");
+        opens_the_chat(&mut app, "Juniper");
+        let last = app.said().pop().expect("somebody has said something").1;
+        assert!(last.starts_with(words), "{last}");
+    }
+}
+
+/// Opens the approval from the bell and presses this button. Nothing real is allowed in a demo, so nobody is asked who they are.
+fn decides(app: &mut App, option: &str) {
+    let key = app.bell.iter().find_map(|row| match &row.key {
+        NeedsKey::Approval(key) => Some(key.clone()),
+        NeedsKey::Question(_) | NeedsKey::Feature(_) => None,
+    });
+    let key = key.expect("the approval is in the bell");
+    app.command(None, Kind::Open(OpenPage::Approval(key)));
+    waits(app, 1);
+    let (number, page) = app.approval.clone().expect("the page is there");
+    assert!(page.options.iter().all(|offer| !offer.needs_check));
+    let tap = ApprovalTap {
+        version: page.version,
+        choices: page.choices,
+        option: option.into(),
+    };
+    app.on_page(number, PageInput::Approval(OnApproval::Tap(tap)));
+    let state = &app.approval.as_ref().expect("the page is there").1.state;
+    assert!(matches!(state, ApprovalState::Settled(_)), "{state:?}");
+}
+
+/// A person does these in any order. Each has its end, and afterwards nobody works for ever.
+#[test]
+fn whatever_the_person_does_first_everything_comes_to_its_end() {
+    let orders = [
+        "maq", "mqa", "amq", "aqm", "qma", "qam", "mmaq", "qamm", "amqm",
+    ];
+    for (at, order) in orders.into_iter().enumerate() {
+        let mut app = demo();
+        for what in order.chars() {
+            match what {
+                'm' => {
+                    opens_the_chat(&mut app, "Juniper");
+                    says(&mut app, "And the weather?");
+                }
+                // Each of the two answers comes at each place in some order.
+                'q' => answers(
+                    &mut app,
+                    ["Keep the later train", "Take the earlier one"][at % 2],
+                ),
+                _ => decides(&mut app, ["approve", "deny"][at / 2 % 2]),
+            }
+            waits(&mut app, at as i64 % 3);
+        }
+        waits(&mut app, 60);
+        let bell = &app.bell_facts;
+        assert_eq!((bell.questions, bell.approvals), (0, 0), "{order}");
+        for name in ["Juniper", "Cedar", "Maple"] {
+            opens_the_chat(&mut app, name);
+            assert!(!app.chat_facts.works, "{order}: {name} works for ever");
+            let (by_person, last) = app.said().pop().expect("somebody has said something");
+            if name == "Cedar" {
+                // Its work goes on by itself from the moment at which the app sees it.
+                assert!(last.starts_with("Done: the page"), "{order}: {last}");
+            }
+            assert!(!by_person, "{order}: {name} hasn't answered {last:?}");
+        }
+        opens_the_chat(&mut app, "Juniper");
+        let said = app.said();
+        let sent = said.iter().filter(|(_, words)| words == "And the weather?");
+        assert_eq!(
+            sent.count(),
+            order.matches('m').count(),
+            "{order}: {said:?}"
+        );
+        let notes = app.notes.lock().expect("nobody panics with it");
+        let unreadable =
+            |note: &&phone_core::Note| matches!(note, phone_core::Note::Unreadable { .. });
+        assert_eq!(notes.iter().find(unreadable), None, "{order}");
+    }
+}
+
 #[test]
 fn the_approval_can_be_allowed_and_refused_without_a_check() {
     for (option, words) in [("approve", "It's on its way."), ("deny", "Not sent.")] {
         let mut app = demo();
-        let key = app.bell.iter().find_map(|row| match &row.key {
-            NeedsKey::Approval(key) => Some(key.clone()),
-            NeedsKey::Question(_) | NeedsKey::Feature(_) => None,
-        });
-        let key = key.expect("the approval is in the bell");
-        app.command(None, Kind::Open(OpenPage::Approval(key)));
-        waits(&mut app, 1);
-        let (number, page) = app.approval.clone().expect("the page is there");
-        assert!(page.options.iter().all(|offer| !offer.needs_check));
-        let tap = ApprovalTap {
-            version: page.version,
-            choices: page.choices,
-            option: option.into(),
-        };
-        app.on_page(number, PageInput::Approval(OnApproval::Tap(tap)));
-        let state = &app.approval.as_ref().expect("the page is there").1.state;
-        assert!(matches!(state, ApprovalState::Settled(_)), "{state:?}");
+        decides(&mut app, option);
         waits(&mut app, 5);
         assert_eq!(app.bell_facts.approvals, 0);
         opens_the_chat(&mut app, "Maple");

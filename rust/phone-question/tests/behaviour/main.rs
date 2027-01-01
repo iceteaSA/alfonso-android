@@ -1,5 +1,6 @@
 //! What the crate does, seen from outside.
 
+mod again;
 mod asking_back;
 mod ends;
 mod finding;
@@ -13,6 +14,7 @@ mod photos;
 mod random;
 mod recorded;
 mod restarts;
+mod review_news;
 mod speaking;
 mod support;
 mod two_taps;

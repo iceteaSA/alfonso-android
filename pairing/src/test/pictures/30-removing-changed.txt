@@ -1,0 +1,27 @@
+sheet “Remove Anna’s laptop from your account?”  0,64 360x756
+heading “Remove Anna’s laptop from your account?”  22,90 316x50
+    22,90 316x50 in 2 lines Remove Anna’s laptop from your account?
+text “For a computer that you lost, sold or gave away.”  22,147 316x44
+    22,147 316x44 in 2 lines For a computer that you lost, sold or gave away.
+heading “What it loses”  32,221 93.3x21
+    32,221 93.3x21 What it loses
+text “Its place in your account”  32,247 296x20
+    45.7,247 151x20 Its place in your account
+text “Its connection to your other computers and phones”  32,272 296x40
+    45.7,272 282.3x40 in 2 lines Its connection to your other computers and phones
+heading “What stays on it”  32,352 115.3x21
+    32,352 115.3x21 What stays on it
+text “Its files, and the keys and passwords that were synced to it. Change those afterwards.”  32,378 296x40
+    45.7,378 282.3x40 in 2 lines Its files, and the keys and passwords that were synced to it. Change those afterwards.
+text “If it used your cloud backup, it may still be able to read your backups.”  32,423 296x40
+    45.7,423 282.3x40 in 2 lines If it used your cloud backup, it may still be able to read your backups.
+text “Cedar and Mae. They work on that computer and won’t show in this app any more.”  32,468 296x40
+    45.7,468 282.3x40 in 2 lines Cedar and Mae. They work on that computer and won’t show in this app any more.
+text “Something changed on your account. Read it again.”  30,522 300x40
+    30,522 300x40 in 2 lines Something changed on your account. Read it again.
+text “After this, none of your devices can approve a new one.”  30,598 300x40
+    30,598 300x40 in 2 lines After this, none of your devices can approve a new one.
+button “Remove it”  16,662 328x52
+    144,677.7 72.3x21 Remove it
+button “Keep it”  16,724 328x52
+    155,739.7 50.3x21 Keep it

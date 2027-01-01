@@ -1,0 +1,54 @@
+{
+  "reply": {
+    "result": {
+      "activeCounts": {},
+      "closedAsks": [],
+      "paused": [],
+      "pausedCounts": {},
+      "project": {
+        "id": "project-reef",
+        "roots": [
+          "/work/hire-app/project"
+        ],
+        "working_root": "/work/hire-app/project"
+      },
+      "purpose": "Triage new GitHub issues for this project.",
+      "running": [],
+      "runningCounts": {},
+      "start_folder": "/work/hire-app/project",
+      "status": {
+        "causes": [
+          {
+            "code": "hire_chat_not_started",
+            "group": "other",
+            "values": {
+              "again": "by_itself"
+            }
+          }
+        ],
+        "code": "start_failed",
+        "detail": "It needs team-rules, which isn't answering right now.",
+        "retrying": true,
+        "state": "failed",
+        "text": "Couldn't start its chat. It needs team-rules, which isn't answering right now. CortexKit tries again by itself."
+      },
+      "statusHistory": [],
+      "supervisorAgentId": "agent_00000002",
+      "timeline": {
+        "events": []
+      },
+      "work": [],
+      "workCounts": {}
+    }
+  },
+  "request": {
+    "method": "agent.details",
+    "params": {
+      "agentId": "agent_5f00000000000002"
+    }
+  },
+  "route": {
+    "harness": "fed-phone:details",
+    "principal": "reserved:callosum"
+  }
+}

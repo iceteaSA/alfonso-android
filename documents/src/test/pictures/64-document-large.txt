@@ -15,5 +15,5 @@ button “Note 2 · Comment · Open · 1 answer”  5.3,812.3 19x7.7
     11,812.3 7.7x21 2
 button “Notes, 1 note not sent · 3 open”  14,636 322x94
     59,645 265x76 in 2 lines 1 note not sent · 3 open
-button “Send to Juniper”  24,736.7 210x42.3
+button “Send to Juniper”  24,734.7 210x46.3
     37,742.7 184x30.3 Send to Juniper

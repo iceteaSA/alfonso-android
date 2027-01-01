@@ -10,8 +10,9 @@ public final class InDisplayOpensVariant {
   public static final int Work = 2;
   public static final int Fonso = 3;
   public static final int Shell = 4;
+  public static final int File = 5;
 
-  public static final String[] names = { "Question", "Artifact", "Work", "Fonso", "Shell", };
+  public static final String[] names = { "Question", "Artifact", "Work", "Fonso", "Shell", "File", };
 
   public static String name(int e) { return names[e]; }
 }

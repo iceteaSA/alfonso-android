@@ -55,6 +55,18 @@ sealed interface Above {
 data class Held(val letGoCancels: Boolean, val hasButtons: Boolean)
 
 /**
+ * What the strip in the place of a field shows.
+ *
+ * @property strip what it is, by the core. Null without one.
+ * @property held null while nobody speaks.
+ * @property computer the one that makes the text, for the sentences that name it.
+ */
+@Immutable
+internal data class SpokenPage(
+    val strip: Strip?, val offers: Offers?, val trouble: io.cortexkit.alfonso.bridge.causes.Trouble?, val held: Held?, val computer: ComputerName?,
+)
+
+/**
  * Everything that the bar shows, but for the words themselves.
  *
  * @property coming the numbers of picked files that aren't ready yet.
@@ -110,15 +122,18 @@ sealed interface OnBar {
 
     /** Without holding: TalkBack's own action, or a tap where a button is only for speaking. */
     data object Speaks : OnBar
-    data class StopsSpeaking(val recording: RecordingId) : OnBar
-    data class CancelsSpeaking(val recording: RecordingId) : OnBar
-    data class UsesRecording(val recording: RecordingId) : OnBar
-    data class DiscardsRecording(val recording: RecordingId) : OnBar
+
+    /** On the strip that stands in the place of the words. It's the same one in a field of a page. */
+    sealed interface OnStrip : OnBar
+    data class StopsSpeaking(val recording: RecordingId) : OnStrip
+    data class CancelsSpeaking(val recording: RecordingId) : OnStrip
+    data class UsesRecording(val recording: RecordingId) : OnStrip
+    data class DiscardsRecording(val recording: RecordingId) : OnStrip
 
     /** The approval that lifts a spending limit. */
-    data class OpensApproval(val card: String) : OnBar
-    data object OpensSettings : OnBar
-    data object LeavesMicrophoneOff : OnBar
+    data class OpensApproval(val card: String) : OnStrip
+    data object OpensSettings : OnStrip
+    data object LeavesMicrophoneOff : OnStrip
     data object DropsCommand : OnBar
 
     /** @property wasHeld for the whole time. */

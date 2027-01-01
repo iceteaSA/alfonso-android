@@ -22,7 +22,7 @@ class WorkerWordsTest {
     @Test
     fun `the phone says what it knows about a pause or a refusal`() {
         assertEquals("Paused by Juniper", said(WorkerWords.state(State.PausedByFonso, "Juniper")))
-        assertEquals("Waits for a free account", said(WorkerWords.state(State.WaitsForAccount, null)))
+        assertEquals("Waits until an account has room", said(WorkerWords.state(State.WaitsForAccount, null)))
         assertEquals("This is one step of a larger plan, and the plan is paused. It goes on when Juniper resumes the plan.",
             said(WorkerWords.notice(Notice.CampaignPaused, "Juniper", null)))
         assertEquals("Studio refused it.", said(WorkerWords.notice(Notice.Refused("future_failure"), null, ComputerName("Studio", null))))

@@ -2,14 +2,14 @@ button “Back”  14,38 44x44
 heading “Juniper, Voice call · 1:24”  0,88 360x86.3
     120.3,88 119.7x44.7 Juniper
     85.7,134.7 189x39.7 Voice call · 1:24
-text “Juniper, The upper path takes about thirty-five minutes with a pram. There are two benches, one at the ramp and one at the lookout.”  34,343 292x189
-    34,216 292x308 in 7 lines The upper path takes about thirty-five minutes with a pram. There are two benches, one at the ramp and one at the lookout.
-text “On hold”, is said when it changes  133.7,532 93x42
-    133.7,532 93x36 On hold
-text “Muted”, is said when it changes  129.7,574 100.7x42
-    152.7,574 77.7x36 Muted
-button “Resume call”  88,616 184x48
-    106,622 148x36 Resume call
+text “Juniper, The upper path takes about thirty-five minutes with a pram. There are two benches, one at the ramp and one at the lookout.”  34,343 292x177
+    34,204 292x308 in 7 lines The upper path takes about thirty-five minutes with a pram. There are two benches, one at the ramp and one at the lookout.
+text “On hold”, is said when it changes  133.7,520 93x42
+    133.7,520 93x36 On hold
+text “Muted”, is said when it changes  129.7,562 100.7x42
+    152.7,562 77.7x36 Muted
+button “Resume call”  88,604 184x60
+    106,616 148x36 Resume call
 button “Unmute”, Muted  30.7,680 62x62
 switch “Speaker”, off  109.7,680 62x62
 switch “Camera”, off  188.7,680 62x62

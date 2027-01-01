@@ -16,7 +16,9 @@ import io.cortexkit.alfonso.bridge.context.Part
 import io.cortexkit.alfonso.bridge.context.StepRow
 import io.cortexkit.alfonso.bridge.context.StepsStand
 import io.cortexkit.alfonso.bridge.context.Summary
+import io.cortexkit.alfonso.bridge.context.SummaryStands
 import io.cortexkit.alfonso.bridge.context.Verdict
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.features.ContextPage
 import io.cortexkit.alfonso.bridge.features.ContextShown
 import io.cortexkit.alfonso.bridge.features.OnContext
@@ -46,6 +48,8 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.shareOf
 import io.cortexkit.alfonso.ui.things.shown
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleLines
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.ContextWords
 import io.cortexkit.alfonso.words.HomeWords
@@ -53,7 +57,7 @@ import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Timed
 
 /** What fills the chat's context, what became of the prompt's cache, and each step with it. */
-internal fun PageScope.context(page: ContextPage, does: (OnContext) -> Unit) {
+internal fun PageScope.context(page: ContextPage, does: (OnContext) -> Unit, actions: TroubleActions? = null) {
     ContextWords.missing(page)?.let { return note(say(it)) }
     val tab = (page.shown as? ContextShown.Tab)?.contextTab ?: return
     val facts = tab.facts
@@ -63,7 +67,7 @@ internal fun PageScope.context(page: ContextPage, does: (OnContext) -> Unit) {
         val away = timed { now -> HomeWords.away(page.on?.reach, page.on?.name, now) }
         if (facts.fills == Fills.Reading && away != null) Card { Paragraph(away) } else Filled(facts)
     }
-    facts.summary?.let { item("summary") { Summarized(it) } }
+    facts.summary?.let { item("summary") { Summarized(it, tab.summaryTrouble, actions) } }
     if (facts.cache.steps > 0) {
         section(say(R.string.context_cache))
         item("cache") { OfCache(facts.cache) }
@@ -141,13 +145,22 @@ private fun Measured(of: Breakdown, facts: Facts) {
 }
 
 @Composable
-private fun Summarized(summary: Summary) = RowsCard {
+private fun Summarized(summary: Summary, trouble: Trouble?, actions: TroubleActions?) = RowsCard {
     val clock = clock()
     val title = timed { now -> ContextWords.summary(summary, now, clock).let { Timed(it.title, it.changesAt) } } ?: return@RowsCard
     val text = timed { now -> ContextWords.summary(summary, now, clock).let { said -> said.text?.let { Timed(it, said.changesAt) } } }
     Column {
-        // Where no model may write it, the computer says itself what can be done about that.
-        Row(title, ContextWords.summaryMessage(summary)?.let { say(it) } ?: text, end = ContextWords.progress(summary)?.let { End.Value(say(it)) })
+        val textInRow = if (trouble == null) ContextWords.summaryMessage(summary)?.let { say(it) } ?: text else null
+        Row(title, textInRow, end = ContextWords.progress(summary)?.let { End.Value(say(it)) })
+        if (trouble != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) {
+            TroubleLines(trouble, actions, inCard = true)
+            // A retry time still applies alongside the explanation; the generic pause note doesn't.
+            val showsRetry = when (summary.stands) {
+                SummaryStands.PausedAfterFailure, SummaryStands.WaitsForSpendLimit, SummaryStands.WaitsForSpendCheck -> true
+                else -> false
+            }
+            if (showsRetry && text != null) Paragraph(text, Letters.Second)
+        }
         summary.progress?.takeIf { it.all > 0 }?.let { Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) { Meter(it.done.toFloat() / it.all) } }
     }
 }

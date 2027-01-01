@@ -1,7 +1,7 @@
 sheet “Send to”  0,274 360x546
-button “Done”  267.3,306 80.7x44
+button “Done”  267.3,303 80.7x50
     285.3,315 44.7x26 Done
-text “Couldn’t send to Wren, Wren isn’t running anymore., What wasn’t sent is in the chat. You can change it or send it again there.”, is said when it changes  30,374 300x364
+text “Couldn’t send to Wren, Wren isn’t running any more., What wasn’t sent is in the chat. You can change it or send it again there.”, is said when it changes  30,374 300x364
     30,450 300x84.7 in 2 lines Couldn’t send to Wren
-    30,540.7 300x79.3 in 2 lines Wren isn’t running anymore.
+    30,540.7 300x79.3 in 2 lines Wren isn’t running any more.
     30,634 300x104 in 3 lines What wasn’t sent is in the chat. You can change it or send it again there.

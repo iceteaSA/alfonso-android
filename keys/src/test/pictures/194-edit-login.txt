@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “Edit studio-login”  116.3,50 127x19.7
+    116.3,50 127x19.7 Edit studio-login
+heading “Websites, WEBSITES”  22,108 70x18
+    22,108 70x18 WEBSITES
+field “Websites, shop.example.com”  18,134 326x48
+    18,134 135.3x21 shop.example.com
+button “Add a website…”  16,182 328x50
+    32,196.7 113.3x21 Add a website…
+heading “Key, KEY”  22,260 26.7x18
+    22,260 26.7x18 KEY
+text “Saved, It’s never shown.”  32,286 96.7x61
+    32,298 39.3x19 Saved
+    32,317 96.7x18 It’s never shown.
+button “Replace…, New password, Replace…”  240.7,299.3 87.3x34
+    253.7,308.3 61.3x16.3 Replace…
+button “Save websites”, can't be pressed  16,728 328x52
+    128.3,743.7 103.7x21 Save websites

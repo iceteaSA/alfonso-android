@@ -8,9 +8,9 @@ text “studio asks this phone to make a file that holds its recovery key, locke
     30,185.7 300x261.3 in 7 lines studio asks this phone to make a file that holds its recovery key, locked with a passkey on this phone. You keep the file where you like, for example in Google Drive.
 text “Expires in 10 min”  30,452 300x45.3
     57,456 273x37.3 Expires in 10 min
-button “Make it with your fingerprint”  16,520 328x86
-    64,526 235x74 in 2 lines Make it with your fingerprint
-button “Decline”  16,616 328x52
-    133.3,623.7 93.3x37 Decline
+button “Make it, with your fingerprint, Make it”  16,524 328x67
+    147.3,539 93.3x37 Make it
+button “Decline”  16,601 328x67
+    133.3,616 93.3x37 Decline
 text “Android asks more than once: for the passkey, and to approve.”  24,678 312x104
     24,678 312x104 in 3 lines Android asks more than once: for the passkey, and to approve.

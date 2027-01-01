@@ -8,9 +8,8 @@ public final class InSecretsSavingVariant {
   public static final int Editing = 0;
   public static final int Under = 1;
   public static final int Waits = 2;
-  public static final int StartingOver = 3;
 
-  public static final String[] names = { "Editing", "Under", "Waits", "StartingOver", };
+  public static final String[] names = { "Editing", "Under", "Waits", };
 
   public static String name(int e) { return names[e]; }
 }

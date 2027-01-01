@@ -132,6 +132,7 @@ internal class JoinDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatInJoinPage.addCode(to, code)
             FlatInJoinPage.addSince(to, from.since)
             FlatInJoinPage.addStopping(to, from.stopping.ordinal)
+            FlatInJoinPage.addAccountKeyUnproven(to, from.accountKeyUnproven)
             FlatInJoinPage.endInJoinPage(to)
         }
         is PageOfJoin.NoComputer -> {
@@ -244,6 +245,11 @@ internal class JoinDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         TroubleOfJoin.NoConnection -> {
             FlatInJoinTrouble.startInJoinTrouble(to)
             FlatInJoinTrouble.addVariant(to, FlatInJoinTroubleVariant.NoConnection)
+            FlatInJoinTrouble.endInJoinTrouble(to)
+        }
+        TroubleOfJoin.AccountKeyUnproven -> {
+            FlatInJoinTrouble.startInJoinTrouble(to)
+            FlatInJoinTrouble.addVariant(to, FlatInJoinTroubleVariant.AccountKeyUnproven)
             FlatInJoinTrouble.endInJoinTrouble(to)
         }
         is TroubleOfJoin.Proxy -> {

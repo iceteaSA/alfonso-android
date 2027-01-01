@@ -68,7 +68,7 @@ impl World {
     }
 
     /// Such a card is there and open, and the person has had time to read it.
-    fn opens_everyday(&mut self, at: At) -> String {
+    pub(super) fn opens_everyday(&mut self, at: At) -> String {
         self.opens_a_lasting_one(at, true)
     }
 
@@ -232,7 +232,7 @@ fn a_computer_that_says_tap_beside_something_else_changes_nothing() {
     assert!(world.screens.tap_keys.is_empty());
     world.command(Kind::Leave(OnLeaving::Ask));
     world.settle();
-    world.command(Kind::Leave(OnLeaving::Yes));
+    world.remove_phone();
     world.run(MINUTE);
     let deleted = world.screens.deleted.iter();
     assert_eq!(deleted.filter(|name| name.starts_with("tap-")).count(), 0);
@@ -540,7 +540,7 @@ fn signing_out_deletes_it() {
         assert!(tap.starts_with("tap-"));
         world.command(Kind::Leave(OnLeaving::Ask));
         world.settle();
-        world.command(Kind::Leave(OnLeaving::Yes));
+        world.remove_phone();
         world.run(MINUTE);
         assert!(
             world.screens.deleted.contains(&tap),

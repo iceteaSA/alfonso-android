@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use chat_outbox::{FileId, MessageId, Offers, State, TakingBack};
+use chat_outbox::{ComputerId, FileId, MessageId, State, TakingBack};
+use phone_causes::outbox::MessageStanding;
 use phone_display::{Form, RowCard};
 use phone_words::Written;
 
@@ -223,22 +224,61 @@ pub struct Own {
     pub quote: Option<String>,
     /// What is attached.
     pub files: Vec<File>,
-    /// How it stands. The computers in it are named by their public keys.
+    /// What the row says and does while the message is still in the outbox.
+    pub standing: MessageStanding,
+    /// The `phone-probe` scripting tool reads the original reason codes here. Android renders `standing` instead.
     pub state: State,
-    /// The chat that has refused it, see [`Message::refused_by`](chat_outbox::Message::refused_by). What is missing is missing there.
-    pub refused_by: Option<chat_outbox::Address>,
+    /// The computer on which the reason's action would be taken.
+    pub help_on: Option<ComputerId>,
+    /// The program card to show in place of the usual reason, when one can be read.
+    pub program_card: Option<ProgramCard>,
     /// The person has taken it back while it waited at its computer, and nobody has said yet whether that has worked.
     pub taking_back: Option<TakingBack>,
     /// Whether to say so under it. Of several that wait alike only the last one does.
     pub shows_state: bool,
     /// What the shared account-wait rules say under it, when it needs an account.
     pub account_wait: Option<String>,
-    /// What the person can do about it now.
-    pub offers: Offers,
+    /// The explanation stands below the row, not just behind the warning mark.
+    pub shows_wait_strip: bool,
+    /// The timed account or spending wait stands below the row without opening an action card.
+    pub shows_wait_summary: bool,
+    /// Edit or Delete first asks the computer to release the message.
+    pub take_back_first: bool,
+    /// Finish an interrupted Edit when the chat opens again.
+    pub finish_edit: bool,
+    /// Editing the words is the primary way to recover.
+    pub edit_first: bool,
+    /// A second copy may arrive if the person sends this again.
+    pub warn_two_copies: bool,
     /// It has stopped because the Fonso's model can't answer any more, so beside the others there's the way to the list of models.
     pub offers_models: bool,
     /// When it was written, in words.
     pub time: String,
+}
+
+impl Own {
+    /// Whether a command stands on the row now.
+    pub fn offers(&self, wanted: chat_outbox::Command) -> bool {
+        self.standing
+            .buttons
+            .iter()
+            .any(|(command, _)| *command == wanted)
+    }
+}
+
+/// Identifies the program that a computer couldn't use to receive a message.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProgramCard {
+    /// The computer that refused it. It may not be the Fonso's current computer.
+    pub computer: ComputerId,
+    /// The program named in the refusal, if any.
+    pub program: Option<String>,
+    /// The program used by the refused chat.
+    pub harness: String,
+    /// A copy is installed but can't run.
+    pub is_broken: bool,
+    /// A retry can result in a fresh refusal for the same program.
+    pub since: Millis,
 }
 
 /// A file with a message of the person.
@@ -519,6 +559,8 @@ pub enum Who {
     Worker(String),
     /// Something else: what it is, and its name.
     Other(String, Option<String>),
+    /// An envelope with the complete notice in the letter itself, not a sender to open.
+    Mail,
 }
 
 /// A question of the Fonso, to the person or to the Fonso that it reports to.

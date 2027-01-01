@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use chat_outbox::{ComputerId, FonsoId, Millis};
-use phone_pieces::Pause;
+use upload_pieces::Pause;
 
 use crate::events::{CallId, Change, Record, WriteId};
 use crate::failure::Failure;

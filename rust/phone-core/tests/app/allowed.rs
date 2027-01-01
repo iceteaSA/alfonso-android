@@ -41,6 +41,10 @@ struct Grant {
     record: Option<Held>,
     /// It doesn't count on this computer before the person has confirmed it.
     waits: bool,
+    /// The id of the permission that this one ends with.
+    ends_with: Option<String>,
+    /// It's for GitHub.
+    is_github: bool,
 }
 
 /// How a module is.
@@ -53,16 +57,36 @@ struct Guard {
     is_unnamed: bool,
 }
 
+fn refused_with((code, causes): &(&str, Value)) -> Answer {
+    Answer::Refused {
+        code: (*code).to_owned(),
+        detail: Some(bytes(&json!({"causes": causes}))),
+        message: None,
+    }
+}
+
 /// What is allowed on all computers.
 #[derive(Clone, Debug, Default)]
 pub struct Allowed {
     live: BTreeMap<(At, &'static str, String), Grant>,
     guards: BTreeMap<(At, &'static str), Guard>,
     services: BTreeSet<At>,
+    /// These have just started: they name no module yet, and say that some are missing.
+    pub starting: BTreeSet<At>,
+    /// What a computer says of missing modules in place of that.
+    pub says_oddly: BTreeMap<At, Value>,
     /// These don't show it to this phone.
     pub hides: BTreeSet<At>,
     /// What the next revoke on a computer leads to, instead of what it should.
     pub next: BTreeMap<At, &'static str>,
+    /// With this code and this reason a computer refuses its list.
+    pub refuses_its_list: BTreeMap<At, (&'static str, Value)>,
+    /// With this code and this reason a whole call that ends something is refused, or one that prepares a signature.
+    pub refuses_calls: Option<(&'static str, Value)>,
+    /// The reason that a computer gives beside the end of the next revoke, whatever that end is.
+    pub reasons: BTreeMap<At, Value>,
+    /// The reason why modules are off, by the word of the list.
+    pub reasons_of_modules: BTreeMap<At, Value>,
     /// With this code the next signed records are refused.
     pub refuses_records: Option<&'static str>,
     /// The parameters of every call with signed records that has run.
@@ -85,6 +109,8 @@ impl Allowed {
                 ends_at: None,
                 record: None,
                 waits: false,
+                ends_with: None,
+                is_github: false,
             };
             self.live.insert((*at, module, id.clone()), grant);
         }
@@ -107,6 +133,33 @@ impl Allowed {
             true => self.forbid(SERVICES, &[at], None),
             false => self.allow(SERVICES, &[at], None),
         }
+    }
+
+    /// A bot may use a repository of GitHub, by the word of Service Connections.
+    pub fn repository(&mut self, on: &[At], fonso: &str) -> String {
+        self.services.extend(on);
+        let id = self.allow(SERVICES, on, Some(fonso));
+        for ((_, _, its), grant) in &mut self.live {
+            grant.is_github |= *its == id;
+        }
+        id
+    }
+
+    /// Allows something more that ends together with this one, for the same Fonso and in the same module.
+    pub fn extra(&mut self, parent: &str, on: &[At]) -> String {
+        let mut all = self.live.iter();
+        let its = all.find(|((_, _, id), _)| id == parent);
+        let ((_, module, _), grant) = its.expect("the other one is there");
+        let (module, fonso) = (*module, grant.fonso.clone());
+        let is_github = grant.is_github;
+        let extra = self.allow(module, on, fonso.as_deref());
+        for ((_, _, its), grant) in &mut self.live {
+            if *its == extra {
+                grant.ends_with = Some(parent.to_owned());
+                grant.is_github = is_github;
+            }
+        }
+        extra
     }
 
     /// Its module has the record that belongs to it, so that it can be signed for. On `waits` it doesn't count yet.
@@ -306,6 +359,12 @@ impl Allowed {
         if let Some(fonso) = &grant.fonso {
             row["agent_id"] = fonso.as_str().into();
         }
+        if let Some(parent) = &grant.ends_with {
+            row["ends_with_row"] = parent.as_str().into();
+        }
+        if grant.is_github {
+            row["service"] = "github".into();
+        }
         if grant.refuses {
             row["effect"] = "deny".into();
         }
@@ -347,7 +406,7 @@ impl Allowed {
         let services = self.services.contains(&at).then_some(SERVICES);
         for module in MODULES.into_iter().chain(services) {
             let guard = self.guards.get(&(at, module)).cloned().unwrap_or_default();
-            if guard.is_unnamed {
+            if guard.is_unnamed || self.starting.contains(&at) {
                 continue;
             }
             let (ids, is_whole) = self.readable(at, module);
@@ -370,6 +429,12 @@ impl Allowed {
                     json!({"module": module, "status": "unreachable", "last_read": part})
                 }
             });
+            if let (Some(reason), Some(entry)) =
+                (self.reasons_of_modules.get(&at), modules.last_mut())
+                && entry["status"] != "ok"
+            {
+                entry["causes"] = reason.clone();
+            }
         }
         let version = json!(modules).to_string();
         let version = version.bytes().fold(7_u64, |sum, byte| {
@@ -378,22 +443,34 @@ impl Allowed {
         json!({"version": format!("{version:064x}"), "modules": modules})
     }
 
-    /// The answer of `permissions.list_all`, or the code of the refusal.
-    pub fn answer(&self, at: At, call: &Call) -> Result<Vec<u8>, &'static str> {
+    /// The answer of `permissions.list_all`, or the code of the refusal with its reason.
+    pub fn answer(&self, at: At, call: &Call) -> Result<Vec<u8>, (&'static str, Value)> {
         let mut params = params(call, &["clientFeatures", "since_version"]);
         let features = params.remove("clientFeatures");
         assert_eq!(features, Some(json!(CLIENT_FEATURES)), "the features");
         if self.hides.contains(&at) {
-            return Err("permissions_operator_required");
+            return Err(("permissions_operator_required", Value::Null));
+        }
+        if let Some(refusal) = self.refuses_its_list.get(&at) {
+            return Err(refusal.clone());
         }
         let list = self.list(at);
         let is_held = params.get("since_version") == Some(&list["version"]);
         let unchanged = json!({"version": list["version"], "unchanged": true});
-        Ok(bytes(if is_held { &unchanged } else { &list }))
+        let mut answer = if is_held { unchanged } else { list };
+        let odd = self.says_oddly.get(&at).cloned();
+        let is_starting = self.starting.contains(&at).then_some(Value::Bool(true));
+        if let Some(missing) = odd.or(is_starting) {
+            answer["catalog_incomplete"] = missing;
+        }
+        Ok(bytes(&answer))
     }
 
     /// The answer of `permissions.prepare`. Only the modules that have [records](Self::has_a_record) answer to that.
     pub fn prepare(&self, at: At, call: &Call, real: Millis) -> Answer {
+        if let Some(refusal) = &self.refuses_calls {
+            return refused_with(refusal);
+        }
         let mut params = params(call, &["action", "clientFeatures", "targets"]);
         assert_eq!(
             params.remove("clientFeatures"),
@@ -482,6 +559,9 @@ impl Allowed {
 
     /// Does what `permissions.revoke` says.
     pub fn revoke(&mut self, at: At, call: &Call) -> Answer {
+        if let Some(refusal) = &self.refuses_calls {
+            return refused_with(refusal);
+        }
         let all: Value = serde_json::from_str(&call.params).expect("it's JSON");
         let target = match all.get("targets") {
             None => &all,
@@ -501,7 +581,9 @@ impl Allowed {
             (_, Some("declined")) => {
                 json!({"outcome": "refused", "code": "operator_confirmation_declined"})
             }
-            (_, Some("row_changed")) => json!({"outcome": "refused", "code": "row_changed"}),
+            (_, Some(code @ ("row_changed" | "store_error"))) => {
+                json!({"outcome": "refused", "code": code})
+            }
             (_, Some("module_unreachable")) => json!({"outcome": "module_unreachable"}),
             (None, _) => json!({"outcome": "already_gone"}),
             (Some(grant), _) if is_off => {
@@ -510,9 +592,18 @@ impl Allowed {
             }
             (Some(_), next) => {
                 self.live.remove(&key);
+                self.live.retain(|(its, one, _), grant| {
+                    (*its, *one) != (at, module) || grant.ends_with.as_ref() != Some(&id)
+                });
                 json!({"outcome": next.unwrap_or("revoked")})
             }
         };
+        if let Some(reason) = self.reasons.remove(&at) {
+            answer["causes"] = reason;
+            if answer["outcome"] == "stopping" {
+                answer["message"] = "One run is ending.".into();
+            }
+        }
         if all.get("targets").is_some() {
             answer["id"] = id.into();
             answer["module"] = module.into();

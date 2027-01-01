@@ -42,4 +42,21 @@ sealed interface OnPanel {
 
     /** "Try again", below a list that couldn't be read. */
     data object TriesAgain : OnPanel
+
+    /** Opens the sheet for the waiting change that was shown. */
+    data class OpensChange(val seen: DecisionId) : OnPanel
+
+    /** Takes back the waiting change that was shown, from its accessibility action. */
+    data class KeepsModel(val seen: DecisionId) : OnPanel
+
+    /** Presses a button on exactly the sheet that was shown. */
+    data class PressesChange(
+        /** Identifies the sheet and the costs that were shown on it. */
+        val seen: DecisionId,
+        /** The id of the button, as [ChangeButton] has it. It's the same in every language. */
+        val button: String,
+    ) : OnPanel
+
+    /** Dismisses the sheet, or a read that has not opened it yet. */
+    data object ClosesChange : OnPanel
 }

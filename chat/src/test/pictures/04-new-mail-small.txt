@@ -1,0 +1,15 @@
+button “Menu”  6,30 44x44
+button “Search”  172,30 48x44
+button “Needs you”, 3  220,30 48x44
+button “Chat detail”  268,30 48x44
+button “Juniper, Voice call, Juniper”  57.3,30 109x44
+    71.3,42.7 55x19 Juniper
+text “3 new mails to ⁦billing@example.com⁩, 14:02”  16,396 288x59
+    50,407 197.7x36 in 2 lines 3 new mails to ⁦billing@example.com⁩
+    259.7,407 30.3x16 14:02
+text “New mail, 14:02”  16,469 288x41
+    50,480 54.3x18 New mail
+    259.7,480 30.3x16 14:02
+button “More for Juniper”  24,542 44x44
+field “Message Juniper, ”  76,542.7 220x43
+    76,542.7 113.3x23 

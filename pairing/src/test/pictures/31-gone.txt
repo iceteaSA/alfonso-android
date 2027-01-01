@@ -1,0 +1,7 @@
+sheet “Anna’s laptop is no longer in this list”  0,606 360x214
+heading “Anna’s laptop is no longer in this list”  22,632 305.7x25
+    22,632 305.7x25 Anna’s laptop is no longer in this list
+text “Its other entry may still be in your account. Check with “ck account” on a computer.”  22,664 316x44
+    22,664 316x44 in 2 lines Its other entry may still be in your account. Check with “ck account” on a computer.
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

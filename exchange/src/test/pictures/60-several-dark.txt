@@ -7,8 +7,8 @@ text “Juniper, Sent”, is said when it changes  16,475 328x63
 text “Moss, Alfonso sends it as soon as studio can be reached”, is said when it changes  16,550 328x81
     82,562 39.7x21 Moss
     82,583 210x36 in 2 lines Alfonso sends it as soon as studio can be reached
-text “Wren, Not sent. Wren isn’t running anymore.”, is said when it changes  16,643 328x81
+text “Wren, Not sent. Wren isn’t running any more.”, is said when it changes  16,643 328x81
     82,655 37.7x21 Wren
-    82,676 210x36 in 2 lines Not sent. Wren isn’t running anymore.
+    82,676 210x36 in 2 lines Not sent. Wren isn’t running any more.
 text “What wasn’t sent is in the chat. You can change it or send it again there.”  24,736 312x36
     24,736 312x36 in 2 lines What wasn’t sent is in the chat. You can change it or send it again there.

@@ -10,7 +10,10 @@ use phone_wire::operations::{Kind, kind_of};
 const ALL_KEEP: usize = 20 * 1_000 * 1_000;
 
 /// And so much for good. All of it is read at each start, before the first page is there.
-const ALL_LASTS: usize = 1_024 * 1_024;
+///
+/// Most of it is room that hardly anybody ever needs, above all for signed installations that aren't over. A new feature that only wants to
+/// show something sooner gets a few kilobytes.
+const ALL_LASTS: usize = 1_056 * 1_024;
 
 /// What a feature keeps, its page and its lanes all stand under its name. So two names that are the same would mix all of it.
 #[test]

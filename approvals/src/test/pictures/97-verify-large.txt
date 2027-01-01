@@ -1,15 +1,15 @@
-sheet “Verify it’s you”  0,212.7 360x607.3
-heading “Verify it’s you”  22,238.7 192.3x42.3
-    22,238.7 192.3x42.3 Verify it’s you
-text “Approvals on home-pc asks:”  22,288 316x79.3
-    22,288 316x79.3 in 2 lines Approvals on home-pc asks:
-text “Revoke this permission in Service Connections”  32,397.3 296x80.7
-    32,397.3 296x80.7 in 2 lines Revoke this permission in Service Connections
-text “Expires in 4:41.”  22,504 168.3x34.7
-    22,504 168.3x34.7 Expires in 4:41.
-button “Approve with your fingerprint”  16,548.7 328x86
-    64,554.7 235x74 in 2 lines Approve with your fingerprint
-button “Decline”  16,644.7 328x52
-    133.3,652.3 93.3x37 Decline
+sheet “Verify it’s you”  0,216.7 360x603.3
+heading “Verify it’s you”  22,242.7 192.3x42.3
+    22,242.7 192.3x42.3 Verify it’s you
+text “Approvals on home-pc asks:”  22,292 316x79.3
+    22,292 316x79.3 in 2 lines Approvals on home-pc asks:
+text “Revoke this permission in Service Connections”  32,401.3 296x80.7
+    32,401.3 296x80.7 in 2 lines Revoke this permission in Service Connections
+text “Expires in 4:41.”  22,508 168.3x34.7
+    22,508 168.3x34.7 Expires in 4:41.
+button “Approve, with your fingerprint, Approve”  16,552.7 328x67
+    141.7,567.7 104.7x37 Approve
+button “Decline”  16,629.7 328x67
+    133.3,644.7 93.3x37 Decline
 text “Only this phone can answer this request.”  22,706.7 316x69.3
     22,706.7 316x69.3 in 2 lines Only this phone can answer this request.

@@ -2,9 +2,6 @@
 package io.cortexkit.alfonso.bridge.features
 
 import io.cortexkit.alfonso.bridge.ComputerKey
-import io.cortexkit.alfonso.bridge.causes.Trouble
-import io.cortexkit.alfonso.bridge.restore.Card
-import io.cortexkit.alfonso.bridge.restore.Notice
 
 /** Open the restore card alongside this computer's page. */
 data class OpenRestore(
@@ -16,6 +13,8 @@ data class OpenRestore(
 sealed interface OnRestore {
     /** Press a task's box, including taking a tick back. */
     data class SetDone(
+        /** The checklist on which the person saw this row. */
+        val run: String,
         /** The task id that was shown. */
         val id: String,
         /** Whether the person wants it ticked. */
@@ -27,10 +26,10 @@ sealed interface OnRestore {
 data class RestorePage(
     /** The computer whose page is open. */
     val computer: ComputerKey,
-    /** Nothing to draw if the computer has no restore or tasks for this page. */
-    val card: Card?,
+    /** The restore itself. Without one there's nothing to draw above the tasks. */
+    val run: RestoreRun?,
+    /** What is left to do. It can stay after the run is gone, and can belong to another one. */
+    val checklist: RestoreChecklist?,
     /** What went wrong with a tick, if anything. */
-    val notice: Notice?,
-    /** A refusal's cause when there is one. */
-    val trouble: Trouble?,
+    val notice: RestoreNotice?,
 )

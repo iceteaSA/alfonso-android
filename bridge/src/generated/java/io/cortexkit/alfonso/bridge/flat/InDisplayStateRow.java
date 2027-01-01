@@ -37,25 +37,29 @@ public final class InDisplayStateRow extends Table {
   public io.cortexkit.alfonso.bridge.flat.InDisplayState state(io.cortexkit.alfonso.bridge.flat.InDisplayState obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDisplayOpens opens() { return opens(new io.cortexkit.alfonso.bridge.flat.InDisplayOpens()); }
   public io.cortexkit.alfonso.bridge.flat.InDisplayOpens opens(io.cortexkit.alfonso.bridge.flat.InDisplayOpens obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean isFile() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInDisplayStateRow(FlatBufferBuilder builder,
       int labelOffset,
       int detailOffset,
       int stateOffset,
-      int opensOffset) {
-    builder.startTable(4);
+      int opensOffset,
+      boolean isFile) {
+    builder.startTable(5);
     InDisplayStateRow.addOpens(builder, opensOffset);
     InDisplayStateRow.addState(builder, stateOffset);
     InDisplayStateRow.addDetail(builder, detailOffset);
     InDisplayStateRow.addLabel(builder, labelOffset);
+    InDisplayStateRow.addIsFile(builder, isFile);
     return InDisplayStateRow.endInDisplayStateRow(builder);
   }
 
-  public static void startInDisplayStateRow(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInDisplayStateRow(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addLabel(FlatBufferBuilder builder, int labelOffset) { builder.addOffset(0, labelOffset, 0); }
   public static void addDetail(FlatBufferBuilder builder, int detailOffset) { builder.addOffset(1, detailOffset, 0); }
   public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(2, stateOffset, 0); }
   public static void addOpens(FlatBufferBuilder builder, int opensOffset) { builder.addOffset(3, opensOffset, 0); }
+  public static void addIsFile(FlatBufferBuilder builder, boolean isFile) { builder.addBoolean(4, isFile, false); }
   public static int endInDisplayStateRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // label

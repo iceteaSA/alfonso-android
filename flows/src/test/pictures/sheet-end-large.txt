@@ -2,24 +2,27 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x42.3
     22,100 270x42.3 harbour-walk #14
 button “Close”  302,92 44x44
-text “Current version, 3”  32,149.3 296x74.3
-    32,149.3 168.7x34.7 Current version
-    32,184 15.3x39.7 3
-heading “Recent runs, RECENT RUNS”  22,265.7 193.7x35.3
-    22,265.7 193.7x35.3 RECENT RUNS
-text “pull_request, Succeeded, 4m ago”  16,309 328x98.3
-    32,321 138.7x37 Succeeded
-    32,358 176x37.3 pull_request
-    241,340.3 87x35.3 4m ago
-text “check_run, Failed, 2h ago”  16,407.3 328x98.3
-    32,419.3 75.3x37 Failed
-    32,456.3 132x37.3 check_run
-    249.3,438.7 78.7x35.3 2h ago
-button “Manifest”  16,517.7 328x61
-    32,529.7 111.3x37 Manifest
-button “Pause”  16,590.7 328x52
-    141,598.3 78x37 Pause
-text “Pausing also stops a run that’s under way.”  24,652.7 312x69.3
-    24,652.7 312x69.3 in 2 lines Pausing also stops a run that’s under way.
-button “Uninstall”  16,734 328x52
-    125,741.7 110.3x37 Uninstall
+text “Set up by, Juniper”  16,146.3 328x54
+    32,151 106.3x37.3 Set up by
+    232.7,150.3 95.3x37 Juniper
+text “Computer, home-pc”  16,200.3 328x62
+    32,213 114.3x37.3 Computer
+    215.7,212.3 112.3x37 home-pc
+heading “RUNS”  22,290.3 74.7x35.3
+    22,290.3 74.7x35.3 RUNS
+text “Last 20 runs, 1 failed”  16,333.7 328x62
+    32,346.3 142.7x37.3 Last 20 runs
+    234.7,345.7 93.3x37 1 failed
+text “Last failure, Today at 12:06 PM”  16,395.7 328x98
+    32,408.3 128.7x37.3 Last failure
+    172.7,407.7 155.3x74 in 2 lines Today at 12:06 PM
+button “All runs”  16,493.7 328x61
+    32,505.7 96.7x37 All runs
+button “Pause”  16,566.7 159x60
+    58,578.7 75.3x36 Pause
+button “Remove…”  185,566.7 159x60
+    205.3,578.7 118.7x36 Remove…
+text “Pausing also stops a run that’s under way.”  24,634.7 312x69.3
+    24,634.7 312x69.3 in 2 lines Pausing also stops a run that’s under way.
+button “Details”  22,721.3 81x37.3
+    22,721.3 81x37.3 Details

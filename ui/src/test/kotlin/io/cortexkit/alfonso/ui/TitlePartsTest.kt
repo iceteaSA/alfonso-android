@@ -28,7 +28,7 @@ class TitlePartsTest : ScreenTest() {
                         badges = listOf(plan, resets), titleLetters = Letters.RowName)
                     Row(exact("letters-and-posters@harbour.example"), end = End.Arrow, onTap = {},
                         badges = listOf(plan, resets), titleLetters = Letters.RowName)
-                    Row(own("Juniper"), own("Uses the limit for every Fonso"), start = Start.AFace(FaceOf(null)),
+                    Row(own("Juniper"), own("Uses the limit for every Fonso"), start = Start.AFace(FaceOf("juniper.png")),
                         badges = listOf(RowBadge(own("At its limit"), Tone.Brick, outlined = true)))
                 }
             }

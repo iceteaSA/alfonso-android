@@ -93,22 +93,22 @@ fn size(line: &Line) -> usize {
 fn a_finished_run_makes_one_card_and_sends_one_line() {
     let mut rows = many();
     let mut phone = read(&rows);
-    let key = GroupKey::Template(text("remind-at"));
-    phone.looks(View::Group(key));
+    phone.looks(kind("pr-watch"));
     let mut screen = Screen::default();
-    assert_eq!(screen.draws(phone.all.take().unwrap()), 120);
+    assert_eq!(screen.draws(phone.takes_page().unwrap()), 120);
+    let arranged = phone.all.work().arranged;
     let made = phone.all.work().cards;
     assert_eq!(made, MANY as u64);
     let mut sent = 0;
     for run in 0..20 {
-        let index = 1 + run * 10;
+        let index = 5 + run * 10;
         rows[index]["last_run"]["at_ms"] = (NOW + run as i64).into();
         let digest = |number: usize| format!("d{number}");
         phone.is_told(
             0,
             &changes(&digest(run), &digest(run + 1), &rows[index..=index], &[]),
         );
-        let news = phone.all.take().unwrap();
+        let news = phone.takes_page().unwrap();
         let ListChange::Changes(steps) = &news.lines else {
             panic!("only what has changed");
         };
@@ -118,16 +118,21 @@ fn a_finished_run_makes_one_card_and_sends_one_line() {
         sent += size(line);
         screen.draws(news);
         assert_eq!(phone.all.work().cards, made + run as u64 + 1);
+        assert_eq!(
+            phone.all.work().arranged,
+            arranged,
+            "a run that ended well moves nothing"
+        );
     }
     println!("{} bytes go out for one finished run", sent / 20);
     assert!(sent / 20 < 700, "{sent}");
     // On the first page nothing of it is shown, so nothing is sent.
     phone.looks(home());
-    phone.all.take();
+    phone.takes_page();
     rows[1]["last_run"]["at_ms"] = NOW.into();
     phone.is_told(0, &changes("d20", "d21", &rows[1..2], &[]));
-    assert_eq!(phone.all.take(), None);
-    assert_eq!(phone.all.take(), None);
+    assert_eq!(phone.takes_page(), None);
+    assert_eq!(phone.takes_page(), None);
 }
 
 /// An older computer sends the whole list for each run.
@@ -135,32 +140,48 @@ fn a_finished_run_makes_one_card_and_sends_one_line() {
 fn a_whole_list_makes_only_the_cards_that_are_new() {
     let mut rows = many();
     let mut phone = read(&rows);
-    phone.all.take();
-    let made = phone.all.work().cards;
+    phone.takes_page();
+    let made = phone.all.work();
     phone.is_told(0, &snapshot("d1", &rows));
-    assert_eq!(phone.all.take(), None);
-    rows[7]["title"] = "Another title".into();
+    assert_eq!(phone.takes_page(), None);
+    assert_eq!(phone.all.work(), made);
+    // One that stands alone, because a copy is called by its template.
+    rows[9]["title"] = "Another title".into();
     phone.is_told(0, &snapshot("d2", &rows));
-    phone.all.take();
-    assert_eq!(phone.all.work().cards, made + 1);
+    phone.takes_page();
+    assert_eq!(phone.all.work().cards, made.cards + 1);
+    assert_eq!(phone.all.work().arranged, made.arranged + 1);
 }
 
+/// The texts are folded for the first letter. With each further one only what was typed is.
 #[test]
-fn a_letter_in_the_search_looks_at_each_card_once_and_makes_none() {
-    let mut phone = read(&many());
-    phone.all.take();
-    let before = phone.all.work();
-    phone.looks(search("number 21 ", Filter::default()));
-    let news = phone.all.take().unwrap();
-    let after = phone.all.work();
-    assert_eq!(after.cards, before.cards);
-    assert_eq!(after.searched - before.searched, MANY as u64);
-    let found = news.facts.empty.map_or(1, |_| 0);
-    assert_eq!(found, 1);
-    assert!(
-        after.marked - before.marked < 20,
-        "only what is found is looked through for the bold words"
-    );
+fn a_letter_in_the_search_folds_no_text_again() {
+    for more in 1..=7 {
+        let rows: Vec<Value> = (0..more)
+            .flat_map(|round| {
+                many().into_iter().map(move |mut row| {
+                    let id = format!("{}-{round}", row["flow_id"].as_str().expect("an id"));
+                    row["flow_id"] = id.into();
+                    row
+                })
+            })
+            .collect();
+        let mut phone = read(&rows);
+        phone.takes_page();
+        phone.looks(search("n", Filter::default()));
+        phone.takes_page();
+        for typed in ["nu", "num", "numb", "number 21"] {
+            let before = phone.all.work();
+            phone.looks(search(typed, Filter::default()));
+            phone.takes_page();
+            let after = phone.all.work();
+            assert_eq!(after.folded, before.folded + 1, "{} rows", rows.len());
+            assert_eq!(
+                (after.cards, after.arranged),
+                (before.cards, before.arranged)
+            );
+        }
+    }
 }
 
 /// Not a test: it prints times for whoever wants to know them.
@@ -179,32 +200,30 @@ fn times() {
     best("from the bytes to the first page", &mut || {
         let mut phone = Phone::new(1);
         phone.answers(0, "flow.templates", "{}", &templates());
-        phone.all.take();
+        phone.takes_page();
         let watch = phone.watch(0);
         let start = Instant::now();
         assert_eq!(phone.all.told(watch, &first, phone.now), None);
-        black_box(phone.all.take());
+        black_box(phone.takes_page());
         start.elapsed()
     });
     let mut phone = read(&rows);
-    phone.all.take();
+    phone.takes_page();
     for (words, text) in [
         ("a letter that finds all", "t"),
         ("words that find a few", "number 21"),
     ] {
         best(words, &mut || {
             phone.all.look(home());
-            phone.all.take();
+            phone.takes_page();
             let start = Instant::now();
             phone.all.look(search(text, Filter::default()));
-            black_box(phone.all.take());
+            black_box(phone.takes_page());
             start.elapsed()
         });
     }
-    phone
-        .all
-        .look(View::Group(GroupKey::Template(text("remind-at"))));
-    phone.all.take();
+    phone.all.look(kind("remind-at"));
+    phone.takes_page();
     let mut number = 0;
     best("one finished run", &mut || {
         rows[1]["last_run"]["at_ms"] = (NOW + number).into();
@@ -218,7 +237,7 @@ fn times() {
         let watch = phone.watch(0);
         let start = Instant::now();
         assert_eq!(phone.all.told(watch, &frame, phone.now), None);
-        black_box(phone.all.take());
+        black_box(phone.takes_page());
         start.elapsed()
     });
 }

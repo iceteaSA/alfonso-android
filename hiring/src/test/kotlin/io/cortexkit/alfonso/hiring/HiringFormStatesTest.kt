@@ -24,7 +24,6 @@ import io.cortexkit.alfonso.bridge.features.OnHiring
 import io.cortexkit.alfonso.bridge.features.ReadNow
 import io.cortexkit.alfonso.bridge.hiring.Field
 import io.cortexkit.alfonso.bridge.hiring.NotYet
-import io.cortexkit.alfonso.bridge.hiring.ReportsTo
 import io.cortexkit.alfonso.bridge.hiring.Words
 import io.cortexkit.alfonso.bridge.programs.InstallKind
 import io.cortexkit.alfonso.bridge.programs.Line
@@ -39,8 +38,8 @@ import org.junit.Test
 
 class HiringFormStatesTest : ScreenTest() {
     @Test
-    fun furtherDownTheForm() = looks("135-form-bottom", before = { onNode(hasScrollToIndexAction()).performScrollToIndex(9) }) {
-        HiringForm(form, 19, emptyList(), {}, {}, {})
+    fun furtherDownTheForm() = looks("135-form-bottom", listOf(Display.Small), before = { onNode(hasScrollToIndexAction()).performScrollToIndex(4) }) {
+        Shown(form)
     }
 
     @Test
@@ -48,38 +47,41 @@ class HiringFormStatesTest : ScreenTest() {
         for (why in NotYet.entries) {
             val blocked = form.form.copy(can = Allowed.No(why)).let {
                 when (why) {
+                    NotYet.PlaceMissing -> form.withoutPlace.form
                     NotYet.NameMissing -> it.copy(name = it.name.copy(text = Words("")))
                     NotYet.NameTooLong -> it.copy(name = it.name.copy(text = Words("Letters from every harbour")))
                     NotYet.PurposeMissing -> it.copy(purpose = it.purpose.copy(text = Words("")))
+                    NotYet.PurposeTooLong -> it.copy(purpose = it.purpose.copy(text = Words("Find the signs. ".repeat(34))))
                     NotYet.ModelMissing -> it.copy(model = null, models = emptyList())
                     NotYet.PictureMissing -> it.copy(hasPicture = false)
                     else -> it
                 }
             }
             val page = form.copy(form = blocked, creature = if (blocked.hasPicture) form.creature else Face(null, null))
-            looks("134-form-${why.name}") { HiringForm(page, 19, emptyList(), {}, {}, {}) }
+            // The form from the plus is that picture already.
+            if (why != NotYet.PlaceMissing) looks("134-form-${why.name}") { Shown(page) }
         }
         for (read in ReadNow.entries.filter { it != ReadNow.Yes }) {
             val blocked = form.form.copy(can = Allowed.No(NotYet.ModelMissing), model = null, models = emptyList())
-            looks("135-models-${read.name}", before = { onNode(hasScrollToIndexAction()).performScrollToIndex(9) }) {
-                HiringForm(form.copy(form = blocked, models = read), 19, emptyList(), {}, {}, {})
+            looks("135-models-${read.name}", before = { onNode(hasScrollToIndexAction()).performScrollToIndex(5) }) {
+                Shown(form.copy(form = blocked, models = read))
             }
         }
     }
 
     @Test
     fun `a program that isn't there is why there's no model`() {
-        val needs = ModelsWhy.Program(Line(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null))
+        val needs = ModelsWhy.Program(Line(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null))
         val blocked = form.form.copy(can = Allowed.No(NotYet.ModelMissing), model = null, models = emptyList(), modelsEmpty = needs)
-        looks("135-models-program", Display.all, before = { onNode(hasScrollToIndexAction()).performScrollToIndex(5) }) { HiringForm(form.copy(form = blocked), 19, emptyList(), {}, {}, {}) }
-        val found = Line(studio, Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
+        looks("135-models-program", Display.all, before = { onNode(hasScrollToIndexAction()).performScrollToIndex(4) }) { Shown(form.copy(form = blocked)) }
+        val found = Line(studio, Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null, null)
         val setup = form.form.copy(can = Allowed.No(NotYet.ModelMissing), model = null, models = emptyList(), modelsEmpty = ModelsWhy.Program(found))
-        looks("135-models-program-setup", Display.all, before = { onNode(hasScrollToIndexAction()).performScrollToIndex(5) }) { HiringForm(form.copy(form = setup), 19, emptyList(), {}, {}, {}) }
+        looks("135-models-program-setup", Display.all, before = { onNode(hasScrollToIndexAction()).performScrollToIndex(4) }) { Shown(form.copy(form = setup)) }
     }
 
     @Test
     fun `a program line stands in the model's place, opens its sheet, and leaves the form as it was`() {
-        val line = Line(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        val line = Line(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null)
         var why by mutableStateOf<ModelsWhy?>(ModelsWhy.Program(line))
         val opened = ArrayList<Pair<io.cortexkit.alfonso.bridge.ComputerKey, Program>>()
         screen({
@@ -90,7 +92,7 @@ class HiringFormStatesTest : ScreenTest() {
                     modelsEmpty = why, can = Allowed.No(NotYet.ModelMissing),
                 ),
             )
-            HiringForm(formNow, 19, emptyList(), {}, {}, {}, opensProgram = { c, p -> opened += c to p })
+            HiringForm(formNow, 19, emptyList(), emptyList(), {}, {}, opensProgram = { c, p -> opened += c to p })
         }) {
             onNodeWithText("Install…").performScrollTo()
             mainClock.advanceTimeBy(1_000)
@@ -113,7 +115,7 @@ class HiringFormStatesTest : ScreenTest() {
     @Test
     fun `a model reason that is only starting has its sentence and no button`() {
         val formNow = form.copy(form = form.form.copy(model = null, models = emptyList(), modelsEmpty = ModelsWhy.Pending))
-        screen({ HiringForm(formNow, 19, emptyList(), {}, {}, {}) }) {
+        screen({ Shown(formNow) }) {
             onNodeWithText("Model Runner is still starting. Its models show in a few minutes.").performScrollTo()
             mainClock.advanceTimeBy(1_000)
             onNodeWithText("Model Runner is still starting. Its models show in a few minutes.").assertExists()
@@ -122,15 +124,9 @@ class HiringFormStatesTest : ScreenTest() {
     }
 
     @Test
-    fun workspace() = looks("134-workspace") {
-        val workspaceForm = form.form.copy(place = workspace, needsPurpose = false, reportsTo = ReportsTo(juniper.fonso, listOf(juniper)))
-        HiringForm(form.copy(form = workspaceForm), 19, emptyList(), {}, {}, {})
-    }
-
-    @Test
     fun `typing returns the revision of the field the person edited`() {
         val heard = ArrayList<OnHiring>()
-        screen({ HiringForm(form, 19, emptyList(), { heard += it }, {}, {}) }) {
+        screen({ Shown(form) { heard += it } }) {
             onNode(hasSetTextAction() and hasText("Harbour-letters")).performTextReplacement("Wren")
             waitForIdle()
             assertEquals(listOf(OnHiring.Typed(Field.Name, 5, Words("Wren"))), heard)

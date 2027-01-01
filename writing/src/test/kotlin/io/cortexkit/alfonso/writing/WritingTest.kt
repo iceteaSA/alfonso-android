@@ -41,7 +41,7 @@ class WritingTest {
         return writing().apply { opens(); core.answers<Kind.ReadDraft>(end) }
     }
     private val Writing.words get() = text.text.toString()
-    private fun edition(number: Long) = FieldFacts(WritingField.Message(juniper), number, null, null, trouble = null, hasButton = true, inRoom = null, left = null, tooManyBytes = null)
+    private fun edition(number: Long) = FieldFacts(WritingField.Message(juniper), number, null, null, trouble = null, hasButton = true, inRoom = null, left = null, tooManyBytes = null, recordingOn = null, recordingComputer = null)
 
     @Test
     fun `half a second after the last letter the core has the words, and never two savings at once`() {

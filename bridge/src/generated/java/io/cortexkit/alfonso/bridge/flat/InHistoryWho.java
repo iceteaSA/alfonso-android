@@ -36,14 +36,19 @@ public final class InHistoryWho extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalCardText title(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalCardText text() { return text(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalCardText text(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String partText() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer partTextAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer partTextInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
 
   public static int createInHistoryWho(FlatBufferBuilder builder,
       int variant,
       int namedOffset,
       int ofOffset,
       int titleOffset,
-      int textOffset) {
-    builder.startTable(5);
+      int textOffset,
+      int partTextOffset) {
+    builder.startTable(6);
+    InHistoryWho.addPartText(builder, partTextOffset);
     InHistoryWho.addText(builder, textOffset);
     InHistoryWho.addTitle(builder, titleOffset);
     InHistoryWho.addOf(builder, ofOffset);
@@ -52,12 +57,13 @@ public final class InHistoryWho extends Table {
     return InHistoryWho.endInHistoryWho(builder);
   }
 
-  public static void startInHistoryWho(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInHistoryWho(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addNamed(FlatBufferBuilder builder, int namedOffset) { builder.addOffset(1, namedOffset, 0); }
   public static void addOf(FlatBufferBuilder builder, int ofOffset) { builder.addOffset(2, ofOffset, 0); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(3, titleOffset, 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(4, textOffset, 0); }
+  public static void addPartText(FlatBufferBuilder builder, int partTextOffset) { builder.addOffset(5, partTextOffset, 0); }
   public static int endInHistoryWho(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

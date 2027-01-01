@@ -1,8 +1,8 @@
-sheet “Comment”  0,158 360x662
-button “Close”  16,186 85x44
-    34,195 49x26 Close
-button “Mark done”  215.7,186 128.3x44
-    233.7,195 92.3x26 Mark done
+sheet “Comment”  0,156 360x664
+button “Close”  16,182 85x50
+    34,194 49x26 Close
+button “Mark done”  215.7,182 128.3x50
+    233.7,194 92.3x26 Mark done
 heading “Comment”  16,232 98.3x30
     16,232 98.3x30 Comment
 text “The rail is on the harbour side”  30,297 300x79.3

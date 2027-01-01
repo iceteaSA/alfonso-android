@@ -8,7 +8,7 @@ publish.workspace = true
 [dependencies]
 # For the page of a Fonso that proposes to hire or to retire one.
 phone-hiring = { path = "../phone-hiring" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For what is said about the notes that go with an answer: how many, and why not.
 phone-notes = { path = "../phone-notes" }
 # For the types that a screen shows on more than one page: a Fonso with its picture, a computer with its name.
@@ -17,6 +17,8 @@ phone-views = { path = "../phone-views" }
 phone-voice = { path = "../phone-voice" }
 phone-wire = { path = "../phone-wire" }
 phone-words = { path = "../phone-words" }
+review-news.workspace = true
+sentences.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
 zeroize = "1.9"

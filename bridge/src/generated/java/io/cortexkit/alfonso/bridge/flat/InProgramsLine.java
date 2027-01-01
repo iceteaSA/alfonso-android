@@ -40,6 +40,8 @@ public final class InProgramsLine extends Table {
   public int button() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall noInstall() { return noInstall(new io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall()); }
   public io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall noInstall(io.cortexkit.alfonso.bridge.flat.InProgramsNoInstall obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsExplanation explanation() { return explanation(new io.cortexkit.alfonso.bridge.flat.InProgramsExplanation()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsExplanation explanation(io.cortexkit.alfonso.bridge.flat.InProgramsExplanation obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInProgramsLine(FlatBufferBuilder builder,
       int computerOffset,
@@ -47,8 +49,10 @@ public final class InProgramsLine extends Table {
       int saysOffset,
       int kindOffset,
       int button,
-      int noInstallOffset) {
-    builder.startTable(6);
+      int noInstallOffset,
+      int explanationOffset) {
+    builder.startTable(7);
+    InProgramsLine.addExplanation(builder, explanationOffset);
     InProgramsLine.addNoInstall(builder, noInstallOffset);
     InProgramsLine.addKind(builder, kindOffset);
     InProgramsLine.addSays(builder, saysOffset);
@@ -58,13 +62,14 @@ public final class InProgramsLine extends Table {
     return InProgramsLine.endInProgramsLine(builder);
   }
 
-  public static void startInProgramsLine(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInProgramsLine(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(0, computerOffset, 0); }
   public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(1, programOffset, 0); }
   public static void addSays(FlatBufferBuilder builder, int saysOffset) { builder.addOffset(2, saysOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(3, kindOffset, 0); }
   public static void addButton(FlatBufferBuilder builder, int button) { builder.addByte(4, (byte) button, (byte) 0); }
   public static void addNoInstall(FlatBufferBuilder builder, int noInstallOffset) { builder.addOffset(5, noInstallOffset, 0); }
+  public static void addExplanation(FlatBufferBuilder builder, int explanationOffset) { builder.addOffset(6, explanationOffset, 0); }
   public static int endInProgramsLine(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // computer

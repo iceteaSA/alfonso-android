@@ -88,6 +88,22 @@ sealed interface OpenDocument {
     }
 
     /**
+     * A file that the page of a call names, at the line that was tapped. It's only the text, whatever kind of file it
+     * is, and nothing here changes it. When the chat has moved to another computer since, it's [Refused.Gone].
+     */
+    data class InCall(
+        /** The number of the page of the step. */
+        val page: Long,
+        /**
+         * What that page says that a tap opens: an [Opens.File][io.cortexkit.alfonso.bridge.display.Opens.File],
+         * unchanged but for the place in it. Nothing else is a file of a call.
+         */
+        val opens: io.cortexkit.alfonso.bridge.display.Opens,
+    ) : OpenDocument {
+        override fun toString() = "InCall(..)"
+    }
+
+    /**
      * "Show all" at a row of the open chat: a copy of what the row has at that moment. It stays when the chat moves on,
      * and it lies in memory only, so its [Page.state][io.cortexkit.alfonso.bridge.documents.Page.state] names
      * [Stored.Memory][io.cortexkit.alfonso.bridge.documents.Stored.Memory]. It can be copied and shared as text.
@@ -282,6 +298,11 @@ data class DocumentNews(
      */
     val page: Page,
     /**
+     * The folder of the file as the call names it, for a page that [OpenDocument.InCall] has opened. Empty for a file
+     * right in the folder of the project.
+     */
+    val folder: String?,
+    /**
      * What another app would get, once all of it is there. "Save" needs nothing more: the file of the page is the
      * document.
      */
@@ -371,6 +392,11 @@ sealed interface TextStands {
         val section: Part,
         /** The line that the link points at, if the text has it. The screen begins there and marks it for a moment. */
         val line: Long?,
+        /**
+         * The page of a call has led here, and the line that it had found is neither at its place nor near it. The
+         * screen says so above the text.
+         */
+        val hasChanged: Boolean,
     ) : TextStands
 
     /**

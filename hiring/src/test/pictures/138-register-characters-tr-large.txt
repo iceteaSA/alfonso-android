@@ -1,0 +1,25 @@
+button “Kapat”  14,38 44x44
+heading “Yeni Fonso”  128.7,47.7 102.3x24.3
+    128.7,47.7 102.3x24.3 Yeni Fonso
+button “Görünümü değiştir”  31,139 46x46
+field “Ad, Juniper”  90,102 240x71.7
+    90,102 200x37 Juniper
+button “Başka görünüm”  90,179 184x37.3
+    90,179 184x37.3 Başka görünüm
+button “Proje, Bu adda kullanılamayan karakterler var., Projesiz”  16,243.7 328x165.7
+    32,255.7 66.3x37 Proje
+    32,292.7 271x69.3 in 2 lines Bu adda kullanılamayan karakterler var.
+    32,362 92.3x35.3 Projesiz
+button “Çalışma alanı, Home”  16,409.3 328x61
+    32,421.3 169.7x37 Çalışma alanı
+    233.3,422 69.7x35.3 Home
+button “Bilgisayar, Studio”  16,470.3 328x61
+    32,482.3 124.3x37 Bilgisayar
+    229,483 74x35.3 Studio
+text “Studio bilgisayarında yalnızca kendisinin kullandığı bir klasörü olur.”  24,543.3 312x104
+    24,543.3 312x104 in 3 lines Studio bilgisayarında yalnızca kendisinin kullandığı bir klasörü olur.
+field “Hangi işlerden sorumlu?, ”  16,661.3 328x49.7
+    16,661.3 200x37 
+    22,661.3 274x34.7 Hangi işlerden sorumlu?
+button “İşe al: Juniper, parmak iziyle, İşe al: Juniper”  16,713 328x67
+    105.3,728 177.3x37 İşe al: Juniper

@@ -24,7 +24,7 @@
 //! let (id, field) = (RecordingId::new("r1"), Field::new("fonso:mila"));
 //! voice.handle(Event::Computer(computer.clone(), Standing::Here), at(0));
 //!
-//! let begin = Event::Begin { id: id.clone(), field: field.clone(), fonso, computer };
+//! let begin = Event::Begin { id: id.clone(), field: field.clone(), fonso, computer, hints: None };
 //! let mut actions = voice.handle(begin, at(0));
 //! assert!(actions.contains(&Action::Record(id.clone())));
 //! actions.extend(voice.handle(Event::LetGo(id.clone()), at(3_000)));
@@ -169,6 +169,7 @@ pub use events::{
 };
 pub use failure::{Failure, Offers, Why};
 pub use machine::{Recorded, Voice};
-pub use phone_pieces::{Piece, PieceForm};
+pub use speech_hints::Context as HintContext;
 pub use spoken::{Insertion, Spoken};
+pub use upload_pieces::{Piece, PieceForm};
 pub use wire::NEEDED;

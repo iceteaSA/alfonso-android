@@ -48,8 +48,10 @@ data class Shown(
      * The computer whose reply it is. Its limits are the ones on the page, and it's the one on which they're changed.
      */
     val computer: ComputerName,
-    /** When the phone has read it. **The page has to say this** when it isn't from a moment ago. */
+    /** When the phone read it, in Unix milliseconds, for the date on the last known amounts. */
     val readAt: Long,
+    /** When the phone read it on the steady clock, for the age of the reply. */
+    val readAtSteady: Long,
     /** When that computer has last exchanged its totals with the others, by its own clock. `null` if it hasn't yet. */
     val syncedAt: Long?,
     /**

@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 phone-causes = { path = "../phone-causes" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For the rows of the list of Fonsos and the words in them.
 phone-wire = { path = "../phone-wire" }
 phone-programs = { path = "../phone-programs" }

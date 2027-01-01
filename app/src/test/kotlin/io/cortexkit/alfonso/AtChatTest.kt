@@ -9,15 +9,18 @@ import io.cortexkit.alfonso.bridge.chat.Row
 import io.cortexkit.alfonso.bridge.chat.Says
 import io.cortexkit.alfonso.bridge.chat.Stands
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.Offers
-import io.cortexkit.alfonso.bridge.outbox.State
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.causes.MessageStanding
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AtChatTest {
     private fun row(says: Says) = Row("r", language = "en", at = null, Above.Apart, under = null, isStopped = false, says)
-    private fun own(state: State) =
-        row(Says.Own(Own(MessageId("m"), "Hello", null, emptyList(), state, refusedBy = null, null, showsState = true, accountWait = null, Offers(false, false, true, true, false), offersModels = false, "14:05")))
+    private fun own(look: MessageLook) = row(Says.Own(Own(
+        id = MessageId("m"), text = "Hello", quote = null, files = emptyList(), standing = MessageStanding(look, null, emptyList(), null),
+        helpOn = null, programCard = null, takingBack = null, showsState = true, accountWait = null, showsWaitStrip = false, showsWaitSummary = false,
+        takeBackFirst = look == MessageLook.Taken, finishEdit = false, editFirst = false, warnTwoCopies = false, offersModels = false, time = "14:05",
+    )))
     private val elsewhere = row(
         Says.Person(Person("Hello", null, null, emptyList(), Stands.Failed, null, null, showsStands = true, MessageId("m"), OnRefused.entries, offersDelete = false, isTakenBack = false, stays = null, "14:05")),
     )
@@ -26,12 +29,12 @@ class AtChatTest {
     @Test
     fun `a message that its computer has is edited with two commands, and every other one with one`() {
         fun twice(row: Row, what: OnMessage, id: String = "m") = isGivenTwice(listOf(row), MessageId(id), what)
-        for (row in listOf(own(State.Taken(null)), elsewhere)) {
+        for (row in listOf(own(MessageLook.Taken), elsewhere)) {
             assertEquals(true, twice(row, OnMessage.Edit))
             assertEquals(false, twice(row, OnMessage.Edit, id = "another"))
             assertEquals("it would go out twice", false, twice(row, OnMessage.SendAgain))
         }
-        assertEquals(true, twice(own(State.Taken(null)), OnMessage.Delete))
-        assertEquals("it's only on this phone", false, twice(own(State.OnItsWay), OnMessage.Edit))
+        assertEquals(true, twice(own(MessageLook.Taken), OnMessage.Delete))
+        assertEquals("it's only on this phone", false, twice(own(MessageLook.OnItsWay), OnMessage.Edit))
     }
 }

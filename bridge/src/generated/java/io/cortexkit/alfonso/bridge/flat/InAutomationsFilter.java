@@ -27,23 +27,31 @@ public final class InAutomationsFilter extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InAutomationsFilter __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public int which() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String fonso() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer fonsoAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer fonsoInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String fonsos(int j) { int o = __offset(4); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int fonsosLength() { int o = __offset(4); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector fonsosVector() { return fonsosVector(new StringVector()); }
+  public StringVector fonsosVector(StringVector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public String workspaces(int j) { int o = __offset(6); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int workspacesLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector workspacesVector() { return workspacesVector(new StringVector()); }
+  public StringVector workspacesVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInAutomationsFilter(FlatBufferBuilder builder,
-      int which,
-      int fonsoOffset) {
+      int fonsosOffset,
+      int workspacesOffset) {
     builder.startTable(2);
-    InAutomationsFilter.addFonso(builder, fonsoOffset);
-    InAutomationsFilter.addWhich(builder, which);
+    InAutomationsFilter.addWorkspaces(builder, workspacesOffset);
+    InAutomationsFilter.addFonsos(builder, fonsosOffset);
     return InAutomationsFilter.endInAutomationsFilter(builder);
   }
 
   public static void startInAutomationsFilter(FlatBufferBuilder builder) { builder.startTable(2); }
-  public static void addWhich(FlatBufferBuilder builder, int which) { builder.addByte(0, (byte) which, (byte) 0); }
-  public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(1, fonsoOffset, 0); }
+  public static void addFonsos(FlatBufferBuilder builder, int fonsosOffset) { builder.addOffset(0, fonsosOffset, 0); }
+  public static int createFonsosVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startFonsosVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addWorkspaces(FlatBufferBuilder builder, int workspacesOffset) { builder.addOffset(1, workspacesOffset, 0); }
+  public static int createWorkspacesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWorkspacesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInAutomationsFilter(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

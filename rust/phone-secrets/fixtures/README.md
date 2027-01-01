@@ -28,6 +28,9 @@ values in them are invented there and public. **Never use one of the keys.**
 | `sync-change-sets-v1.1-1224` | the statement before a delete on all computers (`v2_statement`) | **not final** |
 | `manage-this-computer-only-v1` | keeping a secret on one computer and sharing it again, with every answer that there is. The other half of the file is the same for a key, and `phone-signins` has it | recorded, `manage-this-computer-only-v1.1` there, taken **before its tag** |
 | `secret-delete-elsewhere-v1` | deleting a password that is saved on another computer, with every answer. The refusal of a computer that needs an update says its `causes` | recorded, final |
+| `shown-grants-v1` | permissions that another computer reports, revocations waiting after a restart and a list whose pending revocations couldn't be read | tag `shown-grants-v1` in `claustrum`, unchanged at commit `4714b3b8bdaecd9c4ba6f935c019322f77232e48`; hashes in `SHA256SUMS` |
+| `shown-grants-v1-before-0.9.0` | older phone lists that omit pending revocations when a computer goes offline or restarts | preview of `shown-grants-v1`, manifest SHA-256 prefix `f22bfa69` |
+| `secret-edit-v1` | changing the websites of a saved key or the key itself, every refusal of that, the bytes that a new value is bound to, and lists while other computers wait for it. `desktop-login-value.json` is here for how a new password is laid out, which is the same for a phone | tag `secret-edit-v1` in `claustrum`, unchanged at the same commit |
 | `phone-synced-change-v1.1` | whole ways of a delete with the lists before and after it, with one version, two and two different ones | recorded, commit `75fa06f2` |
 | `vault-wire-contract-v1` | the `golden:` blocks of the same names in the vault's contract, `docs/wire-contract-v1.md` | recorded |
 | `made-up` | **not recorded.** What the design and the owner of the vault say, for `waiting_computers` and `unusable_reason` | nowhere |

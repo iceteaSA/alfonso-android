@@ -1,0 +1,35 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  145.7,48.3 68.7x23.7
+    145.7,48.3 68.7x23.7 Juniper
+text “Working, Harbour walk · studio”  0,92 360x89
+    104,92 102x36.7 Working
+    89,131.7 248.7x35.3 Harbour walk · studio
+tab “Work 3”, chosen  16,181.7 116x46.3
+    33.3,189.7 81.7x30.3 Work 3
+tab “Asks 1”, not chosen  132,181.7 114x46.3
+    149.3,189.7 79.7x30.3 Asks 1
+tab “Timeline”, not chosen  246,181.7 98x46.3
+    263.3,189.7 102.3x30.3 Timeline
+one of several “All”, chosen  16,229 56.3x50.7
+    29,236 30.3x36.7 All
+one of several “Masons 2”, not chosen  79.3,229 140x50.7
+    92.3,236 114x36.7 Masons 2
+one of several “Sidekicks 1”, not chosen  226.3,229 133.7x50.7
+    239.3,236 130x36.7 Sidekicks 1
+heading “Running, RUNNING, 2”  22,295.7 150.7x35.3
+    22,295.7 131.3x35.3 RUNNING
+    159.3,295.7 13.3x32 2
+button “Measure the lower loop again, 12m, Opus 5.6”  16,339 328x141.3
+    78,351 225x74 in 2 lines Measure the lower loop again
+    93,430 45.7x35.3 12m
+    154.7,430 105x35.3 Opus 5.6
+button “Which signs stand at the lookout?, waits for an answer · 3m”  16,480.3 328x204.3
+    98,492.3 205x111 in 3 lines Which signs stand at the lookout?
+    113,605.3 190x67.3 in 2 lines waits for an answer · 3m
+heading “Waiting, WAITING, 1”  22,712.7 139.3x35.3
+    22,712.7 123.7x35.3 WAITING
+    151.7,712.7 9.7x32 1
+button “Check the route, Waiting · 6m, Waits because its model already runs as many tasks as its account allows., Next try: 2:32 PM.”  16,756 328x64
+    78,768 198.7x37 Check the route
+    93,807 144.7x35.3 Waiting · 6m

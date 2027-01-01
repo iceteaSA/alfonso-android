@@ -20,10 +20,8 @@ import io.cortexkit.alfonso.bridge.chat.Opens
 import io.cortexkit.alfonso.bridge.chat.Place
 import io.cortexkit.alfonso.bridge.chat.Row
 import io.cortexkit.alfonso.bridge.chat.Window
-import io.cortexkit.alfonso.bridge.outbox.ForNow
-import io.cortexkit.alfonso.bridge.outbox.NotBack
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.WaitsFor
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.causes.MessageStanding
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -141,7 +139,7 @@ class CalmTest : ScreenTest() {
 
     @Test
     fun `whoever has just sent something sees it, wherever they were reading`() {
-        val old = mine("old", "This one waits since the morning.", State.Waiting(WaitsFor.Refusal(ForNow.VaultNotOpen, null, null), 0, false))
+        val old = mine("old", "This one waits since the morning.", waitsForVault, showsWaitStrip = true)
         var page by mutableStateOf(Shown(many(30) + old))
         screen({ Chat(page) }) {
             drags(400f)
@@ -150,7 +148,7 @@ class CalmTest : ScreenTest() {
             page = Shown(many(30) + old + said("late", "One more thing about the tide."))
             waitForIdle()
             assertEquals("what waited before", before!!, top("Answer 28.")!!, 1f)
-            page = Shown(page.rows + mine("new", "Then we take the upper path.", State.OnItsWay))
+            page = Shown(page.rows + mine("new", "Then we take the upper path.", sending))
             waitForIdle()
             val seen = top("Then we take the upper path.")
             assertTrue("$seen", seen != null && seen > 0 && seen < onRoot().fetchSemanticsNode().size.height)
@@ -160,13 +158,13 @@ class CalmTest : ScreenTest() {
     @Test
     fun `a changed waiting strip keeps the reader's place`() {
         val rows = many(30)
-        fun page(by: ForNow) = Shown(rows + mine("held", "Send the map to print.", State.Waiting(WaitsFor.Refusal(by, null, null), 0, false)))
-        var shown by mutableStateOf(page(ForNow.VaultNotOpen))
+        fun page(by: MessageStanding) = Shown(rows + mine("held", "Send the map to print.", by, showsWaitStrip = true))
+        var shown by mutableStateOf(page(waitsForVault))
         screen({ Chat(shown) }, io.cortexkit.alfonso.ui.checks.Display.Small) {
             drags(190f)
             val before = top("Answer 28.")
             assertTrue(before != null)
-            shown = page(ForNow.Restoring(NotBack.NeedsFolder, "/home/mila/meadow/brochures/harbour-walk"))
+            shown = page(standing(MessageLook.Waiting, "Waiting for the chat", "This chat comes back once its folder is chosen on studio. It was /home/mila/meadow/brochures/harbour-walk. Your message goes out when the chat is back."))
             waitForIdle()
             assertEquals(before!!, top("Answer 28.")!!, 1f)
         }

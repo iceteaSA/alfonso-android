@@ -3,7 +3,7 @@ button “Back”  12,526 48x48
 heading “Model”  60,539.7 41.7x21
     60,539.7 41.7x21 Model
 one of several “Claude Opus 5.6”, chosen  16,579 328x48
-    54,586 110x21 Claude Opus 5.6
+    54,595.7 110x21 Claude Opus 5.6
 one of several “medium”, not chosen  28,633.3 115x35.3
     39,641.3 52x19.3 medium
     95,643 37x16 default
@@ -14,5 +14,5 @@ one of several “Standard”, chosen  28,681.3 80.3x35.3
 one of several “Fast”, not chosen  114.3,681.3 48.3x35.3
     125.3,689.3 26.3x19.3 Fast
 one of several “Harbour 2, Pay per token”, not chosen  16,733 328x48
-    54,740 66.7x21 Harbour 2
-    54,761 80x18 Pay per token
+    54,737.7 66.7x21 Harbour 2
+    54,758.7 80x18 Pay per token

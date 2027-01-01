@@ -31,9 +31,11 @@ class Host internal constructor(
     private val networks = AndroidNetworks(application, main, signals::networkIs)
     private val keys = Keys(storage, pause)
     private val questions = QuestionThread(::answer)
-    private val life = AndroidLife(application, signals, onScreenStarted = { questions.run(networks::listen) })
+    private val life = AndroidLife(application, signals, onScreenStarted = { if (!isResting) questions.run(networks::listen) })
 
     private val guards = AndroidGuards(application, signals)
+
+    private val isResting get() = guards.isResting
 
     init {
         life.listen()
@@ -60,6 +62,15 @@ class Host internal constructor(
     fun isWorking(works: Boolean) {
         if (works) questions.run(networks::listen)
         signals.isWorking(works)
+    }
+
+    /**
+     * The app shows its demo from now on, or doesn't any more. As long as it does, nobody needs to know anything about this phone, so Android isn't
+     * asked for the networks, for a permission or for the lock. Only the way to the front and to the back is told as always. Afterwards the next
+     * [Question.OpeningState] says how everything is by then. From any thread.
+     */
+    fun rests(rests: Boolean) {
+        guards.isResting = rests
     }
 
     /** For tests, which make more than one host in one process. */

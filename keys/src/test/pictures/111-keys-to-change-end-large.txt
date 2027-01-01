@@ -1,0 +1,12 @@
+button “Back”  14,38 44x44
+heading “Keys and passwords to change”  68,35.7 272x48.7
+    68,35.7 272x48.7 in 2 lines Keys and passwords to change
+box “sudo / Password on Studio”, off, Not changed yet  16,119.3 50x48
+box “build-key / API key for Fonsos”, off, Not changed yet  16,217 50x48
+box “Stripe / API key”, off, Not changed yet  16,314.7 50x48
+box “shop.example.com / Website login”, off, Not changed yet  16,412.3 50x48
+box “deploy-key”, off, Not changed yet  16,510 50x48
+text “This list may be incomplete. Check your other computers, too.”  24,585 312x104
+    24,585 312x104 in 3 lines This list may be incomplete. Check your other computers, too.
+button “Delete this list”  16,703 328x67
+    90.7,718 179x37 Delete this list

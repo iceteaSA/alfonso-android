@@ -1,0 +1,28 @@
+button “Back”  14,30 44x44
+button “Add a secret”  262,30 44x44
+heading “Sign-ins & keys”  100,42 119.7x19.7
+    100,42 119.7x19.7 Sign-ins & keys
+button “Delete deploy-key”  32,80 165.3x8
+heading “Reported by Laptop, REPORTED BY LAPTOP”  22,128 155x18
+    22,128 155x18 REPORTED BY LAPTOP
+text “Laptop says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.”  24,154 272x54
+    24,154 272x54 in 3 lines Laptop says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.
+heading “deploy-key”  32,235 94x25
+    32,235 94x25 deploy-key
+text “Cedar, Until revoked”  82,273 75x61
+    82,285 38x19 Cedar
+    82,304 75x18 Until revoked
+button “Revoke, deploy-key · Cedar · Until revoked, Revoke”  215.3,286.3 72.7x34
+    228.3,295.3 46.7x16.3 Revoke
+text “The automation deploy may use it, Version 2 · GET only”  82,334 121.3x80
+    82,346 121.3x38 in 2 lines The automation deploy may use it
+    82,384 115.7x18 Version 2 · GET only
+button “Revoke, deploy-key · The automation deploy may use it · Version 2 · GET only, Revoke”  215.3,357 72.7x34
+    228.3,366 46.7x16.3 Revoke
+heading “studio-login”  32,439 102.7x25
+    32,439 102.7x25 studio-login
+text “Cedar, Sign-in · For an hour · Ends in 43 min”  82,477 121.3x79
+    82,489 38x19 Cedar
+    82,508 121.3x36 in 2 lines Sign-in · For an hour · Ends in 43 min
+button “Revoke, studio-login · Cedar · Sign-in · For an hour · Ends in 43 min, Revoke”  215.3,499.3 72.7x34
+    228.3,508.3 46.7x16.3 Revoke

@@ -22,6 +22,11 @@ rustLibrary {
     testFeatures = listOf("test-world", "test-hooks")
 }
 
+// A local copy of the shared rules lives outside rust/. Its contents can change
+// while Cargo.lock stays identical. Track it for both phone and test libraries.
+val localRules = rootProject.layout.projectDirectory.dir("rules-from-disk").asFileTree
+tasks.withType<CargoBuild>().configureEach { sources.from(localRules) }
+
 android {
     namespace = "io.cortexkit.alfonso.bridge"
     defaultConfig {

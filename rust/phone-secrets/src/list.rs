@@ -7,11 +7,13 @@ use std::{collections::BTreeMap, sync::Arc};
 use phone_merge::Millis;
 use phone_permissions::readable;
 use phone_signed::SyncedVersion;
+use sentences::Sentence;
 use serde::Deserialize;
 use serde_json::{Value, value::RawValue};
 
 use crate::{
     address::Rule,
+    editing::Told,
     limits,
     place::Place,
     rows::{Broken, Destination, Holder, Lasts, Program, SecretKind, Used},
@@ -29,6 +31,12 @@ pub(crate) struct List {
     pub ssh_keys: Vec<HeldKey>,
     pub others: Vec<Other>,
     pub programs_elsewhere: Vec<OtherProgram>,
+    /// What other computers say that they allowed, and this vault can't check. Never a part of the permissions above.
+    pub reports: Vec<Report>,
+    /// The vault couldn't read which revocations still need confirmation from another computer.
+    pub shown_grants_incomplete: bool,
+    /// So many reports can't be read. They say nothing about [`Self::unreadable`], by which the end of a change is decided.
+    pub unreadable_reports: u32,
     /// The computer's vault takes an address with a port, and one that is a number. Older versions don't, and nothing but this list
     /// says whether this one does.
     pub takes_ports: bool,
@@ -54,6 +62,10 @@ pub(crate) struct Secret {
     pub has_unclear_versions: bool,
     /// The computers have different values under this name, and nobody has chosen one yet.
     pub is_in_conflict: bool,
+    /// The row as the vault has sent it, for the rules of changing it. Only for a kind that can be changed.
+    pub row: Option<Arc<str>>,
+    /// What these rules say of it.
+    pub told: Told,
     pub grants: Grants,
 }
 
@@ -67,6 +79,8 @@ pub(crate) struct Grants {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Grant {
     pub id: Arc<str>,
+    /// Which websites it covers, if it covers fewer than its secret.
+    pub covers: Option<Sentence>,
     pub digest: Option<Arc<str>>,
     pub holder: Holder,
     pub lasts: Lasts,
@@ -104,6 +118,30 @@ pub(crate) struct Other {
     pub name: Arc<str>,
     pub may_differ: bool,
     pub grants: Grants,
+}
+
+/// A permission that another computer says it applied. This vault doesn't know the device that signed it, so the report neither
+/// proves who approved it nor that it still works.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Report {
+    /// The name of the vault of the computer that says so.
+    pub computer: Arc<str>,
+    /// The secret there. One with this name in this vault is another one.
+    pub name: Arc<str>,
+    pub grant: Grant,
+    /// The digest of the signed record. A report without one can't be named in a request, so it isn't read.
+    pub digest: Arc<str>,
+    /// Which installation of an automation has it.
+    pub install: Option<Arc<str>>,
+    /// This vault would begin to end it.
+    pub can_revoke: bool,
+}
+
+impl Report {
+    /// What a request has to name, all three together.
+    pub fn target(&self) -> (&str, &str, &str) {
+        (&self.computer, &self.grant.id, &self.digest)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -157,6 +195,11 @@ impl List {
             other_computers: Option<Vec<&'a RawValue>>,
             #[serde(borrow)]
             programs_elsewhere: Option<&'a RawValue>,
+            // A `null` in its place is something that can't be read, and not the same as a vault that has nothing to report.
+            #[serde(borrow, default, deserialize_with = "present")]
+            shown_grants: Option<&'a RawValue>,
+            #[serde(borrow)]
+            shown_grants_incomplete: Option<&'a RawValue>,
             // Whatever it says in another form, it doesn't say yes.
             #[serde(borrow)]
             rule_ports: Option<&'a RawValue>,
@@ -212,6 +255,11 @@ impl List {
         let programs_elsewhere = wire
             .programs_elsewhere
             .map_or_else(Vec::new, |raw| programs_elsewhere(raw, &mut unreadable));
+        // Before everything has arrived, a report can stand here for a permission that the vault is about to check itself.
+        let (reports, unreadable_reports) = match wire.shown_grants {
+            Some(raw) if is_shared && !is_catching_up => reports(raw),
+            _ => (Vec::new(), 0),
+        };
         Ok(Self {
             is_shared,
             is_catching_up,
@@ -219,6 +267,11 @@ impl List {
             ssh_keys,
             others,
             programs_elsewhere,
+            reports,
+            shown_grants_incomplete: wire
+                .shown_grants_incomplete
+                .is_some_and(|raw| raw.get() == "true"),
+            unreadable_reports,
             takes_ports: wire.rule_ports.is_some_and(|raw| raw.get() == "true"),
             unreadable,
             unreadable_only_here,
@@ -229,8 +282,15 @@ impl List {
     pub fn only_here(mut self) -> Self {
         self.secrets
             .retain(|one| (self.is_shared && one.only_here) || &*one.kind == "local_program");
+        // What another computer keeps isn't changed from here.
+        for one in &mut self.secrets {
+            (one.row, one.told) = (None, Told::default());
+        }
         self.ssh_keys.clear();
         self.others.clear();
+        self.reports.clear();
+        self.shown_grants_incomplete = false;
+        self.unreadable_reports = 0;
         self.unreadable = self.unreadable_only_here;
         self
     }
@@ -350,6 +410,8 @@ fn secret(raw: &RawValue, is_shared: bool) -> Option<Secret> {
             .collect(),
         has_unclear_versions: wire.sync.is_some() && versions.is_none(),
         is_in_conflict: wire.sync_conflict.is_some(),
+        row: matches!(&*wire.kind, "agent_api_key" | "site_login").then(|| raw.get().into()),
+        told: Told::default(),
         versions,
         grants,
     })
@@ -575,6 +637,7 @@ fn shared_grant(raw: &RawValue) -> Option<Grant> {
         Some(_) => return None,
     };
     Some(Grant {
+        covers: None,
         id: id(wire.grant_id)?,
         digest,
         holder,
@@ -592,6 +655,71 @@ fn shared_grant(raw: &RawValue) -> Option<Grant> {
             _ => GrantState::Other,
         },
         is_removing: wire.removing,
+    })
+}
+
+/// What other computers say that they allowed, and how many of these reports can't be read.
+fn reports(raw: &RawValue) -> (Vec<Report>, u32) {
+    let Ok(rows) = object::<Vec<&RawValue>>(raw, "reports of other computers") else {
+        return (Vec::new(), 1);
+    };
+    let mut all = Vec::new();
+    let mut unreadable = 0;
+    for raw in rows {
+        match report(raw) {
+            Some(one) if all.len() < limits::ROWS => all.push(one),
+            _ => unreadable += 1,
+        }
+    }
+    (all, unreadable)
+}
+
+/// Stricter than a permission of this vault: the person decides by nothing else than what stands here, so nothing is guessed.
+fn report(raw: &RawValue) -> Option<Report> {
+    #[derive(Deserialize)]
+    struct Wire<'a> {
+        computer: String,
+        name: String,
+        can_revoke: bool,
+        #[serde(borrow)]
+        grant: &'a RawValue,
+    }
+    #[derive(Deserialize)]
+    struct More {
+        holder: HolderWire,
+        methods: Option<Vec<String>>,
+    }
+    #[derive(Deserialize)]
+    struct HolderWire {
+        workers: Option<bool>,
+        install_id: Option<String>,
+    }
+    let wire: Wire<'_> = object(raw, "a report").ok()?;
+    let more: More = object(wire.grant, "a reported permission").ok()?;
+    let mut grant = shared_grant(wire.grant)?;
+    let install = match &grant.holder {
+        // Without a word about its workers, the sentence about who has it would be a guess.
+        Holder::Fonso { id: Some(_), .. } if more.holder.workers.is_some() => None,
+        Holder::Automation { .. } => Some(text(&more.holder.install_id?)?),
+        Holder::Other => None,
+        Holder::Fonso { .. } | Holder::Worker { .. } => return None,
+    };
+    // An empty list would look like a permission for every method.
+    let names_no_method = more.methods.is_some_and(|all| all.is_empty());
+    let is_whole = is_member(&wire.computer)
+        && is_name(&wire.name)
+        && is_hex(&grant.id, 32)
+        && grant.state == GrantState::Live
+        && !names_no_method;
+    // The other computer says nothing about when it was used.
+    grant.used_at = None;
+    is_whole.then_some(Report {
+        computer: wire.computer.into(),
+        name: wire.name.into(),
+        digest: grant.digest.clone()?,
+        grant,
+        install,
+        can_revoke: wire.can_revoke,
     })
 }
 
@@ -634,6 +762,7 @@ fn older_grant(raw: &RawValue) -> Option<Grant> {
         _ => Holder::Other,
     };
     Some(Grant {
+        covers: None,
         id: id(wire.grant_id)?,
         digest: None,
         holder,
@@ -665,6 +794,7 @@ fn automation(raw: &RawValue) -> Option<Grant> {
     }
     let wire: Wire = object(raw, "a permission").ok()?;
     Some(Grant {
+        covers: None,
         id: id(wire.grant_id)?,
         digest: None,
         holder: Holder::Automation {

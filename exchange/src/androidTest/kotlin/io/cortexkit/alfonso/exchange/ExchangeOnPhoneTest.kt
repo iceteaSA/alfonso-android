@@ -52,7 +52,7 @@ class ExchangeOnPhoneTest {
         try {
             lateinit var exchange: Exchange
             phone.runOnMainSync {
-                val core = checkNotNull(startCore(app, "test", NoNotifications, Sizes(96, 72, 48, 250)))
+                val core = checkNotNull(startCore(app, "test", NoNotifications, Sizes(96, 72, 48, 250, 148)))
                 val component = ComponentName(app.packageName, "UnusedShare")
                 exchange = Exchange(app, core, component, false, { component }, { Intent() })
                 exchange.saving.at(Uri.parse("content://saves.regression.documents/letter"), source) { done.countDown() }

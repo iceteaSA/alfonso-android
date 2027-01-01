@@ -207,7 +207,12 @@ internal class Screens(private val application: AlfonsoApplication, private val 
     /** The words in all fields for messages. */
     val writings = Writings.of(application, core, application.exchange, worker)
 
-    val callPlace = CallPlace({ call, what, then -> core.command(Kind.Call(call, what), then = then) }, application.calls::hangUp, application.calls::startCamera) {
+    val callPlace = CallPlace(
+        { call, what, then -> core.command(Kind.Call(call, what), then = then) },
+        application.calls::hangUp,
+        application.calls::startCamera,
+        language = { callLanguage(application) },
+    ) {
         // Android's page for a finger and the like waits as long as the phone is locked.
         application.androidPages.looksAgain()
     }
@@ -216,7 +221,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
 
     fun sawUnfinishedRecovery(page: Destination.Recovery) {
         val where = navigator.where.value
-        if (isUp && !callPlace.isShown && where.sheet == null && where.program == null && where.above.lastOrNull() == page) {
+        if (isUp && !callPlace.isShown && callPlace.consent == null && where.sheet == null && where.program == null && where.above.lastOrNull() == page) {
             recoveryWarnings.saw(page)
         }
     }
@@ -230,6 +235,10 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         worker.execute { application.icon.putRight() }
         listens()
         scope.apply {
+            // The first of all: whatever else hears of the demo finds the ways out closed already.
+            launch {
+                core.closesWaysInDemo { isDemo -> if (!isDemo && isUp) says.look() }
+            }
             launch {
                 val before = core.before.filterNotNull().first()
                 val page = before.screen?.page
@@ -238,9 +247,10 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     val app = core.pages.app.filterNotNull().first { it.facts.stage != Stage.Starting && it.facts.stage !is Stage.CantOpen }
                     navigator.goesOn(page, core.timeOfDay(), before.endedItself, stage = app.facts.stage)
                 }
-                // The question about a link lies over the whole window, and the navigator knows nothing of it.
-                val warning = snapshotFlow { application.linksInTexts.asked.value != null }
-                val attentionAtChat = combine(chatAttention, warning) { attention, covered -> attention to covered }
+                // A background core has no window layout and never reaches the restoration marker.
+                var formsAreRestored = false
+                val over = snapshotFlow { liesOverPages }
+                val attentionAtChat = combine(chatAttention, over) { attention, covered -> attention to covered }
                 combine(layout.filterNotNull(), navigator.where, core.pages.home, nearsChat, attentionAtChat) { room, where, home, nears, (attention, covered) ->
                     val fonso = home?.facts?.chosen
                     val desk = if (room is WindowLayout.Desk) deskLayoutFor(where, fonso, attention, covered) else null
@@ -251,6 +261,10 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     // The initial desk can open All Fonsos before the first page is sent to the core.
                     val here = navigator.where.value.takeIf { it != beforeLayout } ?: where
                     open.followsWindow(here, fonso, desk)
+                    if (!formsAreRestored) {
+                        formsAreRestored = true
+                        core.command(Kind.Feature(OnFeature.Restored))
+                    }
                 }
             }
             launch {
@@ -261,7 +275,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                 }
             }
             // Not from the screen, which hears of nothing while the app is in the back.
-            launch { combine(core.pages.calls, core.pages.app) { calls, app -> calls?.facts?.call to (app?.facts?.leaving != null) }.collect { (call, isLeaving) -> callPlace.stands(call, isLeaving) } }
+            launch { combine(core.pages.calls, core.pages.app) { calls, app -> calls?.facts to (app?.facts?.leaving != null) }.collect { (calls, isLeaving) -> callPlace.stands(calls?.call, isLeaving, calls?.asks) } }
             launch { core.leads.collect { leads -> leads.forEach(::follow) } }
             launch {
                 core.goTo.filterNotNull().collect {
@@ -270,7 +284,11 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                 }
             }
             launch {
+                // The number rises when a demo begins and again when it ends, and by then the core may say already that there's none.
+                var isInDemo = false
                 core.leftAccounts.drop(1).collect {
+                    val isOfDemo = isInDemo || core.isDemo.value
+                    isInDemo = !isInDemo && core.isDemo.value
                     navigator.startsOver()
                     application.androidPages.unfinishedCopiesAreKnown()
                     deskPicked = null
@@ -283,8 +301,12 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     chats.forget()
                     boards.evictAll()
                     LastLaid.forget()
-                    putOff.forget()
-                    lastTime.forget()
+                    // These two are kept in files of the real app, and a demo changes nothing there.
+                    if (!isOfDemo) {
+                        putOff.forget()
+                        lastTime.forget()
+                    }
+                    application.reports.forget()
                     // All of these functions were thrown away together with everything else of the account.
                     listens()
                 }
@@ -324,14 +346,17 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         core.followed(lead)
     }
 
+    /** The question about a link and the form for a report lie over the whole window, and the navigator knows nothing of them. */
+    private val liesOverPages get() = callPlace.consent != null || application.linksInTexts.asked.value != null || application.reports.open.value != null
+
     private fun listens() {
         application.alerts.open = { ticket, target -> navigator.goesTo(ticket, target) { kind -> core.command(kind) } }
-        // The page of a call and the question about a link lie over all others, and the navigator knows nothing of them.
+        // The page of a call lies over all others, too, and the navigator knows nothing of it either.
         application.alerts.isSeen = { alert ->
             val reads = readsNewest.takeIf { isUp && (!atDesk || chatAttention.value == it) }
             isInFront(
                 alert, navigator.where.value, seenPosts, reads, atDesk, deskPicked,
-                isCovered = callPlace.isShown || application.linksInTexts.asked.value != null,
+                isCovered = callPlace.isShown || liesOverPages,
             )
         }
         // Until the fields have what the last process has left, null, and then the old note counts.

@@ -1,0 +1,42 @@
+heading “Juniper asks, On studio”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+text “Actual program file”  32,98.3 109.3x18
+    32,98.3 109.3x18 Actual program file
+text “/opt/homebrew/Cellar/restic/0.20.0/bin/restic”  32,116.3 296x38
+    32,116.3 296x38 in 2 lines /opt/homebrew/Cellar/restic/0.20.0/bin/restic
+text “Arguments”  32,168.3 64x18
+    32,168.3 64x18 Arguments
+text “backup”  32,190.3 44x19
+    32,190.3 44x19 backup
+text “"/Users/mila/Garden notes"”  32,213.3 190.7x19
+    32,213.3 190.7x19 "/Users/mila/Garden notes"
+text “Folder”  32,246.3 36.3x18
+    32,246.3 36.3x18 Folder
+text “/Users/mila”  32,264.3 80.7x19
+    32,264.3 80.7x19 /Users/mila
+text “Computer”  32,297.3 57.3x18
+    32,297.3 57.3x18 Computer
+text “studio”  32,315.3 44.3x23
+    32,315.3 44.3x23 studio
+text “Why, in Juniper’s words”  32,378.3 134.7x18
+    32,378.3 134.7x18 Why, in Juniper’s words
+text “Back up the garden notebook.”  32,400.3 227.7x23.3
+    32,400.3 227.7x23.3 Back up the garden notebook.
+text “What Juniper expects”  32,437.7 125.7x18
+    32,437.7 125.7x18 What Juniper expects
+text “A new snapshot.”  32,459.7 124.7x23.3
+    32,459.7 124.7x23.3 A new snapshot.
+text “Juniper doesn’t know whether it can be undone.”  32,497 294.3x20
+    32,497 294.3x20 Juniper doesn’t know whether it can be undone.
+text “Once”  20,543 320x28
+    47,547 293x20 Once
+text “Covers only this Fonso, not its workers.”  20,571 320x28
+    47,575 293x20 Covers only this Fonso, not its workers.
+text “Only on studio”  20,599 320x28
+    47,603 293x20 Only on studio
+button “Allow once, with your fingerprint, Allow once”  16,666 328x52
+    154.7,681.7 79x21 Allow once
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

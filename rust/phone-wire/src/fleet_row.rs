@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use alfonso_chat::transcript::FonsoPaused;
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::value::RawValue;
 
@@ -161,6 +162,8 @@ pub struct FleetRow {
     pub activity: Activity,
     /// When that last changed, in Unix milliseconds.
     pub activity_at_ms: Option<i64>,
+    /// The current turn is paused. The activity can still describe the turn as busy.
+    pub paused: Option<FonsoPaused>,
     /// The work it has given to others that runs now.
     pub work: Option<RunningWork>,
     /// The parts the computer couldn't read this time. Their fields hold the last value it could read, if this list
@@ -207,12 +210,33 @@ open_words! {
 pub struct Held {
     /// Whether it waits or couldn't begin.
     pub state: HeldState,
-    /// The computer's word for the reason, such as `waiting_for_permission`.
+    /// The computer's word for the reason, such as `waiting_for_permission`. Empty where it has none: the sentence says enough.
+    #[serde(default)]
     pub code: String,
     /// A finished sentence for the person.
     pub text: String,
     /// The approval for which it waits, as long as that is open.
     pub card_id: Option<String>,
+    /// Only `fonso_admission_wait` distinguishes a restored chat from a first start with the same status code.
+    #[serde(default, rename = "causes", deserialize_with = "admission_reason")]
+    pub admission_reason: Option<String>,
+}
+
+// An unknown or malformed cause must not drop the surrounding status or give it a link.
+fn admission_reason<'de, D: serde::Deserializer<'de>>(
+    input: D,
+) -> Result<Option<String>, D::Error> {
+    let causes = serde_json::Value::deserialize(input)?;
+    let Some([cause]) = causes.as_array().map(Vec::as_slice) else {
+        return Ok(None);
+    };
+    if cause["code"] != "fonso_admission_wait"
+        || cause["group"] != "other"
+        || cause.get("module").is_some_and(|m| m != "prefrontal")
+    {
+        return Ok(None);
+    }
+    Ok(cause["values"]["reason"].as_str().map(str::to_owned))
 }
 
 /// How the last turn of a Fonso's chat failed. One that waits, was stopped or was cancelled doesn't count.
@@ -465,6 +489,10 @@ impl FleetRow {
             pending_ask_count: from.value("pendingAskCount")?,
             unread_notice_count: from.value("unreadNoticeCount")?,
             activity_at_ms: from.value("activityAtMs")?,
+            // The watch has already merged the members, including removing nulls.
+            paused: from
+                .raw("paused")
+                .and_then(|raw| FonsoPaused::read(&serde_json::from_str(raw.get()).ok()?)),
             unavailable_groups: from.value("unavailableGroups")?.unwrap_or_default(),
             holds: from.value("dnd_layers")?.unwrap_or_default(),
             supervisor_agent_id: from.value("supervisorAgentId")?,

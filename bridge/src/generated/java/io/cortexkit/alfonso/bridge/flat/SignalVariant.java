@@ -14,17 +14,18 @@ public final class SignalVariant {
   public static final int LocalNetwork = 6;
   public static final int Alerts = 7;
   public static final int AccountAlert = 8;
-  public static final int ReviewAlert = 9;
-  public static final int WorkEnds = 10;
-  public static final int LowMemory = 11;
-  public static final int Locked = 12;
-  public static final int Unlocked = 13;
-  public static final int Sizes = 14;
-  public static final int PictureGone = 15;
-  public static final int DocumentGone = 16;
-  public static final int Call = 17;
+  public static final int AdditionAlert = 9;
+  public static final int ReviewAlert = 10;
+  public static final int WorkEnds = 11;
+  public static final int LowMemory = 12;
+  public static final int Locked = 13;
+  public static final int Unlocked = 14;
+  public static final int Sizes = 15;
+  public static final int PictureGone = 16;
+  public static final int DocumentGone = 17;
+  public static final int Call = 18;
 
-  public static final String[] names = { "Front", "Back", "Network", "Metered", "TimeChanged", "AppLanguage", "LocalNetwork", "Alerts", "AccountAlert", "ReviewAlert", "WorkEnds", "LowMemory", "Locked", "Unlocked", "Sizes", "PictureGone", "DocumentGone", "Call", };
+  public static final String[] names = { "Front", "Back", "Network", "Metered", "TimeChanged", "AppLanguage", "LocalNetwork", "Alerts", "AccountAlert", "AdditionAlert", "ReviewAlert", "WorkEnds", "LowMemory", "Locked", "Unlocked", "Sizes", "PictureGone", "DocumentGone", "Call", };
 
   public static String name(int e) { return names[e]; }
 }

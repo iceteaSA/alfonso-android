@@ -1,34 +1,31 @@
 button “Back”  14,38 44x44
-heading “Automations”  131,50 98x19.7
-    131,50 98x19.7 Automations
-tab “Automations”, not chosen  16,94 164x44
-    57.3,108 81.3x16.3 Automations
-tab “Templates”, chosen  180,94 164x44
-    228.7,108 67x16.3 Templates
-field “Search templates, ”  16,140 328x48
-    16,140 113.3x21 
-    60,152.7 124.3x23 Search templates
-button “Reminders, 12 made, Wakes one Fonso once, at a time it picks, with words it chooses., Every Fonso with the Alfonso persona may make one”  16,198 328x135
-    61,211 209x21 Reminders
-    282,213 48x18 12 made
-    30,238 300x40 in 2 lines Wakes one Fonso once, at a time it picks, with words it chooses.
-    30,284 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
-button “GitHub watches, 5 made, Wakes one Fonso when a pull request, an issue or a run changes., Every Fonso with the Alfonso persona may make one”  16,343 328x135
-    61,356 213.7x21 GitHub watches
-    286.7,358 43.3x18 5 made
-    30,383 300x40 in 2 lines Wakes one Fonso when a pull request, an issue or a run changes.
-    30,429 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
-button “Git watches, None made, Wakes one Fonso when a branch or a tag moves in a repository on this computer., Every Fonso with the Alfonso persona may make one”  16,488 328x135
-    61,501 189.3x21 Git watches
-    262.3,503 67.7x18 None made
-    30,528 300x40 in 2 lines Wakes one Fonso when a branch or a tag moves in a repository on this computer.
-    30,574 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
-button “File watches, 2 made, Wakes one Fonso when a file appears, changes or holds a line., Every Fonso with the Alfonso persona may make one”  16,633 328x135
-    61,646 214x21 File watches
-    287,648 43x18 2 made
-    30,673 300x40 in 2 lines Wakes one Fonso when a file appears, changes or holds a line.
-    30,719 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
-button “Review findings, None made, Wakes one Fonso when a review it asked for files findings., Every Fonso with the Alfonso persona may make one”  16,778 328x42
-    61,791 189.3x21 Review findings
-    262.3,793 67.7x18 None made
-    30,818 300x40 in 2 lines Wakes one Fonso when a review it asked for files findings.
+heading “What Fonsos can set up”  88.3,50 183x19.7
+    88.3,50 183x19.7 What Fonsos can set up
+field “Search, ”  16,92 328x48
+    16,92 113.3x21 
+    60,104.7 49x23 Search
+button “Reminders, 12 made, Wakes one Fonso once, at a time it picks, with words it chooses., Every Fonso with the Alfonso persona may make one”  16,150 328x135
+    61,163 209x21 Reminders
+    282,165 48x18 12 made
+    30,190 300x40 in 2 lines Wakes one Fonso once, at a time it picks, with words it chooses.
+    30,236 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
+button “GitHub watches, 5 made, Wakes one Fonso when a pull request, an issue or a run changes., Every Fonso with the Alfonso persona may make one”  16,295 328x135
+    61,308 213.7x21 GitHub watches
+    286.7,310 43.3x18 5 made
+    30,335 300x40 in 2 lines Wakes one Fonso when a pull request, an issue or a run changes.
+    30,381 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
+button “Git watches, None made, Wakes one Fonso when a branch or a tag moves in a repository on this computer., Every Fonso with the Alfonso persona may make one”  16,440 328x135
+    61,453 189.3x21 Git watches
+    262.3,455 67.7x18 None made
+    30,480 300x40 in 2 lines Wakes one Fonso when a branch or a tag moves in a repository on this computer.
+    30,526 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
+button “File watches, 2 made, Wakes one Fonso when a file appears, changes or holds a line., Every Fonso with the Alfonso persona may make one”  16,585 328x135
+    61,598 214x21 File watches
+    287,600 43x18 2 made
+    30,625 300x40 in 2 lines Wakes one Fonso when a file appears, changes or holds a line.
+    30,671 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
+button “Review findings, None made, Wakes one Fonso when a review it asked for files findings., Every Fonso with the Alfonso persona may make one”  16,730 328x90
+    61,743 189.3x21 Review findings
+    262.3,745 67.7x18 None made
+    30,770 300x40 in 2 lines Wakes one Fonso when a review it asked for files findings.
+    30,816 300x36 in 2 lines Every Fonso with the Alfonso persona may make one

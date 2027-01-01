@@ -150,6 +150,7 @@ impl Members {
                 computer: id_of(&computer)?,
                 number: self.numbers.give(id),
                 change: Change::Call {
+                    expects: &[],
                     call: Call {
                         service: PREFRONTAL,
                         operation: REPAIR,
@@ -312,7 +313,10 @@ impl Feature for Members {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         self.with_the_page(orders, facts)

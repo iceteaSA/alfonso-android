@@ -109,6 +109,7 @@ pub(crate) struct Record {
     pub stuck: Option<StuckAs>,
     pub hold: Option<Hold>,
     pub why: WhyStopped,
+    pub reasons: Option<phone_causes::Reasons>,
     pub details: Option<Arc<str>>,
     pub losses: Arc<[Loss]>,
     pub warnings: Arc<[Arc<str>]>,
@@ -165,6 +166,10 @@ impl From<RawMove> for Record {
             },
             hold,
             why: why_stopped(raw.reason.as_str(), &raw.detail),
+            reasons: raw
+                .detail
+                .get("detail")
+                .and_then(phone_causes::Reasons::in_value),
             details: text(&raw.detail, "reason").or_else(|| text(&raw.detail, "message")),
             losses: losses(&raw.losses).into(),
             warnings: list(&raw.warnings)
@@ -186,7 +191,7 @@ fn why_stopped(reason: Option<&str>, detail: &Value) -> WhyStopped {
         return WhyStopped::CouldntFinish;
     };
     let said = match (detail["state"].as_str(), detail["code"].as_str()) {
-        (Some("advanced"), _) => ServiceSaid::HasNewerData,
+        (Some("advanced"), _) => ServiceSaid::HasOtherData,
         (Some("unknown"), _) => ServiceSaid::CouldntVerify,
         (_, Some("not_exportable")) => ServiceSaid::CouldntPrepare,
         _ => ServiceSaid::Refused,

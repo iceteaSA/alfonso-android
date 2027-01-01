@@ -1,0 +1,23 @@
+heading “A Fonso asks, home-pc”  16,32.7 242x39
+    16,32.7 96.7x21 A Fonso asks
+    35,53.7 50.3x18 home-pc
+button “Close”  260,30 44x44
+text “Which name should we ship?”  30,82 260x58
+text “12m”  267,145 23x18
+    267,145 23x18 12m
+heading “Outcome, OUTCOME”  22,203 70.3x18
+    22,203 70.3x18 OUTCOME
+text “Answered”  32,243 71.7x21
+    32,243 71.7x21 Answered
+text “Delivering to the Fonso.”  32,264 145.3x20
+    32,264 145.3x20 Delivering to the Fonso.
+heading “Answer, ANSWER”  22,326 59.7x18
+    22,326 59.7x18 ANSWER
+text “Settings”  32,366 51.3x20
+    32,366 51.3x20 Settings
+button “Open again, The Fonso waits for your new answer then. What is done already stays done.”  16,412 288x99
+    66,424 81.3x21 Open again
+    66,445 222x54 in 3 lines The Fonso waits for your new answer then. What is done already stays done.
+button “Park for later, Opens the question again and parks it. You answer it when you want to.”  16,511 288x81
+    66,523 95.3x21 Park for later
+    66,544 222x36 in 2 lines Opens the question again and parks it. You answer it when you want to.

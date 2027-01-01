@@ -16,8 +16,9 @@ public final class OnApprovalVariant {
   public static final int TextWasRead = 8;
   public static final int RowsWereRead = 9;
   public static final int LookAgain = 10;
+  public static final int ChooseFolder = 11;
 
-  public static final String[] names = { "Tap", "FieldChanged", "Send", "Pick", "Allow", "Switch", "Length", "Worktrees", "TextWasRead", "RowsWereRead", "LookAgain", };
+  public static final String[] names = { "Tap", "FieldChanged", "Send", "Pick", "Allow", "Switch", "Length", "Worktrees", "TextWasRead", "RowsWereRead", "LookAgain", "ChooseFolder", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -7,9 +7,10 @@ public final class InSentencesTimeForm {
   private InSentencesTimeForm() { }
   public static final int Moment = 0;
   public static final int Day = 1;
-  public static final int Left = 2;
+  public static final int Clock = 2;
+  public static final int Left = 3;
 
-  public static final String[] names = { "Moment", "Day", "Left", };
+  public static final String[] names = { "Moment", "Day", "Clock", "Left", };
 
   public static String name(int e) { return names[e]; }
 }

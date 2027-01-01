@@ -50,7 +50,7 @@ internal fun DeskBoard(
         val close = { goes(ToHome.Beside(Pane.Chat)) }
         SideSheet(say(named.name), close) {
             FrameOfFonso(say(named.name), named.face?.color, {}, { RoundButton(Sign.Close, say(R.string.page_close), close) }, null, 0.dp) { room ->
-                beside.details(InFrame(row.fonso, room) { LowHead(row) })
+                beside.details(InFrame(row.fonso, room) { LowHead(it ?: row) })
             }
         }
     }

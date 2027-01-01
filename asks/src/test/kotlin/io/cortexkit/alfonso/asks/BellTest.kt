@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -28,6 +30,7 @@ import io.cortexkit.alfonso.bridge.UnreadableComputer
 import io.cortexkit.alfonso.bridge.WaitsKey
 import io.cortexkit.alfonso.bridge.Words
 import io.cortexkit.alfonso.bridge.devices.About
+import io.cortexkit.alfonso.bridge.devices.AdditionRow
 import io.cortexkit.alfonso.bridge.devices.Cancelled
 import io.cortexkit.alfonso.bridge.devices.CardId
 import io.cortexkit.alfonso.bridge.devices.CardRow
@@ -74,10 +77,59 @@ class BellTest : ScreenTest() {
     fun bell() = looks("bell", Display.all) { Shown(bell) }
 
     @Test
+    fun reviewNews() = looks("bell-review-news", Display.all) {
+        val rows = listOf(
+            waiting[1].copy(reviewNews = bellSentence("Juniper answered with a new version")),
+            waiting[2].copy(reviewNews = bellSentence("Juniper answered your notes")),
+            waiting[3].copy(reviewNews = bellSentence("Moss changed the document")),
+        )
+        Shown(Bell(rows, facts(rows), null))
+    }
+
+    @Test
     fun `what comes from the account and from other pages`() = looks("bell-account") {
         val file = ask("f", null, "", HOUR).copy(key = NeedsKey.Feature(WaitsKey("recovery", "file-unsaved", studio, NOW - HOUR)), words = Words.Missing, computerName = ComputerName("studio", null))
         val rows = listOf(file) + waiting.take(1)
         Shown(Bell(rows, facts(rows, account = 3), account))
+    }
+
+    private fun words(vararg text: Any) = io.cortexkit.alfonso.bridge.sentences.Sentence(
+        io.cortexkit.alfonso.bridge.sentences.Language.English, text.map { it as? io.cortexkit.alfonso.bridge.sentences.Piece ?: io.cortexkit.alfonso.bridge.sentences.Piece.Words(it as String) },
+    )
+
+    private fun added(life: Long, name: String, by: String? = null, isTurkish: Boolean = false): Row {
+        val text = when {
+            isTurkish -> "“$name” hesabınızda." + if (by == null) "" else " Bu bilgisayarın eklenmesine “$by” adlı cihazda izin verildi."
+            by == null -> "“$name” is in your account."
+            else -> "“$name” is in your account, allowed on $by."
+        }
+        return Row.Addition(AdditionRow(life, words(if (isTurkish) "Bir bilgisayar eklendi" else "A computer was added"), words(text), words("“$name”")))
+    }
+
+    private fun addedElsewhere(isTurkish: Boolean = false): Bell {
+        val rows = listOf(added(21, "Test Mac", isTurkish = isTurkish), added(22, "Garden Desktop", "Mila’s iPhone", isTurkish))
+        return Bell(waiting.take(1), facts(waiting.take(1), account = 2), Section(rows, 2, Check.Checked, nothingWaits = false))
+    }
+
+    /** The sentence stands there if it fits into one line, and otherwise only the name. */
+    @Test
+    fun `computers that were added on other devices`() {
+        looks("bell-added", listOf(Display.Light, Display.Dark, Display.Small, Display.Large)) { Shown(addedElsewhere()) }
+        looksInLanguage("bell-added", "tr", listOf(Display.Light, Display.Dark)) { Shown(addedElsewhere(isTurkish = true)) }
+    }
+
+    @Test
+    fun `each row of an added computer is one thing to TalkBack and leads to its own card`() {
+        val heard = ArrayList<ToBell>()
+        screen({ Shown(addedElsewhere(), goes = { heard += it }) }) {
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithText("All 3").assertExists()
+            // The whole sentence is too long for the line.
+            onNode(hasText("A computer was added") and hasClickAction() and hasText("“Garden Desktop”")).performTouchInput { click() }
+            waitForIdle()
+            onNode(hasText("A computer was added") and hasClickAction() and hasText("“Test Mac” is in your account.")).performTouchInput { click() }
+            assertEquals(listOf<ToBell>(ToBell.Addition(22), ToBell.Addition(21)), heard)
+        }
     }
 
     private val deletion = Deletion(CardId(Kind.Deletion, "x"), NOW - HOUR, SignIn.GitHub, Start(NOW + 47 * HOUR, hold = null, isDue = false), DeletionStands.Waits, line = null)

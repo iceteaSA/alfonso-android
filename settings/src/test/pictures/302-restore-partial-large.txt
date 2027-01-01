@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+heading “studio”  151,47.7 58x24.3
+    151,47.7 58x24.3 studio
+text “Connected, 2 Fonsos: Moss and Tally”  16,92 328x130.3
+    52,104 135.3x37 Connected
+    52,141 276x69.3 in 2 lines 2 Fonsos: Moss and Tally
+button “Only part of the backup was restored, Automations needs a newer version of itself first., Fern Study has already left your account., You can go on with it in Alfonso on studio.”  16,234.3 328x427.3
+    66,246.3 237x111 in 3 lines Only part of the backup was restored
+    66,362.3 237x104 in 3 lines Automations needs a newer version of itself first.
+    66,471.3 237x104 in 3 lines Fern Study has already left your account.
+    66,580.3 237x69.3 in 2 lines You can go on with it in Alfonso on studio.
+heading “Programs, PROGRAMS”  22,689.7 160.3x35.3
+    22,689.7 160.3x35.3 PROGRAMS
+button “Claude Code”  16,733 328x61
+    66,745 159x37 Claude Code
+button “OpenCode 2”  16,794 328x26
+    66,806 153.7x37 OpenCode 2

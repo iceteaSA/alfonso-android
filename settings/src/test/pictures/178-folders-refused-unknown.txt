@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “Folder approvals”  116,50 128x19.7
+    116,50 128x19.7 Folder approvals
+text “On studio”  22,92 316x20
+    22,92 316x20 On studio
+text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,120 312x36
+    24,120 312x36 in 2 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
+text “Fonsos and Projects is missing a permission. / It may have gone through. Look before you try again.”  32,184 296x64
+    32,184 281.7x20 Fonsos and Projects is missing a permission.
+    32,208 296x40 in 2 lines It may have gone through. Look before you try again.
+button “Open Permissions”  32,266 115.7x20
+    32,266 115.7x20 Open Permissions
+text “folders_on_hold”  32,318.7 110x19
+    32,318.7 110x19 folders_on_hold
+button “Copy details”  249.7,318 78.3x20
+    249.7,318 78.3x20 Copy details
+button “Try again”  32,365 85x34
+    45,374 59x16.3 Try again

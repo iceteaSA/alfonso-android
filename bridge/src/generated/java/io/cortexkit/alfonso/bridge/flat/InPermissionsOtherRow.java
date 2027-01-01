@@ -35,27 +35,31 @@ public final class InPermissionsOtherRow extends Table {
   public String words() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer wordsAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
   public ByteBuffer wordsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public boolean namesActions() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsMail mail() { return mail(new io.cortexkit.alfonso.bridge.flat.InPermissionsMail()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsMail mail(io.cortexkit.alfonso.bridge.flat.InPermissionsMail obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsMail mail(io.cortexkit.alfonso.bridge.flat.InPermissionsMail obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInPermissionsOtherRow(FlatBufferBuilder builder,
       int rowOffset,
       int holderOffset,
       int wordsOffset,
+      boolean namesActions,
       int mailOffset) {
-    builder.startTable(4);
+    builder.startTable(5);
     InPermissionsOtherRow.addMail(builder, mailOffset);
     InPermissionsOtherRow.addWords(builder, wordsOffset);
     InPermissionsOtherRow.addHolder(builder, holderOffset);
     InPermissionsOtherRow.addRow(builder, rowOffset);
+    InPermissionsOtherRow.addNamesActions(builder, namesActions);
     return InPermissionsOtherRow.endInPermissionsOtherRow(builder);
   }
 
-  public static void startInPermissionsOtherRow(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInPermissionsOtherRow(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(0, rowOffset, 0); }
   public static void addHolder(FlatBufferBuilder builder, int holderOffset) { builder.addOffset(1, holderOffset, 0); }
   public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(2, wordsOffset, 0); }
-  public static void addMail(FlatBufferBuilder builder, int mailOffset) { builder.addOffset(3, mailOffset, 0); }
+  public static void addNamesActions(FlatBufferBuilder builder, boolean namesActions) { builder.addBoolean(3, namesActions, false); }
+  public static void addMail(FlatBufferBuilder builder, int mailOffset) { builder.addOffset(4, mailOffset, 0); }
   public static int endInPermissionsOtherRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // row

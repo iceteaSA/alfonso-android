@@ -1,6 +1,7 @@
-sheet “Summarize history”  14,476 332x246
-heading “Summarize history  Context and Memory Manager”  30,490 300x42
-    30,490 300x42 in 2 lines Summarize history  Context and Memory Manager
+sheet “Summarize history”  14,479 332x243
+heading “Summarize history, Context and Memory Manager”  30,493 175.7x39
+    30,493 136.7x21 Summarize history
+    30,514 175.7x18 Context and Memory Manager
 text “It ended with an answer this app doesn’t know.”, is said when it changes  30,541 300x64
     68,552 250x42 in 2 lines It ended with an answer this app doesn’t know.
 text “To summarize, 1,199 messages”  30,617 143x39

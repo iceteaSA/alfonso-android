@@ -13,7 +13,7 @@ use crate::said;
 use crate::support::{Phone, SECOND, STUDIO, came, folder, params};
 
 const RELAYED: &str = "phone-commands-v4";
-const OF_THE_SERVICE: &str = "mc-user-commands-samples-v8";
+const OF_THE_SERVICE: &str = "mc-user-commands-samples-v13";
 const SECTION: &str = "mc-app-read-samples-v42";
 const ABOUT_THE_CHAT: &str = "chat-commands-v1";
 
@@ -31,7 +31,11 @@ fn answers(set: &str) -> Vec<String> {
     let files = fs::read_dir(folder().join("fixtures").join(set)).expect("the folder is there");
     let names = files.map(|file| file.expect("it can be listed").file_name());
     let names = names.map(|name| name.into_string().expect("plain names"));
-    let is_answer = |name: &String| name.ends_with(".json") && !name.ends_with(".request.json");
+    // What a Fonso's own tool says about a proposal never comes to a phone.
+    let is_a_tools = |name: &str| name.starts_with("keeper-");
+    let is_answer = |name: &String| {
+        name.ends_with(".json") && !name.ends_with(".request.json") && !is_a_tools(name)
+    };
     let names: BTreeSet<_> = names.filter(is_answer).collect();
     names.into_iter().collect()
 }
@@ -237,7 +241,11 @@ fn of_the_service(name: &str) -> String {
 fn command_of(step: &str) -> Value {
     let all = json_of(OF_THE_SERVICE, "describe.json");
     let all = all["commands"].as_array().expect("a list");
-    let name = step.replace('-', "_");
+    // The ends of a removal were recorded once for all kinds of memories.
+    let name = match step.strip_prefix("memory-delete-") {
+        Some(end) => format!("project_memory_delete_{end}"),
+        None => step.replace('-', "_"),
+    };
     let its = all
         .iter()
         .filter(|command| name.starts_with(command["id"].as_str().expect("an id")));

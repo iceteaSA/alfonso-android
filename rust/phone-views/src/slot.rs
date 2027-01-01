@@ -31,6 +31,11 @@ impl Slot {
         self.open == Some(number)
     }
 
+    /// The reading awaited was begun after the one with this number.
+    pub(crate) fn awaits_later(&self, number: u64) -> bool {
+        self.open.is_some_and(|open| open > number)
+    }
+
     pub(crate) fn open(&self) -> bool {
         self.open.is_some()
     }

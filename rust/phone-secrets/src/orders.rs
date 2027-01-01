@@ -46,6 +46,8 @@ pub struct Call {
     pub operation: &'static str,
     /// Its parameters.
     pub params: Params,
+    /// The vault asks its owner before it answers, and that can take minutes.
+    pub asks_person: bool,
 }
 
 /// Something to be done, in the order in which it comes out.
@@ -63,10 +65,8 @@ pub enum Order {
     Seal(SavingId, Box<ToSeal>),
     /// Overwrite what was typed into the sealed fields, wherever it is.
     Wipe,
-    /// Write this down under its id, and bring the end to [`Secrets::kept`](crate::Secrets::kept). It isn't sent before.
-    Keep(SavingId, Vec<u8>),
-    /// Delete the line with this id, and bring the end to [`Secrets::forgotten`](crate::Secrets::forgotten).
-    Forget(SavingId),
+    /// Stop a deposit if it hasn't left yet. The call still ends normally if it already left.
+    Withdraw(CallId),
     /// Write this down in the place of what was there. It has no secret and no name of one.
     Remember(Vec<u8>),
     /// Ask the person who they are, sign this with [`DeleteStatement::prepare`], and bring the parameters to

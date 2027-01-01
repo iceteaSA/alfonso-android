@@ -16,6 +16,23 @@ pub fn computer(index: usize) -> Computer {
     }
 }
 
+/// What the phone knows of a computer that can't say yet how far a rule reaches, so that each rule goes out as it is.
+pub fn older(index: usize) -> Here {
+    Here {
+        computer: std::sync::Arc::new(SheetComputer {
+            key: key(index),
+            name: NAMES[index].into(),
+            mark: None,
+        }),
+        session: Some(1),
+        prepares: false,
+        place: phone_signed::Place::default(),
+        signer: None,
+        tap_key: None,
+        ahead: None,
+    }
+}
+
 pub fn fonso(id: &str, name: &str, on: usize) -> Fonso {
     Fonso {
         id: id.into(),
@@ -154,6 +171,9 @@ impl Bench {
             orders: Vec::new(),
         };
         bench.does(Event::Computers((0..computers).map(computer).collect()));
+        for index in 0..computers {
+            bench.does(Event::Here(older(index)));
+        }
         bench.does(Event::Fonsos(vec![
             fonso("ada", "Ada", 0),
             fonso("bo", "Bo", 1),

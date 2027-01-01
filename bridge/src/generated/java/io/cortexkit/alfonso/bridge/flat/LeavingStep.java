@@ -28,22 +28,30 @@ public final class LeavingStep extends Table {
   public LeavingStep __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String word() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer wordAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer wordInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public long review() { int o = __offset(6); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean warned() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String word() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer wordAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer wordInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
 
   public static int createLeavingStep(FlatBufferBuilder builder,
       int variant,
+      long review,
+      boolean warned,
       int wordOffset) {
-    builder.startTable(2);
+    builder.startTable(4);
+    LeavingStep.addReview(builder, review);
     LeavingStep.addWord(builder, wordOffset);
+    LeavingStep.addWarned(builder, warned);
     LeavingStep.addVariant(builder, variant);
     return LeavingStep.endLeavingStep(builder);
   }
 
-  public static void startLeavingStep(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startLeavingStep(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addWord(FlatBufferBuilder builder, int wordOffset) { builder.addOffset(1, wordOffset, 0); }
+  public static void addReview(FlatBufferBuilder builder, long review) { builder.addLong(1, review, 0L); }
+  public static void addWarned(FlatBufferBuilder builder, boolean warned) { builder.addBoolean(2, warned, false); }
+  public static void addWord(FlatBufferBuilder builder, int wordOffset) { builder.addOffset(3, wordOffset, 0); }
   public static int endLeavingStep(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

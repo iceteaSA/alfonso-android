@@ -9,11 +9,9 @@ text “The map service could not open the saved chart. / The other charts were 
 text “Took, 11m, 12:36 PM to 12:47 PM”  16,460.7 328x131.7
     32,472.7 61x37 Took
     32,509.7 296x70.7 in 2 lines 11m, 12:36 PM to 12:47 PM
-text “What Juniper asked for”  22,604.3 257.7x34.7
+text “What Juniper asked for”  22,604.3 257.7x27.7
     22,604.3 257.7x34.7 What Juniper asked for
-text “What it was asked to do isn’t recorded.”  22,649 316x13
-    22,649 316x74.7 in 2 lines What it was asked to do isn’t recorded.
-button “Show how it ran”  16,662 328x52
-    80,669.7 200.3x37 Show how it ran
-button “Done”  16,724 328x52
-    147.7,731.7 65x37 Done
+button “Show how it ran”  16,632 328x67
+    80,647 200.3x37 Show how it ran
+button “Done”  16,709 328x67
+    147.7,724 65x37 Done

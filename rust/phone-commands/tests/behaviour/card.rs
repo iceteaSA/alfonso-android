@@ -391,6 +391,32 @@ fn a_fact_that_the_library_refuses_costs_only_itself() {
 }
 
 #[test]
+fn only_exact_endpoints_say_zero_or_one_hundred_percent() {
+    for (value, expected) in [
+        (0.0, "0%"),
+        (0.00101010101010101, "<1%"),
+        (0.01, "1%"),
+        (0.5, "50%"),
+        (0.99, "99%"),
+        (0.995, ">99%"),
+        (1.0, "100%"),
+        (1.001, ">100%"),
+    ] {
+        let preview = json!({
+            "version": "v1", "available": true,
+            "facts": [{"label": "Map", "state": "building", "progress": 0.995}],
+            "figure": {"label": "Usage", "unit": "ratio", "value": value, "was": 0.001}
+        });
+        let phone = Phone::with_card(&sow(), &preview);
+        let shown = phone.shown();
+        assert_eq!(shown.facts[0].text.as_deref(), Some("Building, >99%"));
+        let figure = shown.figure.expect("a figure");
+        assert_eq!(figure.then.text.as_deref(), Some(expected), "{value}");
+        assert_eq!(figure.was.as_deref(), Some("<1%"));
+    }
+}
+
+#[test]
 fn a_command_that_goes_takes_its_reading_along() {
     let mut phone = Phone::with(&[sow()]);
     phone.picks(&sow());

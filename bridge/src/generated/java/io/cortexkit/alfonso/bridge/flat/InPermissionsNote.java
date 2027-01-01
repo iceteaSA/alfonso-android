@@ -32,36 +32,44 @@ public final class InPermissionsNote extends Table {
   public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computer(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean hasSince() { return 0 != __offset(8); }
   public long since() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean takesLong() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsModule module() { return module(new io.cortexkit.alfonso.bridge.flat.InPermissionsModule()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsModule module(io.cortexkit.alfonso.bridge.flat.InPermissionsModule obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasReadAt() { return 0 != __offset(12); }
-  public long readAt() { int o = __offset(12); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public long count() { int o = __offset(14); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsModule module(io.cortexkit.alfonso.bridge.flat.InPermissionsModule obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasReadAt() { return 0 != __offset(14); }
+  public long readAt() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean hasOlderRows() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public long count() { int o = __offset(18); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createInPermissionsNote(FlatBufferBuilder builder,
       int variant,
       int computerOffset,
       long since,
+      boolean takesLong,
       int moduleOffset,
       long readAt,
+      boolean hasOlderRows,
       long count) {
-    builder.startTable(6);
+    builder.startTable(8);
     InPermissionsNote.addReadAt(builder, readAt);
     InPermissionsNote.addSince(builder, since);
     InPermissionsNote.addCount(builder, count);
     InPermissionsNote.addModule(builder, moduleOffset);
     InPermissionsNote.addComputer(builder, computerOffset);
+    InPermissionsNote.addHasOlderRows(builder, hasOlderRows);
+    InPermissionsNote.addTakesLong(builder, takesLong);
     InPermissionsNote.addVariant(builder, variant);
     return InPermissionsNote.endInPermissionsNote(builder);
   }
 
-  public static void startInPermissionsNote(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInPermissionsNote(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
   public static void addSince(FlatBufferBuilder builder, long since) { builder.addLong(2, since, 0L); }
-  public static void addModule(FlatBufferBuilder builder, int moduleOffset) { builder.addOffset(3, moduleOffset, 0); }
-  public static void addReadAt(FlatBufferBuilder builder, long readAt) { builder.addLong(4, readAt, 0L); }
-  public static void addCount(FlatBufferBuilder builder, long count) { builder.addInt(5, (int) count, (int) 0L); }
+  public static void addTakesLong(FlatBufferBuilder builder, boolean takesLong) { builder.addBoolean(3, takesLong, false); }
+  public static void addModule(FlatBufferBuilder builder, int moduleOffset) { builder.addOffset(4, moduleOffset, 0); }
+  public static void addReadAt(FlatBufferBuilder builder, long readAt) { builder.addLong(5, readAt, 0L); }
+  public static void addHasOlderRows(FlatBufferBuilder builder, boolean hasOlderRows) { builder.addBoolean(6, hasOlderRows, false); }
+  public static void addCount(FlatBufferBuilder builder, long count) { builder.addInt(7, (int) count, (int) 0L); }
   public static int endInPermissionsNote(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

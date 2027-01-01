@@ -129,6 +129,7 @@ impl Listed<'_> {
             project: self.project_id.map(str::to_owned),
             project_name: self.project.cloned(),
             folders: Vec::new(),
+            workspace: None,
             leads: None,
             workspace_name: None,
             is_under_another: !self.leads,
@@ -162,7 +163,8 @@ impl Names {
             }
         }
         for inventory in inventories {
-            names.projects.extend(inventory.projects.iter().cloned());
+            let projects = inventory.projects.iter();
+            (names.projects).extend(projects.map(|its| (its.id.clone(), its.name.clone())));
             let workspaces = inventory.workspaces.iter();
             let named = workspaces.filter_map(|its| Some((its.id.clone(), its.name.clone()?)));
             names.workspaces.extend(named);

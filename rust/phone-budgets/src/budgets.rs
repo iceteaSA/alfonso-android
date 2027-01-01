@@ -32,7 +32,7 @@ const PATIENCE: Millis = 30_000;
 #[derive(Debug)]
 pub(crate) struct Reply {
     pub status: Status,
-    pub read_at: Millis,
+    pub read_at: Now,
     /// The question that it answers.
     number: Number,
 }
@@ -374,7 +374,7 @@ impl Budgets {
                     }
                     lane.reply = Some(Reply {
                         status,
-                        read_at: now.real,
+                        read_at: now,
                         number,
                     });
                     lane.learns_its_id();

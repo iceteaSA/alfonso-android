@@ -20,13 +20,15 @@ public final class StandingVariant {
   public static final int Unreadable = 12;
   public static final int MovedAway = 13;
   public static final int NotRunning = 14;
-  public static final int Held = 15;
-  public static final int Working = 16;
-  public static final int Blocked = 17;
-  public static final int Failed = 18;
-  public static final int Idle = 19;
+  public static final int Admission = 15;
+  public static final int Held = 16;
+  public static final int Paused = 17;
+  public static final int Working = 18;
+  public static final int Blocked = 19;
+  public static final int Failed = 20;
+  public static final int Idle = 21;
 
-  public static final String[] names = { "Refused", "TooOld", "NotAnswering", "Connecting", "Updating", "Archived", "SwitchingTo", "SwitchStuck", "MovingTo", "Elsewhere", "Unknown", "NotReadYet", "Unreadable", "MovedAway", "NotRunning", "Held", "Working", "Blocked", "Failed", "Idle", };
+  public static final String[] names = { "Refused", "TooOld", "NotAnswering", "Connecting", "Updating", "Archived", "SwitchingTo", "SwitchStuck", "MovingTo", "Elsewhere", "Unknown", "NotReadYet", "Unreadable", "MovedAway", "NotRunning", "Admission", "Held", "Paused", "Working", "Blocked", "Failed", "Idle", };
 
   public static String name(int e) { return names[e]; }
 }

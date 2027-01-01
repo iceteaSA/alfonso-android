@@ -783,6 +783,59 @@ fn a_chat_that_comes_back_from_the_backup_says_what_it_waits_for_and_is_there_by
 }
 
 #[test]
+fn a_chat_names_its_computer_that_is_being_brought_back_and_is_there_by_itself() {
+    let restoring = || {
+        let detail = json!({"host_reason": "restoring", "host_refusal": "target_unavailable"});
+        refused(
+            "fed_target_unavailable",
+            "Written for the log.",
+            Some(detail),
+        )
+    };
+    let shows = |world: &World| world.phone.screen.facts.shows.clone();
+    let says = |sentence: &str| Shows::Trouble(Why::Restoring(sentence.into()));
+    let bare = || refused("fed_target_unavailable", "Written for the log.", None);
+    let hears = |refusal| {
+        let mut world = with(6);
+        world.studio().chat().is_closed = Some(refusal);
+        world.open(Aim::Usual);
+        world.run(600_000);
+        (shows(&world), asked(&mut world), world)
+    };
+    let (unexplained, without_the_word, _) = hears(bare());
+    assert_eq!(unexplained, Shows::Trouble(Why::Failed));
+    let (unnamed, with_the_word, mut world) = hears(restoring());
+    assert_eq!(
+        unnamed,
+        says("This chat is being brought back from the backup.")
+    );
+    assert_eq!(with_the_word, without_the_word, "it costs no call");
+
+    for name in ["studio", "Workshop"] {
+        world.give(Event::ComputerName {
+            computer: STUDIO,
+            name: Some(name.into()),
+        });
+        world.run(1_000);
+        let sentence =
+            format!("Bringing {name} back. You can go on writing when it\u{2019}s done.");
+        assert_eq!(shows(&world), says(&sentence));
+    }
+
+    world.give(Event::ComputerName {
+        computer: STUDIO,
+        name: None,
+    });
+    world.run(1_000);
+    assert_eq!(shows(&world), unnamed);
+
+    world.studio().chat().is_closed = None;
+    world.run(60_000);
+    assert_eq!(shows(&world), Shows::Chat);
+    assert_eq!(world.phone.text().len(), 6);
+}
+
+#[test]
 fn a_chat_that_is_in_no_backup_is_asked_for_again_only_when_it_is_opened() {
     let mut world = with(6);
     world.open(Aim::Usual);

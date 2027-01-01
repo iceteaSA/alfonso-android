@@ -4,6 +4,64 @@ use phone_words::{Growing, Tags};
 
 use crate::screen::{Dice, Fonsos, Screen, renumbered};
 
+#[test]
+fn replies_keep_written_lines_while_growing_and_when_reopened() {
+    // Check the actual text runs. Comparing just visible signs would miss a newline changed to a space.
+    let mut differences = Vec::new();
+    for (source, expected) in [
+        ("1\n2\n3\n\n", "1\n2\n3"),
+        ("- top\n  bottom\n\n", "top\nbottom"),
+        ("> first\n> second\n\n", "first\nsecond"),
+        ("```text\na\nb\n```\n", "a\nb"),
+        (
+            "Before\n<Badge>ready</Badge>\nAfter\n\n",
+            "Before\nready\nAfter",
+        ),
+        (
+            "Status:\n\n<Callout tone=\"warning\" title=\"Before you merge\">\nCheck CI first.\nThen tag it.\n</Callout>\n\nDone.",
+            "Check CI first.\nThen tag it.",
+        ),
+    ] {
+        let mut screen = Screen::new(Tags::Ours);
+        for byte in source.as_bytes().chunks(1) {
+            screen.push(byte);
+        }
+        for stage in ["live", "saved"] {
+            if stage == "saved" {
+                screen.end(source);
+            }
+            let runs: Vec<_> = screen
+                .has
+                .blocks
+                .iter()
+                .flat_map(|it| it.block.texts())
+                .map(|text| text.words())
+                .collect();
+            if !runs
+                .iter()
+                .any(|text| text.trim_end_matches('\n') == expected)
+            {
+                differences.push(format!("{stage} {source:?}: {runs:?}"));
+            }
+        }
+    }
+    assert!(differences.is_empty(), "{}", differences.join("\n"));
+}
+
+#[test]
+fn wrapped_document_lines_still_form_one_paragraph() {
+    let parsed = occipital_blocks::document("one\ntwo\n\n```text\na\nb\n```\n");
+    let blocks = phone_words::document(&parsed.blocks);
+    let runs: Vec<_> = blocks
+        .iter()
+        .flat_map(|block| block.texts())
+        .map(|text| text.words())
+        .collect();
+    assert_eq!(runs.len(), 2);
+    assert_eq!(runs[0], "one two");
+    assert_eq!(runs[1].trim_end_matches('\n'), "a\nb");
+}
+
 const PIECES: &[&str] = &[
     "word",
     "some words of a line",

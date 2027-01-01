@@ -42,6 +42,13 @@ public final class InApprovalSecretGlance extends Table {
   public String host() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer hostAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
   public ByteBuffer hostInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public String program() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer programAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer programInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InSignedPart part() { return part(new io.cortexkit.alfonso.bridge.flat.InSignedPart()); }
+  public io.cortexkit.alfonso.bridge.flat.InSignedPart part(io.cortexkit.alfonso.bridge.flat.InSignedPart obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSignedNamed fonso() { return fonso(new io.cortexkit.alfonso.bridge.flat.InSignedNamed()); }
+  public io.cortexkit.alfonso.bridge.flat.InSignedNamed fonso(io.cortexkit.alfonso.bridge.flat.InSignedNamed obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalSecretGlance(FlatBufferBuilder builder,
       int variant,
@@ -49,9 +56,15 @@ public final class InApprovalSecretGlance extends Table {
       int nameOffset,
       int originsOffset,
       int userOffset,
-      int hostOffset) {
-    builder.startTable(6);
+      int hostOffset,
+      int programOffset,
+      int partOffset,
+      int fonsoOffset) {
+    builder.startTable(9);
     InApprovalSecretGlance.addCount(builder, count);
+    InApprovalSecretGlance.addFonso(builder, fonsoOffset);
+    InApprovalSecretGlance.addPart(builder, partOffset);
+    InApprovalSecretGlance.addProgram(builder, programOffset);
     InApprovalSecretGlance.addHost(builder, hostOffset);
     InApprovalSecretGlance.addUser(builder, userOffset);
     InApprovalSecretGlance.addOrigins(builder, originsOffset);
@@ -60,7 +73,7 @@ public final class InApprovalSecretGlance extends Table {
     return InApprovalSecretGlance.endInApprovalSecretGlance(builder);
   }
 
-  public static void startInApprovalSecretGlance(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInApprovalSecretGlance(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addCount(FlatBufferBuilder builder, long count) { builder.addLong(1, count, 0L); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(2, nameOffset, 0); }
@@ -69,6 +82,9 @@ public final class InApprovalSecretGlance extends Table {
   public static void startOriginsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addUser(FlatBufferBuilder builder, int userOffset) { builder.addOffset(4, userOffset, 0); }
   public static void addHost(FlatBufferBuilder builder, int hostOffset) { builder.addOffset(5, hostOffset, 0); }
+  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(6, programOffset, 0); }
+  public static void addPart(FlatBufferBuilder builder, int partOffset) { builder.addOffset(7, partOffset, 0); }
+  public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(8, fonsoOffset, 0); }
   public static int endInApprovalSecretGlance(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

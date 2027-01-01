@@ -94,6 +94,21 @@ words! {
     UsageStepsSummary: ASTROCYTE, USAGE_STEPS_SUMMARY = "usage-steps-summary/v1";
     /// A vault can delete a synced password saved on a different computer. Only its own word counts for it.
     DeleteElsewhere: CLAUSTRUM, DELETE_ELSEWHERE = "secret-delete-elsewhere/v1";
+    /// A vault can change the websites of a saved key, and replace the key without ending its permissions.
+    EditsKeys: CLAUSTRUM, EDITS_KEYS = "secret-edit/v1";
+    /// A vault can say which keys and passwords a computer had, if it was asked before that computer left the account.
+    SecretCopies: CLAUSTRUM, SECRET_COPIES = "secret-copies/v1";
+    /// Voice and Media accepts the person's language in a token request.
+    RealtimeLanguages: COLLICULUS, REALTIME_LANGUAGES = "realtime-languages/v1";
+    /// Automations delivers notices for assigned mail.
+    MailDelivery: BASAL, MAIL_DELIVERY = "mail-delivery/v1";
+    /// Agent Coordination can tell a Fonso about assigned mail.
+    MailNotices: PREFRONTAL, MAIL_NOTICES = "mail-notices/v1";
+    /// Service Connections can offer Gmail addresses for assignment.
+    GmailAddresses: PLEXUS, GMAIL_ADDRESSES = "gmail-addresses/v1";
+    /// Connected Devices can tell which versions of CortexKit's parts run on its computer. It says so also when the person has switched that
+    /// off for this phone.
+    ComputerRead: CALLOSUM, COMPUTER_READ = "computer-read/v1";
 }
 
 fn has(words: &ServiceWords, word: Word) -> bool {
@@ -112,6 +127,20 @@ pub struct Extras {
     pub usage_steps_summary: bool,
     /// The vault can delete a password saved on another computer.
     pub deletes_elsewhere: bool,
+    /// The vault can change a saved key.
+    pub edits_keys: bool,
+    /// The vault can name what a computer had.
+    pub names_copies: bool,
+    /// Voice and Media accepts languages when starting a call.
+    pub realtime_languages: bool,
+    /// Automations delivers notices for assigned mail.
+    pub mail_delivery: bool,
+    /// Agent Coordination can tell a Fonso about assigned mail.
+    pub mail_notices: bool,
+    /// Service Connections can offer Gmail addresses for assignment.
+    pub gmail_addresses: bool,
+    /// Connected Devices is new enough to tell which versions run on its computer. Whether it tells this phone, its operations say.
+    pub computer_read: bool,
 }
 
 impl Extras {
@@ -122,6 +151,13 @@ impl Extras {
             budget_screen: has(words, Word::BudgetScreen),
             usage_steps_summary: has(words, Word::UsageStepsSummary),
             deletes_elsewhere: has(words, Word::DeleteElsewhere),
+            edits_keys: has(words, Word::EditsKeys),
+            names_copies: has(words, Word::SecretCopies),
+            realtime_languages: has(words, Word::RealtimeLanguages),
+            mail_delivery: has(words, Word::MailDelivery),
+            mail_notices: has(words, Word::MailNotices),
+            gmail_addresses: has(words, Word::GmailAddresses),
+            computer_read: has(words, Word::ComputerRead),
         }
     }
 }

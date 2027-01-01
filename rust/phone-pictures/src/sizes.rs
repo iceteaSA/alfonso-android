@@ -26,11 +26,14 @@ pub enum Use {
     /// unneeded. Android may empty the cache folder at any time, which brings it back through `FileGone` like any other
     /// picture, drawn again a few times at most while the app is in the front.
     Call,
+    /// The large creature at the top of the page on which the look of a new Fonso is picked. It's wanted only while that page is open, and
+    /// its file goes as early as one for [`Call`](Self::Call).
+    Look,
 }
 
 impl Use {
     /// All of them.
-    pub const ALL: [Self; 4] = [Self::Dock, Self::Sheet, Self::List, Self::Call];
+    pub const ALL: [Self; 5] = [Self::Dock, Self::Sheet, Self::List, Self::Call, Self::Look];
 }
 
 /// The length of an edge in pixels for each [`Use`], on the screen as it is now. The look of the app decides them, and
@@ -43,9 +46,10 @@ pub struct Sizes {
     pub sheet: u32,
     /// For [`Use::List`].
     pub list: u32,
-    /// For [`Use::Call`]. In pixels, and larger than all the other sizes here: 250 dp (`250 × density` pixels) against at
-    /// most 66 dp today.
+    /// For [`Use::Call`]. In pixels, and larger than all the other sizes here: 250 dp (`250 × density` pixels).
     pub call: u32,
+    /// For [`Use::Look`]: larger than all rows and smaller than the page of a call.
+    pub look: u32,
 }
 
 impl Sizes {
@@ -56,13 +60,14 @@ impl Sizes {
             Use::Sheet => self.sheet,
             Use::List => self.list,
             Use::Call => self.call,
+            Use::Look => self.look,
         }
     }
 
-    /// Whether `pixels` is a size only the call page's large picture has. The call's size is larger than every other size
-    /// here, so a file larger than all of them was made for the call page — also one drawn at a higher density before the
-    /// sizes changed, whose pixel count no longer equals `call`.
-    pub(crate) fn is_call_size(&self, pixels: u32) -> bool {
+    /// Whether `pixels` is a size that only the large pictures of one page have: that of a call, and that on which a look is picked.
+    /// Both are larger than every row, so a file larger than all of those was made for such a page — also one drawn at a higher density
+    /// before the sizes changed, whose pixel count is none of today's.
+    pub(crate) fn is_of_one_page(&self, pixels: u32) -> bool {
         pixels > self.dock.max(self.sheet).max(self.list)
     }
 }

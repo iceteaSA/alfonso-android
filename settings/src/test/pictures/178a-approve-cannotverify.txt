@@ -1,15 +1,15 @@
-sheet “Project folder · On studio”  0,404 360x416
-heading “Project folder · On studio”  22,430 212.7x25
-    22,430 212.7x25 Project folder · On studio
-text “Garden”  32,485 52.3x21
-    32,485 52.3x21 Garden
-text “/Users/mila/garden/2026/drawings-and-photos”  32,506 296x46
-    32,506 296x46 in 2 lines /Users/mila/garden/2026/drawings-and-photos
-text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  22,578 316x40
-    22,578 316x40 in 2 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
-button “Approve”, can't be pressed  16,634 328x52
-    150.3,649.7 59.7x21 Approve
-text “Can’t verify this folder.”  24,692 127.7x18
-    24,692 127.7x18 Can’t verify this folder.
+sheet “Project folder · On studio”  0,386 360x434
+heading “Project folder · On studio”  22,412 212.7x25
+    22,412 212.7x25 Project folder · On studio
+text “Garden”  32,467 52.3x21
+    32,467 52.3x21 Garden
+text “/Users/mila/garden/2026/drawings-and-photos”  32,488 296x46
+    32,488 296x46 in 2 lines /Users/mila/garden/2026/drawings-and-photos
+text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  22,560 316x40
+    22,560 316x40 in 2 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
+button “Approve”, can't be pressed  16,616 328x52
+    150.3,631.7 59.7x21 Approve
+text “Can’t verify this folder, so it isn’t known whether it’s approved on studio.”  24,674 312x36
+    24,674 312x36 in 2 lines Can’t verify this folder, so it isn’t known whether it’s approved on studio.
 button “Close”  16,724 328x52
     159.7,739.7 40.7x21 Close

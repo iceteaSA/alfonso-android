@@ -4,18 +4,18 @@ use std::cmp::Reverse;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use phone_changes::Owed;
+use phone_changes::{AllRead, HowRead, Owed};
 use phone_views::{ComputerKey, ComputerName, FonsoId, Millis};
 use serde_json::json;
 
 use crate::held::{Held, Mute, Sender, SenderKind, Sent, State, read_answer, read_frame};
 use crate::json::Unexpected;
 use crate::lane::{By, Lane};
-use crate::limits::FIRST_UNREAD;
+use crate::limits::{FIRST_UNREAD, NAMED};
 use crate::marks::Mark;
 use crate::rows::{
-    CanMute, Does, Full, MuteKey, Muted, NoticeKey, NoticeKind, Opened, Page, Resolved, Row, Told,
-    Who,
+    CanMute, Does, Full, MuteKey, Muted, NoticeKey, NoticeKind, Opened, Page, ReadUpTo, Resolved,
+    Row, Told, Who,
 };
 use crate::search::{Search, Step};
 
@@ -288,8 +288,30 @@ impl Notices {
                 Owed::NoticeDismissed { notice } => Some((notice, Mark::PutAway, its.is_heard)),
                 _ => None,
             });
-            if lane.marks.are(marks) {
+            let has_heard = lane.marks.are(marks);
+            let its = self
+                .owed
+                .iter()
+                .filter(|its| its.computer == lane.computer.key);
+            let through = its.filter_map(|its| match &its.what {
+                Owed::NoticesRead(all) => {
+                    let unanswered = match all.how {
+                        HowRead::Unanswered(times) => times,
+                        _ => 0,
+                    };
+                    Some((all.through, its.is_heard, unanswered))
+                }
+                _ => None,
+            });
+            let has_ended = lane.marks.are_read_through(through.max());
+            if has_heard || has_ended {
                 lane.has_heard_of_something();
+            }
+            // The list says what is unread now and which alerts are over, and nobody waits for the watch with that.
+            lane.must_read |= has_ended;
+            lane.said_of_all = None;
+            if lane.newest.is_none() {
+                lane.marks.everything_is_known();
             }
             let rows = lane.rows().map(|row| (row.id, row.updated_at));
             let mut rows: Vec<_> = rows.collect();
@@ -322,6 +344,13 @@ impl Notices {
     }
 
     fn was_refused(&mut self, its: &RefusedHere) {
+        if matches!(its.what, Owed::NoticesRead(_)) {
+            // They are unread again, as the computer has them.
+            if let Some(lane) = self.lane_mut(&its.computer) {
+                lane.must_read = true;
+            }
+            return;
+        }
         let (notice, is_a_wish) = match its.what {
             // The person hasn't asked for it, so they aren't told.
             Owed::NoticeRead { notice } => (notice, false),
@@ -419,6 +448,11 @@ impl Notices {
         (self.told, self.has_news) = (None, true);
         match what {
             Does::Open(key) => self.opens(key),
+            Does::ReadAll(all) => {
+                for ReadUpTo { computer, through } in all {
+                    self.reads_all(computer, through);
+                }
+            }
             Does::Back => (self.opened, self.search) = (None, None),
             Does::Dismiss(key) => {
                 (self.opened, self.search) = (None, None);
@@ -460,6 +494,61 @@ impl Notices {
     fn owes(&mut self, computer: ComputerKey, what: Owed) {
         if self.lane_of(&computer).is_some() {
             self.orders.push(Order::Owe { computer, what });
+        }
+    }
+
+    /// Everything of this computer up to this moment is read. Nothing is owed when no notice that the person saw is unread any more.
+    fn reads_all(&mut self, computer: ComputerKey, through: Millis) {
+        let Some(lane) = self.lane_of(&computer) else {
+            return;
+        };
+        let unread = lane.unread().filter(|row| row.updated_at <= through);
+        let unread: Vec<i64> = unread.map(|row| row.id).take(NAMED).collect();
+        if !unread.is_empty() {
+            let all = AllRead {
+                through,
+                unread,
+                how: HowRead::AtOnce,
+            };
+            self.owes(computer, Owed::NoticesRead(all));
+        }
+    }
+
+    /// A computer may need the page to go on with a tap that has read everything there, or the list has said how that is.
+    fn goes_on_reading_all(&mut self, at: usize) {
+        let lane = &self.lanes[at];
+        let all = self.owed.iter().find_map(|its| match &its.what {
+            Owed::NoticesRead(all) if !its.is_heard && its.computer == lane.computer.key => {
+                Some(all)
+            }
+            _ => None,
+        });
+        let Some(all) = all.filter(|_| lane.is_right()) else {
+            return;
+        };
+        // The computer reads a number whatever its version. So only those go that are still as the person saw them. One that the page has
+        // said before stays when only the older pages have gone.
+        let is_as_seen = |id: &i64| {
+            let is_it = |row: &Arc<Held>| row.updated_at <= all.through;
+            lane.row(*id).map_or(all.how == HowRead::OneByOne, is_it)
+        };
+        let how = match all.how {
+            HowRead::Unanswered(_) if lane.marks.is_decided_without_an_answer() => HowRead::Listed,
+            HowRead::NeedsNumbers => HowRead::OneByOne,
+            HowRead::OneByOne if !all.unread.iter().all(is_as_seen) => HowRead::OneByOne,
+            _ => return,
+        };
+        let all = AllRead {
+            through: all.through,
+            unread: all.unread.iter().copied().filter(is_as_seen).collect(),
+            how,
+        };
+        let what = Owed::NoticesRead(all);
+        if self.lanes[at].said_of_all.as_ref() != Some(&what) {
+            let lane = &mut self.lanes[at];
+            lane.said_of_all = Some(what.clone());
+            let computer = lane.computer.key.clone();
+            self.owes(computer, what);
         }
     }
 
@@ -518,6 +607,7 @@ impl Notices {
             self.says_what_is_read();
             for at in 0..self.lanes.len() {
                 if self.lanes[at].can_be_asked() {
+                    self.goes_on_reading_all(at);
                     self.asks(at, now);
                 }
             }
@@ -687,6 +777,7 @@ impl Notices {
             lane.must_read |= ended.any(|(mute, its)| {
                 mute.computer == *computer && matches!(its, Unmuting::Ended { .. })
             });
+            lane.must_read |= lane.marks.wait_for_a_list();
         }
         None
     }
@@ -912,10 +1003,18 @@ impl Notices {
             .collect();
         let unread = rows.iter().filter(|row| row.is_unread);
         let with_notices = || self.lanes.iter().filter(|lane| lane.offers != Some(false));
+        let read_all = self.lanes.iter().filter_map(|lane| {
+            lane.unread().next()?;
+            Some(ReadUpTo {
+                computer: lane.computer.key.clone(),
+                through: lane.newest_at()?,
+            })
+        });
         let more = self.lanes.iter().any(Lane::has_older);
         let was_read = |lane: &Lane| lane.newest.is_some() && !lane.cant_be_read();
         Some(Page {
             first_unread: unread.take(FIRST_UNREAD).cloned().collect(),
+            read_all: read_all.collect(),
             more,
             loading: with_notices().any(|lane| {
                 let is_first = lane.newest.is_none() && !lane.cant_be_read();
@@ -940,7 +1039,7 @@ impl Notices {
             _ => None,
         };
         let read = held.phrases.as_deref().and_then(|value| {
-            phone_causes::filed::notice(
+            card_words::filed::notice(
                 value,
                 filed_by,
                 &lane.name().name,
@@ -948,6 +1047,7 @@ impl Notices {
                 self.language,
             )
         });
+        let ended = read.as_ref().and_then(|read| read.resolution.clone());
         Row {
             key: NoticeKey {
                 computer: lane.computer.key.clone(),
@@ -964,6 +1064,7 @@ impl Notices {
             is_unread: lane.is_unread(held),
             resolved: (held.state == State::Resolved).then(|| Resolved {
                 words: held.resolution.clone(),
+                read: ended,
             }),
             attachments: held.attachments.clone(),
             updated_at: held.updated_at,

@@ -30,69 +30,72 @@ public final class InHiringFormPage extends Table {
   public long number() { int o = __offset(4); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InHiringPlace place() { return place(new io.cortexkit.alfonso.bridge.flat.InHiringPlace()); }
   public io.cortexkit.alfonso.bridge.flat.InHiringPlace place(io.cortexkit.alfonso.bridge.flat.InHiringPlace obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringInWorkspace workspace() { return workspace(new io.cortexkit.alfonso.bridge.flat.InHiringInWorkspace()); }
+  public io.cortexkit.alfonso.bridge.flat.InHiringInWorkspace workspace(io.cortexkit.alfonso.bridge.flat.InHiringInWorkspace obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.ComputerName computer() { return computer(new io.cortexkit.alfonso.bridge.flat.ComputerName()); }
-  public io.cortexkit.alfonso.bridge.flat.ComputerName computer(io.cortexkit.alfonso.bridge.flat.ComputerName obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.ComputerName computer(io.cortexkit.alfonso.bridge.flat.ComputerName obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHiringTextField purpose() { return purpose(new io.cortexkit.alfonso.bridge.flat.InHiringTextField()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringTextField purpose(io.cortexkit.alfonso.bridge.flat.InHiringTextField obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean needsPurpose() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringTextField purpose(io.cortexkit.alfonso.bridge.flat.InHiringTextField obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean needsPurpose() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InHiringTextField name() { return name(new io.cortexkit.alfonso.bridge.flat.InHiringTextField()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringTextField name(io.cortexkit.alfonso.bridge.flat.InHiringTextField obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String knownAs() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer knownAsAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer knownAsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InHiringTextField name(io.cortexkit.alfonso.bridge.flat.InHiringTextField obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String knownAs() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer knownAsAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer knownAsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
   public io.cortexkit.alfonso.bridge.flat.InHiringPersonaNow persona() { return persona(new io.cortexkit.alfonso.bridge.flat.InHiringPersonaNow()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringPersonaNow persona(io.cortexkit.alfonso.bridge.flat.InHiringPersonaNow obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringPersonaNow persona(io.cortexkit.alfonso.bridge.flat.InHiringPersonaNow obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow personas(int j) { return personas(new io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow personas(io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow obj, int j) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int personasLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow personas(io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow obj, int j) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int personasLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow.Vector personasVector() { return personasVector(new io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow.Vector personasVector(io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow.Vector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public String proposedPersona() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer proposedPersonaAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer proposedPersonaInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow.Vector personasVector(io.cortexkit.alfonso.bridge.flat.InHiringPersonaRow.Vector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public String proposedPersona() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer proposedPersonaAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer proposedPersonaInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
   public io.cortexkit.alfonso.bridge.flat.InHiringMadeOf madeOf() { return madeOf(new io.cortexkit.alfonso.bridge.flat.InHiringMadeOf()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringMadeOf madeOf(io.cortexkit.alfonso.bridge.flat.InHiringMadeOf obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringMadeOf madeOf(io.cortexkit.alfonso.bridge.flat.InHiringMadeOf obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHiringPersonaPreview preview() { return preview(new io.cortexkit.alfonso.bridge.flat.InHiringPersonaPreview()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringPersonaPreview preview(io.cortexkit.alfonso.bridge.flat.InHiringPersonaPreview obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringPersonaPreview preview(io.cortexkit.alfonso.bridge.flat.InHiringPersonaPreview obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHiringChange changes(int j) { return changes(new io.cortexkit.alfonso.bridge.flat.InHiringChange(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringChange changes(io.cortexkit.alfonso.bridge.flat.InHiringChange obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int changesLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringChange changes(io.cortexkit.alfonso.bridge.flat.InHiringChange obj, int j) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int changesLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InHiringChange.Vector changesVector() { return changesVector(new io.cortexkit.alfonso.bridge.flat.InHiringChange.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringChange.Vector changesVector(io.cortexkit.alfonso.bridge.flat.InHiringChange.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringChange.Vector changesVector(io.cortexkit.alfonso.bridge.flat.InHiringChange.Vector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHiringReportsTo reportsTo() { return reportsTo(new io.cortexkit.alfonso.bridge.flat.InHiringReportsTo()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringReportsTo reportsTo(io.cortexkit.alfonso.bridge.flat.InHiringReportsTo obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringReportsTo reportsTo(io.cortexkit.alfonso.bridge.flat.InHiringReportsTo obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow runners(int j) { return runners(new io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow runners(io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow obj, int j) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int runnersLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow runners(io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow obj, int j) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int runnersLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow.Vector runnersVector() { return runnersVector(new io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow.Vector runnersVector(io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow.Vector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow.Vector runnersVector(io.cortexkit.alfonso.bridge.flat.InHiringRunnerRow.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHiringModelRow models(int j) { return models(new io.cortexkit.alfonso.bridge.flat.InHiringModelRow(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringModelRow models(io.cortexkit.alfonso.bridge.flat.InHiringModelRow obj, int j) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int modelsLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringModelRow models(io.cortexkit.alfonso.bridge.flat.InHiringModelRow obj, int j) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int modelsLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector modelsVector() { return modelsVector(new io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector modelsVector(io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector modelsVector(io.cortexkit.alfonso.bridge.flat.InHiringModelRow.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy modelsEmpty() { return modelsEmpty(new io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy()); }
-  public io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy modelsEmpty(io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String model() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer modelAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
-  public ByteBuffer modelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
-  public String creature() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer creatureAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
-  public ByteBuffer creatureInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
-  public boolean hasPicture() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String folders(int j) { int o = __offset(44); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int foldersLength() { int o = __offset(44); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy modelsEmpty(io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String model() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer modelAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
+  public ByteBuffer modelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
+  public String creature() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer creatureAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
+  public ByteBuffer creatureInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  public boolean hasPicture() { int o = __offset(44); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String folders(int j) { int o = __offset(46); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int foldersLength() { int o = __offset(46); return o != 0 ? __vector_len(o) : 0; }
   public StringVector foldersVector() { return foldersVector(new StringVector()); }
-  public StringVector foldersVector(StringVector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean isProposed() { int o = __offset(46); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean hasCan() { return 0 != __offset(48); }
-  public int can() { int o = __offset(48); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public StringVector foldersVector(StringVector obj) { int o = __offset(46); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean isProposed() { int o = __offset(48); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean hasCan() { return 0 != __offset(50); }
+  public int can() { int o = __offset(50); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InHiringHirePage hire() { return hire(new io.cortexkit.alfonso.bridge.flat.InHiringHirePage()); }
-  public io.cortexkit.alfonso.bridge.flat.InHiringHirePage hire(io.cortexkit.alfonso.bridge.flat.InHiringHirePage obj) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringHirePage hire(io.cortexkit.alfonso.bridge.flat.InHiringHirePage obj) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInHiringFormPage(FlatBufferBuilder builder,
       long number,
       int placeOffset,
+      int workspaceOffset,
       int computerOffset,
       int purposeOffset,
       boolean needsPurpose,
@@ -115,7 +118,7 @@ public final class InHiringFormPage extends Table {
       boolean isProposed,
       int can,
       int hireOffset) {
-    builder.startTable(24);
+    builder.startTable(25);
     InHiringFormPage.addNumber(builder, number);
     InHiringFormPage.addHire(builder, hireOffset);
     InHiringFormPage.addFolders(builder, foldersOffset);
@@ -135,6 +138,7 @@ public final class InHiringFormPage extends Table {
     InHiringFormPage.addName(builder, nameOffset);
     InHiringFormPage.addPurpose(builder, purposeOffset);
     InHiringFormPage.addComputer(builder, computerOffset);
+    InHiringFormPage.addWorkspace(builder, workspaceOffset);
     InHiringFormPage.addPlace(builder, placeOffset);
     InHiringFormPage.addCan(builder, can);
     InHiringFormPage.addIsProposed(builder, isProposed);
@@ -143,49 +147,48 @@ public final class InHiringFormPage extends Table {
     return InHiringFormPage.endInHiringFormPage(builder);
   }
 
-  public static void startInHiringFormPage(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startInHiringFormPage(FlatBufferBuilder builder) { builder.startTable(25); }
   public static void addNumber(FlatBufferBuilder builder, long number) { builder.addLong(0, number, 0L); }
   public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(1, placeOffset, 0); }
-  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(2, computerOffset, 0); }
-  public static void addPurpose(FlatBufferBuilder builder, int purposeOffset) { builder.addOffset(3, purposeOffset, 0); }
-  public static void addNeedsPurpose(FlatBufferBuilder builder, boolean needsPurpose) { builder.addBoolean(4, needsPurpose, false); }
-  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(5, nameOffset, 0); }
-  public static void addKnownAs(FlatBufferBuilder builder, int knownAsOffset) { builder.addOffset(6, knownAsOffset, 0); }
-  public static void addPersona(FlatBufferBuilder builder, int personaOffset) { builder.addOffset(7, personaOffset, 0); }
-  public static void addPersonas(FlatBufferBuilder builder, int personasOffset) { builder.addOffset(8, personasOffset, 0); }
+  public static void addWorkspace(FlatBufferBuilder builder, int workspaceOffset) { builder.addOffset(2, workspaceOffset, 0); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(3, computerOffset, 0); }
+  public static void addPurpose(FlatBufferBuilder builder, int purposeOffset) { builder.addOffset(4, purposeOffset, 0); }
+  public static void addNeedsPurpose(FlatBufferBuilder builder, boolean needsPurpose) { builder.addBoolean(5, needsPurpose, false); }
+  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(6, nameOffset, 0); }
+  public static void addKnownAs(FlatBufferBuilder builder, int knownAsOffset) { builder.addOffset(7, knownAsOffset, 0); }
+  public static void addPersona(FlatBufferBuilder builder, int personaOffset) { builder.addOffset(8, personaOffset, 0); }
+  public static void addPersonas(FlatBufferBuilder builder, int personasOffset) { builder.addOffset(9, personasOffset, 0); }
   public static int createPersonasVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startPersonasVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addProposedPersona(FlatBufferBuilder builder, int proposedPersonaOffset) { builder.addOffset(9, proposedPersonaOffset, 0); }
-  public static void addMadeOf(FlatBufferBuilder builder, int madeOfOffset) { builder.addOffset(10, madeOfOffset, 0); }
-  public static void addPreview(FlatBufferBuilder builder, int previewOffset) { builder.addOffset(11, previewOffset, 0); }
-  public static void addChanges(FlatBufferBuilder builder, int changesOffset) { builder.addOffset(12, changesOffset, 0); }
+  public static void addProposedPersona(FlatBufferBuilder builder, int proposedPersonaOffset) { builder.addOffset(10, proposedPersonaOffset, 0); }
+  public static void addMadeOf(FlatBufferBuilder builder, int madeOfOffset) { builder.addOffset(11, madeOfOffset, 0); }
+  public static void addPreview(FlatBufferBuilder builder, int previewOffset) { builder.addOffset(12, previewOffset, 0); }
+  public static void addChanges(FlatBufferBuilder builder, int changesOffset) { builder.addOffset(13, changesOffset, 0); }
   public static int createChangesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startChangesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addReportsTo(FlatBufferBuilder builder, int reportsToOffset) { builder.addOffset(13, reportsToOffset, 0); }
-  public static void addRunners(FlatBufferBuilder builder, int runnersOffset) { builder.addOffset(14, runnersOffset, 0); }
+  public static void addReportsTo(FlatBufferBuilder builder, int reportsToOffset) { builder.addOffset(14, reportsToOffset, 0); }
+  public static void addRunners(FlatBufferBuilder builder, int runnersOffset) { builder.addOffset(15, runnersOffset, 0); }
   public static int createRunnersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRunnersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addModels(FlatBufferBuilder builder, int modelsOffset) { builder.addOffset(15, modelsOffset, 0); }
+  public static void addModels(FlatBufferBuilder builder, int modelsOffset) { builder.addOffset(16, modelsOffset, 0); }
   public static int createModelsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startModelsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addModelsEmpty(FlatBufferBuilder builder, int modelsEmptyOffset) { builder.addOffset(16, modelsEmptyOffset, 0); }
-  public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(17, modelOffset, 0); }
-  public static void addCreature(FlatBufferBuilder builder, int creatureOffset) { builder.addOffset(18, creatureOffset, 0); }
-  public static void addHasPicture(FlatBufferBuilder builder, boolean hasPicture) { builder.addBoolean(19, hasPicture, false); }
-  public static void addFolders(FlatBufferBuilder builder, int foldersOffset) { builder.addOffset(20, foldersOffset, 0); }
+  public static void addModelsEmpty(FlatBufferBuilder builder, int modelsEmptyOffset) { builder.addOffset(17, modelsEmptyOffset, 0); }
+  public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(18, modelOffset, 0); }
+  public static void addCreature(FlatBufferBuilder builder, int creatureOffset) { builder.addOffset(19, creatureOffset, 0); }
+  public static void addHasPicture(FlatBufferBuilder builder, boolean hasPicture) { builder.addBoolean(20, hasPicture, false); }
+  public static void addFolders(FlatBufferBuilder builder, int foldersOffset) { builder.addOffset(21, foldersOffset, 0); }
   public static int createFoldersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFoldersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addIsProposed(FlatBufferBuilder builder, boolean isProposed) { builder.addBoolean(21, isProposed, false); }
-  public static void addCan(FlatBufferBuilder builder, int can) { builder.addByte(22, (byte) can, (byte) 0); }
-  public static void addHire(FlatBufferBuilder builder, int hireOffset) { builder.addOffset(23, hireOffset, 0); }
+  public static void addIsProposed(FlatBufferBuilder builder, boolean isProposed) { builder.addBoolean(22, isProposed, false); }
+  public static void addCan(FlatBufferBuilder builder, int can) { builder.addByte(23, (byte) can, (byte) 0); }
+  public static void addHire(FlatBufferBuilder builder, int hireOffset) { builder.addOffset(24, hireOffset, 0); }
   public static int endInHiringFormPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
-    builder.required(o, 6);  // place
-    builder.required(o, 8);  // computer
-    builder.required(o, 10);  // purpose
-    builder.required(o, 14);  // name
-    builder.required(o, 18);  // persona
-    builder.required(o, 40);  // creature
+    builder.required(o, 12);  // purpose
+    builder.required(o, 16);  // name
+    builder.required(o, 20);  // persona
+    builder.required(o, 42);  // creature
     return o;
   }
 

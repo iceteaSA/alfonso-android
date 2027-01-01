@@ -47,19 +47,19 @@ fun RoomPage.shown() = RoomShown(rows, facts, links, core)
  *
  * @property computers what the person calls a computer. Null when it isn't paired any more.
  * @property face how a Fonso looks. Null for one that this phone doesn't know.
- * @property isOffline the phone itself has no network.
  */
 @Immutable
-class Known(val isOffline: Boolean, val computers: (ComputerKey) -> ComputerName?, val face: (FonsoId) -> FaceOf?)
+class Known(val computers: (ComputerKey) -> ComputerName?, val face: (FonsoId) -> FaceOf?)
 
 /**
  * What the pages offer.
  *
  * @property answers a post can answer another one. Nobody is offered it as long as the field for a new post can't keep what is answered, because a post
  *   that has lost it would say something else.
+ * @property reports a post of a Fonso can be reported to CortexKit.
  */
 @Immutable
-data class Offered(val answers: Boolean)
+data class Offered(val answers: Boolean, val reports: Boolean = false)
 
 /** Where the list leads. */
 sealed interface ToRooms {
@@ -111,6 +111,11 @@ sealed interface ToRoom {
 
     /** Into Android's clipboard. */
     data class Copy(val text: String) : ToRoom
+
+    /** To the form in which a Fonso's post is reported. @property words all that the post says, and nothing of what it quotes or answers. */
+    data class Report(val words: String) : ToRoom {
+        override fun toString() = "Report(..)"
+    }
     data class Question(val question: QuestionId) : ToRoom
 
     /** What a link opens. @property from where it stands, which goes back to the core with a document. */

@@ -26,7 +26,6 @@ field “Fonso name, ”  16,576.3 328x48
     60,580.3 154.3x40.3 Fonso name
 box “Juniper”, on  16,634.3 328x62
     82,647 95.3x37 Juniper
-box “Moss”, on  16,696.3 328x27.7
-    82,709 69.3x37 Moss
-button “Create room”  16,724 328x52
-    102,731.7 156x37 Create room
+box “Moss”, on  16,696.3 328x12.7
+button “Create room”  16,709 328x67
+    102,724 156x37 Create room

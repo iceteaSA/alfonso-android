@@ -31,46 +31,52 @@ public final class DocumentNews extends Table {
   public boolean isWhole() { int o = __offset(6); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InDocumentsPage page() { return page(new io.cortexkit.alfonso.bridge.flat.InDocumentsPage()); }
   public io.cortexkit.alfonso.bridge.flat.InDocumentsPage page(io.cortexkit.alfonso.bridge.flat.InDocumentsPage obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String folder() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer folderAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer folderInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
   public io.cortexkit.alfonso.bridge.flat.Offers offers() { return offers(new io.cortexkit.alfonso.bridge.flat.Offers()); }
-  public io.cortexkit.alfonso.bridge.flat.Offers offers(io.cortexkit.alfonso.bridge.flat.Offers obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.Offers offers(io.cortexkit.alfonso.bridge.flat.Offers obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.CopyIs copy() { return copy(new io.cortexkit.alfonso.bridge.flat.CopyIs()); }
-  public io.cortexkit.alfonso.bridge.flat.CopyIs copy(io.cortexkit.alfonso.bridge.flat.CopyIs obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.CopyIs copy(io.cortexkit.alfonso.bridge.flat.CopyIs obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.DocumentText text() { return text(new io.cortexkit.alfonso.bridge.flat.DocumentText()); }
-  public io.cortexkit.alfonso.bridge.flat.DocumentText text(io.cortexkit.alfonso.bridge.flat.DocumentText obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.DocumentText text(io.cortexkit.alfonso.bridge.flat.DocumentText obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InShellsCopied copied() { return copied(new io.cortexkit.alfonso.bridge.flat.InShellsCopied()); }
-  public io.cortexkit.alfonso.bridge.flat.InShellsCopied copied(io.cortexkit.alfonso.bridge.flat.InShellsCopied obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InShellsCopied copied(io.cortexkit.alfonso.bridge.flat.InShellsCopied obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createDocumentNews(FlatBufferBuilder builder,
       long number,
       boolean isWhole,
       int pageOffset,
+      int folderOffset,
       int offersOffset,
       int copyOffset,
       int textOffset,
       int copiedOffset) {
-    builder.startTable(7);
+    builder.startTable(8);
     DocumentNews.addNumber(builder, number);
     DocumentNews.addCopied(builder, copiedOffset);
     DocumentNews.addText(builder, textOffset);
     DocumentNews.addCopy(builder, copyOffset);
     DocumentNews.addOffers(builder, offersOffset);
+    DocumentNews.addFolder(builder, folderOffset);
     DocumentNews.addPage(builder, pageOffset);
     DocumentNews.addIsWhole(builder, isWhole);
     return DocumentNews.endDocumentNews(builder);
   }
 
-  public static void startDocumentNews(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startDocumentNews(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addNumber(FlatBufferBuilder builder, long number) { builder.addLong(0, number, 0L); }
   public static void addIsWhole(FlatBufferBuilder builder, boolean isWhole) { builder.addBoolean(1, isWhole, false); }
   public static void addPage(FlatBufferBuilder builder, int pageOffset) { builder.addOffset(2, pageOffset, 0); }
-  public static void addOffers(FlatBufferBuilder builder, int offersOffset) { builder.addOffset(3, offersOffset, 0); }
-  public static void addCopy(FlatBufferBuilder builder, int copyOffset) { builder.addOffset(4, copyOffset, 0); }
-  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(5, textOffset, 0); }
-  public static void addCopied(FlatBufferBuilder builder, int copiedOffset) { builder.addOffset(6, copiedOffset, 0); }
+  public static void addFolder(FlatBufferBuilder builder, int folderOffset) { builder.addOffset(3, folderOffset, 0); }
+  public static void addOffers(FlatBufferBuilder builder, int offersOffset) { builder.addOffset(4, offersOffset, 0); }
+  public static void addCopy(FlatBufferBuilder builder, int copyOffset) { builder.addOffset(5, copyOffset, 0); }
+  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(6, textOffset, 0); }
+  public static void addCopied(FlatBufferBuilder builder, int copiedOffset) { builder.addOffset(7, copiedOffset, 0); }
   public static int endDocumentNews(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 8);  // page
-    builder.required(o, 12);  // copy
+    builder.required(o, 14);  // copy
     return o;
   }
 

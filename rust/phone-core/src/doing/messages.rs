@@ -202,6 +202,8 @@ impl Doing {
             .insert(fonso.clone(), (computer.clone(), number, false));
         self.has_news_of_messages(fonso.clone());
         self.act(Do::Order(Order::Change {
+            report_handoff: false,
+            session: None,
             change: number,
             computer: computer.clone(),
             sequence: phone_changes::Order::DO_NOT_DISTURB,
@@ -316,8 +318,7 @@ impl Doing {
         self.writes(id, to, (text.into(), edition), files, now);
     }
 
-    /// The person does something with a message that another device has sent and that couldn't be delivered. The outbox takes it over,
-    /// and from then on it's a message like those of this phone.
+    /// Only an edit takes the message over. A retry leaves the original and its files on the computer.
     pub fn on_message_of_another_device(
         &mut self,
         id: CommandId,
@@ -325,42 +326,36 @@ impl Doing {
         what: OnMessage,
         now: Now,
     ) {
-        let new_id = match what {
-            OnMessage::Edit => None,
-            // Its files are on the other device, and without them it would be another message.
-            OnMessage::SendAgain if !its.has_files => Some(MessageId::new(text_of(id))),
-            // "Delete" goes through the page of the chat.
-            _ => return self.reply(id, End::Refused(Refused::NotNow)),
-        };
         // While nobody knows where the chat is, nobody can be asked for it.
         let Some(chat) = its.chat else {
             return self.reply(id, End::Refused(Refused::NotNow));
         };
-        if let Some(new_id) = &new_id {
-            self.messages.again_at.insert(new_id.clone(), now.real);
-        }
-        self.is_for(&its.id, &its.fonso);
-        let command = match new_id {
-            Some(_) => {
-                // The person waits for the answer to it, as if they had written it here.
-                self.messages.new.insert(its.id.clone());
-                Command::SendAgain
+        let to = self.to_fonso(&its.fonso);
+        let (command, event) = match (what, its.edit) {
+            (OnMessage::SendAgain, None) => (
+                Command::SendAgain,
+                Event::RetryListed {
+                    id: its.id.clone(),
+                    new_id: MessageId::new(text_of(id)),
+                    to,
+                    chat,
+                    refusal: its.refusal,
+                },
+            ),
+            (OnMessage::Edit, Some(text)) => {
+                self.is_for(&its.id, &its.fonso);
+                let letter = Letter {
+                    to,
+                    id: its.id.clone(),
+                    text: text.into(),
+                    files: Vec::new(),
+                    written: its.written.unwrap_or(now.real),
+                };
+                (Command::Edit, Event::TakeOver { letter, chat })
             }
-            None => Command::Edit,
+            _ => return self.reply(id, End::Refused(Refused::NotNow)),
         };
-        self.asks_the_outbox(id, its.id.clone(), command, None);
-        let letter = Letter {
-            to: self.to_fonso(&its.fonso),
-            id: its.id,
-            text: its.text.into(),
-            files: Vec::new(),
-            written: its.written.unwrap_or(now.real),
-        };
-        let event = Event::TakeOver {
-            letter,
-            chat,
-            new_id,
-        };
+        self.asks_the_outbox(id, its.id, command, None);
         self.tell_outbox(event, now);
     }
 
@@ -576,7 +571,7 @@ impl Doing {
         std::mem::take(&mut self.messages.news)
     }
 
-    /// The ids under which nothing was sent any more when the app started. Once, for the chats.
+    /// The newly settled ids, including those restored from storage at startup.
     pub fn take_settled_messages(&mut self) -> Option<Vec<MessageId>> {
         self.posts.take_settled()
     }
@@ -654,10 +649,7 @@ impl Doing {
     pub fn unsent_messages(&self) -> Vec<LostMessage> {
         let is_unsent = |message: &&Message| {
             !matches!(message.state, State::Taken { .. })
-                || matches!(
-                    message.taking_back,
-                    Some(TakingBack::Edit | TakingBack::SendAgain)
-                )
+                || matches!(message.taking_back, Some(TakingBack::Edit))
         };
         let messages = self.posts.all().into_iter().filter(is_unsent);
         let lost = messages.filter_map(|message| {
@@ -668,7 +660,7 @@ impl Doing {
                 fonso,
                 words: Beginning::of(&message.text),
                 files: message.files.len(),
-                may_have_arrived: self.posts.is_unsure(&message.id),
+                may_have_arrived: message.has_left_unanswered,
             })
         });
         lost.collect()

@@ -1,0 +1,16 @@
+heading “Pair Anna’s laptop”  22,68 290.7x45
+    22,68 290.7x45 Pair Anna’s laptop
+text “On Anna’s laptop, open Alfonso and choose Computers, then Add a phone. Then scan the code it shows.”  22,127 316x201.7
+    22,127 316x201.7 in 5 lines On Anna’s laptop, open Alfonso and choose Computers, then Add a phone. Then scan the code it shows.
+text “No Alfonso app there? Run ck callosum pair --qr”  16,344.7 328x69.3
+    16,344.7 328x69.3 in 2 lines No Alfonso app there? Run ck callosum pair --qr
+button “Scan the code”  16,428 328x67
+    91,443 178x37 Scan the code
+button “Paste the code”  16,505 328x67
+    86.7,520 187x37 Paste the code
+text “Anna’s laptop, Not online now, Not paired”  16,582 328x167.3
+    52,594 143.7x74 in 2 lines Anna’s laptop
+    52,668 143.7x69.3 in 2 lines Not online now
+    207.7,648 120.3x35.3 Not paired
+text “Don’t have this computer any more?”  24,761.3 312x58.7
+    24,761.3 312x69.3 in 2 lines Don’t have this computer any more?

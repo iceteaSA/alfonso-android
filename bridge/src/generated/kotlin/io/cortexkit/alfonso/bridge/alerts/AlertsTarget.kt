@@ -124,6 +124,9 @@ sealed interface Target {
 
     /** The page of the account. */
     data object Account : Target
+
+    /** The computers that other devices have added: the card if there's one, otherwise the bell. */
+    data object Additions : Target
 }
 
 /**

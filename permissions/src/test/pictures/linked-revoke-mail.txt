@@ -1,0 +1,22 @@
+sheet “Revoke this permission?”  0,325 360x495
+heading “Revoke this permission?”  22,351 208x25
+    22,351 208x25 Revoke this permission?
+text “For: Juniper”  22,383 79.3x22
+    22,383 79.3x22 For: Juniper
+text “Harbour bot in harbour/website”  32,435 226.3x21
+    32,435 226.3x21 Harbour bot in harbour/website
+text “Read, change, send, cancel and repeat test runs”  32,456 294x20
+    32,456 294x20 Read, change, send, cancel and repeat test runs
+text “Juniper will have to ask again.”  22,502 185.7x20
+    22,502 185.7x20 Juniper will have to ask again.
+heading “This also ends:”  22,536 100x22
+    22,536 100x22 This also ends:
+text “From mila@harbour.example, To anna@harbour-print.example, Another rule reads the same., studio”  22,564 316x84
+    36,564 191.3x22 From mila@harbour.example
+    36,586 213x22 To anna@harbour-print.example
+    36,608 191.7x22 Another rule reads the same.
+    36,630 36x18 studio
+button “Revoke on studio”  16,662 328x52
+    118,677.7 124x21 Revoke on studio
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

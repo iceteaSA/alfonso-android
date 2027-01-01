@@ -1,10 +1,14 @@
 package io.cortexkit.alfonso.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -13,11 +17,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
@@ -33,12 +41,13 @@ import java.text.Bidi
  * @property shown what stands on the screen. In an [exact] text it has signs between which a line may break, and nobody sees them.
  * @property said the same for TalkBack and for copying, without those signs.
  * @property isOwn somebody else's words and nothing of the app, so they go in the direction of their own first letter.
+ * @property isAddress nothing but an email address, see [address].
  */
 @Immutable
 @ConsistentCopyVisibility
 data class Words internal constructor(
     internal val shown: String, internal val said: String, internal val marks: List<ExactMark> = emptyList(), internal val isOwn: Boolean = false,
-    internal val languages: List<LanguageMark> = emptyList(),
+    internal val languages: List<LanguageMark> = emptyList(), internal val isAddress: Boolean = false,
 )
 
 internal data class ExactMark(val start: Int, val end: Int, val isCode: Boolean)
@@ -77,7 +86,30 @@ fun own(text: String): Words = Words(text, text, isOwn = true)
  * What a computer has written without spaces: a path, an address, an id, a command. A line may break behind `/`, `@`, `.`, `-` and `_`, but not
  * behind the `/` with which a path begins, and nothing of it is ever cut off.
  */
-fun exact(text: String): Words = Words(text.replace(BREAKS) { it.value + BREAK_HERE }.withWholePaths(), text)
+fun exact(text: String): Words {
+    val shown = text.replace(BREAKS) { it.value + BREAK_HERE }.withWholePaths()
+    val mixed = text.any { it.code > 127 } && Bidi.requiresBidi(text.toCharArray(), 0, text.length)
+    return Words(if (mixed) shown.inWrittenOrder() else shown, text)
+}
+
+/**
+ * An email address that stands alone. It can be much longer than a line: it takes two at most, and then something is left out in its middle, because its
+ * end says whose it is. TalkBack says all of it.
+ */
+fun address(words: Words): Words = Words(words.shown.replace(BREAKS) { it.value + BREAK_HERE }, words.said, isAddress = true)
+
+/** A slash between two Hebrew names otherwise joins them into one right-to-left run.
+ * Anchor the separators, not the letters: a direction override would reverse each name.
+ * Only the drawing gets the marks. Copying and TalkBack use the original value. */
+private fun String.inWrittenOrder(): String = buildString {
+    append(LEFT_TO_RIGHT)
+    for (c in this@inWrittenOrder) {
+        if (c in "/\\@.:=-_" && last() != LEFT_TO_RIGHT) append(LEFT_TO_RIGHT)
+        append(c)
+    }
+}
+
+private const val LEFT_TO_RIGHT = '\u200E'
 
 /** File paths with escapes and lookalikes marked, even where an invisible break lets a path wrap. */
 fun exact(lines: List<Revealed>): Words {
@@ -108,6 +140,9 @@ fun text(words: Words): String = words.said
 /** The same on the screen, and [said] for TalkBack: for a number that says nothing by itself, or a button that needs what is above it. */
 fun Words.saidAs(said: Words) = Words(shown, said.said, isOwn = isOwn)
 
+/** The same on the screen, and [more] behind it for TalkBack: what only a sign beside the words shows. */
+internal fun Words.saidWith(more: Words) = copy(said = "$said, ${more.said}")
+
 /** Two sentences, one behind the other. */
 operator fun Words.plus(next: Words) = joined(listOf(this, next), " ")
 
@@ -124,7 +159,12 @@ fun Words.below(next: Words) = joined(listOf(this, next), "\n")
 private fun joined(all: List<Words>, between: String): Words {
     val areOwn = all.all { it.isOwn }
     val parts = if (areOwn) all else all.map {
-        if (it.isOwn && Bidi.requiresBidi(it.shown.toCharArray(), 0, it.shown.length)) Words(isolated(it.shown), isolated(it.said)) else it
+        when {
+            it.isOwn && Bidi.requiresBidi(it.shown.toCharArray(), 0, it.shown.length) -> Words(isolated(it.shown), isolated(it.said))
+            // Behind a path that ends with a Hebrew name a number would otherwise go into the path.
+            it.shown.startsWith(LEFT_TO_RIGHT) -> it.copy(shown = it.shown + LEFT_TO_RIGHT)
+            else -> it
+        }
     }
     var start = 0
     val languages = parts.flatMap { part ->
@@ -178,8 +218,10 @@ internal fun Text(
     align: TextAlign = TextAlign.Unspecified,
     lines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
+    breaks: LineBreak = LineBreak.Unspecified,
 ) {
-    val style = LocalLook.current.style(look)
+    val style = LocalLook.current.style(look).merge(lineBreak = breaks)
+    if (words.isAddress) return InTwoLines(words, style.merge(color = color, textAlign = align), modifier)
     if (words.marks.isNotEmpty() || words.languages.isNotEmpty()) {
         val warns = colors.amber
         val marked = remember(words, warns) { buildAnnotatedString {
@@ -199,6 +241,34 @@ internal fun Text(
         overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
     )
 }
+
+/**
+ * Nearly every address fits, and then it's measured once like any other text. Only after one that doesn't was measured, letters are left out until the
+ * rest fits. So a list pays nothing for it.
+ */
+@Composable
+private fun InTwoLines(words: Words, style: TextStyle, modifier: Modifier) {
+    var room by remember(words, style) { mutableStateOf(RoomForLetters(0, Int.MAX_VALUE)) }
+    val shown = remember(words, room.letters) { if (room.letters >= words.said.length) words.shown else withoutMiddle(words.said, room.letters).replace(BREAKS) { it.value + BREAK_HERE } }
+    BasicText(
+        shown, modifier.semantics { contentDescription = words.said }, style, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        onTextLayout = {
+            val width = it.layoutInput.constraints.maxWidth
+            if (room.letters != Int.MAX_VALUE && width != room.width) room = RoomForLetters(width, Int.MAX_VALUE)
+            else if (it.hasVisualOverflow) {
+                val seen = shown.take(it.getLineEnd(it.lineCount - 1, visibleEnd = true)).count { letter -> letter != BREAK_HERE.single() }
+                room = RoomForLetters(width, minOf(seen, room.letters - 2).coerceAtLeast(2))
+            }
+        },
+    )
+}
+
+/** So many letters of an address fit into two lines of this width. */
+@Immutable
+private data class RoomForLetters(val width: Int, val letters: Int)
+
+/** So many letters of it, as many from its beginning as from its end. */
+internal fun withoutMiddle(text: String, letters: Int): String = text.take((letters + 1) / 2) + "…" + text.takeLast(letters / 2)
 
 /** Without it TalkBack would stumble over the signs for the line breaks. */
 internal fun Modifier.says(words: Words) =
@@ -280,11 +350,29 @@ private const val TAB = "\t"
 internal fun Text(words: Words, marks: List<Mark>, look: TextLook, color: Color, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Unspecified) {
     if (marks.isEmpty()) return Text(words, look, color, modifier, align)
     val all = colors
-    val marked = remember(words, marks, all) { marked(words, marks, all.ink, all.brick) }
-    BasicText(marked, if (marks.any { it.isCode }) modifier.semantics { contentDescription = words.said } else modifier, LocalLook.current.style(look).merge(color = color, textAlign = align, textDirection = words.direction))
+    val style = LocalLook.current.style(look).merge(color = color, textAlign = align, textDirection = words.direction)
+    if (marks.none { it.isCode }) {
+        val marked = remember(words, marks, all) { marked(words, marks, all.ink, all.brick) }
+        return BasicText(marked, modifier, style)
+    }
+    BoxWithConstraints(modifier) {
+        // Android can split even a nonbreaking command inside an option. On narrow screens
+        // fit just the command to the available line, keeping the chosen letter height.
+        val width = constraints.maxWidth
+        val measurer = rememberTextMeasurer()
+        val marked = remember(words, marks, all, style, width, measurer) {
+            marked(words, marks, all.ink, all.brick) { command ->
+                val needed = measurer.measure(command, style.copy(fontFamily = FontFamily.Monospace), softWrap = false).size.width
+                if (needed <= width) null else TextGeometricTransform(scaleX = ((width - 1f) / needed).coerceAtLeast(.85f))
+            }
+        }
+        BasicText(marked, Modifier.semantics { contentDescription = words.said }, style)
+    }
 }
 
-private fun marked(words: Words, marks: List<Mark>, ink: Color, brick: Color): AnnotatedString = buildAnnotatedString {
+private fun marked(
+    words: Words, marks: List<Mark>, ink: Color, brick: Color, fit: (String) -> TextGeometricTransform? = { null },
+): AnnotatedString = buildAnnotatedString {
     // A command stands in one line. Broken into two it looks like two of them.
     var text = words.shown
     for (mark in marks) if (mark.isCode) text = text.replace(mark.words.shown, whole(mark.words.shown))
@@ -296,7 +384,7 @@ private fun marked(words: Words, marks: List<Mark>, ink: Color, brick: Color): A
         if (from < 0) continue
         val look = when (mark.look) {
             MarkLook.Strong -> SpanStyle(color = ink, fontWeight = strong)
-            MarkLook.Code -> SpanStyle(color = ink, fontFamily = FontFamily.Monospace)
+            MarkLook.Code -> SpanStyle(color = ink, fontFamily = FontFamily.Monospace, textGeometricTransform = fit(its))
             MarkLook.Ink -> SpanStyle(color = ink)
             MarkLook.Wrong -> SpanStyle(color = brick, fontWeight = strong)
         }

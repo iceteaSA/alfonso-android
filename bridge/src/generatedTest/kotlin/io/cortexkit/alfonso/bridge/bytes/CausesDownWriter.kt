@@ -5,6 +5,7 @@ import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.causes.Command as CommandOfCauses
 import io.cortexkit.alfonso.bridge.causes.Leads as LeadsOfCauses
 import io.cortexkit.alfonso.bridge.causes.Link as LinkOfCauses
+import io.cortexkit.alfonso.bridge.causes.MessageStanding as MessageStandingOfCauses
 import io.cortexkit.alfonso.bridge.causes.NoticeText as NoticeTextOfCauses
 import io.cortexkit.alfonso.bridge.causes.Paragraph as ParagraphOfCauses
 import io.cortexkit.alfonso.bridge.causes.Quoted as QuotedOfCauses
@@ -13,10 +14,14 @@ import io.cortexkit.alfonso.bridge.flat.InCausesCommand as FlatInCausesCommand
 import io.cortexkit.alfonso.bridge.flat.InCausesLeads as FlatInCausesLeads
 import io.cortexkit.alfonso.bridge.flat.InCausesLeadsVariant as FlatInCausesLeadsVariant
 import io.cortexkit.alfonso.bridge.flat.InCausesLink as FlatInCausesLink
+import io.cortexkit.alfonso.bridge.flat.InCausesMessageStanding as FlatInCausesMessageStanding
 import io.cortexkit.alfonso.bridge.flat.InCausesNoticeText as FlatInCausesNoticeText
 import io.cortexkit.alfonso.bridge.flat.InCausesParagraph as FlatInCausesParagraph
 import io.cortexkit.alfonso.bridge.flat.InCausesQuoted as FlatInCausesQuoted
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
+import io.cortexkit.alfonso.bridge.flat.PairOfInOutboxCommandAndInSentencesSentence as FlatPairOfInOutboxCommandAndInSentencesSentence
+import io.cortexkit.alfonso.bridge.outbox.Command as CommandOfOutbox
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SentenceOfSentences
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
@@ -123,6 +128,11 @@ internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInCausesLeads.addFonso(to, fonso)
             FlatInCausesLeads.endInCausesLeads(to)
         }
+        LeadsOfCauses.Computers -> {
+            FlatInCausesLeads.startInCausesLeads(to)
+            FlatInCausesLeads.addVariant(to, FlatInCausesLeadsVariant.Computers)
+            FlatInCausesLeads.endInCausesLeads(to)
+        }
     }
 
     fun inCausesParagraph(from: ParagraphOfCauses): Int {
@@ -132,12 +142,34 @@ internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuild
         return FlatInCausesParagraph.endInCausesParagraph(to)
     }
 
+    fun inCausesMessageStanding(from: MessageStandingOfCauses): Int {
+        val says = from.says?.let { all.outboxwords.inOutboxwordsSays(it) } ?: 0
+        val buttons = places(from.buttons) { pairOfInOutboxCommandAndInSentencesSentence(it) }
+        val code = from.code?.let { text(it) } ?: 0
+        FlatInCausesMessageStanding.startInCausesMessageStanding(to)
+        FlatInCausesMessageStanding.addStands(to, from.stands.ordinal)
+        FlatInCausesMessageStanding.addSays(to, says)
+        FlatInCausesMessageStanding.addButtons(to, buttons)
+        FlatInCausesMessageStanding.addCode(to, code)
+        return FlatInCausesMessageStanding.endInCausesMessageStanding(to)
+    }
+
     fun inCausesNoticeText(from: NoticeTextOfCauses): Int {
         val title = from.title?.let { places(it, evenIfEmpty = true) { inCausesParagraph(it) } } ?: 0
         val body = from.body?.let { places(it, evenIfEmpty = true) { inCausesParagraph(it) } } ?: 0
+        val resolution = from.resolution?.let { places(it, evenIfEmpty = true) { inCausesParagraph(it) } } ?: 0
         FlatInCausesNoticeText.startInCausesNoticeText(to)
         FlatInCausesNoticeText.addTitle(to, title)
         FlatInCausesNoticeText.addBody(to, body)
+        FlatInCausesNoticeText.addResolution(to, resolution)
         return FlatInCausesNoticeText.endInCausesNoticeText(to)
+    }
+
+    private fun pairOfInOutboxCommandAndInSentencesSentence(from: Pair<CommandOfOutbox, SentenceOfSentences>): Int {
+        val second = all.sentences.inSentencesSentence(from.second)
+        FlatPairOfInOutboxCommandAndInSentencesSentence.startPairOfInOutboxCommandAndInSentencesSentence(to)
+        FlatPairOfInOutboxCommandAndInSentencesSentence.addFirst(to, from.first.ordinal)
+        FlatPairOfInOutboxCommandAndInSentencesSentence.addSecond(to, second)
+        return FlatPairOfInOutboxCommandAndInSentencesSentence.endPairOfInOutboxCommandAndInSentencesSentence(to)
     }
 }

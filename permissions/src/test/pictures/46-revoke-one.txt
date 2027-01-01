@@ -7,8 +7,8 @@ text “Send mail as Mila”  32,495 128.3x21
     32,495 128.3x21 Send mail as Mila
 text “Account: mila@harbour.example”  32,516 202x20
     32,516 202x20 Account: mila@harbour.example
-text “To: anyone at harbour.example”  32,536 190.7x20
-    32,536 190.7x20 To: anyone at harbour.example
+text “To: Anyone at harbour.example”  32,536 192x20
+    32,536 192x20 To: Anyone at harbour.example
 text “From now on, your Fonsos see your messages without it.”  22,582 316x40
     22,582 316x40 in 2 lines From now on, your Fonsos see your messages without it.
 text “Juniper will have to ask again.”  22,628 185.7x20

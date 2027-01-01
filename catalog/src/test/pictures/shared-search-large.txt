@@ -1,0 +1,25 @@
+button “Back”  14,38 44x44
+heading “Catalog”  144.3,47.7 71.3x24.3
+    144.3,47.7 71.3x24.3 Catalog
+field “counted”  16,92 328x48
+    16,92 200x37 counted
+button “Clear”  311,107 18x18
+text “Automatic package updates, Setting unavailable”  16,150 328x132.7
+    32,162 296x74 in 2 lines Automatic package updates
+    32,236 210.3x34.7 Setting unavailable
+text “Applies to all computers. Updates can install 24 hours after publication.”  32,294.7 296x104
+    32,294.7 296x104 in 3 lines Applies to all computers. Updates can install 24 hours after publication.
+text “CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.”  32,406.7 296x173.3
+    32,406.7 296x173.3 in 5 lines CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.
+one of several “All”, not chosen  16,604 56.3x50.7
+    29,611 30.3x36.7 All
+one of several “Plugins”, chosen  79.3,604 113.7x50.7
+    92.3,611 87.7x36.7 Plugins
+one of several “Skills”, not chosen  200,604 86.7x50.7
+    213,611 60.7x36.7 Skills
+one of several “Automations”, not chosen  293.7,604 66.3x50.7
+    306.7,611 157x36.7 Automations
+button “Verified first-party version, @cortexkit/plugin-browse-counted, CortexKit, A plugin with action counts., Plugin · Not installed · Reads 2 · Changes 0”  16,658.7 328x161.3
+    64,671.7 239x74 in 2 lines @cortexkit/plugin-browse-counted
+    84,745.7 103.7x34.7 CortexKit
+    64,783.3 239x74.7 in 2 lines A plugin with action counts.

@@ -85,24 +85,21 @@ sealed interface OnJoining {
 }
 
 /** The steps of signing out and of removing one computer. [LeavingFacts] is the page for both. */
-enum class OnLeaving {
+sealed interface OnLeaving {
     /** The person wants to. The page says what would be lost. */
-    Ask,
+    data object Ask : OnLeaving
 
-    /**
-     * They have read it and still want to. It counts only while the page [asks][LeavingStep.Asks]. When something has
-     * joined what would be lost meanwhile, nothing happens except that the page names it, too.
-     */
-    Yes,
+    /** Remove one computer after reading the losses, or refresh a failed phone review without removing anything. */
+    data object Yes : OnLeaving
 
     /**
      * Sign out although the phone may stay on the account's list. It counts only after [LeavingStep.Refused] or
-     * [LeavingStep.NotConfirmed], and there is no such step for one computer.
+     * [LeavingStep.NotConfirmed], with the offer from [LeavingFacts.anyway].
      */
-    Anyway,
+    data class Anyway(val review: Long) : OnLeaving
 
     /** "Keep it". Nothing has changed. */
-    Keep,
+    data object Keep : OnLeaving
 }
 
 /** The page that stands before something is thrown away. While it's there, Kotlin shows it before every other one. */
@@ -113,6 +110,8 @@ data class LeavingFacts(
     val lost: WouldBeLost,
     /** How far it is. */
     val step: LeavingStep,
+    /** The one-use local sign-out action for the losses shown here, when offered. */
+    val anyway: Long?,
 )
 
 /** What goes. */
@@ -126,15 +125,26 @@ sealed interface Leaves {
 
 /** How far it is. */
 sealed interface LeavingStep {
-    /** Nothing has happened yet. The person decides. */
+    /** The person decides whether to remove a computer. */
     data object Asks : LeavingStep
+
+    /** The phone is reading the losses or preparing a removal that has not been authorized yet. */
+    data object Checking : LeavingStep
+
+    /** Both the phone's losses and the service's review are ready for a numbered press. */
+    data class Reviewed(
+        /** The only number that can confirm this review. */
+        val review: Long,
+        /** The service says removing this phone would leave no device that can approve a new one. */
+        val warned: Boolean,
+    ) : LeavingStep
 
     /** It's being done. It can't be stopped, and nothing new goes out. */
     data object UnderWay : LeavingStep
 
     /**
-     * The account's service has said no, or the phone couldn't sign. A person who only closes Android's prompt is back
-     * at the step before. The word is for the details and no text for a person. Nothing has changed.
+     * The account's service has said no, or the phone couldn't sign. The word is for the details and no text for a
+     * person. Nothing has changed.
      */
     data class Refused(val word: String) : LeavingStep
 

@@ -6,19 +6,20 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InFeaturesOnSignInsVariant {
   private InFeaturesOnSignInsVariant() { }
   public static final int Read = 0;
-  public static final int Search = 1;
-  public static final int Goes = 2;
-  public static final int Does = 3;
-  public static final int OpenPlans = 4;
-  public static final int OpenCost = 5;
-  public static final int OpenVersions = 6;
-  public static final int CloseSheet = 7;
-  public static final int ChoosePlan = 8;
-  public static final int ChooseCost = 9;
-  public static final int ChooseVersion = 10;
-  public static final int OpenService = 11;
+  public static final int RetryVault = 1;
+  public static final int Search = 2;
+  public static final int Goes = 3;
+  public static final int Does = 4;
+  public static final int OpenPlans = 5;
+  public static final int OpenCost = 6;
+  public static final int OpenVersions = 7;
+  public static final int CloseSheet = 8;
+  public static final int ChoosePlan = 9;
+  public static final int ChooseCost = 10;
+  public static final int ChooseVersion = 11;
+  public static final int OpenService = 12;
 
-  public static final String[] names = { "Read", "Search", "Goes", "Does", "OpenPlans", "OpenCost", "OpenVersions", "CloseSheet", "ChoosePlan", "ChooseCost", "ChooseVersion", "OpenService", };
+  public static final String[] names = { "Read", "RetryVault", "Search", "Goes", "Does", "OpenPlans", "OpenCost", "OpenVersions", "CloseSheet", "ChoosePlan", "ChooseCost", "ChooseVersion", "OpenService", };
 
   public static String name(int e) { return names[e]; }
 }

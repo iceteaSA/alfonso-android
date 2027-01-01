@@ -44,6 +44,7 @@ public final class InCatalogList extends Table {
   public io.cortexkit.alfonso.bridge.flat.InCatalogSwitch switchIt() { return switchIt(new io.cortexkit.alfonso.bridge.flat.InCatalogSwitch()); }
   public io.cortexkit.alfonso.bridge.flat.InCatalogSwitch switchIt(io.cortexkit.alfonso.bridge.flat.InCatalogSwitch obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean isSurelyEmpty() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean canCountPlugins() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInCatalogList(FlatBufferBuilder builder,
       int rowsOffset,
@@ -51,18 +52,20 @@ public final class InCatalogList extends Table {
       int publicItOffset,
       int notesOffset,
       int switchItOffset,
-      boolean isSurelyEmpty) {
-    builder.startTable(6);
+      boolean isSurelyEmpty,
+      boolean canCountPlugins) {
+    builder.startTable(7);
     InCatalogList.addTop(builder, top);
     InCatalogList.addSwitchIt(builder, switchItOffset);
     InCatalogList.addNotes(builder, notesOffset);
     InCatalogList.addPublicIt(builder, publicItOffset);
     InCatalogList.addRows(builder, rowsOffset);
+    InCatalogList.addCanCountPlugins(builder, canCountPlugins);
     InCatalogList.addIsSurelyEmpty(builder, isSurelyEmpty);
     return InCatalogList.endInCatalogList(builder);
   }
 
-  public static void startInCatalogList(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInCatalogList(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addRows(FlatBufferBuilder builder, int rowsOffset) { builder.addOffset(0, rowsOffset, 0); }
   public static int createRowsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRowsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
@@ -73,6 +76,7 @@ public final class InCatalogList extends Table {
   public static void startNotesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addSwitchIt(FlatBufferBuilder builder, int switchItOffset) { builder.addOffset(4, switchItOffset, 0); }
   public static void addIsSurelyEmpty(FlatBufferBuilder builder, boolean isSurelyEmpty) { builder.addBoolean(5, isSurelyEmpty, false); }
+  public static void addCanCountPlugins(FlatBufferBuilder builder, boolean canCountPlugins) { builder.addBoolean(6, canCountPlugins, false); }
   public static int endInCatalogList(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 8);  // public_it

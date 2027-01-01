@@ -9,7 +9,7 @@ publish.workspace = true
 phone-causes = { path = "../phone-causes" }
 # For the rule when a saved reset may be used. The page asks for its buttons what `phone-changes` asks before it sends.
 phone-changes = { path = "../phone-changes" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 phone-wire = { path = "../phone-wire" }
 serde = { workspace = true, features = ["rc"] }
 serde_json = { workspace = true, features = ["raw_value"] }

@@ -1,0 +1,7 @@
+button “Back”  14,38 44x44
+heading “CortexKit”  143.7,50 72.3x19.7
+    143.7,50 72.3x19.7 CortexKit
+text “CortexKit, on Oak server, Doesn’t show its parts to this device.”  16,92 328x81
+    32,104 68x21 CortexKit
+    32,125 80x18 on Oak server
+    32,143 211.3x18 Doesn’t show its parts to this device.

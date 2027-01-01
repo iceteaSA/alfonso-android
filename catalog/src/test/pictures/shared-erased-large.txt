@@ -1,0 +1,21 @@
+sheet “Review update”  0,64 360x756
+heading “Review update”  22,90 316x42.3
+    22,90 316x42.3 Review update
+tab “Changes”, chosen  16,143 164x46.3
+    46.7,151 102.7x30.3 Changes
+tab “Details”, not chosen  180,143 164x46.3
+    221.7,151 81x30.3 Details
+text “Verified first-party version, Software Head, CortexKit, @cortexkit/persona-swe-head”  22,202.3 316x146.3
+    54,202.3 186x37 Software Head
+    74,239.3 103.7x34.7 CortexKit
+    54,274 284x74.7 in 2 lines @cortexkit/persona-swe-head
+text “Board reminders, Automation, Already installed”  16,360.7 328x45.7
+    32,372.7 209.7x37 Board reminders
+button “Update”, can't be pressed  16,406.3 328x67
+    135.7,421.3 89x37 Update
+text “This update deletes what the automation has saved. Approve it in Alfonso on a computer.”  24,479.3 312x138.7
+    24,479.3 312x138.7 in 4 lines This update deletes what the automation has saved. Approve it in Alfonso on a computer.
+button “Check again”  16,632 328x67
+    102.7,647 154.7x37 Check again
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

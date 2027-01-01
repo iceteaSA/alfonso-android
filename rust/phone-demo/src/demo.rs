@@ -14,7 +14,7 @@ use crate::player::Player;
 #[cfg(feature = "test-world")]
 use crate::player::Way;
 #[cfg(feature = "test-world")]
-use crate::test_world::long::Diary;
+use crate::test_world::{LeaveScript, RemovalScript, long::Diary};
 use crate::world::World;
 
 /// One run of the world, for one core after the other.
@@ -50,7 +50,27 @@ impl Demo {
     /// The test world. It begins now.
     #[cfg(feature = "test-world")]
     pub fn test_world(way: Way, clock: Arc<dyn Clock>) -> Self {
-        Self::of(Player::test_world(way), clock)
+        Self::test_world_with_leaving(way, clock, Vec::new())
+    }
+
+    /// The test world with scripted responses for successive removal reviews. It begins now.
+    #[cfg(feature = "test-world")]
+    pub fn test_world_with_leaving(
+        way: Way,
+        clock: Arc<dyn Clock>,
+        leave: Vec<LeaveScript>,
+    ) -> Self {
+        Self::of(Player::test_world_with_leaving(way, leave), clock)
+    }
+
+    /// The test world with scripted answers for removing computers from the account, see [`Player::test_world_with_removals`].
+    #[cfg(feature = "test-world")]
+    pub fn test_world_with_removals(
+        way: Way,
+        clock: Arc<dyn Clock>,
+        removals: Vec<RemovalScript>,
+    ) -> Self {
+        Self::of(Player::test_world_with_removals(way, removals), clock)
     }
 
     /// The world for measuring. What was played in it stands in this file, and it goes on from there.

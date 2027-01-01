@@ -1,0 +1,36 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search secrets, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,198 312x72
+    24,198 312x72 in 4 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “Reported by Laptop, REPORTED BY LAPTOP”  22,300 155x18
+    22,300 155x18 REPORTED BY LAPTOP
+text “Laptop says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.”  24,326 312x54
+    24,326 312x54 in 3 lines Laptop says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.
+heading “deploy-key”  32,407 94x25
+    32,407 94x25 deploy-key
+text “Cedar, Until revoked”  82,445 75x61
+    82,457 38x19 Cedar
+    82,476 75x18 Until revoked
+button “Revoke, deploy-key · Cedar · Until revoked, Revoke”  255.3,458.3 72.7x34
+    268.3,467.3 46.7x16.3 Revoke
+text “Cedar, Until revoked, Revoking…”  16,506 328x81
+    82,518 42.7x21 Cedar
+    82,539 75x18 Until revoked
+    82,557 61.7x18 Revoking…
+text “Cedar, Until revoked, Revoking… Access may still work on Laptop.”  16,587 328x99
+    82,599 42.7x21 Cedar
+    82,620 75x18 Until revoked
+    82,638 246x36 in 2 lines Revoking… Access may still work on Laptop.
+text “Cedar, Until revoked, It isn’t known whether this was revoked.”  16,686 328x81
+    82,698 42.7x21 Cedar
+    82,719 75x18 Until revoked
+    82,737 229.7x18 It isn’t known whether this was revoked.

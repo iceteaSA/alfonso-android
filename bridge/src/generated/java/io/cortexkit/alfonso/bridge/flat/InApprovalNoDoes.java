@@ -7,9 +7,10 @@ public final class InApprovalNoDoes {
   private InApprovalNoDoes() { }
   public static final int PutsBack = 0;
   public static final int LeavesTheFile = 1;
-  public static final int NotKnown = 2;
+  public static final int NotSaid = 2;
+  public static final int NotKnown = 3;
 
-  public static final String[] names = { "PutsBack", "LeavesTheFile", "NotKnown", };
+  public static final String[] names = { "PutsBack", "LeavesTheFile", "NotSaid", "NotKnown", };
 
   public static String name(int e) { return names[e]; }
 }

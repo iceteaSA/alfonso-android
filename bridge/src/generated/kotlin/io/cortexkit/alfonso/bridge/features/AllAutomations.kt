@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-all/src/automations.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.features
 
+import io.cortexkit.alfonso.bridge.ApprovalId
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Fonso
 import io.cortexkit.alfonso.bridge.automations.Action
@@ -10,12 +11,23 @@ import io.cortexkit.alfonso.bridge.automations.Line
 import io.cortexkit.alfonso.bridge.automations.QuestionId
 import io.cortexkit.alfonso.bridge.automations.Sheet
 import io.cortexkit.alfonso.bridge.automations.View
+import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /** What the person does on the page. */
 sealed interface OnAutomations {
+    /** The card on which the person pressed, not just the computer that supplied it. */
+    data class Review(
+        /** The computer whose review was shown. */
+        val computer: ComputerKey,
+        /** Identifies this presentation of the choices. */
+        val seen: Long,
+        /** The control the person pressed. */
+        val action: ReviewAction,
+    ) : OnAutomations
+
     /**
-     * They look at something else: a group, a template, what was removed, or the same list with another letter in the
-     * search.
+     * They look at something else: a kind, a template, what is paused or was removed, or the same list with another
+     * letter in the search.
      */
     data class Look(val view: View) : OnAutomations
 
@@ -55,6 +67,14 @@ data class AutomationsPage(
     val facts: Facts,
     /** The open sheet. */
     val sheet: Sheet?,
+    /** What is in the way of the automation on the open sheet. */
+    val standingExplanation: Trouble?,
+    /** Why its details could not be read. */
+    val detailsExplanation: Trouble?,
+    /** The failed runs that have a shared sentence. */
+    val runExplanations: List<RunExplanation>,
+    /** General refusals of recent changes that have a shared sentence. */
+    val changeExplanations: List<AutomationRefusal>,
     /** So many characters a text field for a search takes, as Unicode counts them. */
     val longestSearch: Long,
     /**
@@ -62,4 +82,46 @@ data class AutomationsPage(
      * them.
      */
     val fonsos: List<Fonso>,
+    /** The workspaces that these Fonsos are in, by name. The filter has a choice of them, too. */
+    val workspaces: List<InFilter>,
+    /** The restore reviews, in the order of pairing. No search and no filter hides them. */
+    val reviews: List<ReviewPage>,
+    /** Every automation that waits for a review, whatever is looked at. */
+    val held: List<HeldAutomation>,
+    /** Why the automations of these lines need the person or ended, as far as their computers have said it. */
+    val rowExplanations: List<RowExplanation>,
+)
+
+/** A workspace that the list can be narrowed to. */
+data class InFilter(
+    /** Its id, for the filter. */
+    val id: String,
+    /** Its name. */
+    val name: String,
+)
+
+/** Why one automation in a list needs the person or ended. */
+data class RowExplanation(
+    /** The automation. */
+    val key: AutomationKey,
+    /** The explanation, without an action to take. */
+    val trouble: Trouble,
+)
+
+/** A recent run whose failure has a shared explanation. */
+data class RunExplanation(
+    /** The run the explanation is for. */
+    val id: String,
+    /** What went wrong. */
+    val trouble: Trouble,
+)
+
+/** A refusal of a change to an automation. */
+data class AutomationRefusal(
+    /** The automation that was to change. */
+    val key: AutomationKey,
+    /** What went wrong. */
+    val trouble: Trouble,
+    /** Only a confirmed filing on the automation's own computer has a request to open. */
+    val approval: ApprovalId?,
 )

@@ -12,20 +12,57 @@ use crate::scene::*;
 #[test]
 fn it_says_goodbye_everywhere_and_then_nothing_more() {
     let mut scene = Scene::still();
-    let (one, two) = (scene.connected(), scene.connected());
+    // Take the initial roster before pairing so the driver has a change to report.
+    scene.standing();
+    let computers = [scene.computer(), scene.computer()];
+    let keys = computers
+        .each_ref()
+        .map(|computer| scene.phone.pairs(computer));
+    scene.order(Order::MembersChanged);
+    let links = keys.each_ref().map(|key| scene.connect(key));
     scene.order(Order::Account(true));
-    // They were paired after the start of the driver, so the first list brings them.
-    assert!(matches!(scene.next(), Report::Membership(_)));
+    // The roster and the link handshakes run independently; each must report before shutdown.
+    let mut roster = false;
+    let mut sessions = [None; 2];
+    for _ in 0..3 {
+        match scene.next() {
+            Report::Membership(membership) if !roster => {
+                assert!(membership.signed_in);
+                assert_eq!(membership.computers.len(), keys.len());
+                for key in &keys {
+                    assert!(
+                        membership
+                            .computers
+                            .iter()
+                            .any(|computer| computer.key == *key)
+                    );
+                }
+                roster = true;
+            }
+            Report::SessionUp(link, session) => {
+                let at = links
+                    .iter()
+                    .position(|its| *its == link)
+                    .expect("one of the two links");
+                assert!(sessions[at].replace(session).is_none());
+            }
+            other => panic!("expected one roster and two sessions, got {other:?}"),
+        }
+    }
+    assert!(roster);
+    let [Some(session), Some(_)] = sessions else {
+        panic!("both computers must have a session");
+    };
     let service = scene.service.clone();
-    one.computer.answers("ask.list", |_| Reply::Later);
-    one.computer.answers("ask.answer", |_| Reply::Later);
-    scene.read(one.session, &[call(READ, "{}")], LONG);
-    scene.watch(one.session, "{}");
-    scene.change(&one.key, call(CHANGE, "{}"), LONG);
-    scene.asked(&one.computer, 2);
+    computers[0].answers("ask.list", |_| Reply::Later);
+    computers[0].answers("ask.answer", |_| Reply::Later);
+    scene.read(session, &[call(READ, "{}")], LONG);
+    scene.watch(session, "{}");
+    scene.change(&keys[0], call(CHANGE, "{}"), LONG);
+    scene.asked(&computers[0], 2);
     scene.drop_driver();
-    for at in [one, two] {
-        scene.sees(&at.computer, |log| {
+    for computer in &computers {
+        scene.sees(computer, |log| {
             log.contains(&Seen::Goodbye(0, "fed_shutdown".to_owned()))
         });
     }

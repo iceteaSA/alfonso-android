@@ -6,10 +6,11 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class WorkPart {
   private WorkPart() { }
   public static final int Running = 0;
-  public static final int Paused = 1;
-  public static final int Other = 2;
+  public static final int Waiting = 1;
+  public static final int Paused = 2;
+  public static final int Other = 3;
 
-  public static final String[] names = { "Running", "Paused", "Other", };
+  public static final String[] names = { "Running", "Waiting", "Paused", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

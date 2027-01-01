@@ -1,0 +1,11 @@
+button “Geri”  14,38 44x44
+heading “Mira için adres ata”  94.3,47.7 171x24.3
+    94.3,47.7 171x24.3 Mira için adres ata
+heading “billing@example.com”  22,92 316x84.7
+    72,92 266x84.7 in 2 lines billing@example.com
+text “Şu anda bu e-postalardan Cedar haberdar oluyor. Adresi yeniden atadığınızda Cedar bu e-postalardan artık haberdar olmaz ve bunları açamaz. Sohbetlerinde zaten olanlar kalır.”  30,198.7 300x298.7
+    30,198.7 300x298.7 in 8 lines Şu anda bu e-postalardan Cedar haberdar oluyor. Adresi yeniden atadığınızda Cedar bu e-postalardan artık haberdar olmaz ve bunları açamaz. Sohbetlerinde zaten olanlar kalır.
+text “Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.”  30,533.3 300x140.7
+    30,533.3 300x222 in 6 lines Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.
+button “Mira adlı Fonsoya ata, parmak iziyle, Mira adlı Fonsoya ata”  16,676 328x104
+    89,691 210x74 in 2 lines Mira adlı Fonsoya ata

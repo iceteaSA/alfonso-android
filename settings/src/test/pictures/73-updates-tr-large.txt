@@ -1,0 +1,25 @@
+button “Geri”  14,38 44x44
+heading “Güncellemeler”  112.3,47.7 135x24.3
+    112.3,47.7 135x24.3 Güncellemeler
+heading “Bilgisayarlarınız, BİLGİSAYARLARINIZ”  22,108 278.7x35.3
+    22,108 278.7x35.3 BİLGİSAYARLARINIZ
+text “Birch, 2 güncelleme”  16,151.3 328x61
+    52,163.3 66x37 Birch
+    173.7,164 154.3x35.3 2 güncelleme
+text “Oak server, 4 güncelleme”  16,212.3 328x96.3
+    52,224.3 136x37 Oak server
+    52,261.3 154.3x35.3 4 güncelleme
+text “Willow, Yanıt vermiyor · son görülme: 21 sa. önce, 9 güncelleme”  16,308.7 328x165.7
+    52,320.7 83.3x37 Willow
+    52,357.7 276x69.3 in 2 lines Yanıt vermiyor · son görülme: 21 sa. önce
+    52,427 154.3x35.3 9 güncelleme
+heading “Yenilikler, YENİLİKLER”  22,502.3 163.3x35.3
+    22,502.3 163.3x35.3 YENİLİKLER
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,545.7 328x96.3
+    32,557.7 118.7x37 CortexKit
+    32,594.7 213.3x35.3 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, folded  16,642 328x96.3
+    32,654 244.7x37 Agent Coordination
+    32,691 184x35.3 0.1.18 → 0.1.22
+button “Agent Foundational Toolkit, 0.86.0 → 0.88.0”, folded  16,738.3 328x81.7
+    32,750.3 271x74 in 2 lines Agent Foundational Toolkit

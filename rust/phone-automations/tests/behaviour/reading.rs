@@ -447,18 +447,3 @@ fn a_hold_and_the_ends() {
         })
     );
 }
-
-/// A screen shows this in red, and the filter and the groups count by it.
-#[test]
-fn a_card_says_whether_somebody_should_look_at_it() {
-    let unclear = json!({"state": "needs_reconcile"});
-    for (row, has_failed) in [
-        (flow("a"), false),
-        (with(flow("a"), failed()), true),
-        (with(paused("a"), failed()), false),
-        (with(flow("a"), unclear), true),
-    ] {
-        let card = shown(row);
-        assert_eq!(card.has_failed, has_failed, "{:?}", card.standing);
-    }
-}

@@ -1,0 +1,100 @@
+{
+  "input": {
+    "batch": [
+      {
+        "target": "src/display.rs",
+        "symbols": "retire"
+      }
+    ]
+  },
+  "record": {
+    "outcome": "success",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "targetCount": 1,
+    "symbolCount": 1,
+    "path": "src/display.rs",
+    "coverage": "complete",
+    "symbols": [
+      "retire"
+    ]
+  },
+  "completion": null,
+  "detail": {
+    "targets": [
+      {
+        "status": "shown",
+        "files": [
+          {
+            "path": "src/display.rs",
+            "status": "shown",
+            "symbols": [
+              {
+                "kind": "function",
+                "name": "retire",
+                "startLine": 3,
+                "endLine": 3
+              }
+            ]
+          }
+        ],
+        "target": "src/display.rs",
+        "requested": [
+          "retire"
+        ]
+      }
+    ],
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "path": "src/display.rs"
+  },
+  "output": "src/display.rs:3-3 [function retire]\n\n1: fn publish() {}\n2: fn emit() {}\n3: fn retire() {}\n4: // synthetic line 4\n5: // synthetic line 5\n6: // synthetic line 6",
+  "isError": false,
+  "tool": "zoom",
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "retire",
+        "subtitle": "display.rs"
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "1 symbol",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "src/display.rs",
+            "open": "file:src/display.rs"
+          }
+        ]
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "retire",
+            "line": 3,
+            "open": "file:src/display.rs"
+          }
+        ]
+      }
+    },
+    {
+      "component": "CodeBlock",
+      "props": {
+        "codeString": "src/display.rs:3-3 [function retire]\n\n1: fn publish() {}\n2: fn emit() {}\n3: fn retire() {}\n4: // synthetic line 4\n5: // synthetic line 5\n6: // synthetic line 6"
+      }
+    }
+  ]
+}

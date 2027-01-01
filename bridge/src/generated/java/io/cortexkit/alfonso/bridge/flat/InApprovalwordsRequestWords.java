@@ -43,6 +43,8 @@ public final class InApprovalwordsRequestWords extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence askedFrom(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence signsIn() { return signsIn(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence signsIn(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsRequestProgramWords program() { return program(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsRequestProgramWords()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsRequestProgramWords program(io.cortexkit.alfonso.bridge.flat.InApprovalwordsRequestProgramWords obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsRequestWords(FlatBufferBuilder builder,
       int unreadableOffset,
@@ -52,8 +54,10 @@ public final class InApprovalwordsRequestWords extends Table {
       int whyOffset,
       int expectsOffset,
       int askedFromOffset,
-      int signsInOffset) {
-    builder.startTable(8);
+      int signsInOffset,
+      int programOffset) {
+    builder.startTable(9);
+    InApprovalwordsRequestWords.addProgram(builder, programOffset);
     InApprovalwordsRequestWords.addSignsIn(builder, signsInOffset);
     InApprovalwordsRequestWords.addAskedFrom(builder, askedFromOffset);
     InApprovalwordsRequestWords.addExpects(builder, expectsOffset);
@@ -65,7 +69,7 @@ public final class InApprovalwordsRequestWords extends Table {
     return InApprovalwordsRequestWords.endInApprovalwordsRequestWords(builder);
   }
 
-  public static void startInApprovalwordsRequestWords(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startInApprovalwordsRequestWords(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addUnreadable(FlatBufferBuilder builder, int unreadableOffset) { builder.addOffset(0, unreadableOffset, 0); }
   public static void addSwitchIt(FlatBufferBuilder builder, int switchItOffset) { builder.addOffset(1, switchItOffset, 0); }
   public static void addDestination(FlatBufferBuilder builder, int destinationOffset) { builder.addOffset(2, destinationOffset, 0); }
@@ -74,6 +78,7 @@ public final class InApprovalwordsRequestWords extends Table {
   public static void addExpects(FlatBufferBuilder builder, int expectsOffset) { builder.addOffset(5, expectsOffset, 0); }
   public static void addAskedFrom(FlatBufferBuilder builder, int askedFromOffset) { builder.addOffset(6, askedFromOffset, 0); }
   public static void addSignsIn(FlatBufferBuilder builder, int signsInOffset) { builder.addOffset(7, signsInOffset, 0); }
+  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(8, programOffset, 0); }
   public static int endInApprovalwordsRequestWords(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

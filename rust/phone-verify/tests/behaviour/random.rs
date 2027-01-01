@@ -20,10 +20,13 @@ use phone_verify::{
 };
 use serde_json::{Value, json};
 
+use crate::expected::QUESTION;
 use crate::support::{
     LASTS, NEW, Phone, REAL, Random, SECOND, any, attic, cases, facts, key, plain, public, refused,
     review, sign, signs, studio, taken,
 };
+
+const OTHER_QUESTION: (&str, &str) = ("callosum", "use_shared_permissions_before_sync");
 
 /// A request as it really is.
 #[derive(Clone, Debug)]
@@ -39,6 +42,7 @@ struct Truth {
     /// What this phone has answered, as far as it has counted.
     counted: Option<bool>,
     is_expired: bool,
+    has_exact_words: bool,
 }
 
 /// What the phone was told of a sending.
@@ -83,6 +87,7 @@ struct Computer {
     ahead: Millis,
     /// The session's number, if there's one.
     session: Option<u64>,
+    key_ready: bool,
     has_marks: bool,
     /// The number of the watch that the phone has opened, and whether the computer knows of it.
     watch: Option<(u64, bool)>,
@@ -124,6 +129,9 @@ struct World {
     check: Option<(SignId, u64)>,
     /// The bytes that were given out to sign, by request.
     given_out: BTreeMap<u64, Vec<u8>>,
+    handoffs: Vec<Event>,
+    noticed: BTreeSet<u64>,
+    fresh_notice: Option<u64>,
     sendings: BTreeMap<AnswerId, Sending>,
     reached: BTreeSet<&'static str>,
     log: Vec<String>,
@@ -149,6 +157,7 @@ impl World {
             name,
             ahead: *random.of(&clocks),
             session: None,
+            key_ready: false,
             has_marks: false,
             watch: None,
             opening: 0,
@@ -175,6 +184,9 @@ impl World {
             read: BTreeSet::new(),
             check: None,
             given_out: BTreeMap::new(),
+            handoffs: Vec::new(),
+            noticed: BTreeSet::new(),
+            fresh_notice: None,
             sendings: BTreeMap::new(),
             reached: BTreeSet::new(),
             log: Vec::new(),
@@ -213,15 +225,29 @@ impl World {
     /// A computer asks. With an id, it's something else under an id that was there already.
     fn asks(&mut self, computer: usize, id: Option<String>) -> u64 {
         let number = self.count();
+        let is_new = id.is_none();
         let id = id.unwrap_or_else(|| format!("{number:032x}"));
         let name = self.computers[computer].name.clone();
-        let text = format!("Do thing {number}");
         let kind = self.random.below(5);
+        let has_words = kind < 3 && is_new && self.random.one_in(2);
+        let mut has_exact_words = has_words;
+        let text = if has_words {
+            "Let Alfonso on this computer answer approvals from \"Studio\"?".to_owned()
+        } else {
+            format!("Do thing {number}")
+        };
         let mut notice = match kind {
             0 | 1 => plain(&name, &id, &text),
             2 => any(&name, &id, &text),
             _ => review(&name, &id, if kind == 3 { "any" } else { "device" }, &text),
         };
+        if has_words {
+            has_exact_words = !self.is_lost(4);
+            notice["words"] = json!({
+                "module": QUESTION.0, "code": QUESTION.1,
+                "values": {"target": if has_exact_words { "Studio" } else { "Workshop" }},
+            });
+        }
         let lasts = match self.is_well || !self.random.one_in(4) {
             true => LASTS,
             false => 1_000 * Millis::try_from(1 + self.random.below(60)).expect("small"),
@@ -257,6 +283,7 @@ impl World {
             is_open: true,
             counted: None,
             is_expired: false,
+            has_exact_words,
         };
         if let Some(old) = self.computers[computer].asks.insert(id, number) {
             self.truths.get_mut(&old).expect("the old one").is_open = false;
@@ -424,6 +451,7 @@ impl World {
         let has_reviews = !self.is_lost(6);
         let its = &mut self.computers[computer];
         its.session = Some(number);
+        its.key_ready = false;
         its.has_marks = has_marks;
         its.watch = None;
         let (name, ahead) = (its.name.clone(), its.ahead);
@@ -433,6 +461,7 @@ impl World {
         ];
         self.happens(Event::SessionUp {
             computer: name.clone(),
+            session: number,
             features: names
                 .iter()
                 .filter(|(is, _)| *is)
@@ -467,6 +496,7 @@ impl World {
 
     fn session_ends(&mut self, computer: usize) {
         self.computers[computer].session = None;
+        self.computers[computer].key_ready = false;
         self.computers[computer].watch = None;
         let name = self.computers[computer].name.clone();
         self.happens(Event::SessionDown(name));
@@ -564,6 +594,7 @@ impl World {
     fn happens(&mut self, event: Event) {
         self.log.push(format!("{} {event:?}", self.now()));
         let before = self.phone.verify.sheet();
+        self.fresh_notice = None;
         self.hears(&event);
         self.phone.does(event.clone());
         for action in self.phone.take() {
@@ -576,6 +607,15 @@ impl World {
     /// Notes what the phone knows from now on.
     fn hears(&mut self, event: &Event) {
         match event {
+            Event::Expects { .. }
+            | Event::ExpectsNoMore { .. }
+            | Event::SessionUp { .. }
+            | Event::SessionDown(_)
+            | Event::Unpaired(_) => self.handoffs.push(event.clone()),
+            Event::Key(name, key) => {
+                self.computers[usize::from(*name == attic())].key_ready =
+                    matches!(key, SigningHere::Ready(_));
+            }
             Event::Notice(name, watch, body) => {
                 let place = usize::from(*name == attic());
                 let is_wanted = self
@@ -600,6 +640,9 @@ impl World {
                 }
                 let name = notice["asked_by"].as_str().expect("a name");
                 let number: u64 = name["Module ".len()..].parse().expect("a number");
+                if self.noticed.insert(number) && self.phone.verify.asking().is_empty() {
+                    self.fresh_notice = Some(number);
+                }
                 if self.told_over.contains(&number) {
                     self.reached.insert("a notice came after the end");
                     return;
@@ -641,10 +684,19 @@ impl World {
     fn acts(&mut self, action: Action, event: &Event, before: Option<&Sheet>) {
         match action {
             Action::Sign(sign) => {
-                let sheet = before.expect("a sheet was open");
-                self.judge_the_tap(event, sheet);
+                let automatic;
+                let sheet = if matches!(event, Event::Tap(_, Touch::Approve)) {
+                    let sheet = before.expect("a sheet was open");
+                    self.judge_the_tap(event, sheet);
+                    assert_eq!(sheet.approve, Approve::Works, "{}", self.story());
+                    sheet
+                } else {
+                    assert!(before.is_none(), "{}", self.story());
+                    automatic = self.phone.sheet();
+                    self.judge_without_touch(event, &automatic);
+                    &automatic
+                };
                 assert_eq!(sheet.id, sign.sheet);
-                assert_eq!(sheet.approve, Approve::Works, "{}", self.story());
                 let number = number_on(sheet);
                 let truth = &self.truths[&number];
                 assert!(truth.is_sound, "{}", self.story());
@@ -686,6 +738,66 @@ impl World {
                 }
             }
         }
+    }
+
+    fn judge_without_touch(&mut self, event: &Event, sheet: &Sheet) {
+        let number = number_on(sheet);
+        let truth = &self.truths[&number];
+        assert_eq!(self.fresh_notice, Some(number), "{}", self.story());
+        assert!(matches!(event, Event::Notice(computer, ..) if *computer == sheet.computer));
+        assert!(!self.given_out.contains_key(&number), "{}", self.story());
+        assert!(self.is_in_front && !self.is_locked && !self.is_checked_elsewhere);
+        assert!(truth.has_exact_words && truth.notice.get("any_device").is_none());
+        assert!(matches!(sheet.asks, Asks::Text(_)) && sheet.stage == Stage::Checking);
+        assert!(sheet.ends_at.is_none_or(|at| self.now() < at));
+        let computer = &self.computers[truth.computer];
+        let session = computer.session.expect("an open session");
+        assert!(computer.key_ready, "{}", self.story());
+        let mut might_ask = Vec::new();
+        let mut open_for_this_question = Vec::new();
+        for (i, handed) in self.handoffs.iter().enumerate() {
+            if let Event::Expects {
+                computer: name,
+                session: there,
+                call,
+                questions,
+            } = handed
+                && *name == sheet.computer
+            {
+                let end = self.handoffs[i + 1..].iter().find(|event| match event {
+                    Event::ExpectsNoMore {
+                        computer,
+                        session,
+                        call: its,
+                        ..
+                    } => computer == name && session == there && its == call,
+                    Event::SessionDown(computer) | Event::Unpaired(computer) => computer == name,
+                    Event::SessionUp {
+                        computer, session, ..
+                    } => computer == name && session != there,
+                    _ => false,
+                });
+                match end {
+                    Some(Event::ExpectsNoMore { answered: true, .. }) => {}
+                    end => {
+                        might_ask.push((call, questions));
+                        if end.is_none() && *there == session && questions.contains(&QUESTION) {
+                            open_for_this_question.push((call, questions));
+                        }
+                    }
+                }
+            }
+        }
+        let [(candidate, questions)] = open_for_this_question.as_slice() else {
+            panic!("no unique open call on this session: {}", self.story());
+        };
+        assert!(
+            might_ask.iter().all(|(call, others)| call == candidate
+                || others.iter().all(|other| !questions.contains(other))),
+            "another call that might still ask on this computer: {}",
+            self.story()
+        );
+        self.reached.insert("an expected question started a check");
     }
 
     /// Only a tap of the person on what stands there for a while leads to anything.
@@ -824,6 +936,7 @@ impl World {
             // Another key is made and registered in the place of a lost one.
             let place = self.truths[&number].computer;
             if let (SignEnd::KeyGone, Some(session)) = (end, self.computers[place].session) {
+                self.computers[place].key_ready = false;
                 let name = self.computers[place].name.clone();
                 let new = signs(public(&self.phone.key), &facts(&name));
                 let delay = self.delay();
@@ -1052,6 +1165,7 @@ impl World {
             .retain(|(_, _, way)| matches!(way, Way::Opens(..) | Way::Brings(..) | Way::Asks(..)));
         for computer in &mut self.computers {
             computer.session = None;
+            computer.key_ready = false;
             computer.watch = None;
         }
         self.sheets.clear();
@@ -1062,6 +1176,8 @@ impl World {
         self.told_over.clear();
         self.delivered.clear();
         self.given_out.clear();
+        self.handoffs.clear();
+        self.noticed.clear();
         (self.is_in_front, self.is_locked, self.is_checked_elsewhere) = (true, false, false);
         self.log
             .push(format!("{} the app starts again", self.now()));
@@ -1185,11 +1301,44 @@ impl World {
                     self.happens(Event::Key(name, key));
                 }
             }
+            26..=30 => self.taps_that_may_ask(computer),
             _ => self.person(),
         }
         let span = [10, 300, 800, 800, 2_500, 9_000, 40_000]
             [usize::try_from(self.random.below(7)).unwrap()];
         self.passes(span);
+    }
+
+    fn taps_that_may_ask(&mut self, computer: usize) {
+        let its = &self.computers[computer];
+        let Some(session) = its.session else { return };
+        let name = its.name.clone();
+        let call = self.count();
+        let questions = match self.random.below(4) {
+            0 => &[OTHER_QUESTION][..],
+            1 => &[QUESTION, OTHER_QUESTION][..],
+            _ => &[QUESTION][..],
+        };
+        self.happens(Event::Expects {
+            computer: name.clone(),
+            session,
+            call,
+            questions,
+        });
+        let delay = self.delay();
+        let answered = !self.is_lost(4);
+        self.sends(
+            delay + 20 * SECOND,
+            Way::Happens(Event::ExpectsNoMore {
+                computer: name,
+                session,
+                call,
+                answered,
+            }),
+        );
+        if !self.is_lost(3) {
+            self.asks(computer, None);
+        }
     }
 
     /// Everything works again. Whatever was open ends, and a new request is answered at once.
@@ -1285,6 +1434,7 @@ fn a_random_world() {
         "a repeat was taken once more",
         "an answer was repeated",
         "a check was closed",
+        "an expected question started a check",
         "a notice came after the end",
         "another one took the place",
         "one was closed",

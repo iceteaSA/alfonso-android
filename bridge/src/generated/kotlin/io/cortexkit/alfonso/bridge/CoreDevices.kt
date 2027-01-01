@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge
 
 import io.cortexkit.alfonso.bridge.devices.Approvals
 import io.cortexkit.alfonso.bridge.devices.Arrival
+import io.cortexkit.alfonso.bridge.devices.CardId
 import io.cortexkit.alfonso.bridge.devices.Deletion
 import io.cortexkit.alfonso.bridge.devices.Page
 import io.cortexkit.alfonso.bridge.devices.Section
@@ -39,4 +40,16 @@ data class AccountFacts(
     val arrival: Arrival?,
     /** How this phone stands with its approval key, for the settings. */
     val approvals: Approvals,
+    /** The oldest new-device request not yet opened on setup on this visit. */
+    val setupRequest: SetupRequest?,
+    /** Which return to setup the request is for; `null` on the first visit. */
+    val setupVisit: Long?,
+)
+
+/** A request that can open over setup. The handle is only valid for this offer from the core. */
+data class SetupRequest(
+    /** The request whose page will be shown. */
+    val card: CardId,
+    /** The handle identifies this offer, so a command from an earlier account can't open it. */
+    val handle: Long,
 )

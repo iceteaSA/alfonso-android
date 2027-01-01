@@ -1,19 +1,19 @@
 sheet “Add a key for Tide Tables”  0,64 360x756
-button “Cancel”  16,133 98x37
-    22,133 86x37 Cancel
-button “Save”, can't be pressed  249,90 95x48
-    267,96 59x36 Save
-text “Something is still missing.”  120,144 218x69.3
-    120,144 218x69.3 in 2 lines Something is still missing.
-heading “Add a key for Tide Tables”  22,221.3 316x84.7
-    22,221.3 316x84.7 in 2 lines Add a key for Tide Tables
-text “Tide Tables keeps what you ask for 30 days.”  22,320 316x74.7
-    22,320 316x74.7 in 2 lines Tide Tables keeps what you ask for 30 days.
-button “Get a key”  22,412 107.7x37.3
-    22,412 107.7x37.3 Get a key
-field “API key, ”  16,454.7 328x100.7
-    16,454.7 200x37 
-    22,454.7 86x34.7 API key
-button “Show”  310,515 20x20
-text “Sealed on this phone. Only studio can open it, and Fonsos never see it.”  24,567.3 312x104
-    24,567.3 312x104 in 3 lines Sealed on this phone. Only studio can open it, and Fonsos never see it.
+button “Cancel”  16,101.3 98x37
+    22,101.3 86x37 Cancel
+button “Save”, can't be pressed  249,90 95x60
+    267,102 59x36 Save
+text “Something is still missing.”  120,156 218x69.3
+    120,156 218x69.3 in 2 lines Something is still missing.
+heading “Add a key for Tide Tables”  22,233.3 316x84.7
+    22,233.3 316x84.7 in 2 lines Add a key for Tide Tables
+text “Tide Tables keeps what you ask for 30 days.”  22,332 316x74.7
+    22,332 316x74.7 in 2 lines Tide Tables keeps what you ask for 30 days.
+button “Get a key”  22,424 107.7x37.3
+    22,424 107.7x37.3 Get a key
+field “API key, ”  16,466.7 328x100.7
+    16,466.7 200x37 
+    22,466.7 86x34.7 API key
+button “Show”  310,527 20x20
+text “Sealed on this phone. Only studio can open it, and Fonsos never see it.”  24,579.3 312x104
+    24,579.3 312x104 in 3 lines Sealed on this phone. Only studio can open it, and Fonsos never see it.

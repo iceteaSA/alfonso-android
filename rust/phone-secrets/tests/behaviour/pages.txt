@@ -33,6 +33,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -80,6 +82,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: Nothing,
                 works: Err(
@@ -93,8 +97,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == multi-host/secret-list-v2.json /cases/list-agent_api_key/expect
@@ -138,6 +144,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -156,8 +164,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == multi-host/secret-list-v2.json /cases/list-site_login/expect
@@ -186,6 +196,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -204,8 +216,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == phone-synced-change-v1.1/cases.json /cases/delete_granted/steps/-/reply/result
@@ -242,6 +256,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -260,8 +276,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == phone-synced-change-v1.1/cases.json /cases/delete_granted/steps/-/reply/result
@@ -272,8 +290,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: true,
+    shown_grants_incomplete: false,
 }
 
 == phone-synced-change-v1.1/cases.json /cases/delete_granted_identical_copies/steps/-/reply/result
@@ -310,6 +330,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -328,8 +350,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == phone-synced-change-v1.1/cases.json /cases/delete_refused_stale_set/steps/-/reply/result
@@ -366,6 +390,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -384,8 +410,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == phone-synced-change-v1.1/cases.json /cases/delete_refused_statement_outdated/steps/-/reply/result
@@ -422,6 +450,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -440,8 +470,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == phone-synced-change-v1.1/cases.json /cases/delete_refused_two_versions/steps/-/reply/result
@@ -478,6 +510,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: ChooseVersionFirst,
                 works: Err(
@@ -491,8 +525,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secret-list-flow-v1.json /cases/api_key_flow_grant/reply/result
@@ -543,6 +579,7 @@ Shown {
                     methods: [
                         "GET",
                     ],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -551,6 +588,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -569,8 +608,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secret-list-flow-v1.json /cases/api_key_flow_grant_used/reply/result
@@ -623,6 +664,7 @@ Shown {
                     methods: [
                         "GET",
                     ],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -631,6 +673,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -649,8 +693,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secret-list-flow-v1.json /cases/api_key_agent_and_flow/reply/result
@@ -701,6 +747,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -724,6 +771,7 @@ Shown {
                     methods: [
                         "GET",
                     ],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -732,6 +780,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -750,8 +800,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secret-list-flow-v1.json /cases/site_login_flow_grant/reply/result
@@ -793,6 +845,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -801,6 +854,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -819,8 +874,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secret-local-use-vectors-v1.2/vectors.json /list/json
@@ -867,6 +924,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: Some(
                         Sudo {
@@ -894,6 +952,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: Some(
                         Sudo {
@@ -906,6 +965,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: Nothing,
                 works: Err(
@@ -939,6 +1000,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: Some(
                         Ssh {
@@ -969,6 +1031,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: Some(
                         Ssh {
@@ -985,8 +1048,10 @@ Shown {
     ],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secret-rule-port-vault-v1/list.json /every-form/reply
@@ -1023,6 +1088,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1068,6 +1135,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1140,6 +1209,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1183,6 +1254,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1201,8 +1274,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secret-rule-port-vault-v1/list.json /a-port-would-be-refused-now/reply
@@ -1213,8 +1288,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: true,
+    shown_grants_incomplete: false,
 }
 
 == secret-rule-port-vault-v1/list.json /not-on-another-computer-yet/reply
@@ -1253,6 +1330,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1271,8 +1350,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secret-rule-port-vault-v1/list.json /an-address-refused-now/reply
@@ -1311,6 +1392,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: Nothing,
                 works: Err(
@@ -1324,8 +1407,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secrets-page-fleet-v1.2/cases.json /catch_up_incomplete/desktop/reply/result
@@ -1362,6 +1447,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1380,8 +1467,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secrets-page-fleet-v1.2/cases.json /copy_live/desktop/reply/result
@@ -1441,6 +1530,7 @@ Shown {
                             has_ended: false,
                             used_at: None,
                             methods: [],
+                            covers: None,
                             sign_in: false,
                             program: None,
                             state: Active,
@@ -1451,6 +1541,8 @@ Shown {
                 },
             ],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1469,8 +1561,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secrets-page-fleet-v1.2/cases.json /copy_removal_pending/desktop/reply/result
@@ -1530,6 +1624,7 @@ Shown {
                             has_ended: false,
                             used_at: None,
                             methods: [],
+                            covers: None,
                             sign_in: false,
                             program: None,
                             state: Removing,
@@ -1540,6 +1635,8 @@ Shown {
                 },
             ],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1558,8 +1655,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secrets-page-fleet-v1.2/cases.json /copy_removed/desktop/reply/result
@@ -1619,6 +1718,7 @@ Shown {
                             has_ended: false,
                             used_at: None,
                             methods: [],
+                            covers: None,
                             sign_in: false,
                             program: None,
                             state: Removed,
@@ -1629,6 +1729,8 @@ Shown {
                 },
             ],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1647,8 +1749,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secrets-page-fleet-v1.2/cases.json /copy_secret_missing_here/desktop/reply/result
@@ -1708,6 +1812,7 @@ Shown {
                             has_ended: false,
                             used_at: None,
                             methods: [],
+                            covers: None,
                             sign_in: false,
                             program: None,
                             state: NotConfirmed,
@@ -1718,6 +1823,8 @@ Shown {
                 },
             ],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1762,6 +1869,7 @@ Shown {
                             has_ended: false,
                             used_at: None,
                             methods: [],
+                            covers: None,
                             sign_in: false,
                             program: None,
                             state: NotConfirmed,
@@ -1774,8 +1882,10 @@ Shown {
         },
     ],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secrets-page-fleet-v1.2/cases.json /copy_unconfirmed/desktop/reply/result
@@ -1835,6 +1945,7 @@ Shown {
                             has_ended: false,
                             used_at: None,
                             methods: [],
+                            covers: None,
                             sign_in: false,
                             program: None,
                             state: NotConfirmed,
@@ -1845,6 +1956,8 @@ Shown {
                 },
             ],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -1863,8 +1976,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secrets-page-fleet-v1.2/cases.json /fleet_own_grants/desktop/reply/result
@@ -1919,6 +2034,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -1944,6 +2060,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -1971,6 +2088,7 @@ Shown {
                         1765999970000,
                     ),
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -1996,6 +2114,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -2023,6 +2142,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -2051,6 +2171,7 @@ Shown {
                         "GET",
                         "POST",
                     ],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -2059,6 +2180,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -2111,6 +2234,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: Some(
                         Sudo {
@@ -2123,6 +2247,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: Nothing,
                 works: Err(
@@ -2158,6 +2284,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: Some(
                         Ssh {
@@ -2174,8 +2301,10 @@ Shown {
     ],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secrets-page-fleet-v1.2/cases.json /forwarded/desktop/reply/result
@@ -2228,6 +2357,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -2236,6 +2366,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -2254,8 +2386,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == secrets-page-fleet-v1.2/cases.json /two_digests/desktop/reply/result
@@ -2315,6 +2449,7 @@ Shown {
                             has_ended: false,
                             used_at: None,
                             methods: [],
+                            covers: None,
                             sign_in: false,
                             program: None,
                             state: NotConfirmed,
@@ -2340,6 +2475,7 @@ Shown {
                             has_ended: false,
                             used_at: None,
                             methods: [],
+                            covers: None,
                             sign_in: false,
                             program: None,
                             state: NotYet,
@@ -2350,6 +2486,8 @@ Shown {
                 },
             ],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -2368,8 +2506,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == this-computer-only-desktop-v1.2/this-computer-only-desktop.json /cases/listings/secret.list/reply/result
@@ -2409,6 +2549,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: Share,
                 works: Ok(
@@ -2450,6 +2592,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: Share,
                 works: Ok(
@@ -2486,6 +2630,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -2534,6 +2680,8 @@ Shown {
             here: [],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: Share,
                 works: Ok(
@@ -2547,8 +2695,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == vault-wire-contract-v1/list.result.flow.json 
@@ -2603,6 +2753,7 @@ Shown {
                     methods: [
                         "GET",
                     ],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -2611,6 +2762,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -2659,6 +2812,7 @@ Shown {
                     has_ended: false,
                     used_at: None,
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -2667,6 +2821,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -2685,8 +2841,10 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
 }
 
 == vault-wire-contract-v1/list.result.json 
@@ -2743,6 +2901,7 @@ Shown {
                         1700000003000,
                     ),
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -2751,6 +2910,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -2802,6 +2963,7 @@ Shown {
                         1700000002000,
                     ),
                     methods: [],
+                    covers: None,
                     sign_in: false,
                     program: None,
                     state: Active,
@@ -2810,6 +2972,8 @@ Shown {
             ],
             others: [],
             unreadable: 0,
+            on_the_way: [],
+            edit: None,
             keeping: Keeping {
                 offers: KeepOn(
                     At {
@@ -2828,7 +2992,1084 @@ Shown {
     ssh_keys: [],
     elsewhere: [],
     programs_elsewhere: [],
+    reported: [],
     unreadable: 0,
     is_empty: false,
+    shown_grants_incomplete: false,
+}
+
+== shown-grants-v1/routes.json /desktop/list/authenticated_operator/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            on_the_way: [],
+            edit: None,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    programs_elsewhere: [],
+    reported: [
+        ReportedBy {
+            computer: ReportedComputer {
+                member: MemberComputer {
+                    id: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                    paired: None,
+                    name: None,
+                },
+                mark: Some(
+                    "3333cccc",
+                ),
+            },
+            secrets: [
+                ReportedSecret {
+                    name: "deploy-key",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000110",
+                                digest: "79a92e0f2126b1a03c93552bd7607ebc6c00f29d3e1c518c5b11d33c2955700b",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: UntilRevoked,
+                                ends_at: None,
+                                methods: [],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Reported,
+                            can_revoke: true,
+                        },
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000112",
+                                digest: "0e65da68be86c0f00de5df2202bb0843c980f8e64ab7b8719b4b3c88412a8e3e",
+                            },
+                            holder: Automation {
+                                id: "deploy",
+                                version: 2,
+                            },
+                            scope: ReportedScope {
+                                lasts: Version,
+                                ends_at: None,
+                                methods: [
+                                    "GET",
+                                ],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Reported,
+                            can_revoke: true,
+                        },
+                    ],
+                },
+                ReportedSecret {
+                    name: "studio-login",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000111",
+                                digest: "36d9b2a1a238269049478de333d9e8979a976cae51511a2f6f92f80cbe851307",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: Hour,
+                                ends_at: Some(
+                                    3000000000000,
+                                ),
+                                methods: [],
+                                sign_in: true,
+                                program: None,
+                                install: None,
+                            },
+                            state: Reported,
+                            can_revoke: true,
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    unreadable: 0,
+    is_empty: false,
+    shown_grants_incomplete: false,
+}
+
+== shown-grants-v1/routes.json /desktop/list/authenticated_operator/unavailable_reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            on_the_way: [],
+            edit: None,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    programs_elsewhere: [],
+    reported: [],
+    unreadable: 0,
+    is_empty: false,
+    shown_grants_incomplete: false,
+}
+
+== shown-grants-v1/routes.json /desktop/removing/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            on_the_way: [],
+            edit: None,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    programs_elsewhere: [],
+    reported: [
+        ReportedBy {
+            computer: ReportedComputer {
+                member: MemberComputer {
+                    id: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                    paired: None,
+                    name: None,
+                },
+                mark: Some(
+                    "3333cccc",
+                ),
+            },
+            secrets: [
+                ReportedSecret {
+                    name: "deploy-key",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000110",
+                                digest: "79a92e0f2126b1a03c93552bd7607ebc6c00f29d3e1c518c5b11d33c2955700b",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: UntilRevoked,
+                                ends_at: None,
+                                methods: [],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Started,
+                            can_revoke: false,
+                        },
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000112",
+                                digest: "0e65da68be86c0f00de5df2202bb0843c980f8e64ab7b8719b4b3c88412a8e3e",
+                            },
+                            holder: Automation {
+                                id: "deploy",
+                                version: 2,
+                            },
+                            scope: ReportedScope {
+                                lasts: Version,
+                                ends_at: None,
+                                methods: [
+                                    "GET",
+                                ],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Started,
+                            can_revoke: false,
+                        },
+                    ],
+                },
+                ReportedSecret {
+                    name: "studio-login",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000111",
+                                digest: "36d9b2a1a238269049478de333d9e8979a976cae51511a2f6f92f80cbe851307",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: Hour,
+                                ends_at: Some(
+                                    3000000000000,
+                                ),
+                                methods: [],
+                                sign_in: true,
+                                program: None,
+                                install: None,
+                            },
+                            state: Started,
+                            can_revoke: false,
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    unreadable: 0,
+    is_empty: false,
+    shown_grants_incomplete: false,
+}
+
+== shown-grants-v1/routes.json /incomplete_kept_revocations/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [
+                Row {
+                    key: RowKey {
+                        id: "00000000000000000000000000000099",
+                        digest: Some(
+                            "f71e053e2de5cc2857b02d377aa6ecbc0ed0d78bc4976c78930bf6c0fa6ca3b4",
+                        ),
+                        on: "fed-computer:22222222222222222222222222222222",
+                        vault: "key-of-studio",
+                    },
+                    holder: Fonso {
+                        id: Some(
+                            "build-agent",
+                        ),
+                        workers: false,
+                    },
+                    lasts: UntilRevoked,
+                    ends_at: None,
+                    has_ended: false,
+                    used_at: Some(
+                        1700000000000,
+                    ),
+                    methods: [],
+                    covers: None,
+                    sign_in: false,
+                    program: None,
+                    state: Active,
+                    can_revoke: true,
+                },
+            ],
+            others: [
+                OnOther {
+                    computer: None,
+                    may_differ: true,
+                    rows: [
+                        Row {
+                            key: RowKey {
+                                id: "00000000000000000000000000000121",
+                                digest: Some(
+                                    "9deec32bc953a175071de2af053dde0f1322c8110144480ded69f9bce950afd2",
+                                ),
+                                on: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            covers: None,
+                            sign_in: false,
+                            program: None,
+                            state: NotConfirmed,
+                            can_revoke: true,
+                        },
+                    ],
+                    unreadable: 0,
+                },
+            ],
+            unreadable: 0,
+            on_the_way: [],
+            edit: None,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    programs_elsewhere: [],
+    reported: [
+        ReportedBy {
+            computer: ReportedComputer {
+                member: MemberComputer {
+                    id: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                    paired: None,
+                    name: None,
+                },
+                mark: Some(
+                    "3333cccc",
+                ),
+            },
+            secrets: [
+                ReportedSecret {
+                    name: "deploy-key",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000123",
+                                digest: "2b869eb4b2d228c4547e54d97b43387fcbd2e9d89e6bbaa3e6e1287da35ee032",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: UntilRevoked,
+                                ends_at: None,
+                                methods: [],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Reported,
+                            can_revoke: true,
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    unreadable: 0,
+    is_empty: false,
+    shown_grants_incomplete: true,
+}
+
+== shown-grants-v1/routes.json /ordinary_delivery/checked_page/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [
+                OnOther {
+                    computer: None,
+                    may_differ: true,
+                    rows: [
+                        Row {
+                            key: RowKey {
+                                id: "00000000000000000000000000000121",
+                                digest: Some(
+                                    "9deec32bc953a175071de2af053dde0f1322c8110144480ded69f9bce950afd2",
+                                ),
+                                on: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                vault: "key-of-studio",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            lasts: UntilRevoked,
+                            ends_at: None,
+                            has_ended: false,
+                            used_at: None,
+                            methods: [],
+                            covers: None,
+                            sign_in: false,
+                            program: None,
+                            state: NotConfirmed,
+                            can_revoke: true,
+                        },
+                    ],
+                    unreadable: 0,
+                },
+            ],
+            unreadable: 0,
+            on_the_way: [],
+            edit: None,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    programs_elsewhere: [],
+    reported: [],
+    unreadable: 0,
+    is_empty: false,
+    shown_grants_incomplete: false,
+}
+
+== shown-grants-v1/routes.json /ordinary_delivery/shown_page/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            on_the_way: [],
+            edit: None,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    programs_elsewhere: [],
+    reported: [
+        ReportedBy {
+            computer: ReportedComputer {
+                member: MemberComputer {
+                    id: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                    paired: None,
+                    name: None,
+                },
+                mark: Some(
+                    "3333cccc",
+                ),
+            },
+            secrets: [
+                ReportedSecret {
+                    name: "deploy-key",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000121",
+                                digest: "9deec32bc953a175071de2af053dde0f1322c8110144480ded69f9bce950afd2",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: UntilRevoked,
+                                ends_at: None,
+                                methods: [],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Reported,
+                            can_revoke: true,
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    unreadable: 0,
+    is_empty: false,
+    shown_grants_incomplete: false,
+}
+
+== shown-grants-v1/routes.json /phone/list/authenticated_operator/reply/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            on_the_way: [],
+            edit: None,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    programs_elsewhere: [],
+    reported: [
+        ReportedBy {
+            computer: ReportedComputer {
+                member: MemberComputer {
+                    id: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                    paired: None,
+                    name: None,
+                },
+                mark: Some(
+                    "3333cccc",
+                ),
+            },
+            secrets: [
+                ReportedSecret {
+                    name: "deploy-key",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000100",
+                                digest: "166e0e0aac2a4ab72bcf4d49fad76dc9624c3aa3ebd29c5985bc6902f0a33730",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: UntilRevoked,
+                                ends_at: None,
+                                methods: [],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Reported,
+                            can_revoke: true,
+                        },
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000102",
+                                digest: "848425a171783de97b90c3247d200407b27708939bf1efbae3828ce1d32375c5",
+                            },
+                            holder: Automation {
+                                id: "deploy",
+                                version: 2,
+                            },
+                            scope: ReportedScope {
+                                lasts: Version,
+                                ends_at: None,
+                                methods: [
+                                    "GET",
+                                ],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Reported,
+                            can_revoke: true,
+                        },
+                    ],
+                },
+                ReportedSecret {
+                    name: "studio-login",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000101",
+                                digest: "ce1b6240fbedba4edfa04f4db9c585660e7945949afc17fecabacc854408c2d3",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: Hour,
+                                ends_at: Some(
+                                    3000000000000,
+                                ),
+                                methods: [],
+                                sign_in: true,
+                                program: None,
+                                install: None,
+                            },
+                            state: Reported,
+                            can_revoke: true,
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    unreadable: 0,
+    is_empty: false,
+    shown_grants_incomplete: false,
+}
+
+== shown-grants-v1/routes.json /phone/removing/result
+Shown {
+    checked_at: 1700000000000,
+    is_catching_up: false,
+    cards: [
+        Card {
+            key: CardKey {
+                name: "deploy-key",
+                incarnation: "00000000000000000000000000000001",
+                vault: "key-of-studio",
+            },
+            kind: Key,
+            used: Key {
+                to: [
+                    Destination {
+                        address: "api.test",
+                        path: None,
+                        any_below: None,
+                    },
+                ],
+                place: Some(
+                    Header(
+                        "X-Api-Key",
+                    ),
+                ),
+            },
+            broken: None,
+            only_on: None,
+            is_silent: false,
+            is_catching_up: false,
+            waiting: [],
+            here: [],
+            others: [],
+            unreadable: 0,
+            on_the_way: [],
+            edit: None,
+            keeping: Keeping {
+                offers: KeepOn(
+                    At {
+                        key: "key-of-studio",
+                        name: "studio",
+                    },
+                ),
+                works: Ok(
+                    (),
+                ),
+                change: None,
+            },
+            delete: Offered,
+        },
+    ],
+    ssh_keys: [],
+    elsewhere: [],
+    programs_elsewhere: [],
+    reported: [
+        ReportedBy {
+            computer: ReportedComputer {
+                member: MemberComputer {
+                    id: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                    paired: None,
+                    name: None,
+                },
+                mark: Some(
+                    "3333cccc",
+                ),
+            },
+            secrets: [
+                ReportedSecret {
+                    name: "deploy-key",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000100",
+                                digest: "166e0e0aac2a4ab72bcf4d49fad76dc9624c3aa3ebd29c5985bc6902f0a33730",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: UntilRevoked,
+                                ends_at: None,
+                                methods: [],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Started,
+                            can_revoke: false,
+                        },
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000102",
+                                digest: "848425a171783de97b90c3247d200407b27708939bf1efbae3828ce1d32375c5",
+                            },
+                            holder: Automation {
+                                id: "deploy",
+                                version: 2,
+                            },
+                            scope: ReportedScope {
+                                lasts: Version,
+                                ends_at: None,
+                                methods: [
+                                    "GET",
+                                ],
+                                sign_in: false,
+                                program: None,
+                                install: None,
+                            },
+                            state: Started,
+                            can_revoke: false,
+                        },
+                    ],
+                },
+                ReportedSecret {
+                    name: "studio-login",
+                    rows: [
+                        ReportedRow {
+                            key: ReportKey {
+                                vault: "key-of-studio",
+                                reading: 2,
+                                computer: "fed-computer:3333cccc3333cccc3333cccc3333cccc",
+                                id: "00000000000000000000000000000101",
+                                digest: "ce1b6240fbedba4edfa04f4db9c585660e7945949afc17fecabacc854408c2d3",
+                            },
+                            holder: Fonso {
+                                id: Some(
+                                    "build-agent",
+                                ),
+                                workers: false,
+                            },
+                            scope: ReportedScope {
+                                lasts: Hour,
+                                ends_at: Some(
+                                    3000000000000,
+                                ),
+                                methods: [],
+                                sign_in: true,
+                                program: None,
+                                install: None,
+                            },
+                            state: Started,
+                            can_revoke: false,
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    unreadable: 0,
+    is_empty: false,
+    shown_grants_incomplete: false,
 }
 

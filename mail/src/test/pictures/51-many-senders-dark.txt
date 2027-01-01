@@ -1,0 +1,48 @@
+button “Back”  14,38 44x44
+heading “Mail”  163.3,50 33.3x19.7
+    163.3,50 33.3x19.7 Mail
+heading “billing@example.com”  22,92 234.7x38
+    72,98.7 184.7x25 billing@example.com
+text “Last checked 09:41”  22,138 316x18
+    22,138 316x18 Last checked 09:41
+heading “Receiving”  22,179.3 70.7x21
+    22,179.3 70.7x21 Receiving
+button “What counts?”  251.7,180 86.3x20
+    251.7,180 86.3x20 What counts?
+button “Remove this rule, From”  296,219 48x40
+text “sender-0@example.com”  44,275 154.7x16.3
+    44,275 154.7x16.3 sender-0@example.com
+button “Remove ada@example.org”  198.7,259 34x48
+text “sender-1@example.org”  44,323 148.3x16.3
+    44,323 148.3x16.3 sender-1@example.org
+button “Remove ada@example.org”  192.3,307 34x48
+text “sender-2@example.net”  44,371 147.7x16.3
+    44,371 147.7x16.3 sender-2@example.net
+button “Remove ada@example.org”  191.7,355 34x48
+text “sender-3@example.com”  44,419 154.7x16.3
+    44,419 154.7x16.3 sender-3@example.com
+button “Remove ada@example.org”  198.7,403 34x48
+text “sender-4@example.org”  44,467 148.3x16.3
+    44,467 148.3x16.3 sender-4@example.org
+button “Remove ada@example.org”  192.3,451 34x48
+text “sender-5@example.net”  44,515 147.7x16.3
+    44,515 147.7x16.3 sender-5@example.net
+button “Remove ada@example.org”  191.7,499 34x48
+text “sender-6@example.com”  44,563 154.7x16.3
+    44,563 154.7x16.3 sender-6@example.com
+button “Remove ada@example.org”  198.7,547 34x48
+text “sender-7@example.org”  44,611 148.3x16.3
+    44,611 148.3x16.3 sender-7@example.org
+button “Remove ada@example.org”  192.3,595 34x48
+text “sender-8@example.net”  44,659 147.7x16.3
+    44,659 147.7x16.3 sender-8@example.net
+button “Remove ada@example.org”  191.7,643 34x48
+text “sender-9@example.com”  44,707 154.7x16.3
+    44,707 154.7x16.3 sender-9@example.com
+button “Remove ada@example.org”  198.7,691 34x48
+text “sender-10@example.org”  44,755 156.3x16.3
+    44,755 156.3x16.3 sender-10@example.org
+button “Remove ada@example.org”  200.3,739 34x48
+text “sender-11@example.net”  44,803 155.7x16.3
+    44,803 155.7x16.3 sender-11@example.net
+button “Remove ada@example.org”  199.7,787 34x33

@@ -5,6 +5,7 @@ import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.flat.InQuestionAttachment as FlatInQuestionAttachment
 import io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentKind as FlatInQuestionAttachmentKind
 import io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentKindVariant as FlatInQuestionAttachmentKindVariant
+import io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentNews as FlatInQuestionAttachmentNews
 import io.cortexkit.alfonso.bridge.flat.InQuestionField as FlatInQuestionField
 import io.cortexkit.alfonso.bridge.flat.InQuestionFieldVariant as FlatInQuestionFieldVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionOpens as FlatInQuestionOpens
@@ -14,6 +15,7 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionQuestionTextVariant as FlatInQ
 import io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32 as FlatPairOfU32AndU32
 import io.cortexkit.alfonso.bridge.question.Attachment as AttachmentOfQuestion
 import io.cortexkit.alfonso.bridge.question.AttachmentKind as AttachmentKindOfQuestion
+import io.cortexkit.alfonso.bridge.question.AttachmentNews as AttachmentNewsOfQuestion
 import io.cortexkit.alfonso.bridge.question.Field as FieldOfQuestion
 import io.cortexkit.alfonso.bridge.question.Opens as OpensOfQuestion
 import io.cortexkit.alfonso.bridge.question.QuestionText as QuestionTextOfQuestion
@@ -26,6 +28,7 @@ internal class QuestionWriter(private val all: UpWriter, to: FlatBufferBuilder) 
         val mime = from.mime?.let { text(it) } ?: 0
         val pixels = from.pixels?.let { pairOfU32AndU32(it) } ?: 0
         val opens = from.opens?.let { inQuestionOpens(it) } ?: 0
+        val reviewNews = from.reviewNews?.let { inQuestionAttachmentNews(it) } ?: 0
         FlatInQuestionAttachment.startInQuestionAttachment(to)
         FlatInQuestionAttachment.addTitle(to, title)
         FlatInQuestionAttachment.addKind(to, kind)
@@ -33,6 +36,7 @@ internal class QuestionWriter(private val all: UpWriter, to: FlatBufferBuilder) 
         from.bytes?.let { present { FlatInQuestionAttachment.addBytes(to, it) } }
         FlatInQuestionAttachment.addPixels(to, pixels)
         FlatInQuestionAttachment.addOpens(to, opens)
+        FlatInQuestionAttachment.addReviewNews(to, reviewNews)
         return FlatInQuestionAttachment.endInQuestionAttachment(to)
     }
 
@@ -84,6 +88,15 @@ internal class QuestionWriter(private val all: UpWriter, to: FlatBufferBuilder) 
         }
     }
 
+    fun inQuestionAttachmentNews(from: AttachmentNewsOfQuestion): Int {
+        val sentence = all.sentences.inSentencesSentence(from.sentence)
+        val opens = text(from.opens)
+        FlatInQuestionAttachmentNews.startInQuestionAttachmentNews(to)
+        FlatInQuestionAttachmentNews.addSentence(to, sentence)
+        FlatInQuestionAttachmentNews.addOpens(to, opens)
+        return FlatInQuestionAttachmentNews.endInQuestionAttachmentNews(to)
+    }
+
     fun inQuestionField(from: FieldOfQuestion): Int = when (from) {
         FieldOfQuestion.Words -> {
             FlatInQuestionField.startInQuestionField(to)
@@ -117,6 +130,11 @@ internal class QuestionWriter(private val all: UpWriter, to: FlatBufferBuilder) 
         FieldOfQuestion.Note -> {
             FlatInQuestionField.startInQuestionField(to)
             FlatInQuestionField.addVariant(to, FlatInQuestionFieldVariant.Note)
+            FlatInQuestionField.endInQuestionField(to)
+        }
+        FieldOfQuestion.AgainNote -> {
+            FlatInQuestionField.startInQuestionField(to)
+            FlatInQuestionField.addVariant(to, FlatInQuestionFieldVariant.AgainNote)
             FlatInQuestionField.endInQuestionField(to)
         }
     }

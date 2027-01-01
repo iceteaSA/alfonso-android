@@ -1,0 +1,29 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “What should the first page of the handout show?”  30,104 300x58
+text “12m”  307,167 23x18
+    307,167 23x18 12m
+heading “Context, CONTEXT”  22,225 65.3x18
+    22,225 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,265 296x40
+heading “Attachments, ATTACHMENTS”  22,347 102.7x18
+    22,347 102.7x18 ATTACHMENTS
+button “Map of the walk, Artifact”  16,373 328x63
+    66,385 114.7x21 Map of the walk
+    66,406 43x18 Artifact
+button “Juniper answered your notes on the earlier version”  16,436 328x66
+    66,448 237x42 in 2 lines Juniper answered your notes on the earlier version
+button “Juniper answered your notes”  16,514 328x50
+    66,528.7 209.3x21 Juniper answered your notes
+heading “Your answer, YOUR ANSWER”  22,592 103x18
+    22,592 103x18 YOUR ANSWER
+one of several “The map with the upper path, Everybody finds the way without turning the page.”, not chosen  16,618 328x86
+    30,630 191x21 The map with the upper path
+    30,652 300x40 in 2 lines Everybody finds the way without turning the page.
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen  16,713 328x66
+    30,725 184.3x21 The photo of the lighthouse
+    30,747 287.7x20 Nicer to look at, and the map moves to page 2.
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,804 242.7x16
+    22,804 242.7x18 OR ANSWER IN YOUR OWN WORDS

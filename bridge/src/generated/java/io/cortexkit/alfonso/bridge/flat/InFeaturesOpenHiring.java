@@ -37,26 +37,21 @@ public final class InFeaturesOpenHiring extends Table {
   public String question() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer questionAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer questionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public String key() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer keyAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer keyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
-  public int saved(int j) { int o = __offset(14); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
-  public int savedLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public int saved(int j) { int o = __offset(12); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int savedLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public ByteVector savedVector() { return savedVector(new ByteVector()); }
-  public ByteVector savedVector(ByteVector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer savedAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
-  public ByteBuffer savedInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public ByteVector savedVector(ByteVector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer savedAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer savedInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
 
   public static int createInFeaturesOpenHiring(FlatBufferBuilder builder,
       int variant,
       int fonsoOffset,
       int computerOffset,
       int questionOffset,
-      int keyOffset,
       int savedOffset) {
-    builder.startTable(6);
+    builder.startTable(5);
     InFeaturesOpenHiring.addSaved(builder, savedOffset);
-    InFeaturesOpenHiring.addKey(builder, keyOffset);
     InFeaturesOpenHiring.addQuestion(builder, questionOffset);
     InFeaturesOpenHiring.addComputer(builder, computerOffset);
     InFeaturesOpenHiring.addFonso(builder, fonsoOffset);
@@ -64,13 +59,12 @@ public final class InFeaturesOpenHiring extends Table {
     return InFeaturesOpenHiring.endInFeaturesOpenHiring(builder);
   }
 
-  public static void startInFeaturesOpenHiring(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInFeaturesOpenHiring(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(1, fonsoOffset, 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(2, computerOffset, 0); }
   public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(3, questionOffset, 0); }
-  public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(4, keyOffset, 0); }
-  public static void addSaved(FlatBufferBuilder builder, int savedOffset) { builder.addOffset(5, savedOffset, 0); }
+  public static void addSaved(FlatBufferBuilder builder, int savedOffset) { builder.addOffset(4, savedOffset, 0); }
   public static int createSavedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createSavedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startSavedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }

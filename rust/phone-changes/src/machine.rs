@@ -188,7 +188,7 @@ impl Changes {
                 computer.session_down(turn);
                 computer.is_here = true;
                 computer.refuses_phone = false;
-                computer.debts.session_up();
+                computer.debts.session_up(turn);
                 self.hires.session_up(id, turn);
             }
             Event::SessionDown(id) => of(computers, id).session_down(turn),

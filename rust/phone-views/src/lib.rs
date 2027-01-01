@@ -86,6 +86,7 @@ mod input;
 mod looks;
 mod now;
 mod page;
+mod review_news;
 mod room;
 mod rooms;
 mod said;
@@ -107,18 +108,19 @@ pub use faces::{Face, FaceIn, NewFace, Portraits, Portrayed};
 pub use facts::{HeldBack, Lane, Lanes, Picture, Quiet, RowPart, Speech, Words};
 pub use filter::{DockFilter, FilterFacts, FilterNews, FilterRow, FilterValue};
 pub use fonso::{BoardFacts, BoardState, BoardTrouble, FonsoFacts, FonsoNews, LaneRow};
-pub use home::{HomeFacts, HomeRow, Mood, Standing, Unsent};
+pub use home::{HomeFacts, HomeRow, Mood, PauseWords, Standing, Unsent};
 pub use input::{
     Asked, Begun, BellOrder, BoardAsked, BoardNews, BoardSaid, BoardSeen, DockCommand, Input,
-    KeptBoard, Now, Older, Output, PairedComputer, Part, Reach, Saved, SilentReason, StoreAction,
-    Unread, UnreadKind, ViewId, Whereabouts,
+    KeptBoard, NoticesRead, Now, Older, Output, PairedComputer, Part, Reach, Saved, SilentReason,
+    StoreAction, Unread, UnreadKind, ViewId, Whereabouts,
 };
 pub use looks::{ChatOf, KnownFonso, ListedQuestion, Runs, WholeList};
 pub use now::{OnTheWay, WhereNow};
 pub use page::{Batch, Content, ListChange};
+pub use review_news::{ReadDocument, ReadReview, ReviewSeen};
 pub use room::{
     Goal, KeptRoom, NameInRoom, OnRoom, OwnAgreement, PostNear, RoomHears, RoomNews, RoomPageFacts,
-    RoomPageRow, RoomSaid,
+    RoomPageRow, RoomPost, RoomSaid,
 };
 pub use rooms::{RoomEntry, RoomLine, RoomListFacts, RoomPart, RoomsNews};
 pub use settled::Settled;

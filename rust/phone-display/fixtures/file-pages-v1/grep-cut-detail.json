@@ -1,0 +1,103 @@
+{
+  "input": {
+    "pattern": "waterline",
+    "path": "flood-log"
+  },
+  "record": {
+    "outcome": "success",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "pattern": "waterline",
+    "folder": "flood-log",
+    "shownFiles": 2,
+    "shownHits": 2,
+    "coverage": "complete",
+    "totalFiles": 2,
+    "totalHits": 2,
+    "cutReasons": [
+      "line_clipped"
+    ]
+  },
+  "completion": null,
+  "detail": {
+    "files": [
+      {
+        "path": "flood-log/alder.txt",
+        "hits": [
+          {
+            "line": 1,
+            "text": "waterline near the footpath",
+            "spans": [
+              [
+                0,
+                9
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "truncated": true,
+    "omittedItems": 1,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "folder": "flood-log"
+  },
+  "output": "flood-log/alder.txt\n1: waterline near the footpath\n\nflood-log/birch.txt\n1: waterline rising beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpa… [line truncated]\n\nFound 2 matches across 2 files",
+  "isError": false,
+  "tool": "grep",
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "waterline",
+        "subtitle": "flood-log"
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "2 matches in 2 files",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "Matches",
+      "props": {
+        "groups": [
+          {
+            "title": "flood-log/alder.txt",
+            "subtitle": null,
+            "open": "file:flood-log/alder.txt",
+            "lines": [
+              {
+                "n": 1,
+                "text": "waterline near the footpath",
+                "spans": [
+                  {
+                    "start": 0,
+                    "end": 9
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "Some matches are only in the output below.",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "CodeBlock",
+      "props": {
+        "codeString": "flood-log/alder.txt\n1: waterline near the footpath\n\nflood-log/birch.txt\n1: waterline rising beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpath beyond the wooden footpa… [line truncated]\n\nFound 2 matches across 2 files"
+      }
+    }
+  ]
+}

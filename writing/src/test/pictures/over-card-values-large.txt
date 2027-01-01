@@ -1,19 +1,20 @@
 sheet “Summarize history”  14,40 332x682
-heading “Summarize history  Context and Memory Manager”  30,54 300x111
-    30,54 300x111 in 3 lines Summarize history  Context and Memory Manager
-field “For whom, Moss”  30,211 300x53
-    30,211 200x37 Moss
-field “Reason, The old notes”  30,307 300x53
-    30,307 200x37 The old notes
-one of several “Only tools”, not chosen  30,403 149x50.7
-    43,410 123x36.7 Only tools
-one of several “Everything”, chosen  30,453.7 156.3x50.7
-    43,460.7 130.3x36.7 Everything
-one of several “Only what is older than a day”, not chosen  30,504.3 300x85.3
-    43,511.3 274x71.3 in 2 lines Only what is older than a day
-switch “At once”, on  283,606 46x27
-text ““Budget” can’t be set from this app yet”  30,649.7 300x66.3
-    30,649.7 300x74.7 in 2 lines “Budget” can’t be set from this app yet
+heading “Summarize history, Context and Memory Manager”  30,54 300x106.3
+    30,54 237.3x37 Summarize history
+    30,91 300x69.3 in 2 lines Context and Memory Manager
+field “For whom, Moss”  30,206.3 300x53
+    30,206.3 200x37 Moss
+field “Reason, The old notes”  30,302.3 300x53
+    30,302.3 200x37 The old notes
+one of several “Only tools”, not chosen  30,398.3 149x50.7
+    43,405.3 123x36.7 Only tools
+one of several “Everything”, chosen  30,449 156.3x50.7
+    43,456 130.3x36.7 Everything
+one of several “Only what is older than a day”, not chosen  30,499.7 300x85.3
+    43,506.7 274x71.3 in 2 lines Only what is older than a day
+switch “At once”, on  283,601.3 46x27
+text ““Budget” can’t be set from this app yet”  30,645 300x71
+    30,645 300x74.7 in 2 lines “Budget” can’t be set from this app yet
 button “Juniper”  12,746 44x44
 text “Summarize history”  82,752.7 9.7x30.3
     82,752.7 9.7x30.3 /

@@ -54,17 +54,9 @@ text “Send 1 email to mila@example.com”  32,1185 296x28
     59,1189 269x20 Send 1 email to mila@example.com
 text “The table for Sunday was empty.”  32,1213 296x28
     59,1217 269x20 The table for Sunday was empty.
-heading “Source (TypeScript), SOURCE (TYPESCRIPT)”  22,1283 158.3x18
-    22,1283 158.3x18 SOURCE (TYPESCRIPT)
-text “const tides = await read("tides.example")”  32,1323 296x38
-    32,1323 296x38 in 2 lines const tides = await read("tides.example")
-text “if (tides.low < 0.4) {”  32,1380 161.3x19
-    32,1380 161.3x19 if (tides.low < 0.4) {
-text “    await mail("mila@example.com", best(tides))”  32,1399 296x38
-    32,1399 296x38 in 2 lines     await mail("mila@example.com", best(tides))
-text “}”  32,1437 7.3x19
-    32,1437 7.3x19 }
-button “Allow with your fingerprint”  16,5846 328x52
-    99,5861.7 190.3x21 Allow with your fingerprint
+button “Source (TypeScript)”, folded  16,1267 328x50
+    32,1281.7 144.3x21 Source (TypeScript)
+button “Allow, with your fingerprint, Allow”  16,5846 328x52
+    174,5861.7 40x21 Allow
 button “Decline”  16,5908 328x52
     153.3,5923.7 53.7x21 Decline

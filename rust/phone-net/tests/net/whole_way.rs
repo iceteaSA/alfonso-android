@@ -8,28 +8,33 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use chat_files::File;
+use chat_files_fakes::{Chat as FakeChat, ChatViews, Takes, digest};
 use chat_outbox::{Address as Chat, ComputerId, FileId};
+use fed_core::identity::DeviceKeypair;
 use phone_core::phone_alerts::Alerts;
+use phone_core::phone_devices::account_removal::{
+    DisplayedActions, EffectiveAction, Page as Removal,
+};
 use phone_core::phone_devices::{
     Button, Ended, Entry, How, Key, Place, PromptFor, Row, State, Tap, Typed,
 };
 use phone_core::phone_question::DecimalMark;
+use phone_core::remove_computer::Card;
 use phone_core::{
     AccountFacts, Alarm, AlertsAre, Answer, AppFacts, ApprovalKeyIs, Ask, Clock, Command,
     ComputerKey, Computers, Config, Content, Cores, DemoKeys, End, Field, Given, Handle, Kind,
-    LeavingStep, ListChange, Moment, OnAccount, OnCard, OnJoining, OnLeaving, OpenPage, Outside,
-    PageInput, PhoneNetwork, Prompt, ProofAnswer, PushAddress, Signal, Sizes, Stage, Time, ToFonso,
-    View, WhySignedOut, Zeroizing,
+    LeavingStep, ListChange, Moment, OnAccount, OnCard, OnJoining, OnLeaving, OnRemoval, OpenPage,
+    Outside, PageInput, PhoneNetwork, Prompt, ProofAnswer, PushAddress, Refused, Signal, Sizes,
+    Stage, Time, ToFonso, View, WhySignedOut, Zeroizing,
 };
-use phone_files::File;
-use phone_files::fakes::{Chat as FakeChat, ChatViews, Takes, digest};
 use phone_join::{
     Address, AndroidAnswer, Ask as Shows, Page, Phase, Proof, RandomBytes, Secret, SignInWith,
 };
 use phone_net::fakes::{
     CHATS, Device, FakeComputer, FakePhone, FakeService, Folder, MAILED, Offer,
 };
-use phone_net::fakes::{Reply, Seen};
+use phone_net::fakes::{Instead, Reply, Seen};
 use serde_json::{Value, json};
 use tokio::runtime::{Builder, Runtime};
 
@@ -52,6 +57,7 @@ const SIZES: Sizes = Sizes {
     sheet: 1,
     list: 1,
     call: 1,
+    look: 1,
 };
 
 /// Everything that the app reads and watches.
@@ -198,6 +204,7 @@ struct App {
     place: Option<Place>,
     /// What Android's prompts were for.
     prompts: Vec<Prompt>,
+    approval_key_exists: bool,
     /// The page of joining for which the person has done something already.
     done_for: Option<Page>,
     fonsos: Vec<Option<String>>,
@@ -210,12 +217,19 @@ struct App {
     _alerts_folder: Folder,
     last_command: u64,
     ends: Vec<(u64, End)>,
+    pairs: bool,
+    removes_computers: bool,
     // The runtime goes last.
     _runtime: Runtime,
 }
 
 impl App {
     fn new(with: fn() -> SignInWith) -> Self {
+        Self::which_removes(with, false)
+    }
+
+    /// With whether a lost computer can be removed from the account.
+    fn which_removes(with: fn() -> SignInWith, removes_computers: bool) -> Self {
         let mut runtime = Builder::new_multi_thread();
         let runtime = runtime.worker_threads(1).enable_all().build().unwrap();
         let service = FakeService::start(runtime.handle());
@@ -239,6 +253,7 @@ impl App {
             counted: 0,
             place: None,
             prompts: Vec::new(),
+            approval_key_exists: true,
             done_for: None,
             fonsos: Vec::new(),
             lost: None,
@@ -248,6 +263,8 @@ impl App {
             _alerts_folder: alerts_folder,
             last_command: 0,
             ends: Vec::new(),
+            pairs: true,
+            removes_computers,
             _runtime: runtime,
         };
         app.opens();
@@ -291,6 +308,7 @@ impl App {
             recorder: phone_core::recorder(&config.cache_folder, self.clock.clone()),
             alerts: self.alerts.clone(),
             features: Arc::new(Vec::new),
+            removes_computers: self.removes_computers,
         };
         (self.facts, self.done_for) = (None, None);
         self.fonsos.clear();
@@ -347,8 +365,11 @@ impl App {
                     }
                     Ask::NewProofKey { .. } => Answer::Proof(ProofAnswer::Chain(chain())),
                     Ask::Sign { .. } => Answer::Proof(ProofAnswer::Signature(signed(true))),
-                    // This Android has made the key long ago.
+                    Ask::LookAtApprovalKey(_) if !self.approval_key_exists => {
+                        Answer::ApprovalKey(ApprovalKeyIs::Missing)
+                    }
                     Ask::LookAtApprovalKey(_) | Ask::ApprovalKey { .. } | Ask::TapKey { .. } => {
+                        self.approval_key_exists = true;
                         let key = encoded();
                         Answer::ApprovalKey(ApprovalKeyIs::There {
                             key,
@@ -379,6 +400,7 @@ impl App {
                     }
                     other @ (Ask::Check { .. }
                     | Ask::CheckFor(_)
+                    | Ask::CheckAdding(_)
                     | Ask::ForAFeature(_)
                     | Ask::CheckToRun(_)
                     | Ask::MakeSmaller(_)) => {
@@ -418,6 +440,7 @@ impl App {
             | Given::Alert { .. }
             | Given::TakeBack(_)
             | Given::GoTo(_)
+            | Given::AddingPlace { .. }
             | Given::Opens { .. }
             | Given::Nothing
             | Given::Closed => {}
@@ -433,7 +456,9 @@ impl App {
             Page::EmailCode {
                 checking: false, ..
             } => OnJoining::EnterCode(Secret::new(MAILED)),
-            Page::NoComputer { .. } => OnJoining::Scanned(Secret::new(self.computer.shows_code())),
+            Page::NoComputer { .. } if self.pairs => {
+                OnJoining::Scanned(Secret::new(self.computer.shows_code()))
+            }
             Page::Pairing {
                 phase: Phase::Words(words),
                 ..
@@ -465,6 +490,13 @@ impl App {
     fn step(&self) -> Option<&LeavingStep> {
         let leaving = self.facts.as_ref()?.leaving.as_ref()?;
         Some(&leaving.step)
+    }
+
+    fn removal_review(&self) -> Option<u64> {
+        match self.step()? {
+            LeavingStep::Reviewed { review, .. } => Some(*review),
+            _ => None,
+        }
     }
 
     fn sees_ada(&mut self) {
@@ -631,6 +663,158 @@ impl App {
     }
 }
 
+#[test]
+fn setup_requests_arrive_without_push_and_only_open_once_per_visit() {
+    let mut app = App::new(|| SignInWith::Email(Address::new("reader@example.test")));
+    app.pairs = false;
+    app.until("setup and the first account list", |app| {
+        app.stage() == Some(&Stage::NoComputer) && app.account.is_some()
+    });
+    let first = app.service.somebody_joins("Juniper laptop");
+    let offered = |app: &App| app.account.as_ref()?.setup_request.clone();
+    app.until(
+        "the account connection to bring the request without a push",
+        |app| offered(app).is_some_and(|request| request.card.id == first.id),
+    );
+    assert!(app.card().is_none());
+    assert!(app.prompts.is_empty());
+
+    let second = app.service.somebody_joins("Cedar laptop");
+    app.until("both requests", |app| {
+        app.account
+            .as_ref()
+            .is_some_and(|facts| facts.section.rows.len() == 2)
+    });
+    let request = offered(&app).expect("setup has an offer");
+    assert_eq!(request.card.id, first.id);
+    app.command(Kind::Open(OpenPage::SetupRequest(request.handle)));
+    app.until("the ordinary device page and the next offer", |app| {
+        app.card().is_some_and(|page| page.id == request.card)
+            && offered(app).is_some_and(|request| request.card.id == second.id)
+    });
+    assert_eq!(app.state(), Some(State::Waiting));
+    app.command(Kind::Show(View::Home));
+    app.until("the page to close without answering", |app| {
+        app.card().is_none()
+    });
+    assert!(
+        app.service
+            .requests()
+            .iter()
+            .all(|(_, state, _)| state == "pending")
+    );
+
+    let reread = app.command_at(None, Kind::Account(OnAccount::LookAgain));
+    app.until("a list refresh in the same visit", |app| {
+        app.ends.iter().any(|(id, _)| *id == reread)
+            && app.account.as_ref().is_some_and(|facts| {
+                facts.section.check == phone_core::phone_devices::Check::Checked
+            })
+    });
+    assert_eq!(
+        offered(&app).expect("the second still waits").card.id,
+        second.id
+    );
+
+    app.command(Kind::Show(View::Account));
+    app.command(Kind::Account(OnAccount::SetupAlertTapped));
+    app.until(
+        "a tap to reopen the already seen first request instead of the bell",
+        |app| {
+            app.place == Some(Place::SetupRequest(request.card.clone()))
+                && app.card().is_some_and(|page| page.id == request.card)
+        },
+    );
+    app.command(Kind::Show(View::Home));
+
+    app.command(Kind::Account(OnAccount::SetupReturned { visit: 1 }));
+    app.until(
+        "a fresh read to offer the still pending first request on return",
+        |app| {
+            app.account
+                .as_ref()
+                .is_some_and(|facts| facts.setup_visit == Some(1))
+                && offered(app).is_some_and(|request| request.card.id == first.id)
+        },
+    );
+    let stale = app.command_at(None, Kind::Open(OpenPage::SetupRequest(request.handle)));
+    app.until("the previous visit's opening to be refused", |app| {
+        app.ends
+            .iter()
+            .any(|(id, end)| *id == stale && *end == End::Refused(Refused::Gone))
+    });
+
+    app.cores.close(app.handle);
+    app.account = None;
+    app.place = None;
+    app.opens();
+    app.until("a fresh read after restart", |app| {
+        app.stage() == Some(&Stage::NoComputer)
+            && app
+                .account
+                .as_ref()
+                .is_some_and(|facts| facts.section.rows.len() == 2)
+    });
+    assert_eq!(
+        offered(&app)
+            .expect("both are live and this process hasn't opened either")
+            .card
+            .id,
+        first.id
+    );
+    app.command(Kind::Show(View::Account));
+    app.command(Kind::Account(OnAccount::SetupAlertTapped));
+    app.until(
+        "a tapped alert to reopen the first request rather than the bell",
+        |app| {
+            app.place == Some(Place::SetupRequest(request.card.clone()))
+                && app.card().is_some_and(|page| page.id == request.card)
+        },
+    );
+    app.command(Kind::Open(OpenPage::Card(request.card.clone())));
+    app.until(
+        "the alert opening to count as an opening on this visit",
+        |app| offered(app).is_some_and(|request| request.card.id == second.id),
+    );
+    app.command(Kind::Account(OnAccount::SetUp));
+    app.until("the key to be registered", |app| {
+        app.account
+            .as_ref()
+            .is_some_and(|facts| facts.approvals.key == Key::Ready)
+    });
+    std::thread::sleep(Duration::from_millis(800));
+    let version = app.card().expect("the same page is open").version;
+    app.on_card(OnCard::Tap(Tap {
+        version,
+        button: Button::Yes,
+    }));
+    app.until("the code field", |app| {
+        app.state() == Some(State::Typing(Entry::Incomplete { missing: 12 }))
+    });
+    let version = app.card().expect("the code field is open").version;
+    app.on_card(OnCard::Typed(version, Typed::new(first.code)));
+    app.until("the right code", |app| {
+        app.state() == Some(State::Typing(Entry::Right))
+    });
+    std::thread::sleep(Duration::from_millis(800));
+    app.on_card(OnCard::Confirm(version));
+    app.until("the open page to show the answer from this phone", |app| {
+        app.state() == Some(State::Ended(Ended::ByThisPhone(How::Joined)))
+    });
+    app.command(Kind::Show(View::Home));
+    app.command(Kind::Account(OnAccount::SetupReturned { visit: 2 }));
+    app.until(
+        "the fresh list to leave only the unanswered request",
+        |app| {
+            app.account
+                .as_ref()
+                .is_some_and(|facts| facts.setup_visit == Some(2))
+                && offered(app).is_some_and(|request| request.card.id == second.id)
+        },
+    );
+    app.cores.close(app.handle);
+}
+
 /// The key, a tapped alert, the page, the code, the prompt and the answer: every step of a yes goes through the loop and the driver.
 #[test]
 fn a_new_device_is_let_in_from_a_tapped_alert_with_the_real_driver() {
@@ -701,14 +885,89 @@ fn a_new_device_is_let_in_from_a_tapped_alert_with_the_real_driver() {
     app.cores.close(app.handle);
 }
 
+#[test]
+fn the_phone_keeps_an_unsigned_card_answer_until_the_removal_is_handed_off() {
+    let mut app = App::new(|| SignInWith::Email(Address::new("somebody@example.test")));
+    app.sees_ada();
+    let key = |app: &App| app.account.as_ref().map(|facts| facts.approvals.key);
+    app.until("a look at the key", |app| key(app) == Some(Key::ToSetUp));
+    app.command(Kind::Account(OnAccount::SetUp));
+    app.until("the registration", |app| key(app) == Some(Key::Ready));
+
+    app.service.somebody_joins("Mila’s phone");
+    app.command(Kind::Show(View::Account));
+    app.command(Kind::Account(OnAccount::AlertTapped));
+    app.until("an open card", |app| app.card().is_some());
+    let version = app.card().unwrap().version;
+    std::thread::sleep(Duration::from_millis(800));
+    app.on_card(OnCard::Tap(Tap {
+        version,
+        button: Button::Yes,
+    }));
+    let typing = State::Typing(Entry::Incomplete { missing: 12 });
+    app.until("an unsigned answer", |app| app.state() == Some(typing));
+
+    app.command(Kind::Leave(OnLeaving::Ask));
+    app.until("a reviewed removal", |app| app.removal_review().is_some());
+    assert_eq!(app.state(), Some(typing));
+    app.command(Kind::Leave(OnLeaving::Keep));
+    app.until("the closed removal sheet", |app| {
+        app.facts
+            .as_ref()
+            .is_some_and(|facts| facts.leaving.is_none())
+    });
+    assert_eq!(app.state(), Some(typing));
+
+    app.command(Kind::Leave(OnLeaving::Ask));
+    app.until("a new reviewed removal", |app| {
+        app.removal_review().is_some()
+    });
+    let review = app.removal_review().unwrap();
+    let draft = app.command_at(
+        Some(app.computer.key().to_hex().as_str().into()),
+        Kind::Draft {
+            field: Field::Fonso(ADA.into()),
+            text: "New unsent words".into(),
+            edition: 0,
+            cursor: None,
+            answers: None,
+            urgent: false,
+        },
+    );
+    app.until("the saved draft", |app| {
+        app.ends.contains(&(draft, End::Done))
+    });
+    app.command(Kind::RemovePhone(review));
+    app.until("the review of the new losses", |app| {
+        app.removal_review().is_some_and(|next| next > review)
+    });
+    assert_eq!(app.state(), Some(typing));
+    assert!(app.service.own_removal_requests().1.is_empty());
+
+    app.service.instead(
+        "device/removals/self",
+        Instead::refuses(409, "approver_changed"),
+    );
+    app.command(Kind::RemovePhone(app.removal_review().unwrap()));
+    app.until("a refusal after handoff", |app| {
+        matches!(app.step(), Some(LeavingStep::Refused(_))) && app.card().is_none()
+    });
+    assert_eq!(
+        app.prompts,
+        [PromptFor::SetUp, PromptFor::Leave].map(Prompt::Account)
+    );
+    assert_eq!(app.service.own_removal_requests().1.len(), 1);
+    app.cores.close(app.handle);
+}
+
 /// The account knows it, and the core can replace the store, because the driver has let go of it.
 #[test]
 fn a_phone_signs_out_with_the_real_driver_and_the_next_account_can_begin() {
     let mut app = App::new(|| SignInWith::Email(Address::new("somebody@example.test")));
     app.sees_ada();
     app.command(Kind::Leave(OnLeaving::Ask));
-    app.until("the question", |app| app.step() == Some(&LeavingStep::Asks));
-    app.command(Kind::Leave(OnLeaving::Yes));
+    app.until("the reviewed removal", |app| app.removal_review().is_some());
+    app.command(Kind::RemovePhone(app.removal_review().unwrap()));
     app.until("the end", |_| false);
     let enrollments = app.service.enrollments();
     let [(old_key, _)] = enrollments[..] else {
@@ -836,12 +1095,219 @@ fn a_phone_with_an_approval_key_signs_out_with_the_real_driver() {
     app.command(Kind::Account(OnAccount::SetUp));
     app.until("the registration", |app| key(app) == Some(Key::Ready));
     app.command(Kind::Leave(OnLeaving::Ask));
-    app.until("the question", |app| app.step() == Some(&LeavingStep::Asks));
-    app.command(Kind::Leave(OnLeaving::Yes));
+    app.until("the reviewed removal", |app| app.removal_review().is_some());
+    app.command(Kind::RemovePhone(app.removal_review().unwrap()));
     app.until("the end", |_| false);
     let all = [PromptFor::SetUp, PromptFor::Leave];
     assert_eq!(app.prompts, all.map(Prompt::Account));
     let (old_key, _) = app.service.enrollments()[0];
     assert!(app.service.has_left(old_key));
+    app.cores.close(app.handle);
+}
+
+/// Removing a lost computer from the account, with everything but Android's page.
+impl App {
+    /// Somebody who has set up the key and has two computers, of which one is paired.
+    fn with_two_computers() -> (Self, String) {
+        Self::with_approval_key(true)
+    }
+
+    fn with_approval_key(already_set_up: bool) -> (Self, String) {
+        let mut app = App::which_removes(
+            || SignInWith::Email(Address::new("somebody@example.test")),
+            true,
+        );
+        let old = DeviceKeypair::generate().expect("the system has random numbers");
+        app.service.lists(&[
+            app.computer.enrolled("studio", "studio-1"),
+            Device::enrolled(&old, "old laptop", "laptop-1").offline(),
+        ]);
+        app.approval_key_exists = already_set_up;
+        app.sees_ada();
+        let key = |app: &App| app.account.as_ref().map(|facts| facts.approvals.key);
+        app.until("a look at the key", |app| key(app) == Some(Key::ToSetUp));
+        if already_set_up {
+            app.command(Kind::Account(OnAccount::SetUp));
+            app.until("the registration", |app| key(app) == Some(Key::Ready));
+        }
+        app.until("a line for each of the two", |app| {
+            let facts = app.facts.as_ref();
+            facts.is_some_and(|facts| facts.removal.offers.len() == 2)
+        });
+        (app, old.public().to_hex())
+    }
+
+    fn removal(&self) -> Option<&Removal> {
+        self.facts.as_ref()?.removal.page.as_ref()
+    }
+
+    fn can(&self, action: EffectiveAction) -> bool {
+        self.removal().is_some_and(|page| page.primary == action)
+    }
+
+    fn on_removal(&mut self, what: OnRemoval) {
+        let id = self.command_at(None, Kind::Removing(what));
+        self.until("the end of the tap", |app| {
+            app.ends.iter().any(|(its, _)| *its == id)
+        });
+        assert!(self.ends.contains(&(id, End::Done)), "{what:?}");
+    }
+
+    /// Presses a button of the open sheet. A computer or the service can change the page in the same moment. The press then counts for
+    /// nothing, and the person presses again on the page that stands there now.
+    fn presses(&mut self, button: impl Fn(DisplayedActions) -> OnRemoval) {
+        loop {
+            let shown = self.removal().expect("it's open").actions;
+            let id = self.command_at(None, Kind::Removing(button(shown)));
+            self.until("the end of the press", |app| {
+                app.ends.iter().any(|(its, _)| *its == id)
+            });
+            let end = self.ends.iter().find(|(its, _)| *its == id);
+            match end.map(|(_, end)| end) {
+                Some(End::Done) => return,
+                Some(End::Refused(Refused::Changed)) => {
+                    self.until("the changed page", |app| {
+                        app.removal().is_some_and(|page| page.actions != shown)
+                    });
+                }
+                other => panic!("{:?}: {other:?}", button(shown)),
+            }
+        }
+    }
+
+    /// The person opens the sheet of this computer and says yes. Android signs at once.
+    fn removes(&mut self, computer: &str) {
+        // The account's list can come anew in the moment of the press, and the line then opens with another number.
+        loop {
+            let offer = |app: &Self| {
+                let offers = &app.facts.as_ref().expect("the first page").removal.offers;
+                let its = offers.iter().find(|its| its.computer.as_str() == computer);
+                its.map(|its| its.open)
+            };
+            let open = offer(self).expect("it has a line");
+            let id = self.command_at(None, Kind::Removing(OnRemoval::Open(open)));
+            self.until("the end of the press", |app| {
+                app.ends.iter().any(|(its, _)| *its == id)
+            });
+            if self.ends.contains(&(id, End::Done)) {
+                break;
+            }
+            assert!(self.ends.contains(&(id, End::Refused(Refused::Changed))));
+            self.until("the line of the new list", |app| {
+                offer(app).is_some_and(|now| now != open)
+            });
+        }
+        self.until("the question", |app| app.can(EffectiveAction::Remove));
+        self.presses(OnRemoval::Remove);
+    }
+
+    fn is_removed(&self) -> bool {
+        self.removal().is_some_and(|page| {
+            let cards = &page.rendered.page.cards;
+            cards.iter().any(|card| matches!(card, Card::Keys { .. }))
+        })
+    }
+
+    fn paired(&self) -> usize {
+        self.facts.as_ref().map_or(0, |facts| facts.computers.len())
+    }
+}
+
+#[test]
+fn a_lost_computer_is_removed_from_a_phone_without_an_approval_key_with_the_real_driver() {
+    let (mut app, lost) = App::with_approval_key(false);
+    app.removes(&lost);
+    app.until("the removal and the new approval registration", |app| {
+        app.is_removed()
+            && app
+                .account
+                .as_ref()
+                .is_some_and(|facts| facts.approvals.key == Key::Ready)
+    });
+    let all = [PromptFor::SetUp, PromptFor::RemoveComputer];
+    assert_eq!(app.prompts, all.map(Prompt::Account));
+    assert_eq!(app.service.other_removal_counts(), (1, 1, 1));
+    app.cores.close(app.handle);
+}
+
+#[test]
+fn a_lost_computer_is_removed_and_the_other_one_names_its_keys_with_the_real_driver() {
+    let (mut app, lost) = App::with_two_computers();
+    let calls = [
+        ("secret.home", json!({"home": true, "home_member_id": null})),
+        ("secret.copies_check", recorded_copies(0)),
+        ("secret.copies", recorded_copies(1)),
+    ];
+    app.computer.offers_also(
+        &calls
+            .each_ref()
+            .map(|call| Offer::Reads("claustrum", call.0)),
+    );
+    app.computer.provides("claustrum", &["secret-copies/v1"]);
+    for (operation, result) in calls {
+        let body = json!({ "result": result }).to_string().into_bytes();
+        app.computer
+            .answers(operation, move |_| Reply::Body(body.clone()));
+    }
+    // What a computer offers later is told to no screen. Its next session has it from the beginning.
+    app.computer.breaks();
+    app.until("the next session", |app| {
+        let begun = |seen: &Seen| matches!(seen, Seen::Call(asked) if asked.session > 0);
+        app.computer.log().iter().any(begun)
+    });
+    app.removes(&lost);
+    app.until("the account's word and the list", |app| {
+        app.is_removed() && app.removal().is_some_and(|page| page.open_checklist)
+    });
+    let all = [PromptFor::SetUp, PromptFor::RemoveComputer];
+    assert_eq!(app.prompts, all.map(Prompt::Account));
+    assert_eq!(app.service.other_removal_counts(), (1, 1, 1));
+    assert_eq!(app.paired(), 1);
+    let facts = &app.facts.as_ref().expect("a page").removal;
+    assert_eq!(facts.reminders.len(), 1);
+    app.presses(OnRemoval::OpenTheList);
+    app.until("the list", |app| {
+        let facts = app.facts.as_ref();
+        facts.is_some_and(|facts| facts.removal.list.is_some() && facts.removal.page.is_none())
+    });
+    app.cores.close(app.handle);
+}
+
+/// One of the recorded answers of a vault: that it remembers what the computer had, or the names.
+fn recorded_copies(which: usize) -> Value {
+    const CHECKS: &str =
+        include_str!("../../../phone-devices/tests/behaviour/account_removal/check_replies.jsonl");
+    const NAMES: &str =
+        include_str!("../../../phone-devices/tests/behaviour/account_removal/names_replies.jsonl");
+    let (text, name) = [(CHECKS, "taken"), (NAMES, "names")][which];
+    let mut lines = text
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).expect("it's JSON"));
+    let its = lines.find(|line| line["case"] == name);
+    its.expect("it was recorded")["reply"].take()
+}
+
+#[test]
+fn a_lost_answer_about_the_paired_computer_is_repeated_with_the_real_driver() {
+    const SENDS: &str = "device/removals/other";
+    let (mut app, _) = App::with_two_computers();
+    let lost = app.computer.key().to_hex();
+    // The library sends it once more by itself, and that answer doesn't say what became of the first one.
+    app.service.instead(SENDS, Instead::IsLost);
+    app.service
+        .instead(SENDS, Instead::refuses(409, "approver_changed"));
+    app.removes(&lost);
+    app.until("no answer", |app| app.can(EffectiveAction::TryAgain));
+    assert!(!app.is_removed());
+    assert_eq!(app.paired(), 1, "nobody knows it yet");
+    assert_eq!(app.service.other_removal_counts(), (1, 2, 1));
+    let shown = app.removal().expect("it's open").actions;
+    app.on_removal(OnRemoval::TryAgain(shown));
+    app.until("the account's word", App::is_removed);
+    app.until("a phone without it", |app| app.paired() == 0);
+    // It counted once, and the person was asked once.
+    assert_eq!(app.service.other_removal_counts(), (1, 3, 1));
+    let all = [PromptFor::SetUp, PromptFor::RemoveComputer];
+    assert_eq!(app.prompts, all.map(Prompt::Account));
     app.cores.close(app.handle);
 }

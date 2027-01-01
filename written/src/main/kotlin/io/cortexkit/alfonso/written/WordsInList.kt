@@ -46,7 +46,7 @@ class InList(val laid: Laid, val fresh: Fresh?)
  * Something is only kept for a text that has a piece on the screen, and for one in which somebody has marked words or moved something sideways.
  */
 @Stable
-class WordsInList internal constructor(private val makes: () -> WordsOnPage) {
+class WordsInList internal constructor(private val makes: (key: String) -> WordsOnPage) {
     private class One(val page: WordsOnPage) {
         var pieces = 0
     }
@@ -72,7 +72,7 @@ class WordsInList internal constructor(private val makes: () -> WordsOnPage) {
         if (fresh != null) scope?.launch { page.comesIn(fresh) }
     }
 
-    internal fun of(key: String): WordsOnPage = ones.getOrPut(key) { One(makes().also { page -> texts(key)?.let { shows(page, it) } }) }.page
+    internal fun of(key: String): WordsOnPage = ones.getOrPut(key) { One(makes(key).also { page -> texts(key)?.let { shows(page, it) } }) }.page
 
     internal fun comes(key: String) {
         ones[key]?.let { it.pieces++ }
@@ -96,21 +96,21 @@ class WordsInList internal constructor(private val makes: () -> WordsOnPage) {
 
 /**
  * @param opens which links lead somewhere, and [people] the Fonsos that are named, for all of the texts. Another object draws their links and names anew.
- * @param bar what stands on the bar over marked words besides the usual.
+ * @param bar what stands on the bar over marked words besides the usual, by the key of the text in which they are. It's asked each time that the bar comes up.
  */
 @Composable
-fun rememberWordsInList(opens: OpensWhat, people: PeopleOf, bar: MarkBar): WordsInList {
+fun rememberWordsInList(opens: OpensWhat, people: PeopleOf, bar: (key: String) -> MarkBar): WordsInList {
     val view = LocalView.current
     val context = LocalContext.current
     val pictures = faces
     val now by rememberUpdatedState(Knows(opens, people, bar, pictures))
     val all = remember(view) {
         lateinit var all: WordsInList
-        all = WordsInList {
+        all = WordsInList { key ->
             WordsOnPage().also { page ->
                 page.scope = all.scope
                 now.sets(page)
-                page.hands = MarkingOnScreen(view, page.marking, page, { Letters.of(context) }) { page.bar }
+                page.hands = MarkingOnScreen(view, page.marking, page, { Letters.of(context) }) { now.bar(key) }
                 page.marking.hear += {
                     page.marksChanged()
                     if (page.marking.isThere) all.marked = page else if (all.marked === page) all.marked = null
@@ -127,11 +127,10 @@ fun rememberWordsInList(opens: OpensWhat, people: PeopleOf, bar: MarkBar): Words
     return all
 }
 
-private class Knows(private val opens: OpensWhat, private val people: PeopleOf, private val bar: MarkBar, private val pictures: Faces) {
+private class Knows(private val opens: OpensWhat, private val people: PeopleOf, val bar: (String) -> MarkBar, private val pictures: Faces) {
     fun sets(page: WordsOnPage) {
         page.opens = opens
         page.people = people
-        page.bar = bar
         page.faces = pictures
     }
 }

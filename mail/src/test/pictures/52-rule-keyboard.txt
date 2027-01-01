@@ -1,0 +1,17 @@
+button “Back”  14,30 44x44
+heading “Mail”  143.3,42 33.3x19.7
+    143.3,42 33.3x19.7 Mail
+heading “repairs@example.com”  22,84 242.3x38
+    72,90.7 192.3x25 repairs@example.com
+heading “Receiving”  22,145.3 70.7x21
+    22,145.3 70.7x21 Receiving
+button “What counts?”  211.7,146 86.3x20
+    211.7,146 86.3x20 What counts?
+button “Remove this rule, From”  256,185 48x40
+text “ada@example.org”  44,241 114.7x16.3
+    44,241 114.7x16.3 ada@example.org
+button “Remove ada@example.org”  158.7,225 34x48
+field “From, ”  32,273 256x7
+    32,273 113.3x21 
+button “Save”  16,282 288x52
+    142.3,297.7 35.3x21 Save

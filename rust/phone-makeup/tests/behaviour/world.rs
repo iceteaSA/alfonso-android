@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use phone_changes::{
     Action, Answer, Call, ChangeId, Changes, Command, CommandId, ComputerId, End as TapEnd,
-    Event as TapEvent, Found, FoundLine, Given, Now, OfAFeature, Order as Lane, Outcome, Revoke,
-    Tap as RealTap, WhyNot,
+    Event as TapEvent, Found, FoundLine, Given, Now, OfAFeature, Order as Lane, Outcome,
+    PublishPermission, Revoke, Tap as RealTap, WhyNot,
 };
 
 use crate::{computer as computer_of_keys, support::*};
@@ -166,6 +166,8 @@ impl World {
         }
         world.computer.can_prepare = !world.random.once_in(8);
         world.computer.has_others = !world.random.once_in(6);
+        world.computer.organizer_changes = !case.is_multiple_of(3);
+        world.computer.can_save_ability_changes = !case.is_multiple_of(7);
         world.tell(Event::Names(names()));
         world.session(true);
         world.tell(Event::Opens(Tab::Tools));
@@ -322,6 +324,22 @@ impl World {
     /// Looks at the signed permissions in a call: they are good, and their lines were on the screen when the person said yes.
     fn are_what_was_read(&mut self, press: usize, what: &Do) {
         let sent = params(what);
+        if what.operation == "ability_access.grant" {
+            let items = sent["items"]
+                .as_array()
+                .map_or_else(|| std::slice::from_ref(&sent), Vec::as_slice);
+            for item in items {
+                if let Some(changes) = item["changes"].as_bool() {
+                    let id = item["ability"].as_str().expect("an id");
+                    assert_eq!(
+                        self.presses[press].marks[&format!("ability_changes {id}")],
+                        changes.to_string(),
+                        "{}",
+                        self.story()
+                    );
+                }
+            }
+        }
         let containers = match what.operation {
             "fleet.record_publish" => sent["containers_b64url"].clone(),
             _ if sent["container_b64url"].is_null() => {
@@ -505,6 +523,11 @@ impl World {
                     .collect())
             };
             put(format!("ability {}", row.id), picks, row.is_changed);
+            put(
+                format!("ability_changes {}", row.id),
+                row.changes.unwrap_or(false).to_string(),
+                row.is_changed,
+            );
         }
         (all, marked)
     }
@@ -587,6 +610,11 @@ impl World {
             RealTap::Revoke(Revoke {
                 params: params.into(),
             })
+        } else if what.operation == "fleet.record_publish" {
+            let params = serde_json::value::RawValue::from_string(what.params).expect("it's JSON");
+            RealTap::PublishPermission(PublishPermission {
+                params: params.into(),
+            })
         } else {
             RealTap::OfAFeature(OfAFeature {
                 call: Call {
@@ -596,6 +624,7 @@ impl World {
                 },
                 order: Lane::feature("makeup", &what.lane),
                 check: what.asks_the_person.then_some(300 * SECOND),
+                once: false,
             })
         };
         self.number += 1;
@@ -1064,11 +1093,18 @@ impl World {
                 let pick = self.random.one_of(&PICKS[..2]).to_owned();
                 let picks = (!self.random.once_in(3)).then(|| [pick].into());
                 computer.abilities.insert(id, picks);
+                if computer.abilities[id].is_none() {
+                    computer.ability_changes.remove(id);
+                }
             }
             10 => computer.has_home = !computer.has_home,
             11 | 12 => computer.update_plugin(self.random.one_of(&PLUGINS)),
             13 => computer.knows_the_key = !computer.knows_the_key,
             14 => computer.has_others = !computer.has_others,
+            15 => {
+                // A version update and another device can both happen between the list and the save.
+                computer.turns_on_calendar_changes();
+            }
             _ => computer.digest += 1,
         }
         self.note(format!("another device: {what}"));

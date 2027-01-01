@@ -1,0 +1,11 @@
+sheet “Revoke access to deploy-key?”  0,246.7 360x573.3
+heading “Revoke access to deploy-key?”  22,272.7 316x84.7
+    22,272.7 316x84.7 in 2 lines Revoke access to deploy-key?
+text “This asks Laptop, and every other computer with this permission, to end the access of the automation deploy.”  22,364.3 316x198.3
+    22,364.3 316x198.3 in 5 lines This asks Laptop, and every other computer with this permission, to end the access of the automation deploy.
+text “Version 2 · POST only”  22,578.7 247x37.3
+    22,578.7 247x37.3 Version 2 · POST only
+button “Revoke”  16,632 328x67
+    133.7,647 93x37 Revoke
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

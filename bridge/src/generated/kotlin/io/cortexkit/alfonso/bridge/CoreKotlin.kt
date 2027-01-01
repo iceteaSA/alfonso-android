@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.alerts.Gone
 import io.cortexkit.alfonso.bridge.approval.OpenedText
 import io.cortexkit.alfonso.bridge.approvalwords.CheckWords
 import io.cortexkit.alfonso.bridge.approvalwords.Shown
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords
 import io.cortexkit.alfonso.bridge.changes.Owed
 import io.cortexkit.alfonso.bridge.devices.Place
 import io.cortexkit.alfonso.bridge.devices.PromptFor
@@ -327,6 +328,9 @@ internal sealed interface Signal {
 
     /** An alert of the account itself has come, whether or not it was shown. */
     data object AccountAlert : Signal
+
+    /** An alert that another device has added a computer has come, whether or not it was shown. */
+    data object AdditionAlert : Signal
 
     /**
      * An alert about answers to notes has come for this review, whether or not it was shown. If its document is open,
@@ -784,8 +788,8 @@ sealed class Kind {
     }
 
     /**
-     * The person signs out, one step after the other. It's done at once, and what comes of it stands in
-     * [AppFacts.leaving]. "Sign in again" is the same.
+     * Open, refresh or close the phone's sign-out sheet, or take its numbered local sign-out offer. "Sign in again"
+     * opens the same sheet.
      *
      * Given to the next core, a [OnLeaving.Yes] and an [OnLeaving.Anyway] are only an [OnLeaving.Ask] again: the person
      * decides about what is true then.
@@ -794,12 +798,30 @@ sealed class Kind {
         override fun toString() = "Leave(..)"
     }
 
+    /** Confirm only the phone removal shown by this review. A press repeated to a new core only opens the sheet. */
+    data class RemovePhone(val review: Long) : Kind() {
+        override fun toString() = "RemovePhone(..)"
+    }
+
     /**
      * The same for removing one [Command.computer] from the phone. The reply to [OnLeaving.Yes] comes when it's on the
      * storage; it's [Refused.Changed] when the page names something more now.
      */
     data class Unpair(val step: OnLeaving) : Kind() {
         override fun toString() = "Unpair(..)"
+    }
+
+    /**
+     * The person does something about removing a computer from their account, or about a list of the keys that one had,
+     * see [AppFacts.removal]. **Never give it to the next core:** it names what the last one had shown.
+     */
+    data class Removing(val onRemoval: OnRemoval) : Kind() {
+        override fun toString() = "Removing(..)"
+    }
+
+    /** An input to the add-computer sheet. It can contain a code: never record or replay it. */
+    data class Adding(val onAdding: OnAdding) : Kind() {
+        override fun toString() = "Adding(..)"
     }
 
     /** Something about the page of a feature. */
@@ -848,6 +870,68 @@ sealed class Kind {
     data class PhoneSpeech(val phoneSpeech: io.cortexkit.alfonso.bridge.PhoneSpeech) : Kind() {
         override fun toString() = "PhoneSpeech(..)"
     }
+
+    /**
+     * Send only the words and note the person chose to report. This is not a tap on a live row: send it without a
+     * computer or page revision. Never give it to the next core.
+     */
+    data class ReportContent(val contentReport: ContentReport) : Kind() {
+        override fun toString() = "ReportContent(..)"
+    }
+}
+
+/**
+ * A report the person has explicitly submitted. It must not be written to the record or to restart storage.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class ContentReport(
+    /** A fresh 16-byte random identifier encoded as 32 lowercase hexadecimal characters. */
+    val id: String,
+    /** The reason the person selected. */
+    val reason: ReportReason,
+    /** The selected text exactly as it is to be sent, at most 2,000 Unicode code points and not blank. */
+    val words: String,
+    /** The optional explanation exactly as entered, at most 1,000 Unicode code points. Empty if none was entered. */
+    val note: String,
+) {
+    override fun toString() = "ContentReport(..)"
+}
+
+/** Why the person chose to report the selected text. */
+enum class ReportReason {
+    /** Sexual content. */
+    Sexual,
+
+    /** Hateful content. */
+    Hate,
+
+    /** Violent content. */
+    Violence,
+
+    /** Illegal content. */
+    Illegal,
+
+    /** Deceptive content. */
+    Deceptive,
+
+    /** None of the other reasons fit. */
+    Other,
+}
+
+/** The service's answer, without any text from it. */
+enum class ReportStatus {
+    /** The service acknowledged the report. */
+    Sent,
+
+    /** The service refused a report with a retry delay of at least one hour. */
+    Limited,
+
+    /** The service is temporarily unavailable or refused a report with no long retry delay. */
+    Later,
+
+    /** The report was not allowed locally, was refused by the service, or was not acknowledged. */
+    Failed,
 }
 
 /** Device information used only when writing app sentences. */
@@ -1038,6 +1122,11 @@ internal sealed interface Ask {
         override fun toString() = "CheckFor(..)"
     }
 
+    /** Check the person for an addition without using the account's signing key. */
+    data class CheckAdding(val addingPrompt: AddingPrompt) : Ask {
+        override fun toString() = "CheckAdding(..)"
+    }
+
     /**
      * Open one of Android's own pages for the open page of a feature: a passkey, a new file, or a file that the person
      * chooses. The answer is an [Answer.ForAFeature].
@@ -1205,8 +1294,14 @@ data class SmallerPhoto(
 
 /** What a signature of the approval key is for. Android's prompt has a sentence of the app for each. */
 sealed interface Prompt {
-    /** Something about the account's devices. */
+    /**
+     * Something about the account's devices, with fixed wording. A device's own name could otherwise misrepresent what
+     * the person is approving.
+     */
     data class Account(val what: PromptFor) : Prompt
+
+    /** The addition is the exception: the remote name is quoted only in the question. */
+    data class Adding(val addingPrompt: AddingPrompt) : Prompt
 
     /**
      * The yes to a card of this kind. What it allows stands on the page behind the prompt. A card takes one prompt,
@@ -1289,6 +1384,9 @@ sealed interface End {
         /** A code or a word with which the computer has answered, and which doesn't settle it. */
         val word: String?,
     ) : End
+
+    /** The end of an explicit content report, whether or not a request went out. */
+    data class ContentReported(val reportStatus: ReportStatus) : End
 }
 
 /** Why a command was refused. The screens have the sentences. */
@@ -1374,6 +1472,9 @@ sealed interface Refused {
      * it's offered.
      */
     data object NotTakenBack : Refused
+
+    /** The computer could not recover the complete message. This retry did not send anything. */
+    data object RetryIncomplete : Refused
 }
 
 /** What is new on a page. */
@@ -1450,6 +1551,8 @@ internal sealed interface Content {
         val page: io.cortexkit.alfonso.bridge.approval.Page,
         /** The app's wording, separate from the page's facts and actions. */
         val words: Shown,
+        /** How to allow this phone to use the vault, when the approval needs that first. */
+        val vaultHold: VaultHoldWords?,
         /**
          * The face of the Fonso that asks, or for whose worker it is. It has nothing to do with the version of the
          * page, so a new face never refuses a tap.
@@ -1609,6 +1712,16 @@ internal sealed interface Given {
     data class GoTo(val goTo: io.cortexkit.alfonso.bridge.GoTo) : Given
 
     /**
+     * A place the add-computer sheet leads to. When `destination` is absent, discard any pending place of that life.
+     */
+    data class AddingPlace(
+        /** The addition that requested the move. */
+        val life: Long,
+        /** Where the app goes next, if the request still stands. */
+        val destination: AddingDestination?,
+    ) : Given
+
+    /**
      * This feature wants its page opened now, over whatever is there. **Open it with a command, `OnFeature::Open`,** as
      * if the person had. It comes once.
      */
@@ -1676,4 +1789,16 @@ internal sealed interface Given {
 
     /** There's no core with this number, or it was closed. */
     data object Closed : Given
+}
+
+/** Where the app goes when the person leaves the addition sheet by one of its buttons. */
+sealed interface AddingDestination {
+    /** Permissions for this app in Android's settings. */
+    data object AndroidSettings : AddingDestination
+
+    /** The account's list of computers. */
+    data object Computers : AddingDestination
+
+    /** The page of the exact computer from the addition. */
+    data class Computer(val computer: ComputerKey) : AddingDestination
 }

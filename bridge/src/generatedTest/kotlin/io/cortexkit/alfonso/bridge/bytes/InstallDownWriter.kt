@@ -9,6 +9,8 @@ import io.cortexkit.alfonso.bridge.flat.InInstallArchive as FlatInInstallArchive
 import io.cortexkit.alfonso.bridge.flat.InInstallAsked as FlatInInstallAsked
 import io.cortexkit.alfonso.bridge.flat.InInstallChanged as FlatInInstallChanged
 import io.cortexkit.alfonso.bridge.flat.InInstallChangedVariant as FlatInInstallChangedVariant
+import io.cortexkit.alfonso.bridge.flat.InInstallChangelog as FlatInInstallChangelog
+import io.cortexkit.alfonso.bridge.flat.InInstallChangelogEntry as FlatInInstallChangelogEntry
 import io.cortexkit.alfonso.bridge.flat.InInstallChanges as FlatInInstallChanges
 import io.cortexkit.alfonso.bridge.flat.InInstallChoice as FlatInInstallChoice
 import io.cortexkit.alfonso.bridge.flat.InInstallChoiceKind as FlatInInstallChoiceKind
@@ -101,6 +103,8 @@ import io.cortexkit.alfonso.bridge.install.AccessOperation as AccessOperationOfI
 import io.cortexkit.alfonso.bridge.install.Archive as ArchiveOfInstall
 import io.cortexkit.alfonso.bridge.install.Asked as AskedOfInstall
 import io.cortexkit.alfonso.bridge.install.Changed as ChangedOfInstall
+import io.cortexkit.alfonso.bridge.install.Changelog as ChangelogOfInstall
+import io.cortexkit.alfonso.bridge.install.ChangelogEntry as ChangelogEntryOfInstall
 import io.cortexkit.alfonso.bridge.install.Changes as ChangesOfInstall
 import io.cortexkit.alfonso.bridge.install.Choice as ChoiceOfInstall
 import io.cortexkit.alfonso.bridge.install.ChoiceKind as ChoiceKindOfInstall
@@ -166,6 +170,13 @@ import io.cortexkit.alfonso.bridge.install.Wrong as WrongOfInstall
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class InstallDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
+    fun inInstallProse(from: ProseOfInstall): Int {
+        val paragraphs = places(from.paragraphs) { all.approval.inApprovalParagraph(it) }
+        FlatInInstallProse.startInInstallProse(to)
+        FlatInInstallProse.addParagraphs(to, paragraphs)
+        return FlatInInstallProse.endInInstallProse(to)
+    }
+
     fun inInstallAsked(from: AskedOfInstall): Int {
         val computer = text(from.computer)
         val what = inInstallWhat(from.what)
@@ -634,13 +645,6 @@ internal class InstallDownWriter(private val all: DownWriter, to: FlatBufferBuil
         return FlatInInstallSubject.endInInstallSubject(to)
     }
 
-    fun inInstallProse(from: ProseOfInstall): Int {
-        val paragraphs = places(from.paragraphs) { all.approval.inApprovalParagraph(it) }
-        FlatInInstallProse.startInInstallProse(to)
-        FlatInInstallProse.addParagraphs(to, paragraphs)
-        return FlatInInstallProse.endInInstallProse(to)
-    }
-
     fun inInstallProposal(from: ProposalOfInstall): Int {
         val askedBy = from.askedBy?.let { text(it) } ?: 0
         val hires = from.hires?.let { text(it) } ?: 0
@@ -659,6 +663,7 @@ internal class InstallDownWriter(private val all: DownWriter, to: FlatBufferBuil
         val parents = places(from.parents) { text(it) }
         val summary = inInstallProse(from.summary)
         val skills = places(from.skills) { text(it) }
+        val changelog = from.changelog?.let { inInstallChangelog(it) } ?: 0
         FlatInInstallPackage.startInInstallPackage(to)
         FlatInInstallPackage.addName(to, name)
         FlatInInstallPackage.addVersion(to, version)
@@ -669,6 +674,7 @@ internal class InstallDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInInstallPackage.addSummary(to, summary)
         FlatInInstallPackage.addSkills(to, skills)
         FlatInInstallPackage.addNeedsApprovalHere(to, from.needsApprovalHere)
+        FlatInInstallPackage.addChangelog(to, changelog)
         return FlatInInstallPackage.endInInstallPackage(to)
     }
 
@@ -722,6 +728,23 @@ internal class InstallDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInInstallFrom.addContent(to, content)
             FlatInInstallFrom.endInInstallFrom(to)
         }
+    }
+
+    fun inInstallChangelog(from: ChangelogOfInstall): Int {
+        val entries = places(from.entries) { inInstallChangelogEntry(it) }
+        FlatInInstallChangelog.startInInstallChangelog(to)
+        FlatInInstallChangelog.addEntries(to, entries)
+        FlatInInstallChangelog.addEarlierAreMissing(to, from.earlierAreMissing)
+        return FlatInInstallChangelog.endInInstallChangelog(to)
+    }
+
+    fun inInstallChangelogEntry(from: ChangelogEntryOfInstall): Int {
+        val version = text(from.version)
+        val changes = places(from.changes) { inInstallProse(it) }
+        FlatInInstallChangelogEntry.startInInstallChangelogEntry(to)
+        FlatInInstallChangelogEntry.addVersion(to, version)
+        FlatInInstallChangelogEntry.addChanges(to, changes)
+        return FlatInInstallChangelogEntry.endInInstallChangelogEntry(to)
     }
 
     fun inInstallSection(from: SectionOfInstall): Int {
@@ -1327,9 +1350,11 @@ internal class InstallDownWriter(private val all: DownWriter, to: FlatBufferBuil
 
     fun inInstallSignIn(from: SignInOfInstall): Int {
         val need = inInstallNeed(from.need)
+        val reference = from.reference?.let { text(it) } ?: 0
         val neededBy = places(from.neededBy) { inInstallNeededBy(it) }
         FlatInInstallSignIn.startInInstallSignIn(to)
         FlatInInstallSignIn.addNeed(to, need)
+        FlatInInstallSignIn.addReference(to, reference)
         FlatInInstallSignIn.addNeededBy(to, neededBy)
         return FlatInInstallSignIn.endInInstallSignIn(to)
     }
@@ -1407,6 +1432,7 @@ internal class InstallDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInInstallUpdate.startInInstallUpdate(to)
         FlatInInstallUpdate.addFiles(to, files)
         FlatInInstallUpdate.addUsedBy(to, usedBy)
+        FlatInInstallUpdate.addAddsNoAccess(to, from.addsNoAccess)
         return FlatInInstallUpdate.endInInstallUpdate(to)
     }
 

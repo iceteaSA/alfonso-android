@@ -4,6 +4,7 @@
 
 use std::sync::{Arc, Mutex};
 
+use alfonso_chat::transcript::FonsoPaused;
 use phone_merge::{
     Approval, BoardState, Carried, ComputerKey, FonsoId, Millis, Place, PlaceStatus, Question,
     RunRow,
@@ -88,6 +89,7 @@ pub(crate) struct RunFacts {
     pub harness: Option<String>,
     pub session: Option<String>,
     pub at_work: AtWork,
+    pub paused: Option<FonsoPaused>,
     /// The computer's timestamp of the last failed turn.
     pub last_failed: Option<Millis>,
     /// Where it goes, if it's moving to another harness, and whether that is stuck.
@@ -114,6 +116,7 @@ pub(crate) struct Workspace {
 /// Why a Fonso takes no turns, although it should.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Held {
+    pub admission: Option<Arc<str>>,
     pub why: HeldBack,
     /// The computer's own sentence about it.
     pub says: Option<Arc<str>>,
@@ -246,6 +249,7 @@ pub(crate) enum MoveTo {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct QuestionFacts {
     pub words: Words,
+    pub review_facts: Option<Arc<phone_wire::AskReviewFacts>>,
     pub by_worker: bool,
     pub hard_to_undo: bool,
     pub kept: bool,
@@ -393,9 +397,9 @@ pub enum Words {
     /// A typed approval headline, with its own source for the byline.
     Approval {
         /// The main line. Nothing drawn from an unsigned part of a signed card can get here.
-        line: phone_approval::GlanceLine,
+        line: Arc<phone_approval::GlanceLine>,
         /// Who asks, as the card can safely say.
-        asker: phone_approval::GlanceAsker,
+        asker: Arc<phone_approval::GlanceAsker>,
     },
     /// It came without words, or this version of the app can't read it.
     Missing,
@@ -536,6 +540,7 @@ pub(crate) fn run(row: &FleetRow) -> RunRow<Arc<RunFacts>> {
             Activity::Idle => AtWork::Idle(row.activity_at_ms),
             Activity::Unknown | Activity::Other(_) => AtWork::CantTell,
         },
+        paused: row.paused,
         last_failed: row.last_turn_failed.as_ref().map(|failure| failure.at_ms),
         switch: row.switch.as_ref().and_then(|switch| {
             let stuck = match switch.state {
@@ -580,6 +585,11 @@ pub(crate) fn run(row: &FleetRow) -> RunRow<Arc<RunFacts>> {
 }
 
 fn held(from: &phone_wire::Held) -> Held {
+    let admission = from.admission_reason.as_deref().filter(|reason| {
+        from.code == *reason
+            && !reason.is_empty()
+            && matches!(from.state, HeldState::Waiting | HeldState::Failed)
+    });
     let why = match (&from.state, from.code.as_str()) {
         (HeldState::Waiting, "spend_check") => HeldBack::SpendCheck,
         (HeldState::Failed, _) => HeldBack::CouldntStart,
@@ -587,6 +597,7 @@ fn held(from: &phone_wire::Held) -> Held {
         _ => HeldBack::Starting,
     };
     Held {
+        admission: admission.map(Into::into),
         why,
         says: filled(&from.text),
         card: (why != HeldBack::SpendCheck)
@@ -613,6 +624,7 @@ pub(crate) fn unreadable_run(fonso: &str) -> RunRow<Arc<RunFacts>> {
             harness: None,
             session: None,
             at_work: AtWork::CantTell,
+            paused: None,
             last_failed: None,
             switch: None,
             released: None,
@@ -698,6 +710,7 @@ pub(crate) fn question(
     let silence = row.silence.as_ref();
     let facts = QuestionFacts {
         words: filled(&row.question).map_or(Words::Missing, Words::Text),
+        review_facts: row.review_facts.clone(),
         by_worker,
         hard_to_undo: row.material_damage == Some(true)
             || row
@@ -747,6 +760,7 @@ pub(crate) fn unreadable_question(
         asked_at: None,
         carry: Arc::new(QuestionFacts {
             words: Words::Missing,
+            review_facts: None,
             by_worker: false,
             hard_to_undo: false,
             kept: false,
@@ -808,8 +822,8 @@ fn approval_words(glance: &phone_approval::Glance) -> Words {
     match &glance.line {
         phone_approval::GlanceLine::Unreadable if !glance.protected => Words::Missing,
         line => Words::Approval {
-            line: line.clone(),
-            asker: glance.asker.clone(),
+            line: Arc::new(line.clone()),
+            asker: Arc::new(glance.asker.clone()),
         },
     }
 }

@@ -28,22 +28,26 @@ public final class InQuestionWhy extends Table {
   public InQuestionWhy __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String code() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer codeAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer codeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public int reason() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String code() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer codeAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer codeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
 
   public static int createInQuestionWhy(FlatBufferBuilder builder,
       int variant,
+      int reason,
       int codeOffset) {
-    builder.startTable(2);
+    builder.startTable(3);
     InQuestionWhy.addCode(builder, codeOffset);
+    InQuestionWhy.addReason(builder, reason);
     InQuestionWhy.addVariant(builder, variant);
     return InQuestionWhy.endInQuestionWhy(builder);
   }
 
-  public static void startInQuestionWhy(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInQuestionWhy(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(1, codeOffset, 0); }
+  public static void addReason(FlatBufferBuilder builder, int reason) { builder.addByte(1, (byte) reason, (byte) 0); }
+  public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(2, codeOffset, 0); }
   public static int endInQuestionWhy(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

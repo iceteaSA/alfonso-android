@@ -1,8 +1,8 @@
-sheet “Device name”  0,422 360x398
-heading “Device name”  22,448 184.7x42.3
-    22,448 184.7x42.3 Device name
-field “Device name, Your other devices show this name, also when they ask you to approve something., Pixel 9”  16,506.3 328x205.7
-    16,506.3 200x37 Pixel 9
-    22,573.3 316x138.7 in 4 lines Your other devices show this name, also when they ask you to approve something.
-button “Done”  16,724 328x52
-    147.7,731.7 65x37 Done
+sheet “Device name”  0,407 360x413
+heading “Device name”  22,433 184.7x42.3
+    22,433 184.7x42.3 Device name
+field “Device name, Your other devices show this name, also when they ask you to approve something., Pixel 9”  16,491.3 328x205.7
+    16,491.3 200x37 Pixel 9
+    22,558.3 316x138.7 in 4 lines Your other devices show this name, also when they ask you to approve something.
+button “Done”  16,709 328x67
+    147.7,724 65x37 Done

@@ -1,0 +1,7 @@
+sheet “Anna’s laptop wasn’t removed”  0,628 360x192
+heading “Anna’s laptop wasn’t removed”  22,654 252x25
+    22,654 252x25 Anna’s laptop wasn’t removed
+text “There were too many tries. Try again later.”  22,686 277.7x22
+    22,686 277.7x22 There were too many tries. Try again later.
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

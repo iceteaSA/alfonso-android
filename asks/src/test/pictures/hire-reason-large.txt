@@ -7,7 +7,7 @@ text “Juniper’s reason”  32,120.7 182x34.7
 text “The signs need three languages, and the printer asks every day.”  32,155.3 296x121
 text “Sign: Harbour, Languages: 3 / Sign: Upper path, Languages: 2”  32,288.3 296x211
 text “Code, text, 90 lines, text en ar tr / size 40 cm”  32,511.3 296x186.7
-button “Hire Harbour-signs”  16,724 328x52
-    58.3,731.7 240.7x37 Hire Harbour-signs
-button “Change first…”  16,786 328x34
-    96,792 168x36 Change first…
+button “Hire Harbour-signs”  16,724 328x67
+    58.3,739 240.7x37 Hire Harbour-signs
+button “Change first…”  16,801 328x19
+    96,813 168x36 Change first…

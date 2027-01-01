@@ -1,0 +1,21 @@
+sheet “Review update”  0,64 320x576
+heading “Review update”  22,90 276x25
+    22,90 276x25 Review update
+tab “Changes”, chosen  16,127 144x44
+    60,141 56x16.3 Changes
+tab “Details”, not chosen  160,127 144x44
+    210.3,141 43.7x16.3 Details
+text “Verified first-party version, @cortexkit/plugin-linear, CortexKit, @cortexkit/plugin-linear”  22,185 276x58
+    54,185 176.7x21 @cortexkit/plugin-linear
+    74,206 53.3x18 CortexKit
+    54,224 176x19 @cortexkit/plugin-linear
+text “Some tools are treated as read-only, so they run without asking you: Get issue, Search issues.”  30,267 260x60
+    30,267 260x60 in 3 lines Some tools are treated as read-only, so they run without asking you: Get issue, Search issues.
+text “No additional access.”  16,351 288x45
+    66,365.7 155.3x21 No additional access.
+button “Update”  16,396 288x52
+    134.3,411.7 51.3x21 Update
+button “Check again”  16,458 288x52
+    115.7,473.7 88.7x21 Check again
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

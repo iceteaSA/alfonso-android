@@ -1,6 +1,7 @@
 //! `callosum.own_proof_read`: what a computer makes of this phone's proof that it runs the genuine app.
 
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
+use serde_json::Value;
 
 use crate::answer::{Unexpected, body, object};
 
@@ -52,6 +53,13 @@ pub struct OwnProof {
     ///
     /// `None` when the computer's software is too old to say it.
     pub session_proven: Option<bool>,
+    /// The computer keeps this phone away from its vault until somebody allows it there.
+    #[serde(default, deserialize_with = "vault_held")]
+    pub vault_held: bool,
+}
+
+fn vault_held<'de, D: Deserializer<'de>>(deserializer: D) -> Result<bool, D::Error> {
+    Ok(Value::deserialize(deserializer)?.as_bool().unwrap_or(false))
 }
 
 /// Reads the answer of `callosum.own_proof_read`.

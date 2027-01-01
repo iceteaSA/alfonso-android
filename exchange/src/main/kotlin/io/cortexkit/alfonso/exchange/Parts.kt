@@ -85,7 +85,7 @@ sealed interface NotThere {
 /** A photo is made smaller, so its file may be larger than what is sent. Large cameras write 50 MB. */
 internal const val MOST_OF_A_PHOTO = 100L * 1024 * 1024
 
-/** The most that any computer takes of one file, by the rule of `rust/phone-files`. A chat can take less. */
+/** The most that any computer takes of one file, by the rule of the shared crate `chat-files`. A chat can take less. */
 internal const val MOST_OF_A_FILE = 20L * 1024 * 1024
 
 /** The pictures that a model can read. */

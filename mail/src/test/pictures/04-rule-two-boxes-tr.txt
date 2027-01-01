@@ -1,0 +1,25 @@
+button “Geri”  14,38 44x44
+heading “Mira için adres ata”  108.7,50 142.3x19.7
+    108.7,50 142.3x19.7 Mira için adres ata
+heading “billing@example.com”  22,92 234.7x38
+    72,98.7 184.7x25 billing@example.com
+text “Şu anda bu e-postalardan Cedar haberdar oluyor. Adresi yeniden atadığınızda Cedar bu e-postalardan artık haberdar olmaz ve bunları açamaz. Sohbetlerinde zaten olanlar kalır.”  30,152 300x80
+    30,152 300x80 in 4 lines Şu anda bu e-postalardan Cedar haberdar oluyor. Adresi yeniden atadığınızda Cedar bu e-postalardan artık haberdar olmaz ve bunları açamaz. Sohbetlerinde zaten olanlar kalır.
+text “Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.”  30,268 300x63
+    30,268 300x63 in 3 lines Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.
+text “Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.”  30,336 300x54
+    30,336 300x54 in 3 lines Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.
+heading “Gelen e-posta kuralı”  22,427.3 146x21
+    22,427.3 146x21 Gelen e-posta kuralı
+button “Hangi e-postalar sayılır?”  183.3,428 154.7x20
+    183.3,428 154.7x20 Hangi e-postalar sayılır?
+text “Kural ekle”  32,479 56.3x18
+    32,479 56.3x18 Kural ekle
+button “Kimden, Kural ekle, Kimden”  32,504 100.3x34
+    71,513 48.3x16.3 Kimden
+button “Konuda geçen, Kural ekle, Konuda geçen”  140.3,504 142.7x34
+    179.3,513 90.7x16.3 Konuda geçen
+text “Alfonso bu adrese gelen yeni bir e-posta bulduğunda Mira haberdar olur ve e-postayı okuyabilir. Ekler dahil değil.”  24,561 312x54
+    24,561 312x54 in 3 lines Alfonso bu adrese gelen yeni bir e-posta bulduğunda Mira haberdar olur ve e-postayı okuyabilir. Ekler dahil değil.
+button “Mira adlı Fonsoya ata, parmak iziyle, Mira adlı Fonsoya ata”  16,728 328x52
+    117,743.7 154.3x21 Mira adlı Fonsoya ata

@@ -1,14 +1,17 @@
 package io.cortexkit.alfonso.flows
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import io.cortexkit.alfonso.bridge.ComputerName as PairedName
+import io.cortexkit.alfonso.bridge.automations.AtEnd
+import io.cortexkit.alfonso.bridge.automations.Below
+import io.cortexkit.alfonso.bridge.automations.Beside
 import io.cortexkit.alfonso.bridge.automations.Card
 import io.cortexkit.alfonso.bridge.automations.ComputerName
-import io.cortexkit.alfonso.bridge.automations.GroupCard
+import io.cortexkit.alfonso.bridge.automations.KindCard
 import io.cortexkit.alfonso.bridge.automations.Mark
 import io.cortexkit.alfonso.bridge.automations.Marks
 import io.cortexkit.alfonso.bridge.automations.Name
-import io.cortexkit.alfonso.bridge.automations.NamePart
+import io.cortexkit.alfonso.bridge.automations.Need
 import io.cortexkit.alfonso.bridge.automations.Reaches
 import io.cortexkit.alfonso.bridge.automations.Standing
 import io.cortexkit.alfonso.bridge.automations.Tapped
@@ -18,52 +21,105 @@ import io.cortexkit.alfonso.ui.CardLine
 import io.cortexkit.alfonso.ui.CardMark
 import io.cortexkit.alfonso.ui.FaceSize
 import io.cortexkit.alfonso.ui.Found
+import io.cortexkit.alfonso.ui.Marked
+import io.cortexkit.alfonso.ui.Picture
+import io.cortexkit.alfonso.ui.ShortRow
+import io.cortexkit.alfonso.ui.Standing as HowItStands
 import io.cortexkit.alfonso.ui.Stands
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.ThingCard
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Words
+import io.cortexkit.alfonso.ui.below
+import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.say
+import io.cortexkit.alfonso.ui.things.troubleBrief
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.ui.together
+import io.cortexkit.alfonso.words.Ages
+import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Timed
 import io.cortexkit.alfonso.words.computerName
-import io.cortexkit.alfonso.bridge.ComputerName as PairedName
-import io.cortexkit.alfonso.ui.Standing as HowItStands
 
-/** Several flows that came from the same thing. */
+/** Several flows of one kind, in one row. The face of a Fonso would say something wrong about the others, so they have the sign of the kind. */
 @Composable
-internal fun GroupOfFlows(card: GroupCard, names: Names, onTap: () -> Unit) {
-    val words = names.words
-    ThingCard(
-        Found(own(card.title.text)), onTap, Start.AnIcon(card.icon), leads = true, words = card.does?.let { Found(own(it.text)) },
-        marks = listOfNotNull(words.kind(card)?.let { CardMark(say(it)) }, words.failed(card)?.let { CardMark(say(it), Tone.Brick) }), beside = say(words.count(card)),
-        lines = listOfNotNull(card.computer?.let { CardLine(named(it)) }),
+internal fun KindRow(card: KindCard, onTap: () -> Unit) {
+    val need = card.need
+    val below = card.below
+    // Its author's words can be long, and stand whole on the next page. Ours are "5 of 24 failed" or a time, and nobody may miss the end of these.
+    val whole = (below as? Below.Ours)?.let { Marked(say(it.sentence), if (need == null) Tone.Soft else toneOf(need)) }
+    ShortRow(
+        own(card.title.text), Picture.OfThing(card.icon), onTap, below = (below as? Below.Theirs)?.let { own(it.theirWords.text) }, why = whole,
+        end = card.count?.let { own(it.toString()) }, needs = need?.let { say(R.string.flow_needs_you) },
     )
 }
 
+/** One flow. Whatever is cut here stands whole on its sheet. */
+@Composable
+internal fun FlowRow(card: Card, beside: Beside, names: Names, onTap: () -> Unit) {
+    val words = names.words
+    val need = beside.need
+    val explanation = names.rowExplanations[card.key]?.let { troubleBrief(it) }
+    // Of one that has moved, the computer says itself why it's off.
+    val reason = explanation ?: (card.standing as? Standing.AfterMove)?.says.shown()?.let(::own)
+    val why = need?.let { timed { now -> words.need(card, it, now) } }?.let {
+        // Only what says when it failed is a whole sentence.
+        if (reason == null) it else if (need == Need.RunFailed) together(listOf(it, reason)) else dotted(listOf(it, reason))
+    }
+    val standing = card.standing
+    val hold = card.hold?.let { hold -> timed { now -> words.hold(hold, card.key.computer, now).let { Timed(it.title, it.changesAt) } } }
+    ShortRow(
+        nameOf(card.name, names), card.fonso?.let { Picture.OfFonso(names.face(it)) } ?: Picture.OfThing(card.icon), onTap,
+        // The computer comes first, because the end of this line can be cut.
+        below = listOfNotNull(card.computer?.let { named(it) }, beside.below.shown()?.let(::own)).takeIf { it.isNotEmpty() }?.let(::dotted),
+        why = why?.let { Marked(it, toneOf(checkNotNull(need))) },
+        more = listOfNotNull(
+            names.held[card.key]?.let { Marked(say(it.label), Tone.Soft) }, if (standing == Standing.Removed) explanation?.let { Marked(it, Tone.Soft) } else null,
+            // That it's paused is said by where it stands. Who has done it isn't.
+            if ((standing as? Standing.Paused)?.by != null || standing is Standing.TurnedOff || standing is Standing.Other) Marked(say(words.standing(card)), Tone.Soft) else null,
+            if (need == null) hold?.let { Marked(it, Tone.Amber) } else null,
+            card.tapped?.let {
+                val refused = names.changeExplanations[card.key]?.let { troubleBrief(it.trouble) }
+                Marked(refused ?: say(words.tapped(it, card.key.computer)), if (it is Tapped.UnderWay) Tone.Soft else Tone.Amber)
+            },
+        ),
+        end = when (val end = beside.end) {
+            is AtEnd.Ran -> timed { now -> Ages.spelled(end.at, now) }
+            is AtEnd.Says -> say(end.sentence)
+            null -> null
+        },
+        needs = need?.let { say(R.string.flow_needs_you) },
+    )
+}
+
+/** What only waits for the person isn't wrong. */
+private fun toneOf(need: Need): Tone = when (need) {
+    Need.Approval, Need.UpdateApproval, Need.Key -> Tone.Amber
+    Need.RunFailed, Need.Decision, Need.StoppedByComputer, Need.StoppedByMove -> Tone.Brick
+}
+
 /**
- * One flow.
+ * One flow on the page of a restore review.
  *
- * @param isAlone it stands among the groups, with its own sign as they have theirs. Among others of its sort the face says whom it reaches.
+ * @param offSince how it stands, in place of how it stood before.
  */
 @Composable
-internal fun OneFlow(card: Card, marks: Marks, names: Names, isAlone: Boolean, onTap: () -> Unit) {
+internal fun OneFlow(card: Card, names: Names, offSince: Words, onTap: () -> Unit) {
     val words = names.words
     val reaches = card.reaches as? Reaches.Fonso
-    val start = if (isAlone || reaches == null) Start.AnIcon(card.icon) else Start.AFace(names.face(reaches.fonso), FaceSize.Small)
-    val line = timed { now -> words.line(card, now) } ?: return
-    val hold = card.hold?.let { hold -> timed { now -> words.hold(hold, card.key.computer, now).let { Timed(it.title, it.changesAt) } } }
-    val installed = words.installedBy(card)
-    // As on the card of a group, that it runs as written needs no words. Everything else does, because there's no "1 failed" here that would say it.
-    val isOrdinary = installed != null && card.standing == Standing.Running && card.hold == null
+    val says = card.words.map { own(it.text) }.ifEmpty { listOfNotNull(card.does.shown()?.let(::own)) }
     ThingCard(
-        nameOf(card.name, marks.name, names), onTap, start, words = saysOf(card, marks), marks = listOfNotNull(installed?.let { CardMark(say(it)) }),
-        standing = if (isOrdinary) null else HowItStands(standsOf(card.standing), line),
+        Found(nameOf(card.name, names)), onTap, if (reaches == null) Start.AnIcon(card.icon) else Start.AFace(names.face(reaches.fonso), FaceSize.Small),
+        words = if (says.isEmpty()) null else Found(says.reduce { all, next -> all.below(next) }), marks = listOfNotNull(words.installedBy(card)?.let { CardMark(say(it)) }),
+        standing = HowItStands(Stands.Idle, offSince),
         lines = listOfNotNull(
-            card.computer?.let { CardLine(named(it)) }, card.update?.let { CardLine(say(words.update(it)), Tone.Amber) }, hold?.let { CardLine(it, Tone.Amber) },
-            card.tapped?.let { CardLine(say(words.tapped(it, card.key.computer)), if (it is Tapped.UnderWay) Tone.Soft else Tone.Amber) },
+            card.computer?.let { CardLine(named(it)) }, card.update?.let { CardLine(say(words.update(it)), Tone.Amber) },
+            card.tapped?.let {
+                val why = names.changeExplanations[card.key]?.let { troubleBrief(it.trouble) }
+                CardLine(why ?: say(words.tapped(it, card.key.computer)), if (it is Tapped.UnderWay) Tone.Soft else Tone.Amber)
+            },
         ),
     )
 }
@@ -77,30 +133,11 @@ internal fun OneTemplate(card: TemplateCard, marks: Marks, names: Names, onTap: 
     )
 }
 
-/** A name as it's written now. Only where something was found in it is it put together here, because then its parts have to be told apart. */
+/** A name as it's written now. */
 @Composable
-internal fun nameOf(name: Name, marks: List<Mark>, names: Names): Found {
-    if (marks.isEmpty()) return Found(timed { now -> names.words.name(name, now) } ?: own(""))
-    return together(
-        name.parts.mapIndexed { at, part ->
-            when (part) {
-                is NamePart.Text -> Found(own(part.theirWords.text), marks.places(at))
-                is NamePart.At -> Found(timed { now -> names.words.moment(part.at, now) } ?: own(""))
-            }
-        },
-    )
-}
+internal fun nameOf(name: Name, names: Names): Words = timed { now -> names.words.name(name, now) } ?: own("")
 
-/** What somebody has written into this copy, and otherwise what it does. When a search has found something in what it does, both stand there. */
-@Composable
-private fun saysOf(card: Card, marks: Marks): Found? = remember(card, marks) {
-    val does = card.does?.let { Found(own(it.text), marks.does.places()) }
-    val copy = card.words.mapIndexed { at, its -> Found(own(its.text), marks.words.places(at)) }
-    val all = if (copy.isEmpty() || marks.does.isNotEmpty()) listOfNotNull(does) + copy else copy
-    if (all.isEmpty()) null else together(all.flatMapIndexed { at, one -> if (at == 0) listOf(one) else listOf(Found(own("\n")), one) })
-}
-
-private fun List<Mark>.places(text: Int = 0): List<IntRange> = filter { it.text == text.toLong() }.map { it.from.toInt()..<it.to.toInt() }
+private fun List<Mark>.places(): List<IntRange> = map { it.from.toInt()..<it.to.toInt() }
 
 /** The dot beside the words. They say the same. */
 internal fun standsOf(standing: Standing): Stands = when (standing) {

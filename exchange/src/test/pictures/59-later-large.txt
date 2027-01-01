@@ -1,5 +1,5 @@
 sheet “Send to”  0,392.7 360x427.3
-button “Done”  267.3,424.7 80.7x44
+button “Done”  267.3,421.7 80.7x50
     285.3,433.7 44.7x26 Done
 text “Alfonso sends it to Moss as soon as studio can be reached”, is said when it changes  30,492.7 300x245.3
     30,568.7 300x169.3 in 4 lines Alfonso sends it to Moss as soon as studio can be reached

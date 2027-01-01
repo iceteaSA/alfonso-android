@@ -1,0 +1,15 @@
+button “Geri”  14,38 44x44
+heading “Bilgisayarlar”  131.7,50 96.3x19.7
+    131.7,50 96.3x19.7 Bilgisayarlar
+heading “Eşleştirilenler, EŞLEŞTİRİLENLER, 1”  22,108 133.7x18
+    22,108 122.7x18 EŞLEŞTİRİLENLER
+    150.7,108 5x16 1
+button “studio, Bağlı · 2 Fonso”  16,134 328x63
+    52,146 45x21 studio
+    52,167 85.3x18 Bağlı · 2 Fonso
+button “Garden Desktop, Bu telefon yeni bilgisayarı henüz kaldırmadı. Yeniden deneyebilirsiniz.”  16,209 328x81
+    32,221 115.3x21 Garden Desktop
+    32,242 271x36 in 2 lines Bu telefon yeni bilgisayarı henüz kaldırmadı. Yeniden deneyebilirsiniz.
+button “Bilgisayar ekle, Gösterdiği kodu tarayın”  16,302 328x63
+    66,314 106.3x21 Bilgisayar ekle
+    66,335 133.7x18 Gösterdiği kodu tarayın

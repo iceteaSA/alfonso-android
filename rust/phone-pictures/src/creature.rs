@@ -11,6 +11,17 @@ use crate::events::{Fingerprint, Genome};
 /// The length of a genome of each kind that is given to new Fonsos.
 const LENGTH: usize = 16_384;
 
+/// A kind of creature that the drawing library offers for new Fonsos.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Offered {
+    /// Its name, as the library and the computers call it.
+    pub kind: Arc<str>,
+    /// The version that a new creature of this kind gets.
+    pub version: u32,
+    /// Every version that the library can still draw.
+    pub versions: Vec<u32>,
+}
+
 /// A creature that no computer knows yet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Creature {
@@ -36,9 +47,23 @@ impl Creature {
 
     /// What its pictures are known by on this phone. The computer finds another one for the same genome, so the Fonso's picture is
     /// fetched and drawn once more when it's hired.
+    ///
+    /// One seed gives a creature of each kind, and their pictures are others. So the kind and its version are mixed in, without losing a
+    /// bit of the seed.
     pub fn fingerprint(&self) -> Fingerprint {
+        let mut of_the_kind = Chance::from([0; 32]);
+        for byte in self.kind.bytes().chain(self.version.to_le_bytes()) {
+            of_the_kind.0[0] ^= u64::from(byte);
+            of_the_kind.next();
+        }
+        let mut mixed = self.seed;
+        for part in mixed.as_chunks_mut::<8>().0 {
+            for (byte, more) in part.iter_mut().zip(of_the_kind.next().to_le_bytes()) {
+                *byte ^= more;
+            }
+        }
         let mut text = String::with_capacity(64);
-        for byte in self.seed {
+        for byte in mixed {
             // Writing into a text can't fail.
             let _ = write!(text, "{byte:02x}");
         }
@@ -126,6 +151,25 @@ mod tests {
             let mut seed = [0; 32];
             seed[bit / 8] = 1 << (bit % 8);
             assert!(seen.insert(creature(seed).genome().to_vec()), "{bit}");
+        }
+    }
+
+    /// All kinds on the page where one is picked are drawn from one seed. Under one name, the picture of the first would stand for all.
+    #[test]
+    fn each_kind_and_version_of_one_seed_has_a_fingerprint_of_its_own() {
+        let mut seen = std::collections::HashSet::new();
+        for kind in ["creature.wild", "creature.wild-plus", "creature.sprouts"] {
+            for version in 1..=300 {
+                let one = Creature {
+                    kind: kind.into(),
+                    version,
+                    seed: [7; 32],
+                };
+                assert_eq!(one.fingerprint(), one.fingerprint());
+                assert!(crate::names::is_fingerprint(&one.fingerprint()));
+                assert!(seen.insert(one.fingerprint()), "{kind} {version}");
+                assert_eq!(one.genome(), creature([7; 32]).genome());
+            }
         }
     }
 

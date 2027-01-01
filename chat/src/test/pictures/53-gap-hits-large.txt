@@ -1,0 +1,10 @@
+button “Back”  16,38 44x44
+field “ramp”  70,36 274x48
+    70,36 173x37 ramp
+button “Clear”  311,51 18x18
+button “Juniper, 1:44 PM, The lookout has a ramp of 8 m with a rail, so a pram gets up there.”  16,96 328x194
+    32,110 92x38 Juniper
+    239,111.3 89x35.3 1:44 PM
+    32,155 296x121 in 3 lines The lookout has a ramp of 8 m with a rail, so a pram gets up there.
+text ““Some older messages in this chat can't be searched because their saved copy can't be read.””  24,312 312x138.7
+    24,312 312x138.7 in 4 lines “Some older messages in this chat can't be searched because their saved copy can't be read.”

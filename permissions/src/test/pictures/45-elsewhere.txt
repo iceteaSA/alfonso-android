@@ -1,27 +1,27 @@
 button “Back”  14,38 44x44
 heading “Juniper”  130.7,44 98.7x32
     170.7,50.3 58.7x19.7 Juniper
-text “The key for the printer’s website, Use it to order prints, home-pc, Also allowed on work-mac, which this phone isn’t paired with. Revoke it there., Also allowed on studio, as far as the others know. This phone can’t check it right now., Also allowed on another computer. This phone doesn’t know whether it’s one of the computers above.”  32,106 211.3x242
+text “The key for the printer’s website, Use it to order prints, home-pc, work-mac: Also allowed, as far as the other computers know · That computer isn’t paired with this phone. Revoke it there., studio: Also allowed, as far as the other computers know · This phone can’t check that computer right now., Another computer: Also allowed, as far as the other computers know · This phone doesn’t know whether it’s one of the computers shown here.”  32,106 211.3x296
     32,106 211.3x42 in 2 lines The key for the printer’s website
     32,148 126x20 Use it to order prints
     32,168 52.7x18 home-pc
-    32,186 211.3x54 in 3 lines Also allowed on work-mac, which this phone isn’t paired with. Revoke it there.
-    32,240 211.3x54 in 3 lines Also allowed on studio, as far as the others know. This phone can’t check it right now.
-    32,294 211.3x54 in 3 lines Also allowed on another computer. This phone doesn’t know whether it’s one of the computers above.
-button “Revoke, The key for the printer’s website, Revoke”  255.3,210 72.7x34
-    268.3,219 46.7x16.3 Revoke
-text “The key for the printer’s website, Use it to order prints, home-pc, studio, studio: Not checked since 12:06 PM”  32,388 211.3x98
-    32,388 211.3x42 in 2 lines The key for the printer’s website
-    32,430 126x20 Use it to order prints
-    32,450 95.7x18 home-pc, studio
-    32,468 207.7x18 studio: Not checked since 12:06 PM
-button “Revoke, The key for the printer’s website, Revoke”  255.3,420 72.7x34
-    268.3,429 46.7x16.3 Revoke
-text “Run “magick identify”, In the folder harbour-walk, studio, Not checked yet”  32,526 158.3x77
-    32,526 156.7x21 Run “magick identify”
-    32,547 158.3x20 In the folder harbour-walk
-    32,567 36.3x18 studio
-    32,585 93.3x18 Not checked yet
-text “studio isn’t answering, Its permissions are from 2:05 PM.”  16,629 328x63
-    66,641 157.7x21 studio isn’t answering
-    66,662 196x18 Its permissions are from 2:05 PM.
+    32,186 211.3x72 in 4 lines work-mac: Also allowed, as far as the other computers know · That computer isn’t paired with this phone. Revoke it there.
+    32,258 211.3x54 in 3 lines studio: Also allowed, as far as the other computers know · This phone can’t check that computer right now.
+    32,312 211.3x90 in 5 lines Another computer: Also allowed, as far as the other computers know · This phone doesn’t know whether it’s one of the computers shown here.
+button “Revoke, The key for the printer’s website, Revoke”  255.3,237 72.7x34
+    268.3,246 46.7x16.3 Revoke
+text “The key for the printer’s website, Use it to order prints, home-pc, studio, studio: Not checked since 12:06 PM”  32,442 211.3x98
+    32,442 211.3x42 in 2 lines The key for the printer’s website
+    32,484 126x20 Use it to order prints
+    32,504 95.7x18 home-pc, studio
+    32,522 207.7x18 studio: Not checked since 12:06 PM
+button “Revoke, The key for the printer’s website, Revoke”  255.3,474 72.7x34
+    268.3,483 46.7x16.3 Revoke
+text “Run “magick identify”, In the folder harbour-walk, studio, studio: Not checked yet”  32,580 158.3x77
+    32,580 156.7x21 Run “magick identify”
+    32,601 158.3x20 In the folder harbour-walk
+    32,621 36.3x18 studio
+    32,639 135.7x18 studio: Not checked yet
+text “studio isn’t answering, Its permissions are from 2:05 PM.”  16,683 328x63
+    66,695 157.7x21 studio isn’t answering
+    66,716 196x18 Its permissions are from 2:05 PM.

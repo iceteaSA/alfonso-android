@@ -179,7 +179,7 @@ fn the_page_goes_over_and_its_sheets_end() {
     }
     let mut all = Secrets::new();
     all.set_computers(vec![computer(0), computer(1)], NOW);
-    all.restore(memory.as_deref(), Vec::new(), NOW);
+    all.restore(memory.as_deref());
     all.session(&key(0), true, NOW);
     all.session(&key(1), true, NOW);
     all.open(NOW);

@@ -1,14 +1,14 @@
 // Made by rust/phone-mirror from rust/phone-chat/src/rows/row.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.chat
 
+import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.causes.MessageStanding
 import io.cortexkit.alfonso.bridge.display.Form
 import io.cortexkit.alfonso.bridge.display.RowCard
-import io.cortexkit.alfonso.bridge.outbox.Address
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.Offers
-import io.cortexkit.alfonso.bridge.outbox.State
 import io.cortexkit.alfonso.bridge.outbox.TakingBack
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.words.Written
 
 data class ChangedFile(val what: String, val path: String, val added: Long, val removed: Long)
@@ -270,13 +270,12 @@ data class Own(
     val quote: String?,
     /** What is attached. */
     val files: List<File>,
-    /** How it stands. The computers in it are named by their public keys. */
-    val state: State,
-    /**
-     * The chat that has refused it, see [Message.refusedBy][io.cortexkit.alfonso.bridge.outbox.Message.refusedBy]. What
-     * is missing is missing there.
-     */
-    val refusedBy: Address?,
+    /** What the row says and does while the message is still in the outbox. */
+    val standing: MessageStanding,
+    /** The computer on which the reason's action would be taken. */
+    val helpOn: ComputerKey?,
+    /** The program card to show in place of the usual reason, when one can be read. */
+    val programCard: ProgramCard?,
     /**
      * The person has taken it back while it waited at its computer, and nobody has said yet whether that has worked.
      */
@@ -285,8 +284,18 @@ data class Own(
     val showsState: Boolean,
     /** What the shared account-wait rules say under it, when it needs an account. */
     val accountWait: String?,
-    /** What the person can do about it now. */
-    val offers: Offers,
+    /** The explanation stands below the row, not just behind the warning mark. */
+    val showsWaitStrip: Boolean,
+    /** The timed account or spending wait stands below the row without opening an action card. */
+    val showsWaitSummary: Boolean,
+    /** Edit or Delete first asks the computer to release the message. */
+    val takeBackFirst: Boolean,
+    /** Finish an interrupted Edit when the chat opens again. */
+    val finishEdit: Boolean,
+    /** Editing the words is the primary way to recover. */
+    val editFirst: Boolean,
+    /** A second copy may arrive if the person sends this again. */
+    val warnTwoCopies: Boolean,
     /**
      * It has stopped because the Fonso's model can't answer any more, so beside the others there's the way to the list
      * of models.
@@ -294,6 +303,20 @@ data class Own(
     val offersModels: Boolean,
     /** When it was written, in words. */
     val time: String,
+)
+
+/** Identifies the program that a computer couldn't use to receive a message. */
+data class ProgramCard(
+    /** The computer that refused it. It may not be the Fonso's current computer. */
+    val computer: ComputerKey,
+    /** The program named in the refusal, if any. */
+    val program: Program?,
+    /** The program used by the refused chat. */
+    val harness: String,
+    /** A copy is installed but can't run. */
+    val isBroken: Boolean,
+    /** A retry can result in a fresh refusal for the same program. */
+    val since: Long,
 )
 
 /** A file with a message of the person. */
@@ -567,6 +590,9 @@ sealed interface Who {
 
     /** Something else: what it is, and its name. */
     data class Other(val what: String, val name: String?) : Who
+
+    /** An envelope with the complete notice in the letter itself, not a sender to open. */
+    data object Mail : Who
 }
 
 /** A question of the Fonso, to the person or to the Fonso that it reports to. */

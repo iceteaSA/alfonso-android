@@ -1,0 +1,13 @@
+sheet “Add “Test Mac” to your computers?”  0,64 360x756
+heading “Add “Test Mac” to your computers?”  34,110 292x84.7
+    34,110 292x84.7 in 2 lines Add “Test Mac” to your computers?
+text “Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.”, is said when it changes  34,201.7 292x161.3
+    34,201.7 292x161.3 in 4 lines Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+heading “It works together with, IT WORKS TOGETHER WITH”  22,399 316x67.3
+    22,399 316x67.3 in 2 lines IT WORKS TOGETHER WITH
+text “This phone has no passcode, so it can’t check that it’s you. Set one up in Settings first.”  24,468.7 312x157.3
+    51,472.7 285x149.3 in 4 lines This phone has no passcode, so it can’t check that it’s you. Set one up in Settings first.
+button “Add, with your fingerprint, Add”, is said when it changes  16,632 328x67
+    169,647 50.3x37 Add
+button “Don’t add”, is said when it changes  16,709 328x67
+    121.3,724 117.7x37 Don’t add

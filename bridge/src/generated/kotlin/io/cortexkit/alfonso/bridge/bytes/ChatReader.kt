@@ -1,7 +1,10 @@
 // Made by rust/phone-mirror from the types that go down. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.bytes
 
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.chat.Above as AboveOfChat
+import io.cortexkit.alfonso.bridge.chat.Admission as AdmissionOfChat
+import io.cortexkit.alfonso.bridge.chat.AdmissionPage as AdmissionPageOfChat
 import io.cortexkit.alfonso.bridge.chat.Answer as AnswerOfChat
 import io.cortexkit.alfonso.bridge.chat.ArrivalOpens as ArrivalOpensOfChat
 import io.cortexkit.alfonso.bridge.chat.Batch as BatchOfChat
@@ -40,6 +43,7 @@ import io.cortexkit.alfonso.bridge.chat.Person as PersonOfChat
 import io.cortexkit.alfonso.bridge.chat.Picture as PictureOfChat
 import io.cortexkit.alfonso.bridge.chat.Place as PlaceOfChat
 import io.cortexkit.alfonso.bridge.chat.Printing as PrintingOfChat
+import io.cortexkit.alfonso.bridge.chat.ProgramCard as ProgramCardOfChat
 import io.cortexkit.alfonso.bridge.chat.Question as QuestionOfChat
 import io.cortexkit.alfonso.bridge.chat.Remark as RemarkOfChat
 import io.cortexkit.alfonso.bridge.chat.Row as RowOfChat
@@ -62,7 +66,12 @@ import io.cortexkit.alfonso.bridge.chat.Whose as WhoseOfChat
 import io.cortexkit.alfonso.bridge.chat.Why as WhyOfChat
 import io.cortexkit.alfonso.bridge.chat.Words as WordsOfChat
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsGlanceWords as FlatInApprovalwordsGlanceWords
+import io.cortexkit.alfonso.bridge.flat.InCausesMessageStanding as FlatInCausesMessageStanding
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
+import io.cortexkit.alfonso.bridge.flat.InChatAdmission as FlatInChatAdmission
+import io.cortexkit.alfonso.bridge.flat.InChatAdmissionPage as FlatInChatAdmissionPage
+import io.cortexkit.alfonso.bridge.flat.InChatAdmissionPageVariant as FlatInChatAdmissionPageVariant
+import io.cortexkit.alfonso.bridge.flat.InChatAdmissionVariant as FlatInChatAdmissionVariant
 import io.cortexkit.alfonso.bridge.flat.InChatAnswer as FlatInChatAnswer
 import io.cortexkit.alfonso.bridge.flat.InChatArrivalOpens as FlatInChatArrivalOpens
 import io.cortexkit.alfonso.bridge.flat.InChatArrivalOpensVariant as FlatInChatArrivalOpensVariant
@@ -100,6 +109,7 @@ import io.cortexkit.alfonso.bridge.flat.InChatPicture as FlatInChatPicture
 import io.cortexkit.alfonso.bridge.flat.InChatPlace as FlatInChatPlace
 import io.cortexkit.alfonso.bridge.flat.InChatPlaceVariant as FlatInChatPlaceVariant
 import io.cortexkit.alfonso.bridge.flat.InChatPrinting as FlatInChatPrinting
+import io.cortexkit.alfonso.bridge.flat.InChatProgramCard as FlatInChatProgramCard
 import io.cortexkit.alfonso.bridge.flat.InChatQuestion as FlatInChatQuestion
 import io.cortexkit.alfonso.bridge.flat.InChatRemark as FlatInChatRemark
 import io.cortexkit.alfonso.bridge.flat.InChatRow as FlatInChatRow
@@ -126,9 +136,8 @@ import io.cortexkit.alfonso.bridge.flat.InDisplayOpens as FlatInDisplayOpens
 import io.cortexkit.alfonso.bridge.flat.InDisplayPageCard as FlatInDisplayPageCard
 import io.cortexkit.alfonso.bridge.flat.InDisplayRowCard as FlatInDisplayRowCard
 import io.cortexkit.alfonso.bridge.flat.InDocumentsPicture as FlatInDocumentsPicture
-import io.cortexkit.alfonso.bridge.flat.InOutboxAddress as FlatInOutboxAddress
-import io.cortexkit.alfonso.bridge.flat.InOutboxOffers as FlatInOutboxOffers
-import io.cortexkit.alfonso.bridge.flat.InOutboxState as FlatInOutboxState
+import io.cortexkit.alfonso.bridge.flat.InProgramsProgram as FlatInProgramsProgram
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.InShellsEnd as FlatInShellsEnd
 import io.cortexkit.alfonso.bridge.flat.InShellsText as FlatInShellsText
 import io.cortexkit.alfonso.bridge.flat.InWordsChange as FlatInWordsChange
@@ -147,6 +156,9 @@ import io.cortexkit.alfonso.bridge.outbox.MessageId as MessageIdOfOutbox
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class ChatReader(private val all: DownReader) {
+    private val inChatAdmissionExplainedHelp = FlatInSentencesSentence()
+    private val inChatAdmissionExplainedOpens = FlatInChatAdmissionPage()
+    private val inChatAdmissionExplainedSays = FlatInSentencesSentence()
     private val inChatAnswerWords = FlatInWordsWritten()
     private val inChatBatchChanges = FlatInChatChange()
     private val inChatBatchFacts = FlatInChatFacts()
@@ -164,6 +176,7 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatChangesFiles = FlatInChatChangedFile()
     private val inChatConversationLines = FlatInChatSpokenLine()
     private val inChatConversationPassedOn = FlatInChatPassedOn()
+    private val inChatFactsAdmission = FlatInChatAdmission()
     private val inChatFactsApprovals = FlatPairOfTextAndInApprovalwordsGlanceWords()
     private val inChatFactsFonsos = FlatInChatNamedFonso()
     private val inChatFactsShows = FlatInChatShows()
@@ -197,13 +210,13 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatNoticeLetter = FlatInChatLetter()
     private val inChatOpensAt = FlatInChatPlace()
     private val inChatOwnFiles = FlatInChatFile()
-    private val inChatOwnOffers = FlatInOutboxOffers()
-    private val inChatOwnRefusedBy = FlatInOutboxAddress()
-    private val inChatOwnState = FlatInOutboxState()
+    private val inChatOwnProgramCard = FlatInChatProgramCard()
+    private val inChatOwnStanding = FlatInCausesMessageStanding()
     private val inChatPersonFiles = FlatInChatFile()
     private val inChatPictureOpens = FlatInChatFileOpens()
     private val inChatPictureSize = FlatPairOfU32AndU32()
     private val inChatPrintingText = FlatInShellsText()
+    private val inChatProgramCardProgram = FlatInProgramsProgram()
     private val inChatQuestionAnswers = FlatPairOfMaybeTextPlainAndText()
     private val inChatRowSays = FlatInChatSays()
     private val inChatSaysAnswerAnswer = FlatInChatAnswer()
@@ -370,14 +383,28 @@ internal class ChatReader(private val all: DownReader) {
         text = from.text(),
         quote = from.quote(),
         files = list(from.filesLength()) { inChatFile(from.files(inChatOwnFiles, it)) },
-        state = all.outbox.inOutboxState(from.state(inChatOwnState)),
-        refusedBy = from.refusedBy(inChatOwnRefusedBy)?.let { all.outbox.inOutboxAddress(it) },
+        standing = all.causes.inCausesMessageStanding(from.standing(inChatOwnStanding)),
+        helpOn = from.helpOn()?.let { ComputerKey(it) },
+        programCard = from.programCard(inChatOwnProgramCard)?.let { inChatProgramCard(it) },
         takingBack = if (from.hasTakingBack()) all.outbox.inOutboxTakingBack(from.takingBack()) else null,
         showsState = from.showsState(),
         accountWait = from.accountWait(),
-        offers = all.outbox.inOutboxOffers(from.offers(inChatOwnOffers)),
+        showsWaitStrip = from.showsWaitStrip(),
+        showsWaitSummary = from.showsWaitSummary(),
+        takeBackFirst = from.takeBackFirst(),
+        finishEdit = from.finishEdit(),
+        editFirst = from.editFirst(),
+        warnTwoCopies = from.warnTwoCopies(),
         offersModels = from.offersModels(),
         time = from.time(),
+    )
+
+    fun inChatProgramCard(from: FlatInChatProgramCard): ProgramCardOfChat = ProgramCardOfChat(
+        computer = ComputerKey(from.computer()),
+        program = from.program(inChatProgramCardProgram)?.let { all.programs.inProgramsProgram(it) },
+        harness = from.harness(),
+        isBroken = from.isBroken(),
+        since = from.since(),
     )
 
     fun inChatWords(from: FlatInChatWords): WordsOfChat = WordsOfChat(
@@ -472,6 +499,7 @@ internal class ChatReader(private val all: DownReader) {
         FlatInChatWhoVariant.Fonso -> WhoOfChat.Fonso(name = from.name(), id = from.id())
         FlatInChatWhoVariant.Worker -> WhoOfChat.Worker(kind = from.kind())
         FlatInChatWhoVariant.Other -> WhoOfChat.Other(what = from.what(), name = from.otherName())
+        FlatInChatWhoVariant.Mail -> WhoOfChat.Mail
         else -> throw BadBytes("WhoOfChat $variant")
     }
 
@@ -572,6 +600,7 @@ internal class ChatReader(private val all: DownReader) {
         looking = inChatLooking(from.looking()),
         fonsos = list(from.fonsosLength()) { inChatNamedFonso(from.fonsos(inChatFactsFonsos, it)) },
         approvals = list(from.approvalsLength()) { pairOfTextAndInApprovalwordsGlanceWords(from.approvals(inChatFactsApprovals, it)) },
+        admission = from.admission(inChatFactsAdmission)?.let { inChatAdmission(it) },
     )
 
     fun inChatWhose(from: FlatInChatWhose): WhoseOfChat = when (val variant = from.variant()) {
@@ -625,6 +654,22 @@ internal class ChatReader(private val all: DownReader) {
         id = from.id(),
         name = from.name(),
     )
+
+    fun inChatAdmission(from: FlatInChatAdmission): AdmissionOfChat = when (val variant = from.variant()) {
+        FlatInChatAdmissionVariant.Explained -> AdmissionOfChat.Explained(
+            says = all.sentences.inSentencesSentence(from.says(inChatAdmissionExplainedSays)),
+            help = all.sentences.inSentencesSentence(from.help(inChatAdmissionExplainedHelp)),
+            opens = from.opens(inChatAdmissionExplainedOpens)?.let { inChatAdmissionPage(it) },
+        )
+        FlatInChatAdmissionVariant.Status -> AdmissionOfChat.Status(temporary = from.temporary())
+        else -> throw BadBytes("AdmissionOfChat $variant")
+    }
+
+    fun inChatAdmissionPage(from: FlatInChatAdmissionPage): AdmissionPageOfChat = when (val variant = from.variant()) {
+        FlatInChatAdmissionPageVariant.Folders -> AdmissionPageOfChat.Folders(computer = from.computer())
+        FlatInChatAdmissionPageVariant.Computers -> AdmissionPageOfChat.Computers
+        else -> throw BadBytes("AdmissionPageOfChat $variant")
+    }
 
     fun inChatOpens(from: FlatInChatOpens): OpensOfChat = OpensOfChat(
         at = inChatPlace(from.at(inChatOpensAt)),

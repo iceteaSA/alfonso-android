@@ -2,5 +2,5 @@ heading “This version of Alfonso is too old. Please update it.”  22,200 316x
     22,200 316x129 in 3 lines This version of Alfonso is too old. Please update it.
 text “Everything on this phone stays as it is.”  22,337 316x69.3
     22,337 316x69.3 in 2 lines Everything on this phone stays as it is.
-button “Update”  16,432.3 328x52
-    135.7,440 89x37 Update
+button “Update”  16,432.3 328x67
+    135.7,447.3 89x37 Update

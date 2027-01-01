@@ -29,47 +29,50 @@ public final class InChangesOwed extends Table {
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public long notice() { int o = __offset(6); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public int scope() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int time() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String room() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer roomAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer roomInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
-  public long through() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String post() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer postAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer postInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
-  public String card() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer cardAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer cardInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
-  public long round() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public long command() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String answer() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer answerAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer answerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
-  public long until() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InChangesAllRead allRead() { return allRead(new io.cortexkit.alfonso.bridge.flat.InChangesAllRead()); }
+  public io.cortexkit.alfonso.bridge.flat.InChangesAllRead allRead(io.cortexkit.alfonso.bridge.flat.InChangesAllRead obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int scope() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int time() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String room() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer roomAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer roomInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public long through() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String post() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer postAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer postInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public String card() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer cardAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer cardInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public long round() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public long command() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String answer() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer answerAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer answerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  public long until() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InChangesNotGranted leftOut(int j) { return leftOut(new io.cortexkit.alfonso.bridge.flat.InChangesNotGranted(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InChangesNotGranted leftOut(io.cortexkit.alfonso.bridge.flat.InChangesNotGranted obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int leftOutLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InChangesNotGranted leftOut(io.cortexkit.alfonso.bridge.flat.InChangesNotGranted obj, int j) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int leftOutLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InChangesNotGranted.Vector leftOutVector() { return leftOutVector(new io.cortexkit.alfonso.bridge.flat.InChangesNotGranted.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InChangesNotGranted.Vector leftOutVector(io.cortexkit.alfonso.bridge.flat.InChangesNotGranted.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public String ids(int j) { int o = __offset(30); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int idsLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InChangesNotGranted.Vector leftOutVector(io.cortexkit.alfonso.bridge.flat.InChangesNotGranted.Vector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public String ids(int j) { int o = __offset(32); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int idsLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
   public StringVector idsVector() { return idsVector(new StringVector()); }
-  public StringVector idsVector(StringVector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public String sealKey() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer sealKeyAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
-  public ByteBuffer sealKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  public StringVector idsVector(StringVector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public String sealKey() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer sealKeyAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer sealKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
   public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText secretIds(int j) { return secretIds(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndText(), j); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText secretIds(io.cortexkit.alfonso.bridge.flat.PairOfTextAndText obj, int j) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int secretIdsLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText secretIds(io.cortexkit.alfonso.bridge.flat.PairOfTextAndText obj, int j) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int secretIdsLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText.Vector secretIdsVector() { return secretIdsVector(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndText.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText.Vector secretIdsVector(io.cortexkit.alfonso.bridge.flat.PairOfTextAndText.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText.Vector secretIdsVector(io.cortexkit.alfonso.bridge.flat.PairOfTextAndText.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.PersonIs person() { return person(new io.cortexkit.alfonso.bridge.flat.PersonIs()); }
-  public io.cortexkit.alfonso.bridge.flat.PersonIs person(io.cortexkit.alfonso.bridge.flat.PersonIs obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PersonIs person(io.cortexkit.alfonso.bridge.flat.PersonIs obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInChangesOwed(FlatBufferBuilder builder,
       int variant,
       long notice,
+      int allReadOffset,
       int scope,
       int time,
       int roomOffset,
@@ -85,7 +88,7 @@ public final class InChangesOwed extends Table {
       int sealKeyOffset,
       int secretIdsOffset,
       int personOffset) {
-    builder.startTable(17);
+    builder.startTable(18);
     InChangesOwed.addUntil(builder, until);
     InChangesOwed.addCommand(builder, command);
     InChangesOwed.addRound(builder, round);
@@ -100,36 +103,38 @@ public final class InChangesOwed extends Table {
     InChangesOwed.addCard(builder, cardOffset);
     InChangesOwed.addPost(builder, postOffset);
     InChangesOwed.addRoom(builder, roomOffset);
+    InChangesOwed.addAllRead(builder, allReadOffset);
     InChangesOwed.addTime(builder, time);
     InChangesOwed.addScope(builder, scope);
     InChangesOwed.addVariant(builder, variant);
     return InChangesOwed.endInChangesOwed(builder);
   }
 
-  public static void startInChangesOwed(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startInChangesOwed(FlatBufferBuilder builder) { builder.startTable(18); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addNotice(FlatBufferBuilder builder, long notice) { builder.addLong(1, notice, 0L); }
-  public static void addScope(FlatBufferBuilder builder, int scope) { builder.addByte(2, (byte) scope, (byte) 0); }
-  public static void addTime(FlatBufferBuilder builder, int time) { builder.addByte(3, (byte) time, (byte) 0); }
-  public static void addRoom(FlatBufferBuilder builder, int roomOffset) { builder.addOffset(4, roomOffset, 0); }
-  public static void addThrough(FlatBufferBuilder builder, long through) { builder.addLong(5, through, 0L); }
-  public static void addPost(FlatBufferBuilder builder, int postOffset) { builder.addOffset(6, postOffset, 0); }
-  public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(7, cardOffset, 0); }
-  public static void addRound(FlatBufferBuilder builder, long round) { builder.addLong(8, round, 0L); }
-  public static void addCommand(FlatBufferBuilder builder, long command) { builder.addLong(9, command, 0L); }
-  public static void addAnswer(FlatBufferBuilder builder, int answerOffset) { builder.addOffset(10, answerOffset, 0); }
-  public static void addUntil(FlatBufferBuilder builder, long until) { builder.addLong(11, until, 0L); }
-  public static void addLeftOut(FlatBufferBuilder builder, int leftOutOffset) { builder.addOffset(12, leftOutOffset, 0); }
+  public static void addAllRead(FlatBufferBuilder builder, int allReadOffset) { builder.addOffset(2, allReadOffset, 0); }
+  public static void addScope(FlatBufferBuilder builder, int scope) { builder.addByte(3, (byte) scope, (byte) 0); }
+  public static void addTime(FlatBufferBuilder builder, int time) { builder.addByte(4, (byte) time, (byte) 0); }
+  public static void addRoom(FlatBufferBuilder builder, int roomOffset) { builder.addOffset(5, roomOffset, 0); }
+  public static void addThrough(FlatBufferBuilder builder, long through) { builder.addLong(6, through, 0L); }
+  public static void addPost(FlatBufferBuilder builder, int postOffset) { builder.addOffset(7, postOffset, 0); }
+  public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(8, cardOffset, 0); }
+  public static void addRound(FlatBufferBuilder builder, long round) { builder.addLong(9, round, 0L); }
+  public static void addCommand(FlatBufferBuilder builder, long command) { builder.addLong(10, command, 0L); }
+  public static void addAnswer(FlatBufferBuilder builder, int answerOffset) { builder.addOffset(11, answerOffset, 0); }
+  public static void addUntil(FlatBufferBuilder builder, long until) { builder.addLong(12, until, 0L); }
+  public static void addLeftOut(FlatBufferBuilder builder, int leftOutOffset) { builder.addOffset(13, leftOutOffset, 0); }
   public static int createLeftOutVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startLeftOutVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addIds(FlatBufferBuilder builder, int idsOffset) { builder.addOffset(13, idsOffset, 0); }
+  public static void addIds(FlatBufferBuilder builder, int idsOffset) { builder.addOffset(14, idsOffset, 0); }
   public static int createIdsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addSealKey(FlatBufferBuilder builder, int sealKeyOffset) { builder.addOffset(14, sealKeyOffset, 0); }
-  public static void addSecretIds(FlatBufferBuilder builder, int secretIdsOffset) { builder.addOffset(15, secretIdsOffset, 0); }
+  public static void addSealKey(FlatBufferBuilder builder, int sealKeyOffset) { builder.addOffset(15, sealKeyOffset, 0); }
+  public static void addSecretIds(FlatBufferBuilder builder, int secretIdsOffset) { builder.addOffset(16, secretIdsOffset, 0); }
   public static int createSecretIdsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSecretIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addPerson(FlatBufferBuilder builder, int personOffset) { builder.addOffset(16, personOffset, 0); }
+  public static void addPerson(FlatBufferBuilder builder, int personOffset) { builder.addOffset(17, personOffset, 0); }
   public static int endInChangesOwed(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

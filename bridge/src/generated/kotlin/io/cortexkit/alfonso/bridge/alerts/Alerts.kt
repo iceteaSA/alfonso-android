@@ -33,6 +33,9 @@ sealed interface Tells {
     data class Review(val review: String) : Tells {
         override fun toString() = "Review(..)"
     }
+
+    /** An alert that another device has added a computer. */
+    data object Additions : Tells
 }
 
 /**
@@ -114,6 +117,9 @@ sealed interface Fixed {
 
     /** The account has a security action to review. */
     data object Security : Fixed
+
+    /** A computer was added to the account. */
+    data object ComputerAdded : Fixed
 
     /** A question or approval needs the person to decide. */
     data object Decision : Fixed

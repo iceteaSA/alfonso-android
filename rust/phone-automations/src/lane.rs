@@ -134,8 +134,8 @@ pub(crate) struct Lane {
     /// `None` until there is one. It stays when the computer doesn't answer.
     pub list: Option<List>,
     pub trouble: Option<Trouble>,
-    /// The list was right at this time of day, unless a watch keeps it so.
-    pub checked_at: Option<Millis>,
+    /// When the list was last known to be right, unless a watch keeps it so.
+    pub checked_at: Option<Now>,
     pub watch: Watch,
     /// What the last frame was called. The next changes have to build on it.
     digest: Option<Arc<str>>,
@@ -145,6 +145,8 @@ pub(crate) struct Lane {
     pub knows_no_only_removed: bool,
     /// The reading of the list that is under way.
     pub read: Option<AskId>,
+    /// Only a new watch or read can answer the request for a fresh overview.
+    refresh: bool,
     /// The last reading of the list, also one that has ended.
     last_read: u64,
     /// When that was asked for, on the steady clock.
@@ -234,6 +236,7 @@ impl Lane {
             knows_no_changes: false,
             knows_no_only_removed: false,
             read: None,
+            refresh: false,
             last_read: 0,
             read_at: None,
             poll_at: 0,
@@ -308,10 +311,23 @@ impl Lane {
         }
     }
 
+    pub(crate) fn refresh_overview(&mut self) -> (Option<AskId>, Option<WatchId>) {
+        self.refresh = true;
+        self.checked_at = None;
+        self.digest = None;
+        self.owed = None;
+        self.read_at = None;
+        let watch = match std::mem::replace(&mut self.watch, Watch::Closed) {
+            Watch::Open { id, .. } => Some(id),
+            _ => None,
+        };
+        (self.read.take(), watch)
+    }
+
     /// The watch isn't open any more. Returns its number if it was.
     pub(crate) fn stop_watching(&mut self, now: Now) -> Option<WatchId> {
         if self.is_watched() && self.owed.is_none() {
-            self.checked_at = Some(now.real);
+            self.checked_at = Some(now);
         }
         self.digest = None;
         self.owed = None;
@@ -348,6 +364,10 @@ impl Lane {
     }
 
     pub(crate) fn opened(&mut self, id: WatchId, now: Now) {
+        if std::mem::take(&mut self.refresh) {
+            // The new watch starts with a whole list. Give it the same chance as on opening the page.
+            self.poll_at = now.steady + limits::READ_EVERY;
+        }
         self.watch = Watch::Open {
             id,
             since: now.steady,
@@ -356,6 +376,7 @@ impl Lane {
     }
 
     pub(crate) fn asked(&mut self, id: AskId, now: Now) {
+        self.refresh = false;
         self.read = Some(id);
         self.last_read = id.0;
         self.read_at = Some(now.steady);
@@ -405,13 +426,13 @@ impl Lane {
             let next = self.read_at.map(|at| at + limits::HINT_EVERY);
             next.is_none_or(|at| clock.has_come(at))
         } else {
-            must_read || !self.is_watched() && clock.has_come(self.poll_at)
+            self.refresh || must_read || !self.is_watched() && clock.has_come(self.poll_at)
         };
         is_due.then_some(Next::Read)
     }
 
     fn is_told(&mut self, now: Now) {
-        self.checked_at = Some(now.real);
+        self.checked_at = Some(now);
         self.trouble = None;
         self.poll_at = now.steady + limits::READ_EVERY;
     }
@@ -469,7 +490,7 @@ impl Lane {
     /// The list is another one, and has to be read.
     pub(crate) fn hint(&mut self, number: u64, now: Now) {
         if self.is_watched() && self.owed.is_none() {
-            self.checked_at = Some(now.real);
+            self.checked_at = Some(now);
         }
         if let Watch::Open { has_told, .. } = &mut self.watch {
             *has_told = true;

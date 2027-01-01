@@ -1,0 +1,19 @@
+sheet “Review installation”  0,149 320x491
+heading “Review installation”  22,175 161x25
+    22,175 161x25 Review installation
+text “@example/flow-board-tidy, @example, @example/flow-board-tidy”  22,216 276x58
+    54,216 193x21 @example/flow-board-tidy
+    54,237 60.7x18 @example
+    54,255 176x19 @example/flow-board-tidy
+text “Version 1.0.0 is selected for your computers.”  22,286 276x40
+    22,286 276x40 in 2 lines Version 1.0.0 is selected for your computers.
+heading “On your computers, ON YOUR COMPUTERS”  22,356 155.7x18
+    22,356 155.7x18 ON YOUR COMPUTERS
+text “studio · 01, Ready to use”  16,382 288x63
+    66,394 76.3x21 studio · 01
+    66,415 74.7x18 Ready to use
+text “studio · 02, Offline”  16,445 288x63
+    66,457 76.3x21 studio · 02
+    66,478 37.3x18 Offline
+button “Close”  16,520 288x52
+    139.7,535.7 40.7x21 Close

@@ -12,7 +12,8 @@ use std::{
     sync::Arc,
 };
 
-use chat_outbox::{Message, RoomShows, State, To, WaitingPosts};
+use chat_outbox::{Message, MessageId, RoomShows, State, To, WaitingPosts};
+use phone_causes::outbox::{MessageStanding, Words as OutboxWords};
 use phone_merge::{ComputerKey, FonsoId, Keyed, Millis, RoomId};
 use phone_rooms::{
     Addresses, Answers, Ask, Fault, HubTrouble, InList, Mentionable, OpenRoom as WholeRoom,
@@ -67,18 +68,63 @@ pub enum RoomPageRow {
         /// For a post, whether the person agrees to it.
         agreement: OwnAgreement,
     },
-    /// A post of the person that the room doesn't show yet. [`Message::state`] says why, and
-    /// [`Message::offers`] what can be done about it.
+    /// A post of the person that the room doesn't show yet.
     Waits {
         /// Its key in the room.
         key: RowKey,
         /// The post.
-        post: Box<Message>,
+        post: Box<RoomPost>,
         /// Its words as they are drawn, the same as when the room has it.
         written: Arc<Written>,
         /// The post that it answers, by the same rule as when the room has it.
         answers: Option<Answers>,
     },
+}
+
+/// A pending post as it appears in its room and below its room in the list.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RoomPost {
+    /// The post, for its buttons and links.
+    pub id: MessageId,
+    /// The room that the post is for.
+    pub room: RoomId,
+    /// The words, which can still be copied.
+    pub text: Arc<str>,
+    /// When it was written.
+    pub written: Millis,
+    /// What it says and the actions that it offers now.
+    pub standing: MessageStanding,
+    /// The computer where the reason's action would be taken.
+    pub help_on: Option<chat_outbox::ComputerId>,
+}
+
+impl RoomPost {
+    /// A waiting post shows its room's own title, if known.
+    pub fn of(
+        message: &Message,
+        words: &OutboxWords,
+        title: impl FnOnce(&RoomId) -> Option<Arc<str>>,
+    ) -> Option<Self> {
+        let To::Room { room, .. } = &message.to else {
+            return None;
+        };
+        let room = RoomId::from(room.room.as_str());
+        let standing = words.show(message, title(&room).as_deref());
+        let help_on = standing
+            .says
+            .as_ref()
+            .and_then(|it| it.helps.as_ref())
+            .and_then(|_| words.help_on(message))
+            .cloned();
+        Some(Self {
+            id: message.id.clone(),
+            room,
+            text: message.text.clone(),
+            written: message.written,
+            standing,
+            help_on,
+        })
+    }
 }
 
 /// Whether the person agrees to a post.
@@ -328,6 +374,7 @@ pub(crate) struct OpenRooms {
     last_used: i64,
     /// All posts that the outbox has, for whichever room.
     posts: Vec<Message>,
+    words: OutboxWords,
     agreeing: BTreeSet<(RoomId, u64)>,
     /// The post that the draft of a room answers.
     answering: BTreeMap<RoomId, u64>,
@@ -336,6 +383,17 @@ pub(crate) struct OpenRooms {
 }
 
 impl OpenRooms {
+    pub(crate) fn use_outbox_words(&mut self, words: OutboxWords) {
+        if self.words != words {
+            self.words = words;
+            if self
+                .shown()
+                .is_some_and(|room| self.posts.iter().any(|post| is_for(post, room)))
+            {
+                self.is_stale(true);
+            }
+        }
+    }
     pub(crate) fn restore(&mut self, kept: KeptRoom) {
         self.last_used = self.last_used.max(kept.used);
         self.kept.entry(kept.room.clone()).or_insert(kept);
@@ -941,21 +999,21 @@ impl OpenRooms {
             RoomPageRow::Waits { .. } => None,
         });
         let room = open.room.as_ref();
-        rows.extend(waits.into_iter().enumerate().map(|(nth, post)| {
-            RoomPageRow::Waits {
+        rows.extend(waits.into_iter().enumerate().filter_map(|(nth, post)| {
+            Some(RoomPageRow::Waits {
                 key: key_of(post),
                 answers: answered_by(post)
                     .filter(|seq| nth > 0 || last != Some(*seq))
                     .zip(room)
                     .map(|(seq, room)| room.answers(seq, beside.name)),
-                post: Box::new(post.clone()),
+                post: Box::new(RoomPost::of(post, &self.words, |_| facts.title.clone())?),
                 written: match room {
                     Some(room) => room.as_drawn(&post.text, beside.name),
                     None => {
                         Arc::new(Growing::stored(&post.text, Tags::None, &Alone).into_written())
                     }
                 },
-            }
+            })
         }));
 
         let fails_at =
@@ -1139,7 +1197,8 @@ fn shows_of(
     if its.is_empty() {
         return Vec::new();
     }
-    if only_there {
+    let sent: Vec<_> = room.sent_posts().map(MessageId::new).collect();
+    if only_there && !its.iter().any(|post| sent.contains(&post.id)) {
         let page = room.page(|_| None);
         let there: HashSet<&RowKey> = page.rows.iter().map(|row| &row.key).collect();
         let is_there = |post: &&Message| {
@@ -1162,6 +1221,7 @@ fn shows_of(
             room: room.id().as_str().to_owned(),
         },
         events: events.clone(),
+        posts: sent.clone(),
         oldest: room.whole_since(),
         waiting: (body.filter(|_| computer == room.computer().as_str())).map(WaitingPosts::read),
     });

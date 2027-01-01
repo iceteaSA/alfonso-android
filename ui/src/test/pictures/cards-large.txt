@@ -15,7 +15,7 @@ text “Used on api.harbour-print.example, under /v1”  32,452 296x112
     32,452 296x112 in 3 lines Used on api.harbour-print.example, under /v1
 text “apt-get install ghostscript --no-install-recommends --yes”  32,574 296x57.3
     32,574 836x37.3 apt-get install ghostscript --no-install-recommends --yes
-button “Copy”  32,634 111.3x42.3
+button “Copy”  32,632 111.3x46.3
     71,640 59.3x30.3 Copy
 text “The printer’s driver needs it to read PDF files.”  32,689.3 296x118.3
     32,689.3 296x118.3 in 3 lines The printer’s driver needs it to read PDF files.

@@ -1,6 +1,6 @@
 //! One test for each rule. It fails when the rule is taken out.
 
-use phone_alerts::{Action, Group, Message, NotOpened, Target, Ticket, Why};
+use phone_alerts::{Action, Group, Message, NotOpened, Target, Tells, Ticket, Why};
 use serde_json::{Value, json};
 
 use crate::support::*;
@@ -49,6 +49,49 @@ fn a_notice_of_the_service_has_one_text_and_opens_the_account() {
         nothing(phone.get(&from_service("device-approval-v1", "a"))),
         Why::IsThere(None)
     );
+}
+
+/// The service has recorded this one. A stranger who knows the phone's address can send the same with other values, and it says no more.
+#[test]
+fn an_alert_about_a_new_computer_has_its_own_text_and_no_other_word() {
+    let recorded = include_str!("../../../phone-net/fixtures/add-computer-v1/notices.json");
+    let recorded: serde_json::Value = serde_json::from_str(recorded).unwrap();
+    let body = recorded["alerts"][1]["body"].as_str().unwrap();
+    let body: serde_json::Value = serde_json::from_str(body).unwrap();
+    let data = body["message"]["data"].as_object().unwrap();
+    let data = || {
+        data.iter()
+            .map(|(name, value)| (name.as_str(), value.as_str().unwrap()))
+    };
+    let forged = [
+        ("name", "Planted"),
+        ("title", "Planted"),
+        ("computer", "Planted"),
+        ("request_id", "01J00000000000000000000010"),
+    ];
+    for message in [
+        Message::new(data()),
+        Message::new(data().chain(forged)),
+        Message::new([("v", "1"), ("server_notice", "computer-added-v1")]),
+    ] {
+        let mut phone = Phone::new();
+        let answer = phone.ask(&message);
+        assert_eq!(answer.tells, Some(Tells::Additions));
+        phone.act(&answer.action);
+        phone.alerts.done(answer.receipt).unwrap();
+        let show = shown(answer.action.clone());
+        let text = "A computer was added to your account";
+        // It's over as soon as the list was read after it and nothing waits. The other alerts of the account aren't.
+        let now = phone.time().steady;
+        assert_eq!(phone.alerts.of_additions(now + 1).unwrap().len(), 1);
+        assert!(phone.alerts.of_additions(now).unwrap().is_empty());
+        assert!(phone.alerts.of_the_account(now + 1).unwrap().is_empty());
+        assert_eq!(
+            (&*show.title, &*show.text, show.public_text, show.group),
+            ("Alfonso", text, text, Group::Approvals)
+        );
+        assert!(tap(&phone, answer.action) == Some(Target::Additions));
+    }
 }
 
 #[test]

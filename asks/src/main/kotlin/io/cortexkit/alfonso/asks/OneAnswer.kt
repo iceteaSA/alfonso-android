@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -33,14 +32,13 @@ import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
-import io.cortexkit.alfonso.ui.text
 import io.cortexkit.alfonso.ui.things.rememberOffers
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.HistoryWords
-import io.cortexkit.alfonso.words.Line
 import io.cortexkit.alfonso.bridge.history.EntryWording
 import io.cortexkit.alfonso.words.R
-import io.cortexkit.alfonso.words.then
+import io.cortexkit.alfonso.words.applicationSentence
 import io.cortexkit.alfonso.bridge.approval.Paragraph as CardParagraph
 import io.cortexkit.alfonso.ui.Row as RowPart
 
@@ -48,23 +46,21 @@ import io.cortexkit.alfonso.ui.Row as RowPart
 @Composable
 internal fun AnswerPage(open: OpenAnswer, onClose: () -> Unit, goes: (ToHistory) -> Unit) {
     val clock = clock()
-    val words = remember(clock) { HistoryWords(clock) }
+    val words = open.words
     val its = open.its
     val wording = its.wording
     val titlePath = if (its.title == null) "summary" else "title"
     val leadsToPermissions = rememberOffers().has(AppPart.Permissions, its.computer.key)
-    Page(say(R.string.history_page), onClose, say(R.string.page_back), state = rememberPage(its.key.text)) {
+    val allowedHeading = words.allowedHeading?.let { say(it) }
+    val refusedHeading = words.refusedHeading?.let { say(it) }
+    Page(say(words.page), onClose, say(R.string.page_back), state = rememberPage(its.key.text)) {
         item("head") {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 14.dp), Arrangement.spacedBy(8.dp)) {
-                val title = wording.read(titlePath) ?: when (val line = words.asked(its)) {
-                    is Line.Own -> wording.written(titlePath, line.text)
-                    is Line.Ours -> say(line)
-                }
+                val title = words.title?.let { say(it) } ?: wording.read(titlePath) ?: wording.written(titlePath, (its.title ?: its.summary)?.text.orEmpty())
                 Paragraph(title, Letters.Large)
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
                     open.face?.let { Face(it.shown(), FaceSize.Small) }
-                    val asker = wording.read("subject/label")?.let(::text)
-                    Paragraph(say(words.head(its, asker).then(words.forWhom(its))))
+                    Column { for (line in words.byline) Paragraph(line.words(wording)) }
                 }
                 (its.who as? Who.Worker)?.title?.text?.takeIf { it.isNotBlank() }?.let { Paragraph(own(it)) }
             }
@@ -87,29 +83,27 @@ internal fun AnswerPage(open: OpenAnswer, onClose: () -> Unit, goes: (ToHistory)
             }
         }
         details("facts", its.facts, wording)
+        allowedHeading?.let { section(it) }
         details("details", its.details, wording)
-        if (its.refused.isNotEmpty()) section(say(R.string.history_not_allowed))
+        refusedHeading?.let { section(it) }
         details("refused", its.refused, wording)
-        section(say(words.heading(its)))
+        section(say(words.heading.applicationSentence()))
         item("given") {
             RowsCard {
-                val answer = wording.read("choice/answer") ?: when (val line = words.answer(its.given)) {
-                    is Line.Own -> wording.written("choice/answer", line.text)
-                    is Line.Ours -> say(line)
-                }
+                val answer = words.answer?.let { say(it) } ?: wording.read("choice/answer") ?: wording.written("choice/answer", its.given.answer?.text.orEmpty())
                 ValueLine(say(R.string.history_answer), answer)
                 for ((index, one) in its.picked.withIndex()) {
                     val path = "picked/$index"
                     RowPart(wording.read(path) ?: wording.written(path, one.text), start = Start.ASign(Sign.Tick, Tone.Soft))
                 }
-                ValueLine(say(R.string.history_when), say(words.exactly(its)))
-                ValueLine(say(R.string.history_from), say(words.from(its)))
-                words.verified(its)?.let { ValueLine(say(R.string.history_verify), say(it)) }
+                ValueLine(say(words.moment), say(HistoryWords.exactly(its.at, clock)))
+                ValueLine(say(words.from.label), say(words.from.value))
+                words.verified?.let { ValueLine(say(it.label), say(it.value)) }
             }
         }
-        for (line in words.notWhole(its)) note(say(line))
-        if (leadsToPermissions) for (one in its.permissionsOf) item("permissions ${one.id.text}") {
-            MainButton(say(words.permissions(one)), { goes(ToHistory.Permissions(one.id)) }, look = ButtonLook.Plain)
+        for (line in words.notes) note(say(line.applicationSentence()))
+        if (leadsToPermissions) for ((one, leads) in its.permissionsOf.zip(words.permissions)) item("permissions ${one.id.text}") {
+            MainButton(say(leads), { goes(ToHistory.Permissions(one.id)) }, look = ButtonLook.Plain)
         }
     }
 }

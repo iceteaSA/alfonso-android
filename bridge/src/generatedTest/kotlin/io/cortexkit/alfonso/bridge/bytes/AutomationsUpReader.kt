@@ -6,13 +6,9 @@ import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.automations.Action as ActionOfAutomations
 import io.cortexkit.alfonso.bridge.automations.AutomationKey as AutomationKeyOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Filter as FilterOfAutomations
-import io.cortexkit.alfonso.bridge.automations.GroupKey as GroupKeyOfAutomations
 import io.cortexkit.alfonso.bridge.automations.View as ViewOfAutomations
-import io.cortexkit.alfonso.bridge.automations.Which as WhichOfAutomations
 import io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey as FlatInAutomationsAutomationKey
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFilter as FlatInAutomationsFilter
-import io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey as FlatInAutomationsGroupKey
-import io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKeyVariant as FlatInAutomationsGroupKeyVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsView as FlatInAutomationsView
 import io.cortexkit.alfonso.bridge.flat.InAutomationsViewVariant as FlatInAutomationsViewVariant
 
@@ -21,17 +17,21 @@ import io.cortexkit.alfonso.bridge.flat.InAutomationsViewVariant as FlatInAutoma
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class AutomationsUpReader(private val all: UpReader) {
-    private val inAutomationsGroupKeySingleAutomation = FlatInAutomationsAutomationKey()
-    private val inAutomationsViewGroupGroup = FlatInAutomationsGroupKey()
-    private val inAutomationsViewGroupsFilter = FlatInAutomationsFilter()
+    private val inAutomationsViewAllFilter = FlatInAutomationsFilter()
+    private val inAutomationsViewKindFilter = FlatInAutomationsFilter()
+    private val inAutomationsViewPausedFilter = FlatInAutomationsFilter()
 
     fun inAutomationsView(from: FlatInAutomationsView): ViewOfAutomations = when (val variant = from.variant()) {
-        FlatInAutomationsViewVariant.Groups -> ViewOfAutomations.Groups(
+        FlatInAutomationsViewVariant.All -> ViewOfAutomations.All(
             search = from.search(),
-            filter = inAutomationsFilter(from.filter(inAutomationsViewGroupsFilter)),
+            filter = inAutomationsFilter(from.filter(inAutomationsViewAllFilter)),
         )
-        FlatInAutomationsViewVariant.Group -> ViewOfAutomations.Group(
-            group = inAutomationsGroupKey(from.group(inAutomationsViewGroupGroup)),
+        FlatInAutomationsViewVariant.Kind -> ViewOfAutomations.Kind(
+            id = from.id(),
+            filter = inAutomationsFilter(from.filter(inAutomationsViewKindFilter)),
+        )
+        FlatInAutomationsViewVariant.Paused -> ViewOfAutomations.Paused(
+            filter = inAutomationsFilter(from.filter(inAutomationsViewPausedFilter)),
         )
         FlatInAutomationsViewVariant.Templates -> ViewOfAutomations.Templates(search = from.search())
         FlatInAutomationsViewVariant.Template -> ViewOfAutomations.Template(text = from.text())
@@ -40,20 +40,9 @@ internal class AutomationsUpReader(private val all: UpReader) {
     }
 
     fun inAutomationsFilter(from: FlatInAutomationsFilter): FilterOfAutomations = FilterOfAutomations(
-        which = inAutomationsWhich(from.which()),
-        fonso = from.fonso()?.let { FonsoId(it) },
+        fonsos = list(from.fonsosLength()) { FonsoId(from.fonsos(it)) },
+        workspaces = list(from.workspacesLength()) { from.workspaces(it) },
     )
-
-    fun inAutomationsWhich(number: Int): WhichOfAutomations = WhichOfAutomations.entries[number]
-
-    fun inAutomationsGroupKey(from: FlatInAutomationsGroupKey): GroupKeyOfAutomations = when (val variant = from.variant()) {
-        FlatInAutomationsGroupKeyVariant.Persona -> GroupKeyOfAutomations.Persona(id = from.id(), `package` = from.packageIt())
-        FlatInAutomationsGroupKeyVariant.Template -> GroupKeyOfAutomations.Template(template = from.template())
-        FlatInAutomationsGroupKeyVariant.Single -> GroupKeyOfAutomations.Single(
-            automation = inAutomationsAutomationKey(from.automation(inAutomationsGroupKeySingleAutomation)),
-        )
-        else -> throw BadBytes("GroupKeyOfAutomations $variant")
-    }
 
     fun inAutomationsAutomationKey(from: FlatInAutomationsAutomationKey): AutomationKeyOfAutomations = AutomationKeyOfAutomations(
         computer = ComputerKey(from.computer()),

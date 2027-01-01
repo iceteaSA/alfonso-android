@@ -1,0 +1,25 @@
+sheet “Searched for “tide_level””  0,64 360x756
+button “Close”  18,92 44x44
+heading “Searched for “tide_level””  77,99 248x30
+    77,99 248x30 Searched for “tide_level”
+text “2:05 PM · Took 41 ms”  22,146 242x34.7
+    22,146 242x34.7 2:05 PM · Took 41 ms
+text “gauge.rs, crates/harbor/src · 3 lines”  32,205.7 288x93.7
+    32,217.7 104x35 gauge.rs
+    32,252.7 288x34.7 crates/harbor/src · 3 lines
+button “Open, gauge.rs, Open”  32,300 87.3x46.3
+    45,308 61.3x30.3 Open
+button “Line 12, use crate::tides::{tide_level, Station};”  16,353 328x37.3
+button “Line 88, pub fn tide_level(at: Station) -> Meters {”  16,390.3 328x37.3
+button “Line 131, let now = tide_level(station);”  16,427.7 328x48.3
+text “report.rs, crates/harbor/src · 2 lines”  32,488 288x93.7
+    32,500 104x35 report.rs
+    32,535 288x34.7 crates/harbor/src · 2 lines
+button “Open, report.rs, Open”  32,582.3 87.3x46.3
+    45,590.3 61.3x30.3 Open
+button “Line 40, if tide_level(pier) > limit {”  16,635.3 328x37.3
+button “Line 41, warn("High water at the pier: ", tide_level(pier));”  16,672.7 328x48.3
+button “Previous call”  16,740 44x44
+text “82 of 139”  70,744.7 220x34.7
+    70,744.7 220x34.7 82 of 139
+button “Next call”  300,740 44x44

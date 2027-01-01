@@ -1,0 +1,34 @@
+button “Back”  14,30 44x44
+heading “Mail”  143.3,42 33.3x19.7
+    143.3,42 33.3x19.7 Mail
+heading “billing@example.com”  22,84 234.7x38
+    72,90.7 184.7x25 billing@example.com
+text “Last checked 09:41”  22,130 276x18
+    22,130 276x18 Last checked 09:41
+heading “Receiving”  22,171.3 70.7x21
+    22,171.3 70.7x21 Receiving
+button “What counts?”  211.7,172 86.3x20
+    211.7,172 86.3x20 What counts?
+button “Remove this rule, From”  256,211 48x40
+text “sender-0@example.com”  44,267 154.7x16.3
+    44,267 154.7x16.3 sender-0@example.com
+button “Remove ada@example.org”  198.7,251 34x48
+text “sender-1@example.org”  44,315 148.3x16.3
+    44,315 148.3x16.3 sender-1@example.org
+button “Remove ada@example.org”  192.3,299 34x48
+text “sender-2@example.net”  44,363 147.7x16.3
+    44,363 147.7x16.3 sender-2@example.net
+button “Remove ada@example.org”  191.7,347 34x48
+text “sender-3@example.com”  44,411 154.7x16.3
+    44,411 154.7x16.3 sender-3@example.com
+button “Remove ada@example.org”  198.7,395 34x48
+text “sender-4@example.org”  44,459 148.3x16.3
+    44,459 148.3x16.3 sender-4@example.org
+button “Remove ada@example.org”  192.3,443 34x48
+text “sender-5@example.net”  44,507 147.7x16.3
+    44,507 147.7x16.3 sender-5@example.net
+button “Remove ada@example.org”  191.7,491 34x48
+text “sender-6@example.com”  44,555 154.7x16.3
+    44,555 154.7x16.3 sender-6@example.com
+button “Remove ada@example.org”  198.7,539 34x48
+button “Remove ada@example.org”  192.3,587 34x5

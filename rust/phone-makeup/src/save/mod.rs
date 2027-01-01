@@ -214,6 +214,7 @@ fn named(detail: &Value, asked: &[Arc<str>]) -> Option<Vec<Arc<str>>> {
 pub(crate) enum Became {
     Saved {
         revision: Option<i64>,
+        changes: Vec<Option<bool>>,
     },
     /// The computer has saved a flow and still sets it up.
     BeingSetUp,
@@ -515,10 +516,14 @@ impl Save {
             Went::Other(step) => step.service(),
         };
         match &became {
-            Became::Saved { revision } => self.revision = revision.unwrap_or(self.revision),
+            Became::Saved { revision, .. } => self.revision = revision.unwrap_or(self.revision),
             Became::TurnedOff | Became::Pending { .. } => {}
             Became::Refused { code, .. } => {
-                if let Went::Configure(request) = &went {
+                if matches!(&went, Went::Other(Step::Abilities(_)))
+                    && matches!(&**code, "ability_changes_required" | "save_unconfirmed")
+                {
+                    self.stop();
+                } else if let Went::Configure(request) = &went {
                     if request.has_skills() {
                         // The person looks at their choices again, and the rest was meant to come with them.
                         self.stop();
@@ -548,11 +553,15 @@ impl Save {
 /// The parameters that turn on these abilities.
 fn grant_params(fonso: &str, grants: &[(Arc<str>, Grant)]) -> Value {
     let one = |(id, grant): &(Arc<str>, Grant)| {
-        json!({
+        let mut item = json!({
             "ability": &**id,
             "reach_digest": &*grant.reach_digest,
             "picks": grant.picks,
-        })
+        });
+        if let Some(changes) = grant.changes {
+            item["changes"] = changes.into();
+        }
+        item
     };
     match grants {
         // Older computers only know this form, for a single ability.
@@ -587,7 +596,7 @@ fn became(went: &Went, end: &End<'_>, went_before: bool) -> Became {
         Went::Other(Step::PluginOff { permission, .. }) => return plugin_off(permission, end),
         Went::Other(Step::Abilities(grants)) => {
             asked = grants.iter().map(|(id, _)| id.clone()).collect();
-            answers::abilities_on(end, &asked)
+            answers::abilities_on(end, grants)
         }
         Went::Other(Step::AbilityOff(_)) => answers::ability_off(end),
         Went::Other(Step::Configure(..) | Step::AddFlow(_) | Step::Repeat(_)) => {
@@ -595,7 +604,18 @@ fn became(went: &Went, end: &End<'_>, went_before: bool) -> Became {
         }
     };
     let (code, detail) = match said {
-        Said::Done { revision } => return Became::Saved { revision },
+        Said::Done { revision } => {
+            return Became::Saved {
+                revision,
+                changes: Vec::new(),
+            };
+        }
+        Said::Granted(changes) => {
+            return Became::Saved {
+                revision: None,
+                changes,
+            };
+        }
         Said::Unclear => return Became::NotKnown,
         Said::Refused { code, detail } => (code, Detail::read(&detail, &asked)),
     };
@@ -622,18 +642,18 @@ fn plugin_off(permission: &str, end: &End<'_>) -> Became {
     use phone_permissions::End as Its;
     let end = match end {
         End::Answered(body) => Its::Answer(body),
-        End::Refused { code, .. } => Its::Refused(code),
+        End::Refused { code, .. } => Its::Refused(code, None),
         End::NotSent => Its::NotSent,
         End::NotKnown => Its::NotKnown,
     };
     match revoke_became(PLEXUS, permission, end) {
         Revoked::Over { .. } => Became::TurnedOff,
-        Revoked::Pending { message } => Became::Pending {
+        Revoked::Pending { message, .. } => Became::Pending {
             message: message.map(|message| message.as_str().into()),
         },
         Revoked::NotKnown => Became::NotKnown,
         Revoked::NotSent => Became::NotSent,
-        Revoked::NotRevoked(why) => {
+        Revoked::NotRevoked(why, _) => {
             let code = match why {
                 NotRevoked::NotVerified => "operator_confirmation_declined".into(),
                 NotRevoked::RowChanged => "row_changed".into(),

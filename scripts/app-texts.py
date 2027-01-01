@@ -30,6 +30,8 @@ FOR_TESTS = {RESOURCES: Path("words/src/debug/res"), OF_PAGES: Path("words/src/p
 PLACE_TAG = "{urn:oasis:names:tc:xliff:document:1.2}g"
 PLACE = re.compile(r"%(\d+)\$([sd])")
 NAME = re.compile(r"\{([a-z_]+)\}")
+# How the iPhone writes such a name in its own areas.
+IPHONES_NAME = re.compile(r"%\(([a-z_]+)\)(?:@|lld)")
 AREA = re.compile(r"\[([a-z][a-z-]*)\] (.+)", re.S)
 OURS_ALONE = "Not for translators:"
 # This sentence isn't one: it says of which language a file is, and the app asks for it.
@@ -272,7 +274,10 @@ def bring_in(folder, language, word=None):
     entries, elsewhere = {}, set()
     sentences = ours()
     for file in sorted(files, key=lambda file: file.name.startswith("iphone-")):
-        for key, entry in json.loads(file.read_text()).items():
+        text = file.read_text()
+        if file.name.startswith("iphone-"):
+            text = IPHONES_NAME.sub(r"{\1}", text)
+        for key, entry in json.loads(text).items():
             # A key can also be the name of something that Android has and nobody translates.
             if file.name.startswith("iphone-") and (key not in sentences or not sentences[key].is_translated):
                 elsewhere.add(key)

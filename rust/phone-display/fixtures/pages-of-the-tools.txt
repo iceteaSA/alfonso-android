@@ -368,7 +368,7 @@ CAPTION What it got back · 2 messages · about 20 tokens   [Copy]
 MARKDOWN
     [31] U: Is it raining?
     [32] A: Yes, since noon.
-    Drawn: [31] U: Is it raining? [32] A: Yes, since noon.
+    Drawn: [31] U: Is it raining?\n[32] A: Yes, since noon.
 
 
 ===== ctx_memory

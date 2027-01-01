@@ -749,6 +749,8 @@ data class NumberedLine(
     val text: String,
     /** What of it's marked, from one place to another, in UTF-16 units. */
     val marks: List<Pair<Long, Long>>,
+    /** A tap opens the file of its [group][MatchGroup.opens] here. `null` when a tap does nothing. */
+    val spot: Spot?,
 )
 
 /** What a search has found. */
@@ -765,14 +767,24 @@ data class Matches(
 
 /** What was found in one place. */
 data class MatchGroup(
-    /** The place: a file, a memory, a message. */
+    /** The place: a file, a memory, a message. For a [file][MatchGroup.file] it's the last part of its path. */
     val title: String,
     /** The line below it. Empty if there is none. */
     val detail: String,
-    /** What a tap opens. */
+    /** What a tap opens. For a file it's the first of its lines. */
     val opens: Opens?,
+    /** What else is known of the place if it's a file, whether or not it can be opened. */
+    val file: InFile?,
     /** The lines. */
     val lines: List<NumberedLine>,
+)
+
+/** What was found in a file. */
+data class InFile(
+    /** The folder of the file as the call names it. Empty for one right in the folder of the project. */
+    val folder: String,
+    /** So many lines were found in it, also when not all of them are here. */
+    val lines: Long,
 )
 
 /** What a command has printed. */
@@ -851,4 +863,6 @@ data class StateRow(
     val state: State?,
     /** What a tap opens. */
     val opens: Opens?,
+    /** It's a file: the label is its name, and the detail its folder. */
+    val isFile: Boolean,
 )

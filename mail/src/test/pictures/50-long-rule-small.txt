@@ -1,0 +1,21 @@
+button “Back”  14,30 44x44
+heading “Assign to Maximiliane Konstantinopel”  68,32.3 232x39.3
+    68,32.3 232x39.3 in 2 lines Assign to Maximiliane Konstantinopel
+heading “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.receivable.and…ern-branch.example.com”  22,84 276x50
+    72,84 226x50 in 2 lines accounts.receivable.and…ern-branch.example.com
+text “This limits Maximiliane Konstantinopel’s Gmail and Apple Mail tools to assigned mail, in every account.”  30,156 260x84
+    30,156 260x84 in 4 lines This limits Maximiliane Konstantinopel’s Gmail and Apple Mail tools to assigned mail, in every account.
+text “It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Maximiliane Konstantinopel’s chats stays there.”  30,245 260x72
+    30,245 260x72 in 4 lines It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Maximiliane Konstantinopel’s chats stays there.
+heading “Receiving”  22,354.3 70.7x21
+    22,354.3 70.7x21 Receiving
+button “What counts?”  211.7,355 86.3x20
+    211.7,355 86.3x20 What counts?
+button “Remove this rule, From”  256,394 48x40
+text “the.person.who.sends.all.of.the.invoices@correspondence.example.org”  44,448 210x32.7
+    44,448 210x32.7 in 2 lines the.person.who.sends.all.of.t…s@correspondence.example.org
+button “Remove the.person.who.sends.all.of.the.invoices@correspondence.example.org”  254,440.3 34x48
+field “From, ”  32,494.7 256x27.3
+    32,494.7 113.3x21 
+button “Limit access and assign, with your fingerprint, Limit access and assign”  16,524 288x52
+    85.3,539.7 173.7x21 Limit access and assign

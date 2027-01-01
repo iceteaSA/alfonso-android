@@ -1,0 +1,169 @@
+{
+  "input": {
+    "pattern": "tide",
+    "path": "src"
+  },
+  "record": {
+    "outcome": "success",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "totalHits": 5,
+    "folder": "src",
+    "shownFiles": 1,
+    "shownHits": 5,
+    "coverage": "complete",
+    "totalFiles": 1,
+    "pattern": "tide"
+  },
+  "completion": null,
+  "detail": {
+    "files": [
+      {
+        "path": "src/gauge.rs",
+        "hits": [
+          {
+            "line": 3,
+            "text": "let tide = 4;",
+            "spans": [
+              [
+                4,
+                8
+              ]
+            ]
+          },
+          {
+            "line": 9,
+            "text": "let level = tide + tide…",
+            "spans": [
+              [
+                12,
+                16
+              ]
+            ],
+            "cut": true
+          },
+          {
+            "line": 12,
+            "text": "…tide + level;",
+            "spans": [
+              [
+                3,
+                7
+              ]
+            ],
+            "cut": true
+          },
+          {
+            "line": 20,
+            "text": "let level = tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide +…",
+            "spans": [
+              [
+                12,
+                16
+              ]
+            ]
+          },
+          {
+            "line": 21,
+            "text": "tide.wait…",
+            "spans": [
+              [
+                0,
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "folder": "src"
+  },
+  "output": "src/gauge.rs\n3: let tide = 4;\n9: let level = tide + tide…\n12: …tide + level;\n20: let level = tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide +…\n21: tide.wait…\n\nFound 5 matches in 1 file",
+  "isError": false,
+  "tool": "grep",
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "tide",
+        "subtitle": "src"
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "5 matches in 1 file",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "Matches",
+      "props": {
+        "groups": [
+          {
+            "title": "src/gauge.rs",
+            "subtitle": null,
+            "open": "file:src/gauge.rs",
+            "lines": [
+              {
+                "n": 3,
+                "text": "let tide = 4;",
+                "spans": [
+                  {
+                    "start": 4,
+                    "end": 8
+                  }
+                ]
+              },
+              {
+                "n": 9,
+                "text": "let level = tide + tide…",
+                "spans": [
+                  {
+                    "start": 12,
+                    "end": 16
+                  }
+                ],
+                "cut": true
+              },
+              {
+                "n": 12,
+                "text": "…tide + level;",
+                "spans": [
+                  {
+                    "start": 3,
+                    "end": 7
+                  }
+                ],
+                "cut": true
+              },
+              {
+                "n": 20,
+                "text": "let level = tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide + tide +…",
+                "spans": [
+                  {
+                    "start": 12,
+                    "end": 16
+                  }
+                ]
+              },
+              {
+                "n": 21,
+                "text": "tide.wait…",
+                "spans": [
+                  {
+                    "start": 0,
+                    "end": 4
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

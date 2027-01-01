@@ -296,6 +296,7 @@ pub(crate) struct Change {
 #[derive(Debug)]
 pub struct World {
     pub(crate) has_worker: bool,
+    pub(crate) phone: Option<String>,
     /// The present moment at which the story begins, in Unix milliseconds.
     pub began: Millis,
     /// The moment of the story that a still picture shows.
@@ -385,6 +386,7 @@ impl World {
         }
         let mut world = Self {
             has_worker: false,
+            phone: None,
             began,
             still_at: index.still_at,
             delay: index.delay,
@@ -470,7 +472,12 @@ impl World {
 
     /// The operations that a computer offers at some time in the world, of those that the app knows. A page asks for this before it offers
     /// something, so whatever isn't there never looks as if it worked.
-    pub(crate) fn offers(&self, computer: usize) -> Offers {
+    /// `more` are those that the world itself doesn't know.
+    pub(crate) fn offers(
+        &self,
+        computer: usize,
+        more: impl IntoIterator<Item = (&'static str, &'static str)>,
+    ) -> Offers {
         let effects = self.all_effects().filter(|(at, _)| *at == computer);
         let calls = effects.flat_map(|(_, its)| its.answers.keys().chain(its.opens.keys()));
         let lines = self.changes.iter().filter(|its| its.computer == computer);
@@ -481,11 +488,13 @@ impl World {
         let known = known.filter(|(_, operation, _)| names.contains(operation));
         let worker = crate::worker::OPERATIONS
             .into_iter()
+            .chain(crate::model_changes::OPERATIONS)
             .filter(|_| self.has_worker && computer == 0);
         Offers::new(
             known
                 .map(|(service, operation, _)| (*service, *operation))
-                .chain(worker),
+                .chain(worker)
+                .chain(more),
             true,
         )
     }

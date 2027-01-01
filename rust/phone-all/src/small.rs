@@ -93,6 +93,7 @@ impl Small {
                 computer: self.computer(facts)?,
                 number: self.numbers.give(Ordered::End(id)),
                 change: Change::Call {
+                    expects: &[],
                     call: call(END, json!({ "roomId": room })),
                     lane: Lane::InTurn(room),
                     check: None,
@@ -200,7 +201,10 @@ impl Feature for Small {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Locked => {
                 return orders;

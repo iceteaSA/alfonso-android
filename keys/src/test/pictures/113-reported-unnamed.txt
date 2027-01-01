@@ -1,0 +1,36 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search secrets, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,198 312x72
+    24,198 312x72 in 4 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “Reported by Unnamed computer · 3333cccc, REPORTED BY UNNAMED COMPUTER · 3333CCCC”  22,300 316x34
+    22,300 316x34 in 2 lines REPORTED BY UNNAMED COMPUTER · 3333CCCC
+text “Unnamed computer · 3333cccc says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.”  24,342 312x54
+    24,342 312x54 in 3 lines Unnamed computer · 3333cccc says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.
+text “A computer that isn’t paired here”  24,410 188x18
+    24,410 188x18 A computer that isn’t paired here
+heading “deploy-key”  32,455 94x25
+    32,455 94x25 deploy-key
+text “The automation deploy may use it, Version 2 · GET only · studio-install”  82,493 161.3x98
+    82,505 161.3x38 in 2 lines The automation deploy may use it
+    82,543 161.3x36 in 2 lines Version 2 · GET only · studio-install
+button “Revoke, deploy-key · The automation deploy may use it · Version 2 · GET only · studio-install, Revoke”  255.3,525 72.7x34
+    268.3,534 46.7x16.3 Revoke
+text “The automation deploy may use it, Version 2 · GET only · attic-install”  82,591 161.3x98
+    82,603 161.3x38 in 2 lines The automation deploy may use it
+    82,641 161.3x36 in 2 lines Version 2 · GET only · attic-install
+button “Revoke, deploy-key · The automation deploy may use it · Version 2 · GET only · attic-install, Revoke”  255.3,623 72.7x34
+    268.3,632 46.7x16.3 Revoke
+text “Cedar, Until revoked”  82,689 75x61
+    82,701 38x19 Cedar
+    82,720 75x18 Until revoked
+button “Revoke, deploy-key · Cedar · Until revoked, Revoke”  255.3,702.3 72.7x34
+    268.3,711.3 46.7x16.3 Revoke

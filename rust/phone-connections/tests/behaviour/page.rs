@@ -313,7 +313,7 @@ fn a_row_that_leads_to_another_sign_in_by_now_opens_nothing() {
     let mut bench = Bench::new(1);
     bench.does(Event::Front(Some(Front::List)));
     bench.hears("connections.overview", &overview("d1", &[row("a")]));
-    let tapped = bench.all.list().rows[0].clone();
+    let tapped = bench.all.list(phone_causes::Language::English).rows[0].clone();
     bench.does(Event::Open {
         key: tapped.key,
         seen: Some(tapped.seen),
@@ -336,7 +336,7 @@ fn a_tapped_row_is_compared_also_without_its_list() {
     let mut first = Bench::new(1);
     first.does(Event::Front(Some(Front::List)));
     first.hears("connections.overview", &overview("d1", &[row("a")]));
-    let tapped = first.all.list().rows[0].clone();
+    let tapped = first.all.list(phone_causes::Language::English).rows[0].clone();
     let other = with(row("a"), json!({"account": "home"}));
     for (listed, standing) in [(row("a"), Standing::Here), (other, Standing::Gone)] {
         // As after a new start of the app.
@@ -358,7 +358,7 @@ fn the_mark_of_a_row_is_about_its_server_and_its_sign_in() {
         let mut bench = Bench::new(1);
         bench.does(Event::Front(Some(Front::List)));
         bench.hears("connections.overview", &overview("d1", &[row]));
-        bench.all.list().rows[0].seen
+        bench.all.list(phone_causes::Language::English).rows[0].seen
     };
     let plain = seen(row("a"));
     for same in [
@@ -464,7 +464,7 @@ fn a_connection_that_the_computer_does_not_know_any_more_is_gone() {
     let ask = bench.take("policies.list");
     bench.does(Event::Heard(ask.id, Came::Refused("unknown_connection")));
     assert_eq!(bench.page().standing, Standing::Gone);
-    assert_eq!(bench.all.list().rows, []);
+    assert_eq!(bench.all.list(phone_causes::Language::English).rows, []);
 }
 
 /// A credential that can't be read could be anybody's, so nothing is changed there.

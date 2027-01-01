@@ -30,7 +30,7 @@ fn phone() -> Phone {
                         "2027-05-01T00:30:00Z",
                         "Call the printer about Ångström",
                     ),
-                    to_zoe,
+                    with(to_zoe, json!({"name": {"parts": [{"text": "Reminder e"}]}})),
                 ),
                 with(with(paused("f"), json!({"title": "Quiet"})), failed),
             ],
@@ -44,7 +44,7 @@ fn phone() -> Phone {
 }
 
 fn finds(phone: &Phone, words: &str) -> Vec<String> {
-    told(&phone.page(search(words, Filter::default())).0)
+    names(&phone.page(search(words, Filter::default())).0)
 }
 
 #[test]
@@ -54,94 +54,113 @@ fn each_word_has_to_stand_somewhere() {
         ("backup", vec!["Backup", "Backup of mbp"]),
         ("BACKUP mbp", vec!["Backup of mbp"]),
         ("backup zebra", vec![]),
-        ("angstrom PRINT", vec!["Reminders 1/1:", "Reminders"]),
-        ("reminders", vec!["Reminders 1/1:", "Reminders"]),
-        ("once printer", vec!["Reminders 1/1:", "Reminders"]),
-        ("zoe", vec!["Reminders 1/1:", "Reminders"]),
-        ("harbor attic", vec!["Zebra"]),
+        ("angstrom PRINT", vec!["Reminder e"]),
+        ("reminders", vec!["Reminder e"]),
+        ("zoe", vec!["Reminder e"]),
         ("backup harbor", vec!["Backup", "Backup of mbp"]),
+        ("quiet", vec!["Quiet"]),
         ("%", vec![]),
     ] {
         assert_eq!(finds(&phone, words), found, "{words}");
     }
     let nothing = phone.page(search("nothing like it", Filter::default())).1;
     assert_eq!(nothing.empty, Some(Empty::NoHits));
+    assert_eq!(nothing.head, Head::All { links: None });
     // A text without words narrows nothing.
-    assert_eq!(finds(&phone, "  "), told(&phone.page(home()).0));
+    let page = |words: &str| told(&phone.page(search(words, Filter::default())).0);
+    assert_eq!(page("  "), page(""));
 }
 
 #[test]
-fn found_words_are_marked() {
+fn a_found_row_says_what_was_found() {
     let phone = phone();
-    let (lines, _) = phone.page(search("angstrom print it", Filter::default()));
-    let Shows::Automation(card, marks) = &lines[1].shows else {
-        panic!("{lines:?}");
-    };
-    assert_eq!(card.words[0].as_str(), "Call the printer about Ångström");
-    let mark = |from, to| Mark { text: 0, from, to };
-    assert_eq!(marks.words[..], [mark(9, 14), mark(23, 31)]);
-    assert_eq!(marks.does[..], [mark(0, 2)]);
-    assert!(marks.name.is_empty());
+    let told = |words: &str| told(&phone.page(search(words, Filter::default())).0);
+    assert_eq!(told("reminder"), ["Reminder e | Reminders"]);
+    assert_eq!(
+        told("printer"),
+        ["Reminder e | Call the printer about Ångström"]
+    );
+    assert_eq!(told("quiet"), ["Quiet | It watches the harbor. > Paused"]);
+    assert_eq!(told("zoe"), ["Reminder e | Zoë"]);
 }
 
-/// The filter and the card agree: whoever chooses Juniper sees what says "Reaches Juniper", what reaches every Fonso of its
-/// computer, and what reaches its workspace.
 #[test]
-fn the_filter_for_a_fonso_goes_by_what_the_card_says() {
-    let mut phone = phone();
-    let only = |id: &str, which| {
-        let fonso = Some(FonsoId::from(id));
-        search("", Filter { which, fonso })
+fn the_filter_lets_through_what_belongs_to_somebody_and_what_is_for_all() {
+    let phone = phone();
+    let only = |fonsos: &[&str], workspaces: &[&str]| Filter {
+        fonsos: fonsos.iter().map(|id| FonsoId::from(*id)).collect(),
+        workspaces: workspaces.iter().map(|id| text(id)).collect(),
     };
-    let (lines, facts) = phone.page(only("juniper", Which::All));
-    assert_eq!(told(&lines), ["Backup", "Notes", "Quiet", "Tides"]);
-    assert_eq!(facts.notes[..], []);
-    let (lines, _) = phone.page(only("zoe", Which::All));
-    assert_eq!(told(&lines), ["Reminders 1/1:", "Reminders", "Backup"]);
+    let all = |filter: &Filter| {
+        let paused = View::Paused {
+            filter: filter.clone(),
+        };
+        let mut all = names(&phone.page(search("", filter.clone())).0);
+        all.extend(names(&phone.page(paused).0));
+        all.sort();
+        all.dedup();
+        all
+    };
+    let juniper = [
+        "Backup",
+        "Backup of mbp",
+        "Notes",
+        "Quiet",
+        "Tides",
+        "Zebra",
+    ];
+    assert_eq!(all(&only(&["juniper"], &[])), juniper);
+    let zoe = ["Backup", "Backup of mbp", "Reminder e"];
+    assert_eq!(all(&only(&["zoe"], &[])), zoe);
     assert_eq!(
-        told(&phone.page(only("juniper", Which::Failed)).0),
-        ["Tides"]
+        all(&only(&["zoe", "juniper"], &[])).len(),
+        juniper.len() + 1
     );
+    let attic = ["Backup", "Backup of mbp", "Zebra"];
+    assert_eq!(all(&only(&[], &["w-other"])), attic);
 
+    // A page that only the filter has emptied says so.
+    let mut phone = Phone::new(1);
+    phone.is_told(0, &snapshot("d1", &[flow("a"), paused("b")]));
+    let (lines, facts) = phone.page(search("", only(&["zoe"], &[])));
+    assert_eq!((lines.len(), facts.empty), (0, Some(Empty::Hidden)));
+}
+
+/// For the page of one Fonso, which goes by whom an automation wakes and not by whose it is.
+#[test]
+fn what_reaches_a_fonso_goes_by_what_the_card_says() {
+    let mut phone = phone();
+    let reaching = |phone: &mut Phone, id: &str| {
+        let all = phone.all.reaching(&id.into());
+        let names = all.cards.iter().map(|card| name_of(&card.name));
+        (names.collect::<Vec<_>>(), all.may_reach)
+    };
+    let of = |names: &[&str], more: u32| {
+        let names = names.iter().map(|name| (*name).to_owned());
+        (names.collect::<Vec<_>>(), more)
+    };
+    assert_eq!(
+        reaching(&mut phone, "juniper"),
+        of(&["Backup", "Notes", "Quiet", "Tides"], 0)
+    );
+    assert_eq!(
+        reaching(&mut phone, "zoe"),
+        of(&["Backup", "Reminder e"], 0)
+    );
     // Nobody knows where this one is, or in which workspace.
-    let (lines, facts) = phone.page(only("river", Which::All));
-    assert_eq!(told(&lines), ["Backup", "Backup of mbp"]);
-    assert_eq!(facts.notes[..], [Note::MayReach { count: 2 }]);
+    assert_eq!(
+        reaching(&mut phone, "river"),
+        of(&["Backup", "Backup of mbp"], 2)
+    );
     let mut river = fonso("river", "River", 1, InWorkspace::NotKnown);
     phone.all.set_fonsos(vec![river.clone()]);
-    let (lines, facts) = phone.page(only("river", Which::All));
-    assert_eq!(
-        (told(&lines), facts.notes.len()),
-        (vec!["Backup of mbp".to_owned()], 1)
-    );
+    assert_eq!(reaching(&mut phone, "river"), of(&["Backup of mbp"], 2));
     river.workspace = InWorkspace::One("w-other".into());
     phone.all.set_fonsos(vec![river]);
-    let (lines, facts) = phone.page(only("river", Which::All));
-    assert_eq!(told(&lines), ["Backup of mbp", "Zebra"]);
-    assert_eq!(facts.notes[..], []);
-}
-
-#[test]
-fn the_filter_goes_by_the_word_on_the_card() {
-    let mut phone = phone();
-    let which =
-        |phone: &Phone, which| told(&phone.page(search("", Filter { which, fonso: None })).0);
     assert_eq!(
-        which(&phone, Which::Running),
-        ["Backup", "Backup of mbp", "Notes", "Zebra"]
+        reaching(&mut phone, "river"),
+        of(&["Backup of mbp", "Zebra"], 0)
     );
-    assert_eq!(which(&phone, Which::Paused), ["Quiet"]);
-    assert_eq!(which(&phone, Which::Failed), ["Tides"]);
-    let call = phone.taps(0, "d", Action::Pause).unwrap();
-    assert_eq!(
-        which(&phone, Which::Failed),
-        ["Tides"],
-        "it isn't paused yet"
-    );
-    let done = json!({"flow_id": "d", "state": "disabled", "changed": true});
-    phone.ends(&call, End::Answer(&bytes(&done)));
-    assert_eq!(which(&phone, Which::Paused), ["Quiet", "Tides"]);
-    assert_eq!(which(&phone, Which::Failed), [""; 0]);
 }
 
 #[test]

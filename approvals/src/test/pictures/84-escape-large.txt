@@ -10,13 +10,11 @@ text “Expires in 9 min”  30,355.7 300x45.3
     57,359.7 273x37.3 Expires in 9 min
 text “make report”  32,439 181.3x57.3
     32,439 161.3x37.3 make report
-text “/Users/mila/garden”  32,502.3 296x45.3
+text “/Users/mila/garden”  32,502.3 296x41
     59,506.3 269x37.3 /Users/mila/garden
-text “/bin/zsh”  32,547.7 296x25.7
-    59,551.7 269x37.3 /bin/zsh
-text “Scroll to the end to see what you allow.”  24,575.3 312x82.7
-    51,579.3 285x74.7 in 2 lines Scroll to the end to see what you allow.
-button “Scroll down to allow”  16,666 328x52
-    46,673.7 253x37 Scroll down to allow
-button “Don’t run”  16,728 328x52
-    123.7,735.7 113x37 Don’t run
+text “Scroll to the end to see what you allow.”  24,545.3 312x82.7
+    51,549.3 285x74.7 in 2 lines Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,636 328x67
+    46,651 253x37 Scroll down to allow
+button “Don’t run”  16,713 328x67
+    123.7,728 113x37 Don’t run

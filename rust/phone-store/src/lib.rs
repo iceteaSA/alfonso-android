@@ -65,6 +65,7 @@ mod outbox;
 mod owed;
 mod quiet;
 mod records;
+mod reviewed;
 mod runs;
 mod seal;
 mod sent;
@@ -97,13 +98,17 @@ pub use files::{
 pub use hires::KeptHire;
 pub use identity::{Counter, Identity};
 pub use library::{
-    Clock, LibraryStore, Membership, ProofKey, SavedComputer, Seals, SeenNotice, Standing, TapKey,
-    computer_key, public_key,
+    AddPin, AddRunOutcome, AddRunStart, AddWrite, Clock, CurrentAdd, DepartureCleanup,
+    DepartureOutcome, DepartureOwner, DepartureReservation, DepartureState, DepartureView,
+    ExactPairing, ExplicitRemoval, LibraryStore, ListedDeparture, Membership, NoticedAdditions,
+    PairingBinding, ProofKey, SavedComputer, SealedAddition, Seals, SeenNotice, SigningKeyStore,
+    Standing, TapKey, WatchedAddition, computer_key, public_key,
 };
 pub use notes::KeptNotes;
 pub use outbox::{KeptMessage, OutboxChange, Written};
 pub use owed::OwedThing;
 pub use records::SignedRecords;
+pub use reviewed::LossMark;
 pub use runs::{KeptRun, NewRun, RunSends, SendIs};
 pub use seal::OpenKey;
 pub use sent::{KeyState, PutAside, Reason, Sent};

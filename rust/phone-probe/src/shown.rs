@@ -210,15 +210,23 @@ fn joining(page: &Page) -> Value {
             "trouble": trouble.as_ref().map(trouble_code),
         }),
         Page::Joining {
-            trouble: Some(trouble @ Trouble::Proxy(_)),
+            trouble: Some(trouble @ (Trouble::Proxy(_) | Trouble::AccountKeyUnproven)),
         } => {
             json!({"step": step, "no_connection": false, "trouble": trouble_code(trouble)})
         }
         Page::Joining { trouble } => json!({"step": step, "no_connection": trouble.is_some()}),
         Page::WaitingForApproval {
-            since, stopping, ..
+            since,
+            stopping,
+            account_key_unproven,
+            ..
         } => {
-            json!({"step": step, "waits_ms": age(Some(*since)), "stopping": code(stopping)})
+            let mut view =
+                json!({"step": step, "waits_ms": age(Some(*since)), "stopping": code(stopping)});
+            if *account_key_unproven {
+                view["trouble"] = json!("account_key_unproven");
+            }
+            view
         }
         Page::Pairing { name, phase, .. } => {
             json!({"step": step, "computer": name, "phase": code(phase)})

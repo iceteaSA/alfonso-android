@@ -37,6 +37,7 @@ class VoiceWordsTest {
 
         // Buttons and labels.
         out.show("Button", VoiceWords.buttonLabel())
+        assertEquals("Dictate text in this field", out.show("Dictation button", VoiceWords.dictateLabel()))
         out.show("Release to cancel", VoiceWords.releaseToCancel())
         out.show("Microphone off", VoiceWords.micOff())
         out.show("Settings", VoiceWords.settingsLabel())

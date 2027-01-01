@@ -1,6 +1,6 @@
-sheet “Service Connections’s service on home-pc doesn’t answer right now. Try again in a moment.”  0,545 360x275
-heading “Service Connections’s service on home-pc doesn’t answer right now. Try again in a moment.”  22,571 316x75
-    22,571 316x75 in 3 lines Service Connections’s service on home-pc doesn’t answer right now. Try again in a moment.
+sheet “Service Connections isn’t answering on home-pc. Try again in a moment.”  0,570 360x250
+heading “Service Connections isn’t answering on home-pc. Try again in a moment.”  22,596 316x50
+    22,596 316x50 in 2 lines Service Connections isn’t answering on home-pc. Try again in a moment.
 button “Try again”  16,662 328x52
     146.3,677.7 67.3x21 Try again
 button “Done”  16,724 328x52

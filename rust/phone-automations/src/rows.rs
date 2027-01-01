@@ -1,9 +1,12 @@
-//! What comes out: finished cards and the few facts beside them. No sentences: they're the screen's.
+//! What comes out: finished cards and lines, and the few facts beside them.
+//!
+//! The sentences in them are those that all apps of Alfonso share, from the crate `automations-page`. Every other sentence is the screen's.
 
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, Keyed, Millis};
 use phone_views::ListChange;
+use sentences::Sentence;
 
 /// Something that a program on a computer or a Fonso wrote: what an automation does, or what somebody is to be reminded of.
 ///
@@ -39,35 +42,29 @@ pub struct AutomationKey {
     pub id: Arc<str>,
 }
 
-/// Which automations stand together on one card.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum GroupKey {
-    /// Those that come with a persona, one for each Fonso that has it.
-    Persona {
-        /// The persona's id.
-        id: Arc<str>,
-        /// The package that they run.
-        package: Arc<str>,
-    },
-    /// The copies of this template.
-    Template(Arc<str>),
-    /// One that was installed on its own.
-    Single(AutomationKey),
-}
-
 /// Which page is looked at. The sheet of one automation lies over it; see [`Automations::open`](crate::Automations::open).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum View {
-    /// All automations, in groups.
-    Groups {
+    /// The first page: what needs the person and what runs. With words typed it's what a search has found.
+    All {
         /// The whole text of the search.
         search: String,
         /// The filter.
         filter: Filter,
     },
-    /// The copies of one group.
-    Group(GroupKey),
-    /// The templates.
+    /// Everything of one kind, such as all reminders.
+    Kind {
+        /// The id of the kind. It's the same on all computers.
+        id: Arc<str>,
+        /// The filter of the first page, so that this one has as many rows as the number there says.
+        filter: Filter,
+    },
+    /// What somebody has paused.
+    Paused {
+        /// The filter of the first page, for the same reason.
+        filter: Filter,
+    },
+    /// The templates: what Fonsos can set up.
     Templates {
         /// The whole text of the search.
         search: String,
@@ -78,27 +75,40 @@ pub enum View {
     Removed,
 }
 
-/// What the page is narrowed to. It goes by what stands on the card.
+/// What the page is narrowed to. An empty list lets everything through. One that reaches every Fonso is never hidden, and one that belongs to
+/// no Fonso always is.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Filter {
-    /// How it stands.
-    pub which: Which,
-    /// Only what reaches this Fonso.
-    pub fonso: Option<FonsoId>,
+    /// Only what belongs to one of these Fonsos.
+    pub fonsos: Vec<FonsoId>,
+    /// Only what belongs to one of these workspaces, by their ids.
+    pub workspaces: Vec<Arc<str>>,
 }
 
-/// How an automation has to stand to be shown.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum Which {
-    /// Any way.
-    #[default]
-    All,
-    /// [`Standing::Running`].
-    Running,
-    /// [`Standing::Paused`], [`Standing::TurnedOff`] or [`Standing::AfterMove`].
-    Paused,
-    /// [`Standing::LastRunFailed`] or [`Standing::NeedsReconciling`].
-    Failed,
+impl Filter {
+    /// Whether it can hide anything.
+    pub fn is_on(&self) -> bool {
+        !self.fonsos.is_empty() || !self.workspaces.is_empty()
+    }
+}
+
+/// What holds an automation up until the person does something.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Need {
+    /// It waits for the person's approval.
+    Approval,
+    /// It runs, and an update of it waits for the approval.
+    UpdateApproval,
+    /// It waits for a key, or its update does.
+    Key,
+    /// Its last run failed.
+    RunFailed,
+    /// Nobody knows how a run ended, and the person decides how it goes on.
+    Decision,
+    /// The computer has turned it off.
+    StoppedByComputer,
+    /// It's off since its Fonso moved to another computer.
+    StoppedByMove,
 }
 
 /// What an automation is called.
@@ -349,15 +359,14 @@ pub struct Card {
     pub words: Arc<[TheirWords]>,
     /// Whom it serves.
     pub reaches: Reaches,
+    /// The Fonso that it belongs to, whose face stands in its row: the one that it wakes, and else the one that has it.
+    pub fonso: Option<FonsoId>,
     /// The Fonso that the list says installed a standalone flow.
     pub installed_by: Option<FonsoId>,
     /// The installer's name from the phone's list of Fonsos. Without a name there is no installer badge.
     pub installer_name: Option<Arc<str>>,
     /// How it stands.
     pub standing: Standing,
-    /// It stands as [`Standing::LastRunFailed`] or [`Standing::NeedsReconciling`], so somebody should look at it. One that is
-    /// paused doesn't, whatever its last run was.
-    pub has_failed: bool,
     /// The version that runs. `None` if none does.
     pub version: Option<i64>,
     /// `None` if it hasn't run yet.
@@ -372,41 +381,53 @@ pub struct Card {
     pub tapped: Option<Tapped>,
 }
 
-/// Several automations on one card.
+/// Several automations of one kind in one row.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct GroupCard {
-    /// Which ones.
-    pub key: GroupKey,
-    /// What they are called.
+pub struct KindCard {
+    /// The id of the kind.
+    pub id: Arc<str>,
+    /// What it's called.
     pub title: TheirWords,
-    /// The title of the persona, if they come with one. `None` for a persona without a title: then its id has to do.
-    pub persona: Option<TheirWords>,
     /// As in [`Card::icon`].
     pub icon: Option<Arc<str>>,
-    /// What each of them does.
-    pub does: Option<TheirWords>,
-    /// For how many different Fonsos they are.
-    pub fonsos: u32,
-    /// How many there are.
-    pub copies: u32,
-    /// How many of them say that a run failed or that somebody has to look. One that is paused isn't among them: whoever has
-    /// paused it because it fails has dealt with it.
-    pub failed: u32,
-    /// Their computer, if all are on the same one and more than one is paired.
-    pub computer: Option<Arc<ComputerName>>,
+    /// What stands below its name. The first is cut to one line, and the kind's own page has all of it.
+    pub below: Option<Below>,
+    /// How many of them are on. `None` in a row about what needs the person: there [`below`](Self::below) says how many.
+    pub count: Option<u32>,
+    /// What all of them need from the person, in a row about that.
+    pub need: Option<Need>,
 }
 
-/// The name of a group over those of it that were found.
+/// What stands below the name of a kind.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Heading {
-    /// The group.
-    pub group: GroupKey,
-    /// As in [`GroupCard::title`].
-    pub title: TheirWords,
-    /// How many were found.
-    pub found: u32,
-    /// How many there are.
-    pub copies: u32,
+pub enum Below {
+    /// What it's for, by whoever made it.
+    Theirs(TheirWords),
+    /// How many of them need the person, or when the next one comes.
+    Ours(Sentence),
+}
+
+/// What stands beside the name of an automation in this list. In another list it can be something else.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Beside {
+    /// Why it stands among those that need the person. The screen puts it into words, in the place of [`below`](Self::below).
+    pub need: Option<Need>,
+    /// What stands below its name.
+    pub below: Option<TheirWords>,
+    /// What stands at the end of its row.
+    pub end: Option<AtEnd>,
+}
+
+/// What stands at the end of the row of an automation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AtEnd {
+    /// How long ago its last run was, which the screen keeps right.
+    Ran {
+        /// When it ended.
+        at: Millis,
+    },
+    /// When it runs, or that it's paused.
+    Says(Sentence),
 }
 
 /// Something of which copies can be made.
@@ -478,11 +499,40 @@ pub enum ParamKind {
         /// How far ahead at most, in seconds.
         within: Option<u64>,
     },
+    /// A duration between these bounds, including both endpoints.
+    Duration {
+        /// The least.
+        min: DurationBound,
+        /// The greatest.
+        max: DurationBound,
+    },
     /// Anything else.
     Other {
         /// The computer's word. `None` if it's no word.
         word: Option<Arc<str>>,
     },
+}
+
+/// One endpoint of a duration range, in the unit supplied by its computer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DurationBound {
+    /// How many of the unit.
+    pub count: u32,
+    /// The unit used for this endpoint.
+    pub unit: DurationUnit,
+}
+
+/// The units that a computer can use for a duration bound.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DurationUnit {
+    /// Seconds.
+    Seconds,
+    /// Minutes of 60 seconds.
+    Minutes,
+    /// Hours of 60 minutes.
+    Hours,
+    /// Days of 24 hours.
+    Days,
 }
 
 /// What is known about the removed ones of one computer.
@@ -514,14 +564,42 @@ pub enum More {
 /// What a line is known by.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum LineKey {
-    /// A card or a heading of this group.
-    Group(GroupKey),
+    /// What stands over some of the lines.
+    Heading(Heading),
+    /// Those of a kind that are on, by the id of the kind.
+    Kind(Arc<str>),
+    /// Those of a kind that need the same from the person.
+    KindInNeed {
+        /// The id of the kind.
+        id: Arc<str>,
+        /// What they need.
+        need: Need,
+    },
     /// One automation.
     Automation(AutomationKey),
+    /// One automation among what needs the person. It can stand among what runs as well.
+    AutomationInNeed(AutomationKey),
     /// A template.
     Template(Arc<str>),
     /// What stands over the removed ones of this computer.
     Computer(ComputerKey),
+}
+
+/// Which heading it is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Heading {
+    /// Over what needs the person.
+    NeedsYou,
+    /// Over what is on.
+    Running,
+    /// Over what runs once today, or is late.
+    Today,
+    /// Over what runs once tomorrow.
+    Tomorrow,
+    /// Over what runs once on a later day.
+    Later,
+    /// Over what somebody has paused.
+    Paused,
 }
 
 /// One line of a page.
@@ -544,12 +622,12 @@ impl Keyed for Line {
 /// What a line shows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Shows {
-    /// The card of a group.
-    Group(Arc<GroupCard>),
-    /// The name of a group over what was found in it.
-    Heading(Arc<Heading>),
+    /// The words of a heading, in capitals.
+    Heading(Sentence),
+    /// Several of one kind.
+    Kind(Arc<KindCard>),
     /// One automation.
-    Automation(Arc<Card>, Arc<Marks>),
+    Automation(Arc<Card>, Arc<Beside>),
     /// A template.
     Template(Arc<TemplateCard>, Arc<Marks>),
     /// What stands over the removed ones of a computer.
@@ -559,19 +637,15 @@ pub enum Shows {
 /// Where the words of a search stand, to be set in bold.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Marks {
-    /// In [`Card::name`] or [`TemplateCard::title`].
+    /// In [`TemplateCard::title`].
     pub name: Arc<[Mark]>,
-    /// In [`Card::does`] or [`TemplateCard::does`].
+    /// In [`TemplateCard::does`].
     pub does: Arc<[Mark]>,
-    /// In [`Card::words`].
-    pub words: Arc<[Mark]>,
 }
 
 /// One found word.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Mark {
-    /// In which of several texts, counted from 0.
-    pub text: u32,
     /// Where it begins, in the units of UTF-16.
     pub from: u32,
     /// Where it ends.
@@ -624,23 +698,21 @@ pub enum Note {
         /// How many.
         count: u32,
     },
-    /// With a filter for one Fonso: nobody can tell of so many whether they reach it, because its workspace isn't known, or
-    /// because they name somebody whom this version can't read. They aren't on the page.
-    MayReach {
-        /// How many.
-        count: u32,
-    },
 }
 
 /// Why a page has no line.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Empty {
     /// It's being read.
     Reading,
     /// There is nothing. Said only when every computer has told its whole list.
     Nothing,
-    /// There is something, and nothing of it fits the search and the filter.
+    /// There isn't a single automation, and none was removed either. Also said only when every computer has told its whole list.
+    NothingYet(Sentence),
+    /// There is something, and it doesn't have the words that were typed.
     NoHits,
+    /// There is something, and the filter hides it.
+    Hidden,
     /// It can't be said. The notes say why.
     NotKnown,
 }
@@ -650,31 +722,73 @@ pub enum Empty {
 pub struct Facts {
     /// What stands over the lines.
     pub head: Head,
-    /// When the lists were right last, if no watch keeps them so: the oldest moment of the computers that answer. The others
-    /// have a [`Note`].
+    /// When the lists were right last, if no watch keeps them so: the oldest moment on the steady clock of the computers
+    /// that answer. The others have a [`Note`].
     pub checked_at: Option<Millis>,
     /// What isn't known.
     pub notes: Arc<[Note]>,
-    /// `None` if there is a line.
+    /// `None` if there is a line. On the first page also when all that there is lies behind its [links](Links) or waits in a review.
     pub empty: Option<Empty>,
 }
 
 /// What a page has over its lines.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Head {
-    /// For [`View::Groups`].
-    Groups {
-        /// How many were removed on all computers, as far as they have said it. 0 has no row.
-        removed: u32,
+    /// For [`View::All`].
+    All {
+        /// The rows below everything else. `None` while something is typed.
+        links: Option<Links>,
     },
-    /// For [`View::Group`]. `None` once it has no copies any more.
-    Group(Option<Arc<GroupCard>>),
+    /// For [`View::Kind`]. `None` once there's no automation of this kind any more, or as long as nobody has told of one.
+    Kind(Option<Arc<KindHead>>),
+    /// For [`View::Paused`].
+    Paused {
+        /// The title of the page, as in the row that leads there.
+        title: Sentence,
+    },
     /// For [`View::Templates`].
-    Templates,
+    Templates {
+        /// The title of the page.
+        title: Sentence,
+    },
     /// For [`View::Template`]. `None` if no computer has it.
     Template(Option<Arc<TemplatePage>>),
     /// For [`View::Removed`].
-    Removed,
+    Removed {
+        /// The title of the page, as in the row that leads there.
+        title: Sentence,
+    },
+}
+
+/// Where the first page leads, below everything else.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Links {
+    /// To [`View::Paused`]. `None` if nothing is paused.
+    pub paused: Option<PausedLink>,
+    /// To [`View::Removed`]. `None` if no computer has said that something was removed there.
+    pub removed: Option<Sentence>,
+    /// To [`View::Templates`].
+    pub can_set_up: Sentence,
+}
+
+/// The row that leads to what is paused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PausedLink {
+    /// Its words.
+    pub label: Sentence,
+    /// How many there are.
+    pub count: u32,
+}
+
+/// What the page of a kind has over its lines.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KindHead {
+    /// The name of the kind.
+    pub title: TheirWords,
+    /// What it's for.
+    pub does: Option<TheirWords>,
+    /// Whether that is the whole purpose, which can be long. Otherwise it's only a short line, and there's no more behind it.
+    pub is_whole: bool,
 }
 
 /// The page of a template, without its newest copies, which are the lines.
@@ -684,8 +798,8 @@ pub struct TemplatePage {
     pub card: Arc<TemplateCard>,
     /// What it asks for.
     pub asks_for: Arc<[AsksFor]>,
-    /// The groups that have all copies, the largest first.
-    pub groups: Vec<GroupKey>,
+    /// The kind whose page has its copies. `None` if there are none.
+    pub kind: Option<Arc<str>>,
 }
 
 /// What is new on a page.
@@ -714,12 +828,41 @@ pub struct Sheet {
     pub ends_at: Option<Millis>,
     /// Keys that somebody has to add on its computer before it, or its update, can run.
     pub keys: Arc<[KeyNeeded]>,
+    /// How the last runs went. `None` as long as nobody has told of them.
+    pub runs: Option<RunsInShort>,
     /// Who would put it back if it were uninstalled.
     pub kept_by: Option<KeptBy>,
     /// What only its own page has.
     pub details: Details,
     /// The question before it's uninstalled, while it's asked.
     pub asking: Option<Question>,
+}
+
+/// How the last runs of an automation went.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RunsInShort {
+    /// The words of the heading, in capitals.
+    pub heading: Sentence,
+    /// What stands below it.
+    pub says: LastRuns,
+}
+
+/// The runs that the computer has told of, in a few words.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LastRuns {
+    /// It hasn't run yet, in these words.
+    Never(Sentence),
+    /// It has run.
+    Ran {
+        /// How many of them are looked at.
+        label: Sentence,
+        /// How they went: all is fine, or how many failed.
+        result: Sentence,
+        /// Not all is fine.
+        has_failed: bool,
+        /// When the last one of these failed.
+        last_failure: Option<Millis>,
+    },
 }
 
 /// Where an automation came from.

@@ -1,0 +1,19 @@
+sheet “The sign shop’s issues”  0,64 360x756
+heading “The sign shop’s issues”  22,100 270x84.7
+    22,100 270x84.7 in 2 lines The sign shop’s issues
+button “Close”  302,92 44x44
+button “Wakes Moss when an issue is opened in sign-shop., More”  22,188.7 316x3.7
+    22,155 60.7x37.3 More
+text “Wakes, Moss”  16,206.3 328x62
+    32,219 76.7x37.3 Wakes
+    258.7,218.3 69.3x37 Moss
+text “When, On an event of Service Connections”  16,268.3 328x135
+    32,281 65.3x37.3 When
+    109.3,280.3 218.7x111 in 3 lines On an event of Service Connections
+text “Its runs show here once it’s installed.”  24,415.3 312x69.3
+    24,415.3 312x69.3 in 2 lines Its runs show here once it’s installed.
+text “A permission is missing. / Allow it on the computer.”  58,510.7 272x153.3
+    58,510.7 272x74.7 in 2 lines A permission is missing.
+    58,589.3 272x74.7 in 2 lines Allow it on the computer.
+button “Off since studio was brought back”  16,688 328x98
+    32,700 271x74 in 2 lines Off since studio was brought back

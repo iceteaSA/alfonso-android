@@ -1,5 +1,0 @@
-button “Back”  14,38 44x44
-heading “Harbour walk”  129,50 102x19.7
-    129,50 102x19.7 Harbour walk
-heading “studio doesn’t have this project anymore.”  24,208 312x56.7
-    24,208 312x56.7 in 2 lines studio doesn’t have this project anymore.

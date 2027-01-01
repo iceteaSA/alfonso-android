@@ -47,6 +47,9 @@ agent_*: plan None, quiet None, asleep None, moves false, sign None
 == agent-dnd-v1/fleet-person-hold.json
 agent_*: plan None, quiet None, asleep Some(ByPerson { until: None }), moves false, sign Some(Asleep)
 
+== agent-dnd-v1/fleet-replaced.json
+agent_*: plan None, quiet None, asleep None, moves false, sign None
+
 == agent-dnd-v1/fleet-restart-clear.json
 agent_*: plan None, quiet None, asleep Some(ByPerson { until: None }), moves false, sign Some(Asleep)
 
@@ -98,6 +101,14 @@ state None, news Some(Refused(Code { code: "until_not_in_future", reasons: None 
 == agent-dnd-v1/refused-user-dnd-person-route-required.json
 Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
 state None, news Some(Refused(Code { code: "person_route_required", reasons: None }))
+
+== agent-dnd-v1/replaced-clear-person.json
+EndQuiet { fonso: "agent_*", kind: Sleep }
+state None, news None
+
+== agent-dnd-v1/replaced-set-person.json
+Quieten { fonso: "agent_*", kind: Sleep, until: None }
+state Some(ByPerson { until: None }), news None
 
 == agent-dnd-v1/restart-clear-no-claim.json
 EndQuiet { fonso: "agent_*", kind: Sleep }
@@ -585,6 +596,16 @@ Stopped { by_person: false, during: Some(Check), says: None } to Some("Claude Co
   Summarize Done None
   Translate Done None
   Check Failed None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
+== harness-switch-app-v2/status-aborted-spend-limit.json
+Stopped { by_person: false, during: Some(Summarize), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
   MoveMemory NotYet None
   SetUp NotYet None
   Start NotYet None

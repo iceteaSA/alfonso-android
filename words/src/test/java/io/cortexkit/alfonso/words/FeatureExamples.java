@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.TestHooks;
 import io.cortexkit.alfonso.bridge.bytes.Reader;
 import io.cortexkit.alfonso.bridge.features.AutomationsPage;
 import io.cortexkit.alfonso.bridge.features.BudgetsPage;
+import io.cortexkit.alfonso.bridge.features.ComputerDevicesPage;
 import io.cortexkit.alfonso.bridge.features.HistoryPage;
 import io.cortexkit.alfonso.bridge.features.JourneyPage;
 import io.cortexkit.alfonso.bridge.features.MakeupPreviewPage;
@@ -24,6 +25,7 @@ final class FeatureExamples {
     interface Taker {
         void automations(AutomationsPage page);
         void budgets(BudgetsPage page);
+        void computerDevices(ComputerDevicesPage page);
         void history(HistoryPage page);
         void journey(JourneyPage page);
         void makeupPreview(MakeupPreviewPage page);
@@ -47,6 +49,8 @@ final class FeatureExamples {
             taker.automations(it.getAutomationsPage());
         } else if (page instanceof Page.Budgets it) {
             taker.budgets(it.getBudgetsPage());
+        } else if (page instanceof Page.ComputerDevices it) {
+            taker.computerDevices(it.getComputerDevicesPage());
         } else if (page instanceof Page.History it) {
             taker.history(it.getHistoryPage());
         } else if (page instanceof Page.Journey it) {

@@ -1,8 +1,8 @@
-sheet “May not have arrived”  44,384 300x271
-text “May not have arrived”  85,398 150.7x21
-    85,398 150.7x21 May not have arrived
-text “The connection dropped while this message was sending, so studio may already have it. It disappears from here when studio shows it arrived.”  60,425 268x80
-    60,425 268x80 in 4 lines The connection dropped while this message was sending, so studio may already have it. It disappears from here when studio shows it arrived.
+sheet “May not have arrived”  44,404 300x251
+text “May not have arrived”  85,418 150.7x21
+    85,418 150.7x21 May not have arrived
+text “studio may already have this message. It disappears from here when the computer shows it arrived.”  60,445 268x60
+    60,445 268x60 in 3 lines studio may already have this message. It disappears from here when the computer shows it arrived.
 text “If it already arrived, sending it again gives Juniper two copies.”  60,513 268x36
     60,513 268x36 in 2 lines If it already arrived, sending it again gives Juniper two copies.
 button “Send again”  60,559 96.7x34

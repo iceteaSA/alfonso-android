@@ -6,12 +6,14 @@
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use phone_core::Report;
+use phone_core::{RemovingReport, Report};
+use phone_devices::account_removal::DeviceRecordOffer;
 use phone_join::{Answer, Event, Millis, ProxyTrouble, Request, Secret};
 use reqwest::header::{
     ACCEPT, CONTENT_TYPE, DATE, HeaderMap, HeaderName, HeaderValue, RETRY_AFTER, USER_AGENT,
 };
 use reqwest::{Client, Method, RequestBuilder, Response, Url, redirect};
+use tokio::sync::watch;
 use tokio_util::bytes::Bytes;
 use zeroize::Zeroizing;
 
@@ -32,20 +34,271 @@ pub(crate) struct Requests {
     base: Option<Url>,
     /// Made with the first request. Most runs of the app have none.
     client: OnceLock<Option<Client>>,
+    report_client: OnceLock<Option<Client>>,
     /// Until then a request ends as it does without a network, and nothing goes out.
     is_proxy_known: IsKnown,
     agent: Mutex<HeaderValue>,
+    reading_offers: Mutex<Option<OfferRead>>,
+}
+
+type OfferAnswer = Option<Option<DeviceOffers>>;
+
+#[derive(Clone, Copy)]
+pub(crate) struct DeviceOffers {
+    pub removal: DeviceRecordOffer,
+    /// Only a request that advertised adding can establish its offer for that roster revision.
+    pub addition: Option<(u64, bool)>,
+}
+
+fn read_features<'a>(
+    lines: impl IntoIterator<Item = &'a str>,
+    adding: Option<u64>,
+) -> DeviceOffers {
+    let mut offers = DeviceOffers {
+        removal: DeviceRecordOffer::Withdrawn,
+        addition: adding.map(|revision| (revision, false)),
+    };
+    for word in lines
+        .into_iter()
+        .flat_map(|line| line.split(','))
+        .map(str::trim_ascii)
+    {
+        match word {
+            "removals-other" => offers.removal = DeviceRecordOffer::Advertised,
+            "add-computer" => offers.addition = adding.map(|revision| (revision, true)),
+            _ => {}
+        }
+    }
+    offers
+}
+
+#[cfg(test)]
+#[test]
+fn adding_and_removing_offers_are_distinct_items_of_one_list() {
+    let both = read_features(
+        ["unknown, removals-other", "\tadd-computer, future-feature "],
+        Some(5),
+    );
+    assert_eq!(both.removal, DeviceRecordOffer::Advertised);
+    assert_eq!(both.addition, Some((5, true)));
+    let neither = read_features(
+        ["removals-other add-computer, add-computer-extra, ADD-COMPUTER"],
+        Some(5),
+    );
+    assert_eq!(neither.removal, DeviceRecordOffer::Withdrawn);
+    assert_eq!(neither.addition, Some((5, false)));
+    assert_eq!(read_features(["add-computer"], None).addition, None);
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn device_record_advertises_adding_only_for_an_eligible_roster() {
+    use crate::adding::roster_of;
+    use crate::fakes::{FakeHost, HostSays};
+    use phone_core::{AddingRoster, can_add_computers_by_code};
+
+    let host = FakeHost::start(&tokio::runtime::Handle::current());
+    let address = host.address("/v1/device/record");
+    let requests = Requests::for_loopback(&address);
+    let address: Url = address.parse().unwrap();
+    let phone = ["added-vouch-v1".to_owned()];
+    let old = ["fed-serve".to_owned()];
+    let new = ["fed-serve".to_owned(), "added-vouch-v1".to_owned()];
+    type Case<'a> = (&'a str, bool, Option<&'a [&'a [String]]>, bool);
+    let cases: [Case<'_>; 8] = [
+        ("empty", true, Some(&[]), true),
+        ("old", true, Some(&[&old]), false),
+        ("new", true, Some(&[&new]), true),
+        ("mixed", true, Some(&[&old, &new]), true),
+        ("phone only", true, Some(&[&phone]), true),
+        (
+            "phone cannot vouch for a computer",
+            true,
+            Some(&[&phone, &old]),
+            false,
+        ),
+        ("unknown", true, None, false),
+        ("switched off", false, Some(&[&new]), false),
+    ];
+    for (name, enabled, rows, expected) in cases {
+        let roster = rows.map_or(AddingRoster::Unknown, |rows| {
+            roster_of(rows.iter().copied())
+        });
+        let revision = can_add_computers_by_code(enabled, roster).then_some(4);
+        host.next(HostSays::Answers(
+            200,
+            "CK-Account-Features: add-computer\r\n",
+            Vec::new(),
+        ));
+        let offer = requests
+            .read_device_offers(address.clone(), "fixture-token", revision)
+            .await
+            .unwrap();
+        let arrived = host.arrived();
+        let last = arrived.last().unwrap();
+        assert_eq!(last.first, "GET /v1/device/record HTTP/1.1", "{name}");
+        let features = last
+            .headers
+            .iter()
+            .filter(|(key, _)| key == "ck-device-features")
+            .map(|(_, value)| value.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            features,
+            if expected {
+                vec!["add-computer"]
+            } else {
+                vec![]
+            },
+            "{name}"
+        );
+        assert_eq!(offer.addition, expected.then_some((4, true)), "{name}");
+    }
+}
+
+struct OfferRead {
+    account: String,
+    bearer: Zeroizing<String>,
+    adding: Option<u64>,
+    reply: watch::Receiver<OfferAnswer>,
+}
+
+impl Shared {
+    /// Two readers of the same credential share a request only while it is under way.
+    pub(crate) async fn device_offers(
+        self: &Arc<Self>,
+        account: &str,
+        address: Url,
+        bearer: Secret,
+    ) -> Option<DeviceOffers> {
+        let adding = self.adding.advertisement(Some(account));
+        let mut reply = {
+            let mut active = lock(&self.requests.reading_offers);
+            if let Some(active) = active.as_ref().filter(|read| {
+                read.account == account
+                    && read.bearer.as_str() == bearer.expose()
+                    && read.adding == adding
+            }) {
+                active.reply.clone()
+            } else {
+                let (send, reply) = watch::channel(None);
+                *active = Some(OfferRead {
+                    account: account.to_owned(),
+                    bearer: Zeroizing::new(bearer.expose().to_owned()),
+                    adding,
+                    reply: reply.clone(),
+                });
+                let pending = reply.clone();
+                let shared = self.clone();
+                let account = account.to_owned();
+                self.tasks.spawn(async move {
+                    let offers = shared
+                        .requests
+                        .read_device_offers(address, bearer.expose(), adding)
+                        .await;
+                    {
+                        let mut active = lock(&shared.requests.reading_offers);
+                        if active
+                            .as_ref()
+                            .is_some_and(|read| read.reply.same_channel(&pending))
+                        {
+                            *active = None;
+                        }
+                    }
+                    send.send_replace(Some(offers));
+                    if let Some(offers) = offers {
+                        if let Some((revision, offered)) = offers.addition {
+                            crate::adding::Adding::observed_offer(
+                                &shared, &account, revision, offered,
+                            );
+                        }
+                        shared
+                            .outlet
+                            .tell(Report::Removing(RemovingReport::OfferObserved(
+                                phone_devices::Private(account),
+                                offers.removal,
+                            )));
+                    }
+                });
+                reply
+            }
+        };
+        reply
+            .wait_for(Option::is_some)
+            .await
+            .ok()
+            .and_then(|seen| (*seen).flatten())
+    }
+}
+
+pub(crate) enum CallMode<'a> {
+    WithProof(Option<&'a Secret>),
+    /// There is nothing to read in the body. The permission can expire while the request is being prepared.
+    ContentReport(&'a (dyn Fn() -> bool + Sync)),
+}
+
+#[derive(Debug)]
+pub(crate) struct CallAnswer {
+    pub status: u16,
+    pub retry_after: Option<Secret>,
+    /// How far the service's clock is ahead of the phone's.
+    pub clock_ahead: Option<Millis>,
+    pub body: Secret,
+}
+
+pub(crate) enum AddCallError {
+    NotSent,
+    NoAnswer,
+    InvalidReply,
 }
 
 impl Requests {
+    /// Reads only the feature header. Nothing needs the record itself.
+    async fn read_device_offers(
+        &self,
+        address: Url,
+        token: &str,
+        adding: Option<u64>,
+    ) -> Option<DeviceOffers> {
+        if token.is_empty() || proxy::unusable_for(&address) {
+            return None;
+        }
+        let mut request = self
+            .account_request(self.client_for(true)?, Method::GET, address)
+            .bearer_auth(token);
+        if adding.is_some() {
+            request = request.header("ck-device-features", "add-computer");
+        }
+        let response = request.send().await.ok()?;
+        if response.status() != 200 {
+            return None;
+        }
+        let features = response.headers().get_all("ck-account-features");
+        // A list can be split across header lines. No line is retained or recorded.
+        Some(read_features(
+            features.iter().filter_map(|line| line.to_str().ok()),
+            adding,
+        ))
+    }
+
     pub fn new(address: &str) -> Self {
         let base = Url::parse(address).ok();
         Self {
             base: base.filter(is_safe),
             client: OnceLock::new(),
+            report_client: OnceLock::new(),
             is_proxy_known: proxy::is_known,
             agent: Mutex::new(user_agent(None)),
+            reading_offers: Mutex::default(),
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn for_loopback(address: &str) -> Self {
+        let mut requests = Self::new(address);
+        assert!(requests.base.as_ref().is_some_and(is_this_computer));
+        requests.is_proxy_known = || true;
+        requests
     }
 
     pub(crate) fn app_version(&self, version: Option<&str>) {
@@ -67,21 +320,35 @@ impl Requests {
 
     /// `None` when nothing may be sent now.
     fn client(&self) -> Option<&Client> {
+        self.client_for(false)
+    }
+
+    fn client_for(&self, report: bool) -> Option<&Client> {
         if !(self.is_proxy_known)() {
             return None;
         }
         let make = || {
-            proxy::over_it(Client::builder())
+            let builder = proxy::over_it(Client::builder())
                 .timeout(PATIENCE)
                 // Another address could be anybody's.
                 .redirect(redirect::Policy::none())
                 // Each request makes a connection of its own. Between a mail and its code, minutes pass, and one that is open
                 // since then may be dead without anybody having noticed: then the code is sent into nothing.
-                .pool_max_idle_per_host(0)
-                .build()
-                .ok()
+                .pool_max_idle_per_host(0);
+            // Reqwest can retry certain protocol errors by default. A content report must have only one attempt.
+            let builder = if report {
+                builder.retry(reqwest::retry::never())
+            } else {
+                builder
+            };
+            builder.build().ok()
         };
-        self.client.get_or_init(make).as_ref()
+        let client = if report {
+            &self.report_client
+        } else {
+            &self.client
+        };
+        client.get_or_init(make).as_ref()
     }
 
     /// Sends something with the phone's own token to another address, once. Returns the HTTP code and the text of the answer, or `None`
@@ -93,7 +360,9 @@ impl Requests {
         token: &str,
         body: Vec<u8>,
     ) -> Option<(u16, Secret)> {
-        let answer = self.call_with(method, address, token, None, body).await?;
+        let answer = self
+            .call_with(method, address, token, CallMode::WithProof(None), body)
+            .await?;
         Some((answer.status, answer.body))
     }
 
@@ -103,27 +372,100 @@ impl Requests {
         method: &Method,
         address: Url,
         token: &str,
-        proof: Option<&Secret>,
+        mode: CallMode<'_>,
         body: Vec<u8>,
-    ) -> Option<Answer> {
+    ) -> Option<CallAnswer> {
+        let report = matches!(mode, CallMode::ContentReport(_));
+        if report && proxy::unusable_for(&address) {
+            return None;
+        }
         let mut request = self
-            .account_request(self.client()?, method.clone(), address)
+            .account_request(self.client_for(report)?, method.clone(), address)
             .bearer_auth(token)
             .header(CONTENT_TYPE, "application/json")
-            .header(ACCEPT, "application/json")
-            .body(body);
-        if let Some(proof) = proof {
+            .header(ACCEPT, "application/json");
+        request = if report {
+            request.body(Bytes::from_owner(WipedBytes(Zeroizing::new(body))))
+        } else {
+            request.body(body)
+        };
+        if let CallMode::WithProof(Some(proof)) = mode {
             let mut value = HeaderValue::from_str(proof.expose()).ok()?;
             // Nobody who writes the headers down gets to see it.
             value.set_sensitive(true);
             request = request.header(PROOF, value);
         }
+        if let CallMode::ContentReport(may_send) = mode
+            && !may_send()
+        {
+            return None;
+        }
         let response = request.send().await.ok()?;
-        Some(Answer {
-            status: response.status().as_u16(),
-            retry_after: text(response.headers(), RETRY_AFTER).map(str::to_owned),
+        let retry_after = if report && response.headers().get_all(RETRY_AFTER).iter().count() > 1 {
+            None
+        } else {
+            text(response.headers(), RETRY_AFTER).map(Secret::new)
+        };
+        Some(CallAnswer {
             clock_ahead: None,
-            body: read(response).await?,
+            status: response.status().as_u16(),
+            retry_after,
+            body: if report {
+                Secret::new("")
+            } else {
+                read(response).await?
+            },
+        })
+    }
+
+    pub(crate) async fn call_add(
+        &self,
+        method: Method,
+        address: Url,
+        token: &Secret,
+        body: &[u8],
+        limit: usize,
+    ) -> Result<CallAnswer, AddCallError> {
+        if token.expose().is_empty() || proxy::unusable_for(&address) {
+            return Err(AddCallError::NotSent);
+        }
+        // A caller decides when to repeat a mutation. The HTTP client must not repeat it first.
+        let client = self.client_for(true).ok_or(AddCallError::NotSent)?;
+        let is_poll =
+            method == Method::GET && address.query_pairs().any(|(key, _)| key == "wait_s");
+        let mut request = self
+            .account_request(client, method, address)
+            .bearer_auth(token.expose())
+            .header(ACCEPT, "application/json");
+        if !body.is_empty() {
+            request = request
+                .header(CONTENT_TYPE, "application/json")
+                .body(Bytes::from_owner(WipedBytes(Zeroizing::new(body.to_vec()))));
+        }
+        if is_poll {
+            request = request.timeout(Duration::from_secs(35));
+        }
+        let request = request.build().map_err(|_| AddCallError::NotSent)?;
+        let response = client.execute(request).await.map_err(|error| {
+            if error.is_connect() {
+                AddCallError::NotSent
+            } else {
+                AddCallError::NoAnswer
+            }
+        })?;
+        let clock_ahead = clock_ahead(response.headers(), SystemTime::now());
+        let status = response.status().as_u16();
+        let mut headers = response.headers().get_all(RETRY_AFTER).into_iter();
+        let retry_after = headers.next().and_then(|value| value.to_str().ok());
+        let retry_after = retry_after
+            .filter(|_| headers.next().is_none())
+            .map(Secret::new);
+        let body = read_bounded(response, limit).await?;
+        Ok(CallAnswer {
+            status,
+            retry_after,
+            clock_ahead,
+            body,
         })
     }
 
@@ -203,6 +545,14 @@ fn is_this_computer(address: &Url) -> bool {
 /// Lends the text to the client and wipes it afterwards.
 struct Wiped(Secret);
 
+struct WipedBytes(Zeroizing<Vec<u8>>);
+
+impl AsRef<[u8]> for WipedBytes {
+    fn as_ref(&self) -> &[u8] {
+        &self.0
+    }
+}
+
 impl AsRef<[u8]> for Wiped {
     fn as_ref(&self) -> &[u8] {
         self.0.expose().as_bytes()
@@ -255,6 +605,29 @@ async fn read(mut response: Response) -> Option<Secret> {
     String::from_utf8(std::mem::take(&mut *body))
         .ok()
         .map(Secret::new)
+}
+
+async fn read_bounded(mut response: Response, limit: usize) -> Result<Secret, AddCallError> {
+    let length = response
+        .content_length()
+        .and_then(|size| usize::try_from(size).ok());
+    if length.is_some_and(|size| size > limit) {
+        return Err(AddCallError::InvalidReply);
+    }
+    let mut body = Zeroizing::new(Vec::with_capacity(length.unwrap_or(limit)));
+    while let Some(part) = response.chunk().await.map_err(|_| AddCallError::NoAnswer)? {
+        if part.len() > limit - body.len() {
+            return Err(AddCallError::InvalidReply);
+        }
+        body.extend_from_slice(&part);
+    }
+    match String::from_utf8(std::mem::take(&mut *body)) {
+        Ok(text) => Ok(Secret::new(text)),
+        Err(error) => {
+            let _bytes = Zeroizing::new(error.into_bytes());
+            Err(AddCallError::InvalidReply)
+        }
+    }
 }
 
 fn text(headers: &HeaderMap, name: HeaderName) -> Option<&str> {

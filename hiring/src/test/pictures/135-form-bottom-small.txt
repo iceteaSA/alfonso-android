@@ -1,0 +1,25 @@
+button “Close”  14,30 44x44
+heading “New Fonso”  117.3,42 85x19.7
+    117.3,42 85x19.7 New Fonso
+button “Workspace, Harbour”  16,80 288x19
+    32,63.7 80.7x21 Workspace
+    212.3,64.7 50.7x19 Harbour
+text “Computer, studio”  16,99 288x50
+    32,113.7 71.3x21 Computer
+    249,114.7 39x19 studio
+text “It works in ~/harbour-walk on studio.”  24,161 212.7x18
+    24,161 212.7x18 It works in ~/harbour-walk on studio.
+field “What is it in charge of?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,193 288x131
+    16,193 260x84 in 4 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,193 133.3x18 What is it in charge of?
+button “Kind, SWE head”  16,336 288x50
+    32,350.7 32.7x21 Kind
+    200.3,351.7 62.7x19 SWE head
+button “Model, Claude Opus 5.6”  16,386 288x50
+    32,400.7 45x21 Model
+    161,401.7 102x19 Claude Opus 5.6
+text “Reports to, Juniper”  16,436 288x50
+    32,450.7 75.3x21 Reports to
+    241.7,451.7 46.3x19 Juniper
+button “Hire Harbour-letters”  16,524 288x52
+    87,539.7 146.3x21 Hire Harbour-letters

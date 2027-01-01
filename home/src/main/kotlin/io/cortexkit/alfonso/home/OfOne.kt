@@ -105,7 +105,7 @@ private fun Head(row: HomeRow, offline: Sentence?, hand: Hand, goes: (ToHome) ->
     val told = if (held?.says == null) (row.speech as? Speech.Words)?.let { rememberTold(it.styledText) } else null
     val stands = timed { now -> HomeWords.standing(row, now) }
     Says(
-        row.face.shown(), row.fonso.text, told?.told ?: Told(say(line)), hand.isOpen(words), { hand.turns(words, it) }, stands?.let { Standing(row.standing.dot, it, row.standing.tone) },
+        row.face.shown(), row.fonso.text, told?.told ?: Told(say(line)), hand.isOpen(words), { hand.turns(words, it) }, stands?.let { row.standing.withWords(it) },
         isPale = row.quiet == Quiet.Asleep || row.quiet == Quiet.AsleepForRestart,
         isOurs = line is Line.Ours || held?.says != null,
         onTap = if (card == null) null else ({ goes(ToHome.Approval(card)) }),
@@ -123,7 +123,7 @@ private fun Head(row: HomeRow, offline: Sentence?, hand: Hand, goes: (ToHome) ->
 internal fun LowHead(row: HomeRow) {
     val stands = timed { now -> HomeWords.standing(row, now) }
     StandsRow(
-        row.face.shown(), row.fonso.text, stands?.let { Standing(row.standing.dot, it, row.standing.tone) }, HomeWords.place(row)?.let { say(it) },
+        row.face.shown(), row.fonso.text, stands?.let { row.standing.withWords(it) }, HomeWords.place(row)?.let { say(it) },
         isPale = row.quiet == Quiet.Asleep || row.quiet == Quiet.AsleepForRestart,
     )
 }
@@ -131,7 +131,8 @@ internal fun LowHead(row: HomeRow) {
 /** The color of the dot before the words that say where a Fonso stands. */
 internal val Stand.dot: Stands get() = when (this) {
     Stand.Working -> Stands.Well
-    is Stand.Idle, Stand.Blocked, is Stand.SwitchingTo, is Stand.MovingTo -> Stands.Idle
+    is Stand.Paused, is Stand.Idle, Stand.Blocked, is Stand.SwitchingTo, is Stand.MovingTo -> Stands.Idle
+    is Stand.Admission -> if (temporary) Stands.Waits else Stands.Wrong
     is Stand.Held -> when (why) {
         HeldBack.NeedsPermission, HeldBack.SpendCheck -> Stands.Waits
         HeldBack.Starting -> Stands.Idle
@@ -142,6 +143,8 @@ internal val Stand.dot: Stands get() = when (this) {
     Stand.NotReadYet, Stand.Unreadable, is Stand.MovedAway, is Stand.NotRunning,
     -> Stands.Off
 }
+
+private fun Stand.withWords(words: io.cortexkit.alfonso.ui.Words) = Standing(dot, words, tone, showsDot = this !is Stand.Paused)
 
 /** An error that nobody has seen yet stands there in the color of danger. The core gives another standing once its chat was seen. */
 private val Stand.tone get() = if (this is Stand.Failed) Tone.Brick else Tone.Soft

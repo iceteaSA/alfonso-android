@@ -1,0 +1,23 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  130.7,105.7 98.3x24.3
+    130.7,105.7 98.3x24.3 Needs you
+one of several “All 3”, chosen  16,146 76.7x50.7
+    29,153 50.7x36.7 All 3
+one of several “Approvals 3”, not chosen  99.7,146 168.3x50.7
+    112.7,153 142.3x36.7 Approvals 3
+one of several “Asks”, not chosen  275,146 82.3x50.7
+    288,153 56.3x36.7 Asks
+heading “Approvals, APPROVALS, 3”  22,216.7 184x35.3
+    22,216.7 164.3x35.3 APPROVALS
+    192.3,216.7 13.7x32 3
+button “A computer was added, “Test Mac””  16,260 328x166.7
+    67,273 263x79 in 2 lines A computer was added
+    67,357 121x34.7 “Test Mac”
+button “A computer was added, “Garden Desktop””  16,438.7 328x166.7
+    67,451.7 263x79 in 2 lines A computer was added
+    67,535.7 195.7x34.7 “Garden Desktop”
+button “Tally · home-pc, Allow using the key for the printer’s website?, Expires in 9 min”  16,617.3 328x168.7
+    67,630.3 176x35.3 Tally · home-pc
+    67,670.7 263x118.3 in 3 lines Allow using the key for the printer’s website?

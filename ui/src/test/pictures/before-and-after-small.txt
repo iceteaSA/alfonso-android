@@ -1,0 +1,22 @@
+button “Back”  14,30 44x44
+heading “Changes”  126.3,42 67x19.7
+    126.3,42 67x19.7 Changes
+text “Before: Off. After: On.”  32,98 256x55
+    44,106 39.3x18 Before
+    44,124 22.3x21 Off
+    190,106 29.7x18 After
+    190,124 20x21 On
+text “Before: 30 minutes. After: Every hour, on the hour.”  32,193 256x76
+    44,201 39.3x18 Before
+    44,219 80.3x21 30 minutes
+    190,201 29.7x18 After
+    190,219 86x42 in 2 lines Every hour, on the hour
+text “Before: Off. After: Harbourmasternotifications.”  32,309 256x138
+    44,317 39.3x18 Before
+    44,335 22.3x21 Off
+    44,400 29.7x18 After
+    44,418 200.3x21 Harbourmasternotifications
+text “Before: ~/Work/orchard. After: ~/Work/orchard, ~/Library/Application Support.”  32,487 256x105
+    44,495 39.3x18 Before
+    44,513 115.3x21 ~/Work/orchard
+    44,578 29.7x18 After

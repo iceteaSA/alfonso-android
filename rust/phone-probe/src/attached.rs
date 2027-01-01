@@ -5,9 +5,9 @@ use std::io;
 use std::os::unix::fs::{DirBuilderExt as _, FileExt as _};
 use std::path::{Path, PathBuf};
 
+use phone_core::chat_files::File;
 use phone_core::chat_outbox::FileId;
 use phone_core::phone_documents::{Bytes, Facts, Format, Kind as DocumentKind, Seen};
-use phone_core::phone_files::File;
 use phone_core::{CommandId, ComputerKey, End as Ended, FileField, Kind};
 
 use crate::kept::random;

@@ -153,7 +153,11 @@ private suspend fun PointerInputScope.gives(touches: Touches) = awaitEachGesture
     }
 }
 
-/** A cloud with three dots that come one after the other, and two smaller ones that lead down to the creature. */
+/**
+ * A cloud with three dots that come one after the other, and two smaller ones that lead down to the creature.
+ *
+ * All of it stays above the button. The field beside it grows upwards with each line and each file, and would lie over what stands to the side.
+ */
 @Composable
 private fun Cloud() {
     val look = colors
@@ -169,13 +173,13 @@ private fun Cloud() {
                 drawRoundRect(look.hairline, Offset(x(left, width), top * one), Size(width * one, height * one), corner, Stroke(0.75.dp.toPx()))
             }
             piece(30f, -4f, 6f, 6f)
-            piece(35f, -14f, 9f, 9f)
-            piece(28f, -42f, 46f, 26f)
+            piece(27f, -14f, 9f, 9f)
+            piece(-1f, -42f, 46f, 26f)
             for (dot in 0..2) {
                 // Each is at its darkest a third of the time behind the one before it.
                 val phase = ((time / 1_200f - dot / 3f) % 1f + 1f) % 1f
                 val strength = if (time == 0L) 1f else 0.35f + 0.65f * (1f - minOf(phase, 1f - phase) * 2f)
-                drawCircle(look.soft, 2.5f * one, Offset(x(42f + dot * 9f, 0f), -29f * one), strength)
+                drawCircle(look.soft, 2.5f * one, Offset(x(13f + dot * 9f, 0f), -29f * one), strength)
             }
         },
     )
@@ -555,4 +559,14 @@ fun MicrophoneButton(name: Words, onTap: () -> Unit, touches: Touches, shakes: I
             .pressed(Press.Yes, 21.dp, onPress = onTap).pointerInput(touches) { gives(touches) },
         Alignment.Center,
     ) { Drawn(Sign.Microphone, 20.dp, colors.soft) }
+}
+
+/** The same with a ground of its own, for a field on a page. It looks like a [RoundButton] and is held like the creature's button. */
+@Composable
+fun RoundMicrophone(name: Words, onTap: () -> Unit, touches: Touches, shakes: Int = 0) = Box(Modifier.roomForFinger().shaken(shakes), Alignment.Center) {
+    Box(
+        Modifier.semantics { contentDescription = name.said }.size(44.dp).cardBack(LocalLook.current, 22.dp)
+            .pressed(Press.Yes, 22.dp, onPress = onTap).pointerInput(touches) { gives(touches) },
+        Alignment.Center,
+    ) { Drawn(Sign.Microphone, 22.dp, colors.ink) }
 }

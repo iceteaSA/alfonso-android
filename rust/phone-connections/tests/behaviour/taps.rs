@@ -440,7 +440,7 @@ fn another_computers_reply_does_not_settle_ask_for_access() {
     assert_eq!(other.computer, key(1));
     let clicked = bench
         .all
-        .list()
+        .list(phone_causes::Language::English)
         .rows
         .into_iter()
         .find(|row| row.key.computer == key(0))

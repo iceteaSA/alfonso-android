@@ -1,0 +1,27 @@
+button “Back”  14,38 44x44
+button “More”  302,38 44x44
+heading “Permissions”  121.7,47.7 116.3x24.3
+    121.7,47.7 116.3x24.3 Permissions
+tab “Allowed now”, not chosen  16,92.7 196x46.3
+    39.7,100.7 148.7x30.3 Allowed now
+tab “History”, chosen  212,92.7 131.7x46.3
+    235.7,100.7 84.3x30.3 History
+DropdownList “Answered by, You”  16,146 239.7x49.3
+    29,152 148x37.3 Answered by
+    182,155.7 44.7x30.3 You
+DropdownList “All Fonsos”  16,198 165x42.3
+    29,204 123x30.3 All Fonsos
+text “laptop refused, so the history there wasn’t deleted.”  32,243.3 197.7x164
+    32,255.3 197.7x140 in 4 lines laptop refused, so the history there wasn’t deleted.
+button “Done, laptop refused, so the history there wasn’t deleted., Done”  241.7,302 86.3x46.3
+    254.7,310 60.3x30.3 Done
+text “Approvals can’t read or save something. The disk may be full.”  32,407.3 296x112
+    32,407.3 296x112 in 3 lines Approvals can’t read or save something. The disk may be full.
+text “shelf_is_full”  32,523.3 190.7x37.3
+    32,523.3 190.7x37.3 shelf_is_full
+text “studio’s answers can’t be shown right now.”  24,584.7 312x82.7
+    51,588.7 285x74.7 in 2 lines studio’s answers can’t be shown right now.
+text “Its answers from before Tue 9:15 AM are missing here.”  51,669.3 285x104
+    51,669.3 285x104 in 3 lines Its answers from before Tue 9:15 AM are missing here.
+text “Nothing can be approved on studio at the moment. Your permissions stay as they are. / The database of Approvals is damaged.”  51,775.3 285x44.7
+    51,775.3 285x186.7 in 5 lines Nothing can be approved on studio at the moment. Your permissions stay as they are.

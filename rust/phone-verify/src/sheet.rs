@@ -28,6 +28,8 @@ pub struct Sheet {
     pub ends_at: Option<Millis>,
     /// How far it is.
     pub stage: Stage,
+    /// Why an approval from this phone wouldn't count on this computer.
+    pub key_note: Option<approval_words::Heading>,
     /// "Approve".
     pub approve: Approve,
     /// "Decline".
@@ -40,6 +42,18 @@ pub struct Sheet {
     pub failure: Option<Failure>,
     /// No touch counts before this moment on the steady clock, going back included.
     pub works_from: Millis,
+}
+
+impl Sheet {
+    pub(crate) fn with_standing(mut self, standing: approval_standing::Standing) -> Self {
+        if !approval_standing::verify(standing).may_say_yes {
+            self.approve = Approve::Not;
+            self.decline = Decline::Not;
+            self.close = Some(Close::WithoutAnswering);
+            self.back = Back::Closes;
+        }
+        self
+    }
 }
 
 /// What a request asks.

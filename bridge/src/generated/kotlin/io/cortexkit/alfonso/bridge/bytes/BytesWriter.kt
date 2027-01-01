@@ -62,6 +62,11 @@ internal class BytesWriter(private val all: UpWriter, to: FlatBufferBuilder) : W
             from.page?.let { present { FlatOnFeature.addOnTopPage(to, it) } }
             FlatOnFeature.endOnFeature(to)
         }
+        OnFeature.Restored -> {
+            FlatOnFeature.startOnFeature(to)
+            FlatOnFeature.addVariant(to, FlatOnFeatureVariant.Restored)
+            FlatOnFeature.endOnFeature(to)
+        }
     }
 
     fun arrived(from: Arrived): Int {

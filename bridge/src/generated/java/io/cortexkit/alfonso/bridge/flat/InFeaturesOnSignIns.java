@@ -28,34 +28,38 @@ public final class InFeaturesOnSignIns extends Table {
   public InFeaturesOnSignIns __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String text() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String computer() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String text() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAt signInsAt() { return signInsAt(new io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAt()); }
-  public io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAt signInsAt(io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAt obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAt signInsAt(io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAt obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSigninsSeen seen() { return seen(new io.cortexkit.alfonso.bridge.flat.InSigninsSeen()); }
-  public io.cortexkit.alfonso.bridge.flat.InSigninsSeen seen(io.cortexkit.alfonso.bridge.flat.InSigninsSeen obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSigninsSeen seen(io.cortexkit.alfonso.bridge.flat.InSigninsSeen obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSigninsAction action() { return action(new io.cortexkit.alfonso.bridge.flat.InSigninsAction()); }
-  public io.cortexkit.alfonso.bridge.flat.InSigninsAction action(io.cortexkit.alfonso.bridge.flat.InSigninsAction obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public long sheet() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String plan() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer planAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer planInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
-  public int cost() { int o = __offset(18); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String version() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer versionAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer versionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InSigninsAction action(io.cortexkit.alfonso.bridge.flat.InSigninsAction obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long sheet() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String plan() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer planAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer planInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public int cost() { int o = __offset(20); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String version() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer versionAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer versionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey key() { return key(new io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey()); }
-  public io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey key(io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int openServiceSeen(int j) { int o = __offset(24); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
-  public int openServiceSeenLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey key(io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int openServiceSeen(int j) { int o = __offset(26); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int openServiceSeenLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
   public ByteVector openServiceSeenVector() { return openServiceSeenVector(new ByteVector()); }
-  public ByteVector openServiceSeenVector(ByteVector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer openServiceSeenAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer openServiceSeenInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public ByteVector openServiceSeenVector(ByteVector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer openServiceSeenAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer openServiceSeenInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
 
   public static int createInFeaturesOnSignIns(FlatBufferBuilder builder,
       int variant,
+      int computerOffset,
       int textOffset,
       int signInsAtOffset,
       int seenOffset,
@@ -66,7 +70,7 @@ public final class InFeaturesOnSignIns extends Table {
       int versionOffset,
       int keyOffset,
       int openServiceSeenOffset) {
-    builder.startTable(11);
+    builder.startTable(12);
     InFeaturesOnSignIns.addSheet(builder, sheet);
     InFeaturesOnSignIns.addOpenServiceSeen(builder, openServiceSeenOffset);
     InFeaturesOnSignIns.addKey(builder, keyOffset);
@@ -76,23 +80,25 @@ public final class InFeaturesOnSignIns extends Table {
     InFeaturesOnSignIns.addSeen(builder, seenOffset);
     InFeaturesOnSignIns.addSignInsAt(builder, signInsAtOffset);
     InFeaturesOnSignIns.addText(builder, textOffset);
+    InFeaturesOnSignIns.addComputer(builder, computerOffset);
     InFeaturesOnSignIns.addCost(builder, cost);
     InFeaturesOnSignIns.addVariant(builder, variant);
     return InFeaturesOnSignIns.endInFeaturesOnSignIns(builder);
   }
 
-  public static void startInFeaturesOnSignIns(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startInFeaturesOnSignIns(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(1, textOffset, 0); }
-  public static void addSignInsAt(FlatBufferBuilder builder, int signInsAtOffset) { builder.addOffset(2, signInsAtOffset, 0); }
-  public static void addSeen(FlatBufferBuilder builder, int seenOffset) { builder.addOffset(3, seenOffset, 0); }
-  public static void addAction(FlatBufferBuilder builder, int actionOffset) { builder.addOffset(4, actionOffset, 0); }
-  public static void addSheet(FlatBufferBuilder builder, long sheet) { builder.addLong(5, sheet, 0L); }
-  public static void addPlan(FlatBufferBuilder builder, int planOffset) { builder.addOffset(6, planOffset, 0); }
-  public static void addCost(FlatBufferBuilder builder, int cost) { builder.addByte(7, (byte) cost, (byte) 0); }
-  public static void addVersion(FlatBufferBuilder builder, int versionOffset) { builder.addOffset(8, versionOffset, 0); }
-  public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(9, keyOffset, 0); }
-  public static void addOpenServiceSeen(FlatBufferBuilder builder, int openServiceSeenOffset) { builder.addOffset(10, openServiceSeenOffset, 0); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
+  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(2, textOffset, 0); }
+  public static void addSignInsAt(FlatBufferBuilder builder, int signInsAtOffset) { builder.addOffset(3, signInsAtOffset, 0); }
+  public static void addSeen(FlatBufferBuilder builder, int seenOffset) { builder.addOffset(4, seenOffset, 0); }
+  public static void addAction(FlatBufferBuilder builder, int actionOffset) { builder.addOffset(5, actionOffset, 0); }
+  public static void addSheet(FlatBufferBuilder builder, long sheet) { builder.addLong(6, sheet, 0L); }
+  public static void addPlan(FlatBufferBuilder builder, int planOffset) { builder.addOffset(7, planOffset, 0); }
+  public static void addCost(FlatBufferBuilder builder, int cost) { builder.addByte(8, (byte) cost, (byte) 0); }
+  public static void addVersion(FlatBufferBuilder builder, int versionOffset) { builder.addOffset(9, versionOffset, 0); }
+  public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(10, keyOffset, 0); }
+  public static void addOpenServiceSeen(FlatBufferBuilder builder, int openServiceSeenOffset) { builder.addOffset(11, openServiceSeenOffset, 0); }
   public static int createOpenServiceSeenVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createOpenServiceSeenVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startOpenServiceSeenVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }

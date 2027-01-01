@@ -61,7 +61,7 @@ internal class SignIns(now: Long) {
 
 internal fun signIns(
     list: Page, at: SignInsAt = SignInsAt.List, search: String = "", row: Row? = null, one: SignInPage? = null, access: AccessPage? = null, sheet: Sheet? = null, linked: LinkedServices? = null,
-) = SignInsPage(at, search, list, null, row, one, access, sheet, linkedServices = linked, troubles = emptyList())
+) = SignInsPage(at, search, list, emptyList(), null, row, one, access, sheet, linkedServices = linked, troubles = emptyList())
 
 internal val claudeAtHome = place(home.key, "claude")
 internal val geminiAtStudio = place(studio.key, "gemini")

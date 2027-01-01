@@ -10,14 +10,15 @@ public final class OpenDocumentVariant {
   public static final int OnBoard = 2;
   public static final int Attached = 3;
   public static final int InChat = 4;
-  public static final int Whole = 5;
-  public static final int QuestionWhole = 6;
-  public static final int RoomWhole = 7;
-  public static final int SentWhole = 8;
-  public static final int ThreadWhole = 9;
-  public static final int Noted = 10;
+  public static final int InCall = 5;
+  public static final int Whole = 6;
+  public static final int QuestionWhole = 7;
+  public static final int RoomWhole = 8;
+  public static final int SentWhole = 9;
+  public static final int ThreadWhole = 10;
+  public static final int Noted = 11;
 
-  public static final String[] names = { "Named", "Linked", "OnBoard", "Attached", "InChat", "Whole", "QuestionWhole", "RoomWhole", "SentWhole", "ThreadWhole", "Noted", };
+  public static final String[] names = { "Named", "Linked", "OnBoard", "Attached", "InChat", "InCall", "Whole", "QuestionWhole", "RoomWhole", "SentWhole", "ThreadWhole", "Noted", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -129,6 +129,16 @@ pub trait Toy {
         SigningHere::Not(NotHere::Preparing)
     }
 
+    /// The second key already registered for the current session, if the toy computer knows one.
+    fn tap_key(
+        &self,
+        computer: &ComputerKey,
+        session: crate::Session,
+    ) -> Option<phone_approval::phone_signed::PublicKey> {
+        let _ = (computer, session);
+        None
+    }
+
     /// Whether the phone may sign for this computer's vault in its session. Only a feature that has something signed for one needs it.
     fn may_sign_at_vault(&self, computer: &ComputerKey) -> SigningHere {
         let _ = computer;
@@ -227,6 +237,12 @@ pub trait Toy {
     fn signs(&mut self, bytes: &[u8]) -> Vec<u8> {
         let _ = bytes;
         vec![48; 70]
+    }
+
+    /// The second key signs these bytes, without asking the person to unlock it.
+    fn signs_by_tap(&mut self, bytes: &[u8]) -> crate::SignEnd {
+        let _ = bytes;
+        crate::SignEnd::NotPossible(phone_approval::NoCheck::Other)
     }
 
     /// The passkey that answers to this question, by its id and with the value that it gives for the input. A question for a new one makes it.

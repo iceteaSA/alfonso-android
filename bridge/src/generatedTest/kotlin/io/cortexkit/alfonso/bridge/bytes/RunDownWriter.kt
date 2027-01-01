@@ -127,6 +127,7 @@ internal class RunDownWriter(private val all: DownWriter, to: FlatBufferBuilder)
         val time = all.details.inDetailsWorkTime(from.time)
         val pausedReason = from.pausedReason?.let { text(it.text) } ?: 0
         val failure = from.failure?.let { text(it.text) } ?: 0
+        val cause = from.cause?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val detail = from.detail?.let { inRunDetail(it) } ?: 0
         val opens = from.opens?.let { all.details.inDetailsTranscript(it) } ?: 0
         val after = smallNumbers(from.after)
@@ -141,6 +142,7 @@ internal class RunDownWriter(private val all: DownWriter, to: FlatBufferBuilder)
         FlatInRunCard.addTime(to, time)
         FlatInRunCard.addPausedReason(to, pausedReason)
         FlatInRunCard.addFailure(to, failure)
+        FlatInRunCard.addCause(to, cause)
         FlatInRunCard.addDetail(to, detail)
         FlatInRunCard.addOpens(to, opens)
         FlatInRunCard.addAfter(to, after)

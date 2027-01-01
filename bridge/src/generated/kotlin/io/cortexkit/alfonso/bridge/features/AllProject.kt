@@ -3,8 +3,13 @@ package io.cortexkit.alfonso.bridge.features
 
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Fonso
+import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.packagewords.ListSays
+import io.cortexkit.alfonso.bridge.packagewords.ProjectSays
+import io.cortexkit.alfonso.bridge.packagewords.SheetSays
 import io.cortexkit.alfonso.bridge.project.QuestionId
 import io.cortexkit.alfonso.bridge.project.Subject
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** Which project, and on which computer. The same project on another computer is another page. */
 data class OpenProject(
@@ -40,4 +45,20 @@ data class ProjectPage(
     val mark: String?,
     /** All Fonsos, with their names and faces. Those that work in the project stand in the page with their ids. */
     val fonsos: List<Fonso>,
+    /** What is said beside the facts and choices, in the person's language. */
+    val words: ProjectWords,
+)
+
+/** Words for the project and the sheets that can open over it. */
+data class ProjectWords(
+    /** The project itself. */
+    val page: ProjectSays,
+    /** The choices of kind. */
+    val kinds: ListSays?,
+    /** The choices of memory pack. */
+    val packs: ListSays?,
+    /** The sheet of a change. */
+    val sheet: SheetSays?,
+    /** The Fonsos with a named role, in the order of the page's members. */
+    val roles: List<Pair<FonsoId, Sentence>>,
 )

@@ -127,6 +127,7 @@
 //! `lanes`, `taps`, `vault`, `records`, `hire` and `owed` are the six parts, and `machine` joins them. In `taps`, `moves` is
 //! about a Fonso that moves in the middle of a tap, and `photos` about what has to be there before one goes.
 
+mod all_read;
 mod approve;
 mod commands;
 mod dnd;
@@ -140,6 +141,7 @@ mod limits;
 mod machine;
 mod owed;
 mod plan;
+mod publish_permission;
 mod questions;
 mod reading;
 mod resets;
@@ -153,6 +155,7 @@ mod turn;
 mod vault;
 mod words;
 
+pub use all_read::{AllRead, HowRead};
 pub use approve::Approve;
 pub use commands::{LastRun, RunCommand, Unmute};
 pub use dnd::{ClearDnd, SetDnd, Whom};
@@ -172,8 +175,10 @@ pub use phone_wire::PersonIs;
 /// The saved reset that a person wants to use.
 pub use phone_wire::SavedReset;
 pub use plan::{ApplyPlan, When};
+pub use publish_permission::PublishPermission;
 pub use questions::{
-    AnswerQuestion, Answers, Choice, Clarify, Dismiss, FormAnswer, Keep, KeepForLater, Notes, Photo,
+    AgainQuestion, AnswerQuestion, Answers, Choice, Clarify, Dismiss, FormAnswer, Keep,
+    KeepForLater, Notes, Photo,
 };
 pub use resets::{
     MayUse, OpenReset, OpenResets, ResetState, UseSavedReset, reading_after_question,

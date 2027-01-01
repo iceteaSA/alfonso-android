@@ -295,12 +295,17 @@ pub(crate) fn abilities(body: &[u8]) -> Option<Abilities> {
     let list = answer.list("abilities")?;
     let read = |raw: &RawValue| {
         let row = Members::of(raw)?;
+        let changes = row.get("changes").unless_broken()?;
+        if row.has("changes") && changes.is_none() {
+            return None;
+        }
         Some(Ability {
             id: row.text("ability")?,
             title: row.text("title")?,
             version: row.text("version")?,
             acts: row.read("acts")?,
             access: Access::of(row.text("state")?),
+            changes,
             unavailable: (row.get::<String>("unavailable").unless_broken()?).map(Into::into),
             may_still_finish: row.text("withdrawal").as_deref() == Some("unconfirmed"),
             message: row.words("message"),

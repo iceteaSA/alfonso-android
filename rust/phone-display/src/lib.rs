@@ -202,7 +202,7 @@ pub use facts::{Answer, Call, End, Media, Needs, PageCall, Rest, ToolCall};
 pub use fonsos::fonsos_in;
 pub use machine::Cards;
 // They are in what goes in and out here, so whoever uses this crate needs them.
-pub use opens::{CanOpen, Opens, Works};
+pub use opens::{CallFile, CallOrigin, CanOpen, FileReader, Opens, Spot, Works, file_to_open};
 pub use phone_merge::ComputerKey;
 pub use phone_views::Now;
 pub use shelf::{Found, FoundView};

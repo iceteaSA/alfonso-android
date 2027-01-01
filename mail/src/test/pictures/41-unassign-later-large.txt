@@ -1,0 +1,11 @@
+sheet “Unassign billing@example.com?”  0,121.7 360x698.3
+heading “Unassign billing@example.com?”  22,147.7 316x127
+    22,147.7 316x127 in 3 lines Unassign billing@example.com?
+text “Mira no longer gets or opens mail to it. What’s already in Mira’s chats stays. Access to the whole mailbox doesn’t come back by itself.”  22,290.7 316x238
+    22,290.7 316x238 in 6 lines Mira no longer gets or opens mail to it. What’s already in Mira’s chats stays. Access to the whole mailbox doesn’t come back by itself.
+text “Birch hears of it when it’s back.”  22,540.7 316x79.3
+    22,540.7 316x79.3 in 2 lines Birch hears of it when it’s back.
+button “Unassign”  16,632 328x67
+    121.7,647 116.7x37 Unassign
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

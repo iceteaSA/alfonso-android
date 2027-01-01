@@ -99,6 +99,24 @@ pub enum Runs {
 }
 
 impl Views {
+    /// Read the current holder, not the filtered dock. A chat can also open from a notice.
+    pub fn admission(&self, fonso: &FonsoId) -> Option<(&ComputerKey, &str, bool)> {
+        let row = self.merged.fonsos.iter().find(|row| row.fonso == *fonso)?;
+        let Location::On(key) = &row.location else {
+            return None;
+        };
+        let run = row.run.as_ref()?;
+        let held = run.carry.held.as_ref()?;
+        let reason = held.admission.as_deref()?;
+        let said = self.said.iter().find(|said| said.paired.key == *key)?;
+        (run.carry.readable
+            && run.carry.switch.is_none()
+            && !matches!(row.place, Some(Some(_)))
+            && said.fleet_is_new()
+            && said.reach == Reach::Answering)
+            .then_some((key, reason, held.why != crate::HeldBack::CouldntStart))
+    }
+
     /// Where this Fonso runs. A change of the program that it runs in is no move here: everything of it stays on its
     /// computer.
     pub fn runs(&self, fonso: &FonsoId) -> Runs {

@@ -57,6 +57,9 @@ public final class InFeaturesCatalogPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector computersVector() { return computersVector(new io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector computersVector(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean computersSame() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesCatalogWords words() { return words(new io.cortexkit.alfonso.bridge.flat.InFeaturesCatalogWords()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesCatalogWords words(io.cortexkit.alfonso.bridge.flat.InFeaturesCatalogWords obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean wordsSame() { int o = __offset(34); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesCatalogPage(FlatBufferBuilder builder,
       int listOffset,
@@ -72,8 +75,11 @@ public final class InFeaturesCatalogPage extends Table {
       int facesOffset,
       boolean facesSame,
       int computersOffset,
-      boolean computersSame) {
-    builder.startTable(14);
+      boolean computersSame,
+      int wordsOffset,
+      boolean wordsSame) {
+    builder.startTable(16);
+    InFeaturesCatalogPage.addWords(builder, wordsOffset);
     InFeaturesCatalogPage.addComputers(builder, computersOffset);
     InFeaturesCatalogPage.addFaces(builder, facesOffset);
     InFeaturesCatalogPage.addPictures(builder, picturesOffset);
@@ -81,6 +87,7 @@ public final class InFeaturesCatalogPage extends Table {
     InFeaturesCatalogPage.addSheet(builder, sheetOffset);
     InFeaturesCatalogPage.addPackageIt(builder, packageItOffset);
     InFeaturesCatalogPage.addList(builder, listOffset);
+    InFeaturesCatalogPage.addWordsSame(builder, wordsSame);
     InFeaturesCatalogPage.addComputersSame(builder, computersSame);
     InFeaturesCatalogPage.addFacesSame(builder, facesSame);
     InFeaturesCatalogPage.addPicturesSame(builder, picturesSame);
@@ -91,7 +98,7 @@ public final class InFeaturesCatalogPage extends Table {
     return InFeaturesCatalogPage.endInFeaturesCatalogPage(builder);
   }
 
-  public static void startInFeaturesCatalogPage(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startInFeaturesCatalogPage(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(0, listOffset, 0); }
   public static void addListSame(FlatBufferBuilder builder, boolean listSame) { builder.addBoolean(1, listSame, false); }
   public static void addPackageIt(FlatBufferBuilder builder, int packageItOffset) { builder.addOffset(2, packageItOffset, 0); }
@@ -112,6 +119,8 @@ public final class InFeaturesCatalogPage extends Table {
   public static int createComputersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startComputersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addComputersSame(FlatBufferBuilder builder, boolean computersSame) { builder.addBoolean(13, computersSame, false); }
+  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(14, wordsOffset, 0); }
+  public static void addWordsSame(FlatBufferBuilder builder, boolean wordsSame) { builder.addBoolean(15, wordsSame, false); }
   public static int endInFeaturesCatalogPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

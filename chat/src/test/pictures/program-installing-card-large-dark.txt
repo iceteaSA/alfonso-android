@@ -3,9 +3,9 @@ text “Installing Claude Code…”  57,368 271x74
     57,368 271x74 in 2 lines Installing Claude Code…
 text “84 of 162 MB”  32,448 155x37.3
     32,448 155x37.3 84 of 162 MB
-button “Edit”  32,501 71x42.3
+button “Edit”  32,499 71x46.3
     45,507 45x30.3 Edit
-button “Delete”  111,501 100.7x42.3
+button “Delete”  111,499 100.7x46.3
     124,507 74.7x30.3 Delete
 button “Details”, folded  32,546.3 296x48
     32,552.7 296x35.3 Details

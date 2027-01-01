@@ -1,0 +1,15 @@
+button “Geri”  14,30 44x44
+heading “E-posta”  130.3,42 59x19.7
+    130.3,42 59x19.7 E-posta
+text “Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.”  24,84 272x36
+    24,84 272x36 in 2 lines Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+button “billing@example.com, Kimden: ada@example.org, konuda “Invoice” geçiyor, Son kontrol: 09:41”  16,134 288x99
+    82,146 156x21 billing@example.com
+    82,167 181x36 in 2 lines Kimden: ada@example.org, konuda “Invoice” geçiyor
+    82,203 104.7x18 Son kontrol: 09:41
+button “repairs@example.com, Tüm yeni e-postalar, Birch bilgisayarında Mail uygulaması kapalı. O bilgisayarda Mail’i açıp yeni e-postaları almasını bekleyin.”  16,233 288x135
+    82,245 162.7x21 repairs@example.com
+    82,266 113.3x18 Tüm yeni e-postalar
+    82,284 181x72 in 4 lines Birch bilgisayarında Mail uygulaması kapalı. O bilgisayarda Mail’i açıp yeni e-postaları almasını bekleyin.
+button “Adres ata…”  16,380 288x52
+    119.3,395.7 81.3x21 Adres ata…

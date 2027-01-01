@@ -1,9 +1,9 @@
-sheet “Installing Claude Code on studio…”  0,445.3 360x374.7
-heading “Installing Claude Code on studio…”  22,471.3 316x84.7
-    22,471.3 316x84.7 in 2 lines Installing Claude Code on studio…
-text “84 of 162 MB”  22,586 155x37.3
-    22,586 155x37.3 84 of 162 MB
-text “It goes on when you close this.”  22,633.3 316x74.7
-    22,633.3 316x74.7 in 2 lines It goes on when you close this.
-button “Close”  16,724 328x52
-    144.7,731.7 71x37 Close
+sheet “Installing Claude Code on studio…”  0,430.3 360x389.7
+heading “Installing Claude Code on studio…”  22,456.3 316x84.7
+    22,456.3 316x84.7 in 2 lines Installing Claude Code on studio…
+text “84 of 162 MB”  22,571 155x37.3
+    22,571 155x37.3 84 of 162 MB
+text “It goes on when you close this.”  22,618.3 316x74.7
+    22,618.3 316x74.7 in 2 lines It goes on when you close this.
+button “Close”  16,709 328x67
+    144.7,724 71x37 Close

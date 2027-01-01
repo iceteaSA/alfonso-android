@@ -3,7 +3,7 @@
 use phone_chat::{Aim, Edge, Event, Goal, Looking, Place, StepAct};
 use serde_json::json;
 
-use crate::phone::{PAGE, STUDIO};
+use crate::phone::{PAGE, STUDIO, line};
 use crate::reading::with;
 use crate::world::World;
 
@@ -325,4 +325,80 @@ fn a_place_that_the_level_hides_is_stood_for_by_the_row_above_and_a_fold_opens()
         _ => None,
     });
     assert_eq!(lines.next(), Some(true));
+}
+
+/// A chat that is quiet when it's opened shows its last steps in one line. The Fonso goes on in them without a word. The line stays, and
+/// what is new stands below it until words come.
+#[test]
+fn steps_that_were_folded_stay_folded_when_the_fonso_goes_on() {
+    use phone_chat::Says;
+    use phone_chat::fakes::{Chat, Computer};
+
+    let mut chat = Chat::new("ses", "one");
+    chat.person("w1");
+    let call = |chat: &mut Chat, nth: u32| {
+        chat.call(&format!("{nth}.rs"));
+        chat.store_step();
+        chat.end_call();
+    };
+    for nth in 0..4 {
+        call(&mut chat, nth);
+    }
+    chat.rest();
+    let mut world = World::new(Computer::with(chat));
+    world.open(Aim::Usual);
+    world.run(2_000);
+    world.give(Event::Shows {
+        page: PAGE.into(),
+        level: alfonso_chat::chat_levels::Level::Activity,
+    });
+    world.run(1_000);
+    let rows = |world: &World| {
+        let (mut shut, mut calls) = (Vec::new(), Vec::new());
+        for row in &world.phone.screen.rows {
+            match &row.says {
+                Says::Stretch(stretch) => shut.push((row.key.clone(), !stretch.open)),
+                _ if line(row).starts_with("call: ") => calls.push(line(row)),
+                _ => {}
+            }
+        }
+        (shut, calls)
+    };
+    let (line_shut, none) = rows(&world);
+    assert!(matches!(line_shut[..], [(_, true)]) && none.is_empty());
+
+    for nth in 4..6 {
+        world.write(|chat| {
+            chat.goes_on();
+            chat.call(&format!("{nth}.rs"));
+        });
+        world.run(1_000);
+        world.write(|chat| {
+            chat.store_step();
+            chat.end_call();
+        });
+        world.run(1_000);
+        let (shut, calls) = rows(&world);
+        assert_eq!(shut, line_shut, "the line stays as it is");
+        assert_eq!(calls.len(), nth - 3, "{calls:?}");
+        world.write(|chat| chat.rest());
+        world.run(5_000);
+        assert_eq!(
+            rows(&world),
+            (shut, calls),
+            "nothing folds after a turn without a word"
+        );
+    }
+
+    world.write(|chat| {
+        chat.goes_on();
+        chat.words("Done.");
+        chat.rest();
+    });
+    world.run(3_000);
+    assert_eq!(
+        rows(&world),
+        (line_shut, Vec::new()),
+        "now the line has all of it"
+    );
 }

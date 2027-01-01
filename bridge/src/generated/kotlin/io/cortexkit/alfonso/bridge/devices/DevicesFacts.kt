@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from rust/phone-devices/src/facts.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.devices
 
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+
 /**
  * Which list something is from. The ids of each are counted for themselves.
  *
@@ -83,6 +85,30 @@ sealed interface Row {
         /** Its id, if at least that could be read. */
         val id: String?,
     ) : Row
+
+    /**
+     * A computer that another device of the account has added. `Devices` knows nothing of it: whoever shows the section
+     * puts it in.
+     */
+    data class Addition(val additionRow: AdditionRow) : Row
+}
+
+/**
+ * A row about a computer that another device has added. Its words come from the shared rules.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class AdditionRow(
+    /** Opens its card. */
+    val life: Long,
+    /** What has happened. */
+    val title: Sentence,
+    /** The new computer, and on which device somebody has said yes. */
+    val text: Sentence,
+    /** Only the new computer's name, for a screen on which the sentence doesn't fit into one line. */
+    val name: Sentence,
+) {
+    override fun toString() = "AdditionRow(..)"
 }
 
 /**

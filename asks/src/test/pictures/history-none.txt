@@ -11,7 +11,7 @@ DropdownList “Answered by, You”  16,153 151.3x34
     114,162 24.3x16.3 You
 DropdownList “All Fonsos”  175.3,153 108.3x34
     188.3,162 66.3x16.3 All Fonsos
-heading “No answers here.”  99,310 162x28.7
-    99,310 162x28.7 No answers here.
+heading “Nothing here with this filter.”  47.3,310 265.7x28.7
+    47.3,310 265.7x28.7 Nothing here with this filter.
 button “Show all”  140.3,363.7 79.3x34
     153.3,372.7 53.3x16.3 Show all

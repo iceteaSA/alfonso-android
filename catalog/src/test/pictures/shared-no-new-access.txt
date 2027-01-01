@@ -1,0 +1,30 @@
+sheet “Review update”  0,64 360x756
+heading “Review update”  22,90 316x25
+    22,90 316x25 Review update
+tab “Changes”, chosen  16,127 164x44
+    70,141 56x16.3 Changes
+tab “Details”, not chosen  180,127 164x44
+    240.3,141 43.7x16.3 Details
+text “Verified first-party version, @cortexkit/plugin-linear, CortexKit, @cortexkit/plugin-linear”  22,185 316x58
+    54,185 176.7x21 @cortexkit/plugin-linear
+    74,206 53.3x18 CortexKit
+    54,224 176x19 @cortexkit/plugin-linear
+text “Some tools are treated as read-only, so they run without asking you: Get issue, Search issues.”  30,267 300x40
+    30,267 300x40 in 2 lines Some tools are treated as read-only, so they run without asking you: Get issue, Search issues.
+text “No additional access.”  16,331 328x50
+    66,345.7 155.3x21 No additional access.
+text “Service connection, Linear, The server supplies the tool list.”  16,393 328x81
+    32,405 110x18 Service connection
+    32,423 45.3x21 Linear
+    32,444 183x18 The server supplies the tool list.
+text “URL, https://new.example.test/mcp”  16,474 328x62
+    64,485 84x20 URL
+    156,485 172x40 in 2 lines https://new.example.test/mcp
+text “Fonsos will need permission to use this plugin again after the update.”  16,536 328x64
+    32,548 296x42 in 2 lines Fonsos will need permission to use this plugin again after the update.
+button “Update”  16,600 328x52
+    154.3,615.7 51.3x21 Update
+button “Check again”  16,662 328x52
+    135.7,677.7 88.7x21 Check again
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

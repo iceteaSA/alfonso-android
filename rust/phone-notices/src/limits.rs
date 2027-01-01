@@ -21,6 +21,9 @@ pub(crate) const ID: usize = 4_096;
 /// So many notices of one page count. It's the most that a computer sends.
 pub(crate) const ROWS: usize = 200;
 
+/// So many unread notices of one computer are named when the person has read all of them. An older one has to hear each by itself.
+pub(crate) const NAMED: usize = ROWS;
+
 /// So many mutes of one computer.
 pub(crate) const MUTES: usize = 200;
 

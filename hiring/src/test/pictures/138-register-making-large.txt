@@ -1,0 +1,30 @@
+button “Close”  14,38 44x44
+heading “New Fonso”  128.3,47.7 103.3x24.3
+    128.3,47.7 103.3x24.3 New Fonso
+button “Change the look”, can't be pressed  31,139 46x46
+field “Name, Juniper”, can't be pressed  90,102 240x71.7
+    90,102 200x37 Juniper
+button “Another look”, can't be pressed  90,179 150x37.3
+    90,179 150x37.3 Another look
+text “Project, No project”  16,243.7 328x61
+    32,255.7 90.3x37 Project
+    208,256.3 120x35.3 No project
+text “Workspace, Home”  16,304.7 328x61
+    32,316.7 140.3x37 Workspace
+    258.3,317.3 69.7x35.3 Home
+text “Computer, Studio”  16,365.7 328x61
+    32,377.7 124.7x37 Computer
+    254,378.3 74x35.3 Studio
+text “It gets a private folder of its own on Studio.”  24,438.7 312x69.3
+    24,438.7 312x69.3 in 2 lines It gets a private folder of its own on Studio.
+field “What is it in charge of?, ”, can't be pressed  16,522 328x100.7
+    16,522 200x37 
+    22,522 257.3x34.7 What is it in charge of?
+text “Kind, SWE head”  16,634.7 328x61
+    32,646.7 56.3x37 Kind
+    212,647.3 116x35.3 SWE head
+text “Model, Claude Opus 5.6”  16,695.7 328x15.3
+    32,707.7 78.7x37 Model
+    138.7,708.3 189.3x35.3 Claude Opus 5.6
+button “Making the project…”, can't be pressed, under way  16,713 328x67
+    42.7,728 256.3x37 Making the project…

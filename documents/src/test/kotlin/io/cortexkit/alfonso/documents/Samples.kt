@@ -1,5 +1,12 @@
 package io.cortexkit.alfonso.documents
 
+import io.cortexkit.alfonso.ui.RoundMicrophone
+import io.cortexkit.alfonso.ui.SpeaksInto
+import io.cortexkit.alfonso.ui.SpokenField
+import io.cortexkit.alfonso.ui.SpokenFields
+import io.cortexkit.alfonso.ui.Touches
+import io.cortexkit.alfonso.ui.own
+import androidx.compose.runtime.Composable
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -70,7 +77,7 @@ internal fun Paper.withoutSource() = copy(news = news.copy(page = news.page.copy
 internal fun ready(kind: Kind, line: Long? = null, growing: Boolean = false, file: Stored = Stored.Folder("a")) = State.Ready(file, kind, line, growing)
 
 internal fun paper(page: Page, offers: Offers? = page.name?.let { offers(it) }, text: DocumentText? = null, copy: CopyIs = CopyIs.None, rows: List<TextRows> = emptyList()) =
-    Paper("1 7", DocumentNews(7, true, page, offers, copy, text, null), rows, emptyList())
+    Paper("1 7", DocumentNews(7, true, page, null, offers, copy, text, null), rows, emptyList())
 
 internal fun said(text: String) = StyledText(text, emptyList())
 private fun item(text: String) = ListItem(null, listOf(Block.Paragraph(said(text))))
@@ -123,7 +130,7 @@ internal fun lines(
 ): Paper {
     val window = Window(texts.mapIndexed { at, one -> Line(first + at, one, if (at == 0) missing else 0, Part(0, 0)) }, first > 1, first + texts.size <= count)
     return paper(
-        page(name, ready(kind, line), size), text = DocumentText(3, TextStands.Lines(count, section, line), emptyList(), emptyList()), rows = listOf(TextRows.Lines(window)),
+        page(name, ready(kind, line), size), text = DocumentText(3, TextStands.Lines(count, section, line, false), emptyList(), emptyList()), rows = listOf(TextRows.Lines(window)),
     ).copy(inks = inks)
 }
 
@@ -229,3 +236,44 @@ internal fun androidx.compose.ui.test.AndroidComposeUiTest<androidx.activity.Com
 }
 
 internal const val TITLE = "Harbour Walk"
+
+/**
+ * A button at every field that the page asks for, and nothing behind it.
+ *
+ * @property waiting for these something was said that isn't text yet.
+ */
+internal class Microphones<F>(private val waiting: Set<F> = emptySet()) : SpokenFields<F> {
+    val asked = LinkedHashSet<F>()
+
+    override fun waits(field: F) = field in waiting
+
+    @Composable
+    override fun into(field: F): SpeaksInto {
+        asked += field
+        return OneMicrophone
+    }
+}
+
+private object OneMicrophone : SpeaksInto {
+    override val stands = false
+    override val hasButton = true
+    override fun takesLetters(number: Long) = true
+
+    @Composable
+    override fun Instead() = Unit
+
+    @Composable
+    override fun Button(field: SpokenField, isFree: Boolean) {
+        if (isFree) RoundMicrophone(own("Dictate text in this field"), {}, NoTouches)
+    }
+
+    @Composable
+    override fun Below() = Unit
+}
+
+private object NoTouches : Touches {
+    override fun down(width: Int, height: Int, at: Long) = Unit
+    override fun move(x: Float, y: Float, at: Long) = Unit
+    override fun up(x: Float, y: Float, at: Long) = Unit
+    override fun takenAway(at: Long) = Unit
+}

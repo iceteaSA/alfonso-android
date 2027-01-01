@@ -1,0 +1,22 @@
+button “Close”  14,38 44x44
+heading “Juniper asks”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Juniper asks
+text “Turning it into text…”, is said when it changes  32,94 201x74.7
+    55,94 178x74.7 in 2 lines Turning it into text…
+button “Cancel”  239,112.7 99x37.3
+    249,112.7 79x37.3 Cancel
+button “Add photos”  34,172.7 44x44
+button “Dictate text in this field”  82,172.7 44x44
+button “Send answer”, Finish the last recording first., can't be pressed  156,171.3 176x46.3
+    169,179.3 150x30.3 Send answer
+text “Turning it into text…”, is said when it changes  32,290 147x74.7
+    55,290 124x74.7 in 2 lines Turning it into text…
+button “Cancel”  185,308.7 99x37.3
+    195,308.7 79x37.3 Cancel
+button “Dictate text in this field”  298,330.3 44x44
+text “Turning it into text…”, is said when it changes  32,399.3 192x74.7
+    55,399.3 169x74.7 in 2 lines Turning it into text…
+button “Cancel”  135,479.3 99x37.3
+    145,479.3 79x37.3 Cancel
+button “Dictate text in this field”  248,476 44x44
+button “Add answer”, can't be pressed  304,478 40x40

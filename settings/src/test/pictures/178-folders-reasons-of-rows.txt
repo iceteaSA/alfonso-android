@@ -1,0 +1,36 @@
+button “Back”  14,38 44x44
+heading “Folder approvals”  116,50 128x19.7
+    116,50 128x19.7 Folder approvals
+text “On studio”  22,92 316x20
+    22,92 316x20 On studio
+text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,120 312x36
+    24,120 312x36 in 2 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
+text “/Users/mila/maps, Maps, studio refused, so the folder wasn’t approved there.”  16,170 328x99
+    66,182 40x21 Maps
+    66,203 105.7x18 /Users/mila/maps
+    66,221 262x36 in 2 lines studio refused, so the folder wasn’t approved there.
+text “/Users/mila/boats, Boats, The disk is full”  16,269 328x81
+    66,281 41.7x21 Boats
+    66,302 106x18 /Users/mila/boats
+    66,320 83x18 The disk is full
+heading “Projects, PROJECTS”  22,378 72x18
+    22,378 72x18 PROJECTS
+button “/Users/mila/garden, Garden, The disk is full, Approve…”  16,404 328x81
+    66,416 52.3x21 Garden
+    66,437 113.7x18 /Users/mila/garden
+    66,455 83x18 The disk is full
+    267,435 61x19 Approve…
+text “/Users/mila/shore, Shore, Fonsos and Projects is missing a permission. It may have gone through. Look before you try again. Couldn’t read the folders on studio.”  16,485 328x117
+    66,497 42.7x21 Shore
+    66,518 105.7x18 /Users/mila/shore
+    66,536 262x54 in 3 lines Fonsos and Projects is missing a permission. It may have gone through. Look before you try again. Couldn’t read the folders on studio.
+button “/Users/mila/kites, Kites, studio refused, so the folder wasn’t approved there., Approve…”  16,602 328x99
+    66,614 37x21 Kites
+    66,635 101x18 /Users/mila/kites
+    66,653 189x36 in 2 lines studio refused, so the folder wasn’t approved there.
+    267,642 61x19 Approve…
+button “/Users/mila/declined, Declined, You didn’t approve it., Approve…”  16,701 328x81
+    66,713 62.7x21 Declined
+    66,734 122x18 /Users/mila/declined
+    66,752 120.7x18 You didn’t approve it.
+    267,732 61x19 Approve…

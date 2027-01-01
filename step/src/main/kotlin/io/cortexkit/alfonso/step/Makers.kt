@@ -28,9 +28,12 @@ import io.cortexkit.alfonso.bridge.display.Opens
 import io.cortexkit.alfonso.bridge.display.PageCard
 import io.cortexkit.alfonso.bridge.display.Shows
 import io.cortexkit.alfonso.bridge.words.Target
+import io.cortexkit.alfonso.ui.Action
+import io.cortexkit.alfonso.ui.ActionRow
 import io.cortexkit.alfonso.ui.CardPiece
 import io.cortexkit.alfonso.ui.End
 import io.cortexkit.alfonso.ui.Ground
+import io.cortexkit.alfonso.ui.Hairline
 import io.cortexkit.alfonso.ui.InLine
 import io.cortexkit.alfonso.ui.Letters
 import io.cortexkit.alfonso.ui.Note
@@ -41,10 +44,13 @@ import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wheel
+import io.cortexkit.alfonso.ui.Words
+import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.ReadingWords
 import io.cortexkit.alfonso.words.StepWords
 import io.cortexkit.alfonso.written.BeforeLine
 import io.cortexkit.alfonso.written.Laid
@@ -70,6 +76,12 @@ import io.cortexkit.alfonso.written.rememberWordsOnPage
 internal class OfMaker(val step: ShownStep, val tree: Tree, val around: AroundStep, val goes: (ToStep) -> Unit) {
     /** Null for what this app has no page for. */
     fun opens(what: Opens?): (() -> Unit)? = what?.takeIf(around.opens)?.let { { goes(ToStep.Thing(it)) } }
+
+    /** The same for a line of a card: the file of the card, at the place of that line. */
+    fun opensAt(line: CodeLine, card: Chunk.ACard): (() -> Unit)? {
+        val spot = line.spot ?: return null
+        return (card.opens as? Opens.File)?.let { opens(it.copy(spot = spot)) }
+    }
 
     /** A call that didn't answer has not returned an error. */
     val unanswered get() = step.step.row.unanswered
@@ -173,7 +185,10 @@ private fun Pieces.lines(its: ComingCode, of: OfMaker, until: Int?, onOpen: () -
                 val all = (chunk.lines.last - chunk.lines.first + 1).toInt()
                 val seen = minOf(all, until ?: all)
                 if (hasTitle) one("$key title $at") { CardPiece(isFirst = true, isLast = seen == 0, Ground.Plain) { OfGroup(chunk, of.opens(chunk.opens)) } }
-                many(seen, { "$key line ${chunk.lines.first + it}" }, "line") { nth -> ComingLine(its, chunk.lines.first + nth, isFirst = nth == 0 && !hasTitle, isLast = nth == seen - 1) }
+                many(seen, { "$key line ${chunk.lines.first + it}" }, "line") { nth ->
+                    val number = chunk.lines.first + nth
+                    ComingLine(its, number, isFirst = nth == 0 && !hasTitle, isLast = nth == seen - 1, remember(of, chunk, number) { of.opensAt(its.code.lines[(number - 1).toInt()], chunk) })
+                }
                 if (seen < all) showAll("$key all", onOpen)
             }
         }
@@ -254,26 +269,39 @@ private fun Pieces.rows(of: OfMaker, its: Root.OfRows) {
 }
 
 @Composable
-internal fun CodeLineOf(made: CodeOnPage, number: Long, isFirst: Boolean, isLast: Boolean, ground: Ground = Ground.Plain, isInside: Boolean = false) {
+internal fun CodeLineOf(made: CodeOnPage, number: Long, isFirst: Boolean, isLast: Boolean, ground: Ground = Ground.Plain, isInside: Boolean = false, onTap: (() -> Unit)? = null) {
     val line = made.code.lines[(number - 1).toInt()]
     val before = when (made.code.columns) {
         0 -> BeforeLine.Nothing
         1 -> BeforeLine.Number(line.new, made.code.highest)
         else -> BeforeLine.OldAndNew(line.old, line.new, made.code.highest)
     }
-    LineInCard(made.its, number, made.on, isFirst, isLast, before, line.ground, ground, isInside)
+    LineInCard(made.its, number, made.on, isFirst, isLast, before, line.ground, ground, isInside, onTap)
 }
 
 /** The name of a place in which something was found, above its lines. */
 @Composable
 internal fun OfGroup(chunk: Chunk.ACard, onTap: (() -> Unit)?) {
     val detail = chunk.detail.takeIf { it.isNotEmpty() }
+    val file = chunk.file
+    if (file != null) return Column {
+        // The number of its lines unless the maker has something else to say of it.
+        val about = dotted(listOfNotNull(file.folder.ifEmpty { null }?.let(::exact), detail?.let(::own) ?: say(ReadingWords.lines(file.lines))))
+        AFile(exact(chunk.title), about, onTap)
+        Hairline()
+        Spacer(Modifier.height(5.dp))
+    }
     if (onTap != null) return Row(own(chunk.title), detail?.let(::own), end = End.Arrow, onTap = onTap)
     Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 2.dp)) {
         Paragraph(own(chunk.title), Letters.RowName)
         if (detail != null) Paragraph(own(detail), Letters.Small)
     }
 }
+
+/** A file by its name, with the button that opens it. Without [onOpen] the name stands there alone. */
+@Composable
+internal fun AFile(name: Words, about: Words?, onOpen: (() -> Unit)?) =
+    if (onOpen == null) Row(name, about, titleLetters = Letters.RowName) else ActionRow(name, Action.Button(say(R.string.written_open), onPress = onOpen), about)
 
 @Composable
 internal fun OfFile(file: Chunk.AFile) = Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp)) {

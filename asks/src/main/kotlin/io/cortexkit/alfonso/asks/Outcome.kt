@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.WritingCard
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
@@ -112,7 +113,7 @@ internal fun PageScope.talks(on: OnQuestionPage) {
         WritingCard(
             say(QuestionWords.askBackTitle(page)), back.shown(on.opening), { text, number -> on.does(OnQuestion.Typed(Field.Back, number, text)) }, say(R.string.talk_field), say(R.string.talk_send),
             { on.does(OnQuestion.AskBack(page.number)) }, pressToSend(on, What.AskBack, PhotosOf.Back), say(R.string.talk_explained), back.locked,
-            start = page.backPhotos?.let { { AddPhotos(on, PhotosOf.Back, it) } }, over = beside(on, PhotosOf.Back, page.backPhotos),
+            start = page.backPhotos?.takeIf { WaysOut.areOpen }?.let { { AddPhotos(on, PhotosOf.Back, it) } }, over = beside(on, PhotosOf.Back, page.backPhotos), speaks = on.speaks?.into(Field.Back),
         )
     }
     comesOf(on, What.AskBack)

@@ -42,7 +42,7 @@ sealed interface Page {
 
     /** The sign-in is done, and the phone joins the account. */
     data class Joining(
-        /** Why the account couldn't be reached. The person can try again, or go back. */
+        /** Why the phone couldn't join. The person can try again, or go back. */
         val trouble: Trouble?,
     ) : Page
 
@@ -54,6 +54,8 @@ sealed interface Page {
         val since: Long,
         /** Whether the person has stopped it. */
         val stopping: Stopping,
+        /** The latest reply didn't prove that the account's signing key comes from CortexKit. */
+        val accountKeyUnproven: Boolean,
     ) : Page
 
     /** The phone belongs to the account and has no computer yet. */
@@ -335,6 +337,9 @@ sealed interface Trouble {
 
     /** The account couldn't be reached. */
     data object NoConnection : Trouble
+
+    /** The account's signing key couldn't be proven, so the phone didn't join. */
+    data object AccountKeyUnproven : Trouble
 
     /** The phone's network prevented it from reaching the account. */
     data class Proxy(val why: ProxyTrouble) : Trouble

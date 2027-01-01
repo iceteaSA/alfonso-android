@@ -1,7 +1,6 @@
 package io.cortexkit.alfonso.written
 
 import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
@@ -37,6 +36,7 @@ import io.cortexkit.alfonso.bridge.words.Written
 import io.cortexkit.alfonso.diagram.Diagrams
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.Faces
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.faces
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -177,7 +177,7 @@ class WordsOnPage internal constructor() : Around {
     internal fun isCopied(block: Long) = copied?.first == block
 
     internal fun copies(block: Long, code: Found.Copies, context: Context, scope: CoroutineScope) {
-        copy(context, code.code)
+        if (!copy(context, code.code)) return
         copied = block to code.within
         forgets?.cancel()
         forgets = scope.launch {
@@ -418,4 +418,5 @@ internal class Measures {
     }
 }
 
-internal fun copy(context: Context, text: String) = context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+/** @return whether it's on the clipboard, see [WaysOut.copies]. */
+internal fun copy(context: Context, text: String): Boolean = WaysOut.copies(context, ClipData.newPlainText(null, text))

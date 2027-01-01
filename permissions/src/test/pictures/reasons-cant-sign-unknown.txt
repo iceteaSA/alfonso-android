@@ -1,0 +1,11 @@
+sheet “This version of Alfonso can’t confirm this. Do it on a computer.”  0,526 360x294
+heading “This version of Alfonso can’t confirm this. Do it on a computer.”  22,552 316x50
+    22,552 316x50 in 2 lines This version of Alfonso can’t confirm this. Do it on a computer.
+text “Credential Vault can’t read or save something. The disk may be full.”  22,618 316x40
+    22,618 316x40 in 2 lines Credential Vault can’t read or save something. The disk may be full.
+text “shelf_is_full”  22,676.7 95.3x19
+    22,676.7 95.3x19 shelf_is_full
+button “Copy details”  259.7,676 78.3x20
+    259.7,676 78.3x20 Copy details
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

@@ -46,55 +46,57 @@ public final class Ask extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckWords words(io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckWords obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.CheckFor checkFor() { return checkFor(new io.cortexkit.alfonso.bridge.flat.CheckFor()); }
   public io.cortexkit.alfonso.bridge.flat.CheckFor checkFor(io.cortexkit.alfonso.bridge.flat.CheckFor obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.AddingPrompt addingPrompt() { return addingPrompt(new io.cortexkit.alfonso.bridge.flat.AddingPrompt()); }
+  public io.cortexkit.alfonso.bridge.flat.AddingPrompt addingPrompt(io.cortexkit.alfonso.bridge.flat.AddingPrompt obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.AskAndroid what() { return what(new io.cortexkit.alfonso.bridge.flat.AskAndroid()); }
-  public io.cortexkit.alfonso.bridge.flat.AskAndroid what(io.cortexkit.alfonso.bridge.flat.AskAndroid obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String title() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer titleAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer titleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public io.cortexkit.alfonso.bridge.flat.AskAndroid what(io.cortexkit.alfonso.bridge.flat.AskAndroid obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String title() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer titleAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer titleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
   public io.cortexkit.alfonso.bridge.flat.InJoinAsk ask() { return ask(new io.cortexkit.alfonso.bridge.flat.InJoinAsk()); }
-  public io.cortexkit.alfonso.bridge.flat.InJoinAsk ask(io.cortexkit.alfonso.bridge.flat.InJoinAsk obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String newProofKeyKey() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer newProofKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer newProofKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
-  public int challenge(int j) { int o = __offset(24); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
-  public int challengeLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InJoinAsk ask(io.cortexkit.alfonso.bridge.flat.InJoinAsk obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String newProofKeyKey() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer newProofKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer newProofKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public int challenge(int j) { int o = __offset(26); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int challengeLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
   public ByteVector challengeVector() { return challengeVector(new ByteVector()); }
-  public ByteVector challengeVector(ByteVector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer challengeAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer challengeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
-  public String signKey() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer signKeyAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
-  public ByteBuffer signKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
-  public String deleteKeyKey() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer deleteKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
-  public ByteBuffer deleteKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
-  public String lookAtApprovalKeyKey() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer lookAtApprovalKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
-  public ByteBuffer lookAtApprovalKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
-  public String approvalKeyKey() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer approvalKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
-  public ByteBuffer approvalKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
-  public String signApprovalKey() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer signApprovalKeyAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
-  public ByteBuffer signApprovalKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  public ByteVector challengeVector(ByteVector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer challengeAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer challengeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  public String signKey() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer signKeyAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer signKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  public String deleteKeyKey() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer deleteKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer deleteKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  public String lookAtApprovalKeyKey() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer lookAtApprovalKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer lookAtApprovalKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  public String approvalKeyKey() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer approvalKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer approvalKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  public String signApprovalKey() { int o = __offset(36); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer signApprovalKeyAsByteBuffer() { return __vector_as_bytebuffer(36, 1); }
+  public ByteBuffer signApprovalKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 1); }
   public io.cortexkit.alfonso.bridge.flat.Prompt signApprovalWhat() { return signApprovalWhat(new io.cortexkit.alfonso.bridge.flat.Prompt()); }
-  public io.cortexkit.alfonso.bridge.flat.Prompt signApprovalWhat(io.cortexkit.alfonso.bridge.flat.Prompt obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.Prompt signApprovalWhat(io.cortexkit.alfonso.bridge.flat.Prompt obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckWords signApprovalWords() { return signApprovalWords(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckWords()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckWords signApprovalWords(io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckWords obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int message(int j) { int o = __offset(40); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
-  public int messageLength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckWords signApprovalWords(io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckWords obj) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int message(int j) { int o = __offset(42); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int messageLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
   public ByteVector messageVector() { return messageVector(new ByteVector()); }
-  public ByteVector messageVector(ByteVector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer messageAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
-  public ByteBuffer messageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
-  public String tapKeyKey() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer tapKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
-  public ByteBuffer tapKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
-  public String signByTapKey() { int o = __offset(44); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer signByTapKeyAsByteBuffer() { return __vector_as_bytebuffer(44, 1); }
-  public ByteBuffer signByTapKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 1); }
+  public ByteVector messageVector(ByteVector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer messageAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
+  public ByteBuffer messageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  public String tapKeyKey() { int o = __offset(44); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer tapKeyKeyAsByteBuffer() { return __vector_as_bytebuffer(44, 1); }
+  public ByteBuffer tapKeyKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 1); }
+  public String signByTapKey() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer signByTapKeyAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer signByTapKeyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
   public io.cortexkit.alfonso.bridge.flat.SmallerPhoto photo() { return photo(new io.cortexkit.alfonso.bridge.flat.SmallerPhoto()); }
-  public io.cortexkit.alfonso.bridge.flat.SmallerPhoto photo(io.cortexkit.alfonso.bridge.flat.SmallerPhoto obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.SmallerPhoto photo(io.cortexkit.alfonso.bridge.flat.SmallerPhoto obj) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createAsk(FlatBufferBuilder builder,
       int variant,
@@ -103,6 +105,7 @@ public final class Ask extends Table {
       int checkOffset,
       int wordsOffset,
       int checkForOffset,
+      int addingPromptOffset,
       int whatOffset,
       int titleOffset,
       int askOffset,
@@ -119,7 +122,7 @@ public final class Ask extends Table {
       int tapKeyKeyOffset,
       int signByTapKeyOffset,
       int photoOffset) {
-    builder.startTable(22);
+    builder.startTable(23);
     Ask.addPhoto(builder, photoOffset);
     Ask.addSignByTapKey(builder, signByTapKeyOffset);
     Ask.addTapKeyKey(builder, tapKeyKeyOffset);
@@ -136,6 +139,7 @@ public final class Ask extends Table {
     Ask.addAsk(builder, askOffset);
     Ask.addTitle(builder, titleOffset);
     Ask.addWhat(builder, whatOffset);
+    Ask.addAddingPrompt(builder, addingPromptOffset);
     Ask.addCheckFor(builder, checkForOffset);
     Ask.addWords(builder, wordsOffset);
     Ask.addCheck(builder, checkOffset);
@@ -145,7 +149,7 @@ public final class Ask extends Table {
     return Ask.endAsk(builder);
   }
 
-  public static void startAsk(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startAsk(FlatBufferBuilder builder) { builder.startTable(23); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addWrapped(FlatBufferBuilder builder, int wrappedOffset) { builder.addOffset(1, wrappedOffset, 0); }
   public static int createWrappedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
@@ -158,28 +162,29 @@ public final class Ask extends Table {
   public static void addCheck(FlatBufferBuilder builder, int checkOffset) { builder.addOffset(3, checkOffset, 0); }
   public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(4, wordsOffset, 0); }
   public static void addCheckFor(FlatBufferBuilder builder, int checkForOffset) { builder.addOffset(5, checkForOffset, 0); }
-  public static void addWhat(FlatBufferBuilder builder, int whatOffset) { builder.addOffset(6, whatOffset, 0); }
-  public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(7, titleOffset, 0); }
-  public static void addAsk(FlatBufferBuilder builder, int askOffset) { builder.addOffset(8, askOffset, 0); }
-  public static void addNewProofKeyKey(FlatBufferBuilder builder, int newProofKeyKeyOffset) { builder.addOffset(9, newProofKeyKeyOffset, 0); }
-  public static void addChallenge(FlatBufferBuilder builder, int challengeOffset) { builder.addOffset(10, challengeOffset, 0); }
+  public static void addAddingPrompt(FlatBufferBuilder builder, int addingPromptOffset) { builder.addOffset(6, addingPromptOffset, 0); }
+  public static void addWhat(FlatBufferBuilder builder, int whatOffset) { builder.addOffset(7, whatOffset, 0); }
+  public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(8, titleOffset, 0); }
+  public static void addAsk(FlatBufferBuilder builder, int askOffset) { builder.addOffset(9, askOffset, 0); }
+  public static void addNewProofKeyKey(FlatBufferBuilder builder, int newProofKeyKeyOffset) { builder.addOffset(10, newProofKeyKeyOffset, 0); }
+  public static void addChallenge(FlatBufferBuilder builder, int challengeOffset) { builder.addOffset(11, challengeOffset, 0); }
   public static int createChallengeVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createChallengeVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startChallengeVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
-  public static void addSignKey(FlatBufferBuilder builder, int signKeyOffset) { builder.addOffset(11, signKeyOffset, 0); }
-  public static void addDeleteKeyKey(FlatBufferBuilder builder, int deleteKeyKeyOffset) { builder.addOffset(12, deleteKeyKeyOffset, 0); }
-  public static void addLookAtApprovalKeyKey(FlatBufferBuilder builder, int lookAtApprovalKeyKeyOffset) { builder.addOffset(13, lookAtApprovalKeyKeyOffset, 0); }
-  public static void addApprovalKeyKey(FlatBufferBuilder builder, int approvalKeyKeyOffset) { builder.addOffset(14, approvalKeyKeyOffset, 0); }
-  public static void addSignApprovalKey(FlatBufferBuilder builder, int signApprovalKeyOffset) { builder.addOffset(15, signApprovalKeyOffset, 0); }
-  public static void addSignApprovalWhat(FlatBufferBuilder builder, int signApprovalWhatOffset) { builder.addOffset(16, signApprovalWhatOffset, 0); }
-  public static void addSignApprovalWords(FlatBufferBuilder builder, int signApprovalWordsOffset) { builder.addOffset(17, signApprovalWordsOffset, 0); }
-  public static void addMessage(FlatBufferBuilder builder, int messageOffset) { builder.addOffset(18, messageOffset, 0); }
+  public static void addSignKey(FlatBufferBuilder builder, int signKeyOffset) { builder.addOffset(12, signKeyOffset, 0); }
+  public static void addDeleteKeyKey(FlatBufferBuilder builder, int deleteKeyKeyOffset) { builder.addOffset(13, deleteKeyKeyOffset, 0); }
+  public static void addLookAtApprovalKeyKey(FlatBufferBuilder builder, int lookAtApprovalKeyKeyOffset) { builder.addOffset(14, lookAtApprovalKeyKeyOffset, 0); }
+  public static void addApprovalKeyKey(FlatBufferBuilder builder, int approvalKeyKeyOffset) { builder.addOffset(15, approvalKeyKeyOffset, 0); }
+  public static void addSignApprovalKey(FlatBufferBuilder builder, int signApprovalKeyOffset) { builder.addOffset(16, signApprovalKeyOffset, 0); }
+  public static void addSignApprovalWhat(FlatBufferBuilder builder, int signApprovalWhatOffset) { builder.addOffset(17, signApprovalWhatOffset, 0); }
+  public static void addSignApprovalWords(FlatBufferBuilder builder, int signApprovalWordsOffset) { builder.addOffset(18, signApprovalWordsOffset, 0); }
+  public static void addMessage(FlatBufferBuilder builder, int messageOffset) { builder.addOffset(19, messageOffset, 0); }
   public static int createMessageVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createMessageVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startMessageVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
-  public static void addTapKeyKey(FlatBufferBuilder builder, int tapKeyKeyOffset) { builder.addOffset(19, tapKeyKeyOffset, 0); }
-  public static void addSignByTapKey(FlatBufferBuilder builder, int signByTapKeyOffset) { builder.addOffset(20, signByTapKeyOffset, 0); }
-  public static void addPhoto(FlatBufferBuilder builder, int photoOffset) { builder.addOffset(21, photoOffset, 0); }
+  public static void addTapKeyKey(FlatBufferBuilder builder, int tapKeyKeyOffset) { builder.addOffset(20, tapKeyKeyOffset, 0); }
+  public static void addSignByTapKey(FlatBufferBuilder builder, int signByTapKeyOffset) { builder.addOffset(21, signByTapKeyOffset, 0); }
+  public static void addPhoto(FlatBufferBuilder builder, int photoOffset) { builder.addOffset(22, photoOffset, 0); }
   public static int endAsk(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

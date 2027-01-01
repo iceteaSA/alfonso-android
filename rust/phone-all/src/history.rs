@@ -2,21 +2,24 @@
 //!
 //! **Nothing of it is kept or written into a record.** A copy on every phone would outlive its deletion.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
-use phone_feature::causes::CauseOn;
+use card_words::filed;
+use permission_words::{App, CheckBy, Device, Heading, Reading, Sentence, history};
+use phone_feature::causes::{self, Language, Reasons, Trouble, Wanted};
 use phone_feature::{
-    Call, Change, CheckFor, Checked, Computer, ComputerKey, ComputerName, Event, Face, Facts,
-    Failure, Feature, FonsoId, LONGEST_CHECK, Lane, Millis, Now, Number, Numbers, Offer, Order,
-    PageNumber, Patience, Portrait, PortraitSize, Random, Reach, Session, Tap, TapEnd, Whose as Of,
+    Call, Change, CheckFor, Checked, Computer, ComputerKey, Event, Face, Facts, Failure, Feature,
+    FonsoId, LONGEST_CHECK, Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience,
+    Portrait, PortraitSize, Random, Reach, Session, Tap, TapEnd, Whose as Of,
 };
 use phone_history::{
-    Answer, AskId, By, CallId, Came, Computer as Told, DELETE, End, Fonso, HISTORY,
-    History as Rules, Missing, Named, Order as Does, Page, Question, QuestionId, RowKey,
-    Unexpected, Who, Whose,
+    Answer, AskId, By, CallId, Came, CardText, Choices, Computer as Told, DELETE, Deleting, End,
+    Fonso, HISTORY, History as Rules, Missing, More, Named, Order as Does, Page, Question,
+    QuestionId, Row, RowKey, Unexpected, Who, Whose, Why,
 };
 use phone_wire::services::CINGULATE;
+use sentences::{Filling, Of as OfWhat};
 
 use crate::faces::FaceOf;
 use crate::reasoned::Reasoned;
@@ -62,6 +65,8 @@ pub enum OnHistory {
 pub struct HistoryPage {
     /// The list and everything around it.
     pub its: Arc<Page>,
+    /// What the app says around it, in the person's language.
+    pub words: Arc<HistoryWords>,
     /// The answer that lies open over the list.
     pub answer: Option<Arc<OpenAnswer>>,
     /// "Delete the history on studio?"
@@ -69,8 +74,29 @@ pub struct HistoryPage {
     /// The faces of all Fonsos that the page names, in the size of a row, each once. For the list, the answer and the choice above the
     /// list.
     pub faces: Arc<[FaceOf]>,
-    /// More about the notes that a computer's answers can't be reached or shown, where the computer has said why. By the same names.
-    pub troubles: Arc<[CauseOn]>,
+    /// Why answers are missing or a delete was refused, where a computer has said it. Only what has a reason is here, and each at most
+    /// once. **It explains and decides nothing.**
+    pub troubles: Arc<[HistoryTrouble]>,
+}
+
+/// A reason that a computer gave.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HistoryTrouble {
+    /// What it's about.
+    pub about: AboutHistory,
+    /// The computer.
+    pub computer: ComputerKey,
+    /// The reason, below the words about the same thing.
+    pub trouble: Trouble,
+}
+
+/// What on the page a reason is about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AboutHistory {
+    /// The note that the answers of the computer [can't be reached](Missing::Unreached), or [can't be shown](Missing::Refused).
+    Note,
+    /// What became of [deleting](Deleting::Refused) there.
+    Deletion,
 }
 
 /// One answer in full.
@@ -80,6 +106,344 @@ pub struct OpenAnswer {
     pub its: Answer,
     /// The face of the Fonso that asked, or whose worker did, in the size of a head. `None` when no Fonso asked.
     pub face: Option<Face>,
+    /// What the app says on this page.
+    pub words: AnswerWords,
+}
+
+/// A line that says who asked, or whom something was for.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AnswerByline {
+    /// A sentence the app can draw in its own language.
+    Words {
+        /// The words with any names kept separate.
+        sentence: Sentence,
+    },
+    /// The computer's label, when it has no words the app can read.
+    AsWritten {
+        /// The label as filed.
+        text: String,
+    },
+}
+
+/// The app's own words around the list. **What was asked for and what was answered are the computer's words as long as it has some,** and the
+/// screen draws them from the [`Page`]. Here stands only what the app says itself.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HistoryWords {
+    /// The name of the page.
+    pub title: Sentence,
+    /// Above the choice of who answered.
+    pub answered_by: Sentence,
+    /// What there is to choose there.
+    pub by: Vec<(Whose, Sentence)>,
+    /// The Fonso that is chosen, or all of them.
+    pub fonso: Sentence,
+    /// All of them, as the first choice.
+    pub all_fonsos: Sentence,
+    /// The name of each of [`Page::fonsos`], in the same order.
+    pub fonsos: Vec<Sentence>,
+    /// What stands in the place of the rows. `None` when there are some.
+    pub empty: Option<Sentence>,
+    /// The button beside it that takes the choices back, where that helps.
+    pub show_all: Option<Sentence>,
+    /// Below the last row, while older answers are read.
+    pub older: Option<Sentence>,
+    /// One for each of [`Page::notes`], in the same order.
+    pub notes: Vec<HistoryLines>,
+    /// How everything is read once more, below notes with which that can help.
+    pub pull: Option<Sentence>,
+    /// "Delete history on studio…", one for each of [`Page::can_delete`], in the same order.
+    pub delete: Vec<Sentence>,
+    /// One for each of [`Page::deletions`], in the same order.
+    pub deletions: Vec<HistoryLines>,
+    /// One for each of [`Page::rows`], in the same order.
+    pub rows: Vec<Arc<HistoryRowWords>>,
+    /// Those of [`HistoryPage::question`].
+    pub question: Option<HistoryQuestionWords>,
+}
+
+/// A line, and what stands below it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HistoryLines {
+    /// What stands first.
+    pub title: Sentence,
+    /// What stands below it.
+    pub text: Option<Sentence>,
+}
+
+/// What the app says in one row.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HistoryRowWords {
+    /// What was asked for, when the computer has no words for it.
+    pub title: Option<Sentence>,
+    /// Who asked and whom it's for, side by side. Empty when it's about no Fonso.
+    pub asker: Vec<AnswerByline>,
+    /// What was answered, when the computer has no words for it. **It never says "allowed" when nobody knows that.**
+    pub answer: Option<Sentence>,
+    /// Who answered or from where, and on which computer where two rows would read the same without it.
+    pub by: Sentence,
+}
+
+/// The question before a history is deleted.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HistoryQuestionWords {
+    /// "Delete the history on studio?"
+    pub title: Sentence,
+    /// What goes and what stays, one paragraph for each.
+    pub paragraphs: Vec<Sentence>,
+    /// The button for the yes. It says how this phone checks the person.
+    pub button: Sentence,
+}
+
+/// The app's own words on the page of one answer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AnswerWords {
+    /// The title of the page.
+    pub page: Sentence,
+    /// What was asked for, when the computer has no words for it.
+    pub title: Option<Sentence>,
+    /// Who asked and where, and whom it was for. A change that the person made has no asker.
+    pub byline: Vec<AnswerByline>,
+    /// What stands above the allowed part of an answer that also refused something.
+    pub allowed_heading: Option<Sentence>,
+    /// What stands above the refused part, when there is one.
+    pub refused_heading: Option<Sentence>,
+    /// Above the answer: whose it is.
+    pub heading: Sentence,
+    /// What was answered, when the computer has no words for it.
+    pub answer: Option<Sentence>,
+    /// Beside the moment of the answer.
+    pub moment: Sentence,
+    /// Where it came from.
+    pub from: AnswerFact,
+    /// That the person was checked. `None` when nothing is known of it.
+    pub verified: Option<AnswerFact>,
+    /// That this isn't all of it, one line for each reason.
+    pub notes: Vec<Sentence>,
+    /// The way to what each of [`Answer::permissions_of`] may do now, in the same order.
+    pub permissions: Vec<Sentence>,
+}
+
+/// What it is, and beside it how it is.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AnswerFact {
+    /// What it is.
+    pub label: Sentence,
+    /// How it is.
+    pub value: Sentence,
+}
+
+impl From<(Sentence, Sentence)> for AnswerFact {
+    fn from((label, value): (Sentence, Sentence)) -> Self {
+        Self { label, value }
+    }
+}
+
+/// The names in the history come with it, and it's about nothing else that would need a name from the app.
+fn with_app<R>(language: Language, check: CheckBy, says: impl FnOnce(&App<'_>) -> R) -> R {
+    says(&App {
+        language,
+        check,
+        device: Device::AndroidPhone,
+        computer: &|_| None,
+        fonso: &|_| None,
+        project: &|_| None,
+        workspace: &|_| None,
+        provider: &|_| None,
+        saved: &|_| None,
+    })
+}
+
+/// Whether the computer has words of its own there.
+fn says_something(text: Option<&CardText>) -> bool {
+    text.is_some_and(|its| !its.text.trim().is_empty())
+}
+
+/// A shared sentence for something that the computer hasn't said.
+fn own_sentence(reading: Reading) -> Option<Sentence> {
+    filed::paragraphs(&reading.text)?
+        .into_iter()
+        .flat_map(|one| one.lines)
+        .next()
+}
+
+/// The lines of a reading, or only those of its first paragraph.
+fn bylines(reading: Reading, is_short: bool) -> Vec<AnswerByline> {
+    let Some(paragraphs) = filed::paragraphs(&reading.text) else {
+        let text = reading.as_written.into_iter();
+        return text.map(|text| AnswerByline::AsWritten { text }).collect();
+    };
+    let most = if is_short { 1 } else { paragraphs.len() };
+    let lines = paragraphs.into_iter().take(most).flat_map(|one| one.lines);
+    lines
+        .map(|sentence| AnswerByline::Words { sentence })
+        .collect()
+}
+
+impl From<Heading> for HistoryLines {
+    fn from(says: Heading) -> Self {
+        Self {
+            title: says.title,
+            text: says.text,
+        }
+    }
+}
+
+impl HistoryRowWords {
+    fn new(row: &Row, app: &App<'_>) -> Self {
+        let says = history::row(row, app);
+        let asker = says.asker.into_iter();
+        Self {
+            title: (!says_something(row.asked.as_ref()))
+                .then(|| own_sentence(says.title))
+                .flatten(),
+            asker: asker.flat_map(|one| bylines(one, true)).collect(),
+            answer: (!says_something(row.given.answer.as_ref()))
+                .then(|| own_sentence(says.answer))
+                .flatten(),
+            by: says.by,
+        }
+    }
+}
+
+impl AnswerWords {
+    /// The words for this answer.
+    pub fn new(its: &Answer, language: Language) -> Self {
+        let says = with_app(language, CheckBy::ThenVerify, |app| {
+            history::answer(its, app)
+        });
+        let head = says.head.into_iter().flat_map(|one| bylines(one, false));
+        let for_whom = says.for_whom.into_iter();
+        let for_whom = for_whom.map(|sentence| AnswerByline::Words { sentence });
+        // The shared words take the title before the summary, also when it's an empty one.
+        let asked = its.title.as_ref().or(its.summary.as_ref());
+        Self {
+            page: says.page,
+            title: (!says_something(asked))
+                .then(|| own_sentence(says.title))
+                .flatten(),
+            byline: head.chain(for_whom).collect(),
+            allowed_heading: says.allowed_heading,
+            refused_heading: says.refused_heading,
+            heading: says.heading,
+            answer: (!says_something(its.given.answer.as_ref()))
+                .then(|| own_sentence(says.answer))
+                .flatten(),
+            moment: says.when.0,
+            from: says.from.into(),
+            verified: says.verified.map(Into::into),
+            notes: says.notes,
+            permissions: says.permissions,
+        }
+    }
+}
+
+/// The words of the rows that were made last. A long list comes again whole with every page of older answers, and a row that is the same
+/// piece as before says the same.
+#[derive(Debug, Default)]
+struct SaidRows {
+    language: Option<Language>,
+    /// By where the row lies in memory. It's kept beside its words, so no other one can come to lie there.
+    rows: HashMap<usize, (Arc<Row>, Arc<HistoryRowWords>)>,
+}
+
+impl SaidRows {
+    fn of(&mut self, rows: &[Arc<Row>], app: &App<'_>) -> Vec<Arc<HistoryRowWords>> {
+        let mut before = std::mem::take(&mut self.rows);
+        if self.language.replace(app.language) != Some(app.language) {
+            before.clear();
+        }
+        let words = rows.iter().map(|row| {
+            let place = Arc::as_ptr(row).addr();
+            let known = before.remove(&place).map(|(_, words)| words);
+            let words = known.unwrap_or_else(|| Arc::new(HistoryRowWords::new(row, app)));
+            self.rows.insert(place, (row.clone(), words.clone()));
+            words
+        });
+        words.collect()
+    }
+}
+
+/// The name of a Fonso by itself, as the shared words put it into the choice above the list.
+fn name_alone(its: &Named, app: &App<'_>) -> Sentence {
+    let name = its.name.as_deref();
+    let name = name.and_then(|name| Filling::name(name, OfWhat::Fonso, Some(its.id.as_str())));
+    let Some(name) = name else {
+        // They have a word for one without a name, and give it only for the one that is chosen.
+        let only = Page {
+            rows: Arc::new([]),
+            choices: Choices {
+                by: Whose::default(),
+                fonso: Some(its.id.clone()),
+            },
+            is_about_one: false,
+            fonsos: Arc::new([its.clone()]),
+            is_reading: false,
+            is_refreshing: false,
+            more: More::None,
+            empty: None,
+            notes: Vec::new(),
+            can_delete: Vec::new(),
+            deletions: Vec::new(),
+        };
+        return history::page(&only, app).fonso;
+    };
+    Sentence {
+        language: app.language,
+        pieces: name.pieces().to_vec(),
+    }
+}
+
+impl HistoryWords {
+    fn new(page: &Page, question: Option<&Question>, said: &mut SaidRows, app: &App<'_>) -> Self {
+        let says = history::page(page, app);
+        let (answered_by, by) = says.answered_by;
+        let (empty, show_all) = says
+            .empty
+            .map_or((None, None), |(why, all)| (Some(why), all));
+        // The way to read again comes last, without a computer of its own.
+        let mut notes: Vec<HistoryLines> = says.notes.into_iter().map(Into::into).collect();
+        let pull = (notes.len() > page.notes.len()).then(|| notes.pop());
+        let deletions = page.deletions.iter();
+        Self {
+            title: says.title,
+            answered_by,
+            by,
+            fonso: says.fonso,
+            all_fonsos: says.all_fonsos,
+            fonsos: page.fonsos.iter().map(|one| name_alone(one, app)).collect(),
+            empty,
+            show_all,
+            older: says.older,
+            notes,
+            pull: pull.flatten().map(|last| last.title),
+            delete: says.delete,
+            deletions: deletions
+                .map(|one| history::deletion(one, app).into())
+                .collect(),
+            rows: said.of(&page.rows, app),
+            question: question.map(|question| {
+                let says = history::question(question, app);
+                HistoryQuestionWords {
+                    title: says.title,
+                    paragraphs: says.paragraphs,
+                    button: says.button,
+                }
+            }),
+        }
+    }
+
+    /// The words for this page, for a test that has made the page itself.
+    #[doc(hidden)]
+    pub fn of(
+        page: &Page,
+        question: Option<&Question>,
+        language: Language,
+        check: CheckBy,
+    ) -> Self {
+        with_app(language, check, |app| {
+            Self::new(page, question, &mut SaidRows::default(), app)
+        })
+    }
 }
 
 /// What a number of ours stands for. The ids are the crate's own.
@@ -92,7 +456,7 @@ enum Ordered {
 
 /// A reading that the rules wait for.
 #[derive(Debug)]
-struct Reading {
+struct ListReading {
     id: AskId,
     computer: ComputerKey,
     params: String,
@@ -107,10 +471,11 @@ struct Reading {
 pub struct History {
     rules: Rules,
     numbers: Numbers<Ordered>,
-    readings: Vec<Reading>,
+    readings: Vec<ListReading>,
     /// How long each computer may take. One that is slow doesn't change what the others get.
     patience: BTreeMap<ComputerKey, Patience>,
-    reasoned: Reasoned,
+    /// Why the history couldn't be asked on a computer that is there. When the computer has refused, the rules have the reason.
+    not_there: Reasoned,
     /// The checks of the person that are open, each with the computer that it's for.
     checks: Vec<(CallId, ComputerKey)>,
     page: Option<PageNumber>,
@@ -124,6 +489,9 @@ pub struct History {
     /// The pictures that were asked for, and those that the facts had when the page was made.
     portraits: Vec<Portrait>,
     drawn: Arc<[(Portrait, Face)]>,
+    /// The language and the check that the page was put into words with, and the words of its rows.
+    speaks: Option<(Language, CheckBy)>,
+    said: SaidRows,
     shown: Option<HistoryPage>,
     /// Something has happened that can have changed the page.
     is_news: bool,
@@ -170,7 +538,7 @@ fn may_come(reach: Reach) -> bool {
 fn asker(who: &Who) -> Option<&Named> {
     match who {
         Who::Fonso(fonso) | Who::Worker { of: fonso, .. } => Some(fonso),
-        Who::Other(_) | Who::NotNamed => None,
+        Who::Part(_) | Who::Other(_) | Who::NotNamed => None,
     }
 }
 
@@ -222,7 +590,10 @@ impl History {
         }
         self.facts = Some(facts.clone());
         let mut orders = self.loses_what_was_asked(facts, now);
-        self.is_news |= self.rules.set_language(facts.language);
+        self.rules.set_language(facts.language);
+        let speaks = Some((facts.language, facts.check_by));
+        self.is_news |= self.speaks != speaks;
+        self.speaks = speaks;
         let computers: Vec<Told> = facts.computers.iter().map(told_of).collect();
         if computers != self.told {
             self.told.clone_from(&computers);
@@ -246,6 +617,8 @@ impl History {
         let before = std::mem::replace(&mut self.sessions, sessions);
         for (computer, session) in &self.sessions {
             if before.get(computer) != Some(session) {
+                // What was wrong in the last one says nothing about this one.
+                self.not_there.knows(computer, None);
                 self.rules.is_there(computer, now.steady);
                 self.is_news = true;
             }
@@ -269,14 +642,14 @@ impl History {
     /// Ends the readings of sessions that are over, before the rules hear of a new session. The core ends them, too, but only behind the
     /// new facts. The rules read a computer again when its next session comes, and only if they know by then that something is missing.
     fn loses_what_was_asked(&mut self, facts: &Facts, now: Now) -> Orders {
-        let is_over = |reading: &mut Reading| {
+        let is_over = |reading: &mut ListReading| {
             let its = facts.computer_with_key(&reading.computer);
             let session = its.and_then(|its| its.session);
             (reading.asked).is_some_and(|(asked, _)| session != Some(asked))
         };
-        let over: Vec<Reading> = self.readings.extract_if(.., is_over).collect();
+        let over: Vec<ListReading> = self.readings.extract_if(.., is_over).collect();
         let mut orders = Vec::new();
-        for Reading { id, .. } in over {
+        for ListReading { id, .. } in over {
             self.numbers.take_its(&Ordered::Reading(id));
             orders.extend(self.heard(id, Came::NoAnswer, now));
         }
@@ -345,7 +718,7 @@ impl History {
                 params,
             } => {
                 let patience = patience_for(&self.patience, &computer);
-                self.readings.push(Reading {
+                self.readings.push(ListReading {
                     id,
                     computer,
                     params,
@@ -372,6 +745,7 @@ impl History {
                 computer: facts.computer_with_key(&computer)?.id,
                 number: self.numbers.give(Ordered::Delete(id)),
                 change: Change::Call {
+                    expects: &[],
                     call: Call {
                         service: CINGULATE,
                         operation: DELETE,
@@ -390,9 +764,9 @@ impl History {
     /// at its computer, and the new list would wait behind it.
     fn forgets_old_readings(&mut self) -> Orders {
         let rules = &self.rules;
-        let is_old = |reading: &mut Reading| !rules.waits_for(reading.id);
-        let old: Vec<Reading> = self.readings.extract_if(.., is_old).collect();
-        let number = |its: Reading| self.numbers.take_its(&Ordered::Reading(its.id));
+        let is_old = |reading: &mut ListReading| !rules.waits_for(reading.id);
+        let old: Vec<ListReading> = self.readings.extract_if(.., is_old).collect();
+        let number = |its: ListReading| self.numbers.take_its(&Ordered::Reading(its.id));
         old.into_iter()
             .filter_map(number)
             .map(Order::Forget)
@@ -436,7 +810,11 @@ impl History {
         if let Some(reading) = at.map(|at| self.readings.remove(at))
             && let Some((_, asked)) = reading.asked
         {
-            self.is_news |= self.reasoned.heard(&reading.computer, &result);
+            let not_there = match &result {
+                Err(Failure::NotThere(reasons)) => Some(reasons.clone()),
+                Ok(_) | Err(_) => None,
+            };
+            self.is_news |= self.not_there.knows(&reading.computer, not_there);
             let patience = self.patience.entry(reading.computer).or_default();
             match &result {
                 Ok(_) | Err(Failure::Refused { .. }) => patience.learn(asked, now.steady),
@@ -444,9 +822,13 @@ impl History {
                 Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
             }
         }
+        let why = match &result {
+            Err(Failure::Refused { detail, .. }) => detail.as_deref().and_then(Why::of_detail),
+            Ok(_) | Err(_) => None,
+        };
         let came = match &result {
             Ok(body) => Came::Answer(body),
-            Err(Failure::Refused { code, .. }) => Came::Refused(code),
+            Err(Failure::Refused { code, .. }) => Came::Refused(code, why.as_ref()),
             Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
                 Came::NoAnswer
             }
@@ -467,15 +849,57 @@ impl History {
             return Vec::new();
         };
         self.is_news = true;
+        let why = match end {
+            TapEnd::Refused { detail, .. } => detail.as_deref().and_then(Why::of_detail),
+            TapEnd::Done(_) | TapEnd::NotSent | TapEnd::NotStored { .. } | TapEnd::MayHaveRun => {
+                None
+            }
+        };
         let end = match end {
             TapEnd::Done(body) => End::Answer(body),
-            TapEnd::Refused { code, .. } => End::Refused(code),
+            TapEnd::Refused { code, .. } => End::Refused(code, why.as_ref()),
             TapEnd::NotSent | TapEnd::NotStored { .. } => End::NotSent,
             TapEnd::MayHaveRun => End::NotKnown,
         };
         note(self.rules.ended(id, end, now.steady))
             .into_iter()
             .collect()
+    }
+
+    /// The reasons for what this page says.
+    fn troubles(&self, page: &Page, facts: &Facts) -> Arc<[HistoryTrouble]> {
+        let in_words = |computer: &ComputerKey, wanted: Wanted, why: &Option<Why>| {
+            let reasons = Reasons::in_text(why.as_ref()?.json())?;
+            causes::say(facts, computer, CINGULATE, wanted, &reasons)
+        };
+        let of_notes = page.notes.iter().filter_map(|note| {
+            let computer = &note.computer.key;
+            let trouble = match &note.why {
+                Missing::Unreached => self.not_there.show_one(facts, CINGULATE, computer),
+                Missing::Refused { why, .. } => in_words(computer, Wanted::Reading, why),
+                Missing::NeedsUpdate
+                | Missing::Unreadable
+                | Missing::Reading
+                | Missing::Entries(_) => None,
+            };
+            Some(HistoryTrouble {
+                about: AboutHistory::Note,
+                computer: computer.clone(),
+                trouble: trouble?,
+            })
+        });
+        let of_deletions = page.deletions.iter().filter_map(|deletion| {
+            let Deleting::Refused { why, .. } = &deletion.state else {
+                return None;
+            };
+            let computer = &deletion.computer.key;
+            Some(HistoryTrouble {
+                about: AboutHistory::Deletion,
+                computer: computer.clone(),
+                trouble: in_words(computer, Wanted::Change, why)?,
+            })
+        });
+        of_notes.chain(of_deletions).collect()
     }
 
     /// The page goes behind everything else, whole, and only when it's another one.
@@ -508,20 +932,22 @@ impl History {
         let answer = answer.map(|its| {
             let head = asker(&its.who);
             let face = head.map(|fonso| facts.face(&portrait(&fonso.id, PortraitSize::Head)));
-            Arc::new(OpenAnswer { its, face })
+            Arc::new(OpenAnswer {
+                words: AnswerWords::new(&its, facts.language),
+                its,
+                face,
+            })
         });
-        let is_missing = |name: &ComputerName| {
-            let of_it = page.notes.iter().filter(|note| {
-                (&note.computer.name, &note.computer.mark) == (&name.name, &name.mark)
-            });
-            let mut whys = of_it.map(|note| &note.why);
-            whys.any(|why| matches!(why, Missing::Unreached | Missing::Refused { .. }))
-        };
+        let question = self.rules.question().cloned();
+        let words = with_app(facts.language, facts.check_by, |app| {
+            HistoryWords::new(&page, question.as_ref(), &mut self.said, app)
+        });
         let page = HistoryPage {
-            troubles: self.reasoned.show(facts, CINGULATE, is_missing),
+            troubles: self.troubles(&page, facts),
             its: Arc::new(page),
+            words: Arc::new(words),
             answer,
-            question: self.rules.question().cloned(),
+            question,
             faces,
         };
         if self.shown.as_ref() != Some(&page) {
@@ -568,6 +994,7 @@ impl Feature for History {
             Event::Closed(_) => {
                 self.page = None;
                 (self.was_seen, self.shown) = (false, None);
+                self.said = SaidRows::default();
                 self.rules.close();
                 // Nothing is deleted any more after a check whose page was closed.
                 for (id, _) in std::mem::take(&mut self.checks) {
@@ -596,7 +1023,10 @@ impl Feature for History {
             | Event::Android(..)
             | Event::Found(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         orders.extend(self.does_what_they_want(facts, now));

@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.AccountComputers
 import io.cortexkit.alfonso.bridge.AccountTrouble
+import io.cortexkit.alfonso.bridge.BeforeAdding
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.Reason
@@ -23,8 +24,18 @@ import io.cortexkit.alfonso.bridge.join.Unfinished
  */
 data class ThisPhone(val network: NetworkRight)
 
-/** Account actions that are available before the phone has a paired computer. */
-data class NoComputerActions(val settings: (() -> Unit)?, val deletion: Deletion?, val does: (OnAccount) -> Unit)
+/**
+ * Account actions that are available before the phone has a paired computer.
+ *
+ * @property adds opens the sheet on which a computer is added with one code. Null as long as the account doesn't offer it, and then the page leads to the
+ *   pairing by six digits.
+ * @property before what stands above the button for that sheet. It comes from the core together with the offer.
+ */
+data class NoComputerActions(
+    val settings: (() -> Unit)?, val deletion: Deletion?, val isCovered: Boolean = false,
+    val waits: (Boolean) -> Unit = {}, val canAct: () -> Boolean = { true }, val adds: (() -> Unit)? = null, val before: BeforeAdding? = null,
+    val does: (OnAccount) -> Unit,
+)
 
 /** Android 17 asks the person before an app may reach the other devices in a network. Older ones don't. */
 enum class NetworkRight {
@@ -80,21 +91,24 @@ sealed interface ToJoining {
  * @param unfinished computers whose answer never came.
  * @param lost why nothing of the last time is there any more, and [signedOut] why the phone left its account by itself.
  * @param trouble why the phone has no connection to its account. With some of them it can't get to a computer either.
+ * @param removal see [AddComputer].
+ * @param looksAround opens the demo. Null where the core doesn't offer it.
  * @param camera the picture of the camera with everything about its permission, see [CodeCamera].
  */
 @Composable
 fun JoiningScreen(
     page: Page, phone: ThisPhone, account: AccountComputers?, unfinished: List<Unfinished>, signedOut: SignedOut?, lost: Reason?, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit,
-    trouble: AccountTrouble? = null, noComputer: NoComputerActions? = null, camera: @Composable (Scanning) -> Unit,
+    trouble: AccountTrouble? = null, noComputer: NoComputerActions? = null, removal: UnpairedRemoval? = null, looksAround: (() -> Unit)? = null,
+    camera: @Composable (Scanning) -> Unit,
 ) {
     // It stays open while the code from the mail is typed. So whoever comes back from there finds their address in its field.
     var isAtAddress by rememberSaveable { mutableStateOf(false) }
     when (page) {
-        is Page.SignIn -> SignInPage(page, signedOut, lost, isAtAddress, { isAtAddress = it }, does, goes)
+        is Page.SignIn -> SignInPage(page, signedOut, lost, isAtAddress, { isAtAddress = it }, does, goes, looksAround)
         is Page.EmailCode -> EmailCodePage(page, does = does)
         is Page.Joining -> JoiningPage(page, does)
         is Page.WaitingForApproval -> WaitingPage(page, does, goes)
-        is Page.NoComputer -> NoComputerPage(page, phone, account, unfinished, does, goes, trouble, noComputer, camera)
+        is Page.NoComputer -> NoComputerPage(page, phone, account, unfinished, does, goes, trouble, noComputer, removal, camera)
         is Page.Pairing -> PairingPage(page, does)
         is Page.Paired -> PairedPage(page, does, goes)
         is Page.PairingEnded -> EndedPage(page, phone, account, unfinished, does, goes, trouble, camera)

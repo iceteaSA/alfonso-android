@@ -6,6 +6,7 @@
 
 use std::sync::Arc;
 
+use phone_changes::Owed;
 use phone_views::{ComputerName, Millis};
 
 use crate::held::{Held, Mute, Sent};
@@ -74,6 +75,8 @@ pub(crate) struct Lane {
     pub newest: Option<Sent>,
     pub older: Older,
     pub marks: Marks,
+    /// What was said last about the tap that has read them all. It's said once, however often somebody asks what is to be done.
+    pub said_of_all: Option<Owed>,
 
     pub list: Option<Asked>,
     /// The list is to be read, whatever the watch says.
@@ -106,6 +109,7 @@ impl Lane {
             newest: None,
             older: Older::default(),
             marks: Marks::default(),
+            said_of_all: None,
             list: None,
             must_read: false,
             list_pause: Pause::default(),
@@ -123,6 +127,11 @@ impl Lane {
     /// It's there and has notices.
     pub fn can_be_asked(&self) -> bool {
         self.computer.session.is_some() && self.offers == Some(true)
+    }
+
+    /// The page stands as the computer has it, and nothing that is on its way is newer.
+    pub fn is_right(&self) -> bool {
+        self.can_be_asked() && self.newest.is_some() && self.list.is_none() && !self.must_read
     }
 
     /// Nobody can say by now what it has, and that won't change within seconds.
@@ -151,6 +160,7 @@ impl Lane {
     pub fn forgets(&mut self) {
         self.has_lost_its_session();
         (self.newest, self.older) = (None, Older::default());
+        self.marks.everything_is_known();
         self.begins();
         self.must_read = false;
     }
@@ -235,7 +245,7 @@ impl Lane {
     pub fn takes(&mut self, sent: Sent, by: By, now: Millis) {
         if by == By::Watch {
             self.frames += 1;
-            self.must_read = false;
+            self.must_read = self.marks.wait_for_a_list();
         }
         self.heard_at = now;
         self.list_pause = Pause::default();
@@ -245,6 +255,9 @@ impl Lane {
             if by != By::Watch {
                 self.marks.is_known(row.id);
             }
+        }
+        if by != By::Watch && sent.next.is_none() && sent.is_whole {
+            self.marks.everything_is_known();
         }
         let before = self.newest.take();
         if self.older.is_open {
@@ -312,6 +325,17 @@ impl Lane {
     /// Whether this version of a notice waits for the person.
     pub fn is_unread(&self, row: &Held) -> bool {
         row.state == crate::held::State::Unread && !self.marks.have_read(row.id, row.updated_at)
+    }
+
+    /// Those that the person sees as unread, the newest first.
+    pub fn unread(&self) -> impl Iterator<Item = &Arc<Held>> {
+        self.rows()
+            .filter(|row| self.is_unread(row) && !self.is_hidden(row))
+    }
+
+    /// When the newest of all notices that it has served had changed last.
+    pub fn newest_at(&self) -> Option<Millis> {
+        self.rows().map(|row| row.updated_at).max()
     }
 
     pub fn is_hidden(&self, row: &Held) -> bool {

@@ -1,0 +1,9 @@
+sheet “The clock of studio seems to be wrong. It says 5 December 2039.”  0,538 360x282
+heading “The clock of studio seems to be wrong. It says 5 December 2039.”  22,564 316x50
+    22,564 316x50 in 2 lines The clock of studio seems to be wrong. It says 5 December 2039.
+text “Set the date and the time.”  22,630 158.7x20
+    22,630 158.7x20 Set the date and the time.
+button “Copy details”  22,674 78.3x20
+    22,674 78.3x20 Copy details
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

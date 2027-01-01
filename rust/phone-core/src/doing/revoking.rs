@@ -6,7 +6,7 @@
 //! want it, and the next list says how things stand.
 
 use phone_changes::{Answer, End, Revoke, Tap};
-use phone_permissions::{Call, CallId, SeenWentBack};
+use phone_permissions::{Call, CallId, SeenWentBack, Why};
 use phone_views::{ComputerKey, Json, Now};
 use serde_json::value::RawValue;
 
@@ -19,8 +19,8 @@ use crate::permissions::WENT_BACK_SEEN;
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) enum RevokeEnd {
     Answered(Vec<u8>),
-    /// The computer has refused the whole call with this code.
-    Refused(String),
+    /// The computer has refused the whole call with this code, and perhaps for this reason.
+    Refused(String, Option<Why>),
     /// Surely nothing has reached the computer.
     NotSent,
     NotKnown,
@@ -30,6 +30,8 @@ impl Doing {
     pub(super) fn sends_went_back_seen(&mut self, seen: SeenWentBack) {
         let change = self.next_change();
         let order = Order::Change {
+            report_handoff: false,
+            session: None,
             change,
             computer: seen.computer.clone(),
             sequence: phone_changes::Order::PERMISSIONS,
@@ -75,7 +77,10 @@ impl Doing {
         let end = match (end, answer) {
             (End::NotSent | End::Restoring | End::TakenBack, _) => RevokeEnd::NotSent,
             (_, Some(Answer::Body(body))) => RevokeEnd::Answered(body.clone()),
-            (_, Some(Answer::Refused { code, .. })) => RevokeEnd::Refused(code.clone()),
+            (_, Some(Answer::Refused { code, detail, .. })) => {
+                let why = detail.as_deref().and_then(Why::of_detail);
+                RevokeEnd::Refused(code.clone(), why)
+            }
             // Without a line on the storage nothing leaves.
             (End::Refused(_), None) => RevokeEnd::NotSent,
             (End::Done(_) | End::MaybeArrived { .. }, None) => RevokeEnd::NotKnown,

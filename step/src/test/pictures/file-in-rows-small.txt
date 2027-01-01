@@ -1,0 +1,31 @@
+sheet “Read 2 symbols”  0,64 320x576
+button “Close”  18,92 44x44
+heading “Read 2 symbols”  77,101.3 135.3x25
+    77,101.3 135.3x25 Read 2 symbols
+text “2:05 PM · Took 41 ms”  22,146 126x18
+    22,146 126x18 2:05 PM · Took 41 ms
+text “gauge.rs, crates/harbor/src”  32,189 101.3x61
+    32,201 57x19 gauge.rs
+    32,220 101.3x18 crates/harbor/src
+button “Open, gauge.rs, Open”  228.7,202.3 59.3x34
+    241.7,211.3 33.3x16.3 Open
+button “tide_level, 88”  16,262 288x58.3
+    32,274 60x16.3 tide_level
+    32,290.3 14.7x18 88
+button “Gauge, 97”  16,321 288x58.3
+    32,333 41x16.3 Gauge
+    32,349.3 14.7x18 97
+text “report.rs”  32,394.7 56.7x43
+    32,406.7 56.7x19 report.rs
+button “Open, report.rs, Open”  228.7,399.3 59.3x34
+    241.7,408.3 33.3x16.3 Open
+text “Cargo.toml, crates/harbor”  32,442 78.7x61
+    32,454 71.7x19 Cargo.toml
+    32,473 78.7x18 crates/harbor
+button “Open, Cargo.toml, Open”  228.7,455.3 59.3x34
+    241.7,464.3 33.3x16.3 Open
+button “Details”  16,515 288x9
+button “Previous call”  16,536 44x44
+text “82 of 139”  70,549 180x18
+    70,549 180x18 82 of 139
+button “Next call”  260,536 44x44

@@ -6,7 +6,9 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::sync::Arc;
 
+use phone_causes::Reasons;
 use phone_documents::whole_letters;
+use phone_words::signs::{belongs_to_the_last, is_control, is_invisible};
 use phone_words::{Tags, one_line};
 use serde_json::{Value, json};
 
@@ -49,6 +51,40 @@ pub struct Search {
     pub hits: Vec<Arc<Hit>>,
     /// There are more, to be had with [`SearchAct::More`].
     pub has_more: bool,
+    /// Magic Context could not search some older messages, whether or not it could say why.
+    pub gap: Option<Arc<SearchGap>>,
+}
+
+/// What Magic Context said about the part it couldn't search.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SearchGap {
+    /// The service's codes, to be put into words when the page is drawn.
+    pub reasons: Option<Reasons>,
+    /// The service's own words, for a reason the app doesn't know.
+    pub message: Option<String>,
+}
+
+impl SearchGap {
+    fn read(cause: &Value) -> Self {
+        let reasons = Reasons::in_value(cause).or_else(|| {
+            Reasons::for_code(
+                phone_wire::services::MAGIC_CONTEXT,
+                cause.get("code")?.as_str()?,
+            )
+        });
+        let message = cause.get("message").and_then(Value::as_str).filter(|text| {
+            // Only visible, single-line prose belongs below the hits.
+            text.chars().take(501).count() <= 500
+                && text
+                    .chars()
+                    .any(|c| !c.is_whitespace() && !belongs_to_the_last(c))
+                && !text.chars().any(|c| is_control(c) || is_invisible(c))
+        });
+        Self {
+            reasons,
+            message: message.map(str::to_owned),
+        }
+    }
 }
 
 /// How a search stands.
@@ -110,6 +146,7 @@ pub(crate) struct Searching {
     hits: Vec<Arc<Hit>>,
     seen: HashSet<String>,
     next: Option<String>,
+    gap: Option<Arc<SearchGap>>,
     /// The question goes out at this moment.
     ask_at: Option<Millis>,
     /// What is to be asked as soon as that is possible.
@@ -135,6 +172,7 @@ impl Searching {
             hits: Vec::new(),
             seen: HashSet::new(),
             next: None,
+            gap: None,
             ask_at: None,
             due: None,
             asking: Calls::default(),
@@ -194,6 +232,7 @@ impl Searching {
         self.due = None;
         self.failed = None;
         self.has_begun_anew = false;
+        self.is_new |= self.gap.take().is_some();
     }
 
     fn clear(&mut self) {
@@ -201,6 +240,7 @@ impl Searching {
         self.hits.clear();
         self.seen.clear();
         self.next = None;
+        self.is_new |= self.gap.take().is_some();
     }
 
     fn set(&mut self, state: Finding) {
@@ -394,6 +434,13 @@ impl Searching {
         self.next = next
             .filter(|next| asked.cursor.as_deref() != Some(next))
             .map(str::to_owned);
+        if answer.get("complete").and_then(Value::as_bool) == Some(false) {
+            let gap = answer.get("cause").map(SearchGap::read).unwrap_or_default();
+            // A later page that can't explain the gap doesn't take away what an earlier page said.
+            if self.gap.is_none() || gap.reasons.is_some() || gap.message.is_some() {
+                self.gap = Some(Arc::new(gap));
+            }
+        }
         self.is_new = true;
         self.set(Finding::Found);
     }
@@ -464,6 +511,7 @@ impl Searching {
             state: self.state,
             hits: self.hits.clone(),
             has_more: self.next.is_some(),
+            gap: self.gap.clone(),
         }
     }
 }

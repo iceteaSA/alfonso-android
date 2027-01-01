@@ -32,22 +32,26 @@ public final class OnAccount extends Table {
   public io.cortexkit.alfonso.bridge.flat.InDevicesCardId deletion(io.cortexkit.alfonso.bridge.flat.InDevicesCardId obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.OnDeleting what() { return what(new io.cortexkit.alfonso.bridge.flat.OnDeleting()); }
   public io.cortexkit.alfonso.bridge.flat.OnDeleting what(io.cortexkit.alfonso.bridge.flat.OnDeleting obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long visit() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createOnAccount(FlatBufferBuilder builder,
       int variant,
       int deletionOffset,
-      int whatOffset) {
-    builder.startTable(3);
+      int whatOffset,
+      long visit) {
+    builder.startTable(4);
+    OnAccount.addVisit(builder, visit);
     OnAccount.addWhat(builder, whatOffset);
     OnAccount.addDeletion(builder, deletionOffset);
     OnAccount.addVariant(builder, variant);
     return OnAccount.endOnAccount(builder);
   }
 
-  public static void startOnAccount(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startOnAccount(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addDeletion(FlatBufferBuilder builder, int deletionOffset) { builder.addOffset(1, deletionOffset, 0); }
   public static void addWhat(FlatBufferBuilder builder, int whatOffset) { builder.addOffset(2, whatOffset, 0); }
+  public static void addVisit(FlatBufferBuilder builder, long visit) { builder.addLong(3, visit, 0L); }
   public static int endOnAccount(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -30,39 +30,43 @@ public final class InFeaturesRestorePage extends Table {
   public String computer() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public io.cortexkit.alfonso.bridge.flat.InRestoreCard card() { return card(new io.cortexkit.alfonso.bridge.flat.InRestoreCard()); }
-  public io.cortexkit.alfonso.bridge.flat.InRestoreCard card(io.cortexkit.alfonso.bridge.flat.InRestoreCard obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean cardSame() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean hasNotice() { return 0 != __offset(10); }
-  public int notice() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
-  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean troubleSame() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreRun run() { return run(new io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreRun()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreRun run(io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreRun obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean runSame() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreChecklist checklist() { return checklist(new io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreChecklist()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreChecklist checklist(io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreChecklist obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean checklistSame() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreNotice notice() { return notice(new io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreNotice()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreNotice notice(io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreNotice obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean noticeSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesRestorePage(FlatBufferBuilder builder,
       int computerOffset,
-      int cardOffset,
-      boolean cardSame,
-      int notice,
-      int troubleOffset,
-      boolean troubleSame) {
-    builder.startTable(6);
-    InFeaturesRestorePage.addTrouble(builder, troubleOffset);
-    InFeaturesRestorePage.addCard(builder, cardOffset);
+      int runOffset,
+      boolean runSame,
+      int checklistOffset,
+      boolean checklistSame,
+      int noticeOffset,
+      boolean noticeSame) {
+    builder.startTable(7);
+    InFeaturesRestorePage.addNotice(builder, noticeOffset);
+    InFeaturesRestorePage.addChecklist(builder, checklistOffset);
+    InFeaturesRestorePage.addRun(builder, runOffset);
     InFeaturesRestorePage.addComputer(builder, computerOffset);
-    InFeaturesRestorePage.addTroubleSame(builder, troubleSame);
-    InFeaturesRestorePage.addNotice(builder, notice);
-    InFeaturesRestorePage.addCardSame(builder, cardSame);
+    InFeaturesRestorePage.addNoticeSame(builder, noticeSame);
+    InFeaturesRestorePage.addChecklistSame(builder, checklistSame);
+    InFeaturesRestorePage.addRunSame(builder, runSame);
     return InFeaturesRestorePage.endInFeaturesRestorePage(builder);
   }
 
-  public static void startInFeaturesRestorePage(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInFeaturesRestorePage(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(0, computerOffset, 0); }
-  public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(1, cardOffset, 0); }
-  public static void addCardSame(FlatBufferBuilder builder, boolean cardSame) { builder.addBoolean(2, cardSame, false); }
-  public static void addNotice(FlatBufferBuilder builder, int notice) { builder.addByte(3, (byte) notice, (byte) 0); }
-  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(4, troubleOffset, 0); }
-  public static void addTroubleSame(FlatBufferBuilder builder, boolean troubleSame) { builder.addBoolean(5, troubleSame, false); }
+  public static void addRun(FlatBufferBuilder builder, int runOffset) { builder.addOffset(1, runOffset, 0); }
+  public static void addRunSame(FlatBufferBuilder builder, boolean runSame) { builder.addBoolean(2, runSame, false); }
+  public static void addChecklist(FlatBufferBuilder builder, int checklistOffset) { builder.addOffset(3, checklistOffset, 0); }
+  public static void addChecklistSame(FlatBufferBuilder builder, boolean checklistSame) { builder.addBoolean(4, checklistSame, false); }
+  public static void addNotice(FlatBufferBuilder builder, int noticeOffset) { builder.addOffset(5, noticeOffset, 0); }
+  public static void addNoticeSame(FlatBufferBuilder builder, boolean noticeSame) { builder.addBoolean(6, noticeSame, false); }
   public static int endInFeaturesRestorePage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // computer

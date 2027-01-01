@@ -101,7 +101,7 @@ fn digest_key(transaction: &Transaction, open: &OpenKey) -> Result<Zeroizing<Vec
 
 impl LibraryStore {
     /// The number of a change of this store. `None` if it isn't one: a file has one incarnation as long as it lives.
-    fn number(&self, effect: &EffectRef) -> Option<i64> {
+    pub(super) fn number(&self, effect: &EffectRef) -> Option<i64> {
         (effect.incarnation == self.sent.identity().name)
             .then(|| i64::try_from(effect.seq).ok())
             .flatten()
@@ -197,6 +197,22 @@ impl LibraryStore {
     fn ask<T>(&self, ask: impl FnOnce(&Connection) -> Result<T, Error>) -> Result<T, StoreError> {
         self.sent.file.read(ask).map_err(failed)
     }
+
+    pub(super) fn effect_belongs_to(
+        &self,
+        effect: &EffectRef,
+        peer: &str,
+    ) -> Result<bool, StoreError> {
+        let Some(number) = self.number(effect) else {
+            return Ok(false);
+        };
+        // A row's peer never changes, and its number is never reused even after cleanup removes it.
+        self.ask(|connection| {
+            let query =
+                "SELECT EXISTS (SELECT 1 FROM effects WHERE number = ?1 AND fingerprint = ?2)";
+            Ok(connection.query_row(query, params![number, peer], |row| row.get(0))?)
+        })
+    }
 }
 
 impl ClientStore for LibraryStore {
@@ -227,22 +243,9 @@ impl ClientStore for LibraryStore {
         let Some(number) = self.number(effect) else {
             return Err(refused("the change has a number of another store"));
         };
-        let written = self.sent.write(|transaction| {
-            // A number that has a line already is refused by the table.
-            transaction.execute(
-                "INSERT INTO effects (number, fingerprint, incarnation, epoch, module, name, state)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'open')",
-                params![
-                    number,
-                    peer.fingerprint,
-                    peer.incarnation,
-                    peer.ledger_epoch,
-                    module,
-                    name
-                ],
-            )?;
-            Ok(())
-        });
+        let written = self
+            .sent
+            .write(|transaction| insert_intent(transaction, peer, number, module, name));
         written.map_err(failed)
     }
 
@@ -398,4 +401,27 @@ impl ClientStore for LibraryStore {
             Err(refused(REMOVED))
         }
     }
+}
+
+pub(super) fn insert_intent(
+    transaction: &Transaction<'_>,
+    peer: &PeerEpoch,
+    number: i64,
+    module: &str,
+    name: &str,
+) -> Result<(), Error> {
+    // The table rejects a number that already has an effects row.
+    transaction.execute(
+        "INSERT INTO effects (number, fingerprint, incarnation, epoch, module, name, state)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'open')",
+        params![
+            number,
+            peer.fingerprint,
+            peer.incarnation,
+            peer.ledger_epoch,
+            module,
+            name
+        ],
+    )?;
+    Ok(())
 }

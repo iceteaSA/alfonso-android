@@ -1,6 +1,8 @@
 package io.cortexkit.alfonso.ui
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -106,6 +108,15 @@ fun WithBar(bar: @Composable () -> Unit, over: (@Composable () -> Unit)? = null,
             if (!isOverBar) low.place(0, constraints.maxHeight - low.height)
             high.place(0, constraints.maxHeight - foot - high.height)
         }
+    }
+}
+
+/** Measure the field first so a long explanation scrolls instead of pushing the cursor behind the keyboard. */
+@Composable
+fun FieldWithNote(note: (@Composable () -> Unit)?, field: @Composable () -> Unit) {
+    Column {
+        if (note != null) Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { note() }
+        field()
     }
 }
 

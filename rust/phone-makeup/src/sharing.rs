@@ -222,9 +222,9 @@ impl Sharing {
                 belongs_together: false,
                 waiting: None,
                 left_out: Vec::new(),
-                removal_note: None,
                 asks_again: false,
                 counts_again: Vec::new(),
+                not_known: Vec::new(),
                 state: SheetState::Ready,
             };
             self.question = Some(Question {

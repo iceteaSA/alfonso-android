@@ -1,18 +1,18 @@
 sheet “Add a key for App Store Connect”  0,64 360x756
-button “Cancel”  16,95.3 98x37
-    22,95.3 86x37 Cancel
-button “Save”  249,90 95x48
-    267,96 59x36 Save
-heading “Add a key for App Store Connect”  22,146 316x84.7
-    22,146 316x84.7 in 2 lines Add a key for App Store Connect
-field “Issuer ID, 70251c6e-91d4-4b0e-8a63-000000000000”  16,244.7 328x100.7
-    16,244.7 529.3x37 70251c6e-91d4-4b0e-8a63-000000000000
-    22,244.7 100x34.7 Issuer ID
-button “Hide”  310,305 20x20
-field “Key ID, 7Q2M4X9R1T”  16,357.3 328x100.7
-    16,357.3 200x37 7Q2M4X9R1T
-    22,357.3 72x34.7 Key ID
-button “Hide”  310,417.7 20x20
-button “Private key (.p8), AuthKey_7Q2M4X9R1T.p8, Change…”  16,509.7 328x53
-text “Sealed on this phone. Only studio can open it, and Fonsos never see it.”  24,570.7 312x104
-    24,570.7 312x104 in 3 lines Sealed on this phone. Only studio can open it, and Fonsos never see it.
+button “Cancel”  16,101.3 98x37
+    22,101.3 86x37 Cancel
+button “Save”  249,90 95x60
+    402,102 59x36 Save
+heading “Add a key for App Store Connect”  22,158 316x84.7
+    22,158 316x84.7 in 2 lines Add a key for App Store Connect
+field “Issuer ID, 70251c6e-91d4-4b0e-8a63-000000000000”  16,256.7 328x100.7
+    16,256.7 529.3x37 70251c6e-91d4-4b0e-8a63-000000000000
+    22,256.7 100x34.7 Issuer ID
+button “Hide”  310,317 20x20
+field “Key ID, 7Q2M4X9R1T”  16,369.3 328x100.7
+    16,369.3 200x37 7Q2M4X9R1T
+    22,369.3 72x34.7 Key ID
+button “Hide”  310,429.7 20x20
+button “Private key (.p8), AuthKey_7Q2M4X9R1T.p8, Change…”  16,521.7 328x53
+text “Sealed on this phone. Only studio can open it, and Fonsos never see it.”  24,582.7 312x104
+    24,582.7 312x104 in 3 lines Sealed on this phone. Only studio can open it, and Fonsos never see it.

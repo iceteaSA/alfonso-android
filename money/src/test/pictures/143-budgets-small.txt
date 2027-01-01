@@ -1,30 +1,44 @@
 button “Back”  14,30 44x44
+button “How limits work”  262,30 44x44
 heading “Budgets”  128,42 63.7x19.7
     128,42 63.7x19.7 Budgets
-text “Limits on money that is really charged: API keys, gateways, prepaid credit, paid media and paid searches. A call on a subscription counts as $0, because the plan’s fee is fixed.”  24,84 272x72
-    24,84 272x72 in 4 lines Limits on money that is really charged: API keys, gateways, prepaid credit, paid media and paid searches. A call on a subscription counts as $0, because the plan’s fee is fixed.
-text “These limits apply on studio. Totals include spending that other computers reported for the same day or month.”  24,170 272x54
-    24,170 272x54 in 3 lines These limits apply on studio. Totals include spending that other computers reported for the same day or month.
-text “Days and months follow Coordinated Universal Time.”  24,238 272x36
-    24,238 272x36 in 2 lines Days and months follow Coordinated Universal Time.
-heading “Overall, OVERALL”  22,304 63.7x18
-    22,304 63.7x18 OVERALL
-text “All paid usage, Every Fonso, project and sign-in together”  16,330 288x81
-    82,342 102x21 All paid usage
-    82,363 206x36 in 2 lines Every Fonso, project and sign-in together
-text “Today”  32,411 34.7x18
-    32,411 34.7x18 Today
-text “$14.20”  32,433 51.3x21
-    32,433 51.3x21 $14.20
-text “of $25.00”  91.3,434.7 55.3x18
-    91.3,434.7 55.3x18 of $25.00
-text “This month”  170,411 65x18
-    170,411 65x18 This month
-text “$212.40”  170,433 60.7x21
-    170,433 60.7x21 $212.40
-text “of $400.00”  170,454 62.7x18
-    170,454 62.7x18 of $400.00
-text “$0.42 of today’s amount is held for jobs that are running now. It is counted until their real cost is known.”  24,504 272x54
-    24,504 272x54 in 3 lines $0.42 of today’s amount is held for jobs that are running now. It is counted until their real cost is known.
-heading “By computer, BY COMPUTER”  22,588 100.3x4
-    22,588 100.3x18 BY COMPUTER
+text “Today, $14.20, of $25.00”  32,98 118x51
+    32,98 34.7x18 Today
+    32,120 51.3x21 $14.20
+    91.3,121.7 55.3x18 of $25.00
+text “This month, $212.40, No limit”  170,98 65x65
+    170,98 65x18 This month
+    170,120 60.7x21 $212.40
+    170,145 44.7x18 No limit
+text “208 calls have no price yet”  32,173 152.7x18
+    32,173 152.7x18 208 calls have no price yet
+heading “Computers, COMPUTERS”  22,233 86.7x18
+    22,233 86.7x18 COMPUTERS
+text “Today, Month”  146,233 152x18
+    179,233 35x18 Today
+    249.7,233 38.3x18 Month
+text “Today $12.60, This month $132.30, studio, $12.60, $132.30”  16,259 288x58
+    80,277.3 45x21 studio
+    170,279.7 44x16.3 $12.60
+    236,279.7 52x16.3 $132.30
+text “Today $1.60, This month $80.10, home-pc, Last report today at 9:12 AM, Its rules are different, $1.60, $80.10”  16,317 288x119.3
+    80,327 64.3x21 home-pc
+    80,348 164.3x18 Last report today at 9:12 AM
+    80,366 120.7x18 Its rules are different
+    80,392 34.7x18 Today
+    80,410 36x16.3 $1.60
+    188,392 65x18 This month
+    188,410 44x16.3 $80.10
+heading “Fonsos, FONSOS”  22,464.3 57.7x18
+    22,464.3 57.7x18 FONSOS
+text “Today, Month”  146,464.3 152x18
+    179,464.3 35x18 Today
+    249.7,464.3 38.3x18 Month
+text “Today $5.00, This month $71.90, Juniper, $5.00, of $5.00, $71.90, At its limit”  16,490.3 288x87
+    80,508.7 55x21 Juniper
+    178,502 36x16.3 $5.00
+    165,518.3 49x18 of $5.00
+    244,511 44x16.3 $71.90
+    89,546.3 60.3x18 At its limit
+text “Today $8.20, This month $60.00, Wren, $8.20, $60.00, of $150.00”  16,577.3 288x14.7
+    244,589 44x16.3 $60.00

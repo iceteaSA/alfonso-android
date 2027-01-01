@@ -2,5 +2,5 @@ heading “home-pc can’t confirm this phone”  22,200 316x86
     22,200 316x86 in 2 lines home-pc can’t confirm this phone
 text “The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app. So you can’t use your Fonsos from here.”  22,294 316x173.3
     22,294 316x173.3 in 5 lines The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app. So you can’t use your Fonsos from here.
-button “Show why”  16,493.3 328x52
-    116.7,501 127x37 Show why
+button “Show why”  16,493.3 328x67
+    116.7,508.3 127x37 Show why

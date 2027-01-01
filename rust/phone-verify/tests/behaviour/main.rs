@@ -3,6 +3,7 @@
 mod alerts;
 mod answers;
 mod connections;
+mod expected;
 mod marks;
 mod random;
 mod reading;

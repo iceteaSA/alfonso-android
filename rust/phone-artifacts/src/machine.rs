@@ -259,8 +259,10 @@ impl Artifacts {
                 review,
                 answered_at,
             }) => {
-                let at = answered_at.unwrap_or_default();
-                if self.seen.sees(&fonso, &review, at) && self.seen.is_known() {
+                if let Some(at) = answered_at
+                    && self.seen.sees(&fonso, review.as_str(), at)
+                    && self.seen.is_known()
+                {
                     self.keeps();
                 }
                 return;
@@ -269,6 +271,18 @@ impl Artifacts {
                 let has_seen_more = self.seen.is_kept(kept.as_deref());
                 if has_seen_more {
                     self.keeps();
+                }
+                return;
+            }
+            Event::DocumentsKept(kept) => {
+                if self.seen.documents_kept(kept.as_deref()) {
+                    self.keep_documents();
+                }
+                return;
+            }
+            Event::OpensDocument(document) => {
+                if self.seen.opens(document) {
+                    self.keep_documents();
                 }
                 return;
             }
@@ -300,7 +314,13 @@ impl Artifacts {
                 of.tries_anew();
             }
             Event::Answered(number, came) => self.is_answered(number, &came, now),
-            Event::Tick | Event::Sees(_) | Event::Kept(_) | Event::Opened(_) | Event::Closed => {}
+            Event::Tick
+            | Event::Sees(_)
+            | Event::Kept(_)
+            | Event::DocumentsKept(_)
+            | Event::OpensDocument(_)
+            | Event::Opened(_)
+            | Event::Closed => {}
         }
     }
 
@@ -313,6 +333,16 @@ impl Artifacts {
     fn keeps(&mut self) {
         let kept = self.seen.written();
         self.orders.push(Order::Keep(kept));
+    }
+
+    /// The read history, once both bounded stores have been loaded for this account.
+    pub fn review_seen(&self) -> Option<&std::sync::Arc<phone_views::ReviewSeen>> {
+        self.seen.snapshot()
+    }
+
+    fn keep_documents(&mut self) {
+        self.orders
+            .push(Order::KeepDocuments(self.seen.documents_written()));
     }
 
     fn is_at(&mut self, place: Whereabouts, now: Millis) {

@@ -49,6 +49,8 @@ data class NeedsRow(
     val words: Words,
     /** The app's heading and headline for an approval, separate from the row's facts. */
     val approvalWords: GlanceWords?,
+    /** What the asking Fonso changed or replied to, if it hasn't been seen on this phone. */
+    val reviewNews: io.cortexkit.alfonso.bridge.sentences.Sentence?,
     /** Whoever asks stands still until it's answered. */
     val stops: Boolean,
     /**
@@ -110,8 +112,8 @@ data class BellFacts(
     val features: Long,
     /**
      * How many notices are unread, by the last word of each computer. They have a page of their own, too. A computer
-     * that is away counts with what it said before, and a notice that was read on this phone counts until its computer
-     * has heard of it.
+     * that is away counts with what it said before, and a single notice that was read on this phone counts until its
+     * computer has heard of it. Those that were read all together don't count from then on, see `Input::NoticesRead`.
      */
     val notices: Long,
     /** The order that the person has chosen. */

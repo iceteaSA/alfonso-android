@@ -91,7 +91,7 @@ fn nothing_that_was_written_goes_before_it_is_there() {
                 };
                 &**text
             }
-            What::Dismiss | What::TakeBack => continue,
+            What::Dismiss | What::TakeBack | What::OpenAgain | What::ParkAgain => continue,
         };
         assert!(["Both", "Friday", "Why?"].contains(&words), "{words}");
         let stored = phone.stored.as_ref().expect("it's kept");
@@ -123,7 +123,7 @@ fn has_its_words(phone: &Phone, what: What) {
         What::Answer => (Field::Words, "Both"),
         What::AskBack => (Field::Back, "Why?"),
         What::Keep => (Field::Note, "Friday"),
-        What::Dismiss | What::TakeBack => return,
+        What::Dismiss | What::TakeBack | What::OpenAgain | What::ParkAgain => return,
     };
     assert_eq!(phone.text(&field), words);
     let field = crate::support::find_field(phone.page(), &field).expect("it's there");

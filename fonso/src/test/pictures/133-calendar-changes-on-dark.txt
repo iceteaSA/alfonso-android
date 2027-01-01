@@ -1,0 +1,46 @@
+button “Back”  14,38 44x44
+heading “What Ada is made of”  100.7,50 158.3x19.7
+    100.7,50 158.3x19.7 What Ada is made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Automations”, not chosen  16,124 4.7x36
+tab “Skills”, not chosen  20.7,124 68.7x36
+    38,134 34.3x16.3 Skills
+tab “Workers”, not chosen  89.3,124 86.7x36
+    106.7,134 52.3x16.3 Workers
+tab “Plugins”, not chosen  176,124 82x36
+    193.3,134 47.7x16.3 Plugins
+tab “Abilities”, chosen  258,124 86x36
+    275.3,134 51.7x16.3 Abilities
+heading “On studio, ON STUDIO, 1 of 3 on”  22,186 132.3x18
+    22,186 78.3x18 ON STUDIO
+    106.3,186 48x18 1 of 3 on
+text “Choose what Ada can access. To turn an ability on, verify it’s you.”  24,212 312x36
+    24,212 312x36 in 2 lines Choose what Ada can access. To turn an ability on, verify it’s you.
+box “Calendar”, on  18,287.7 48x48
+button “Calendar, @cortexkit · version 1.0.0 · It can read., Reads: Private, Team, Not saved yet”, unfolded  66,262 278x99
+    66,274 64.7x21 Calendar
+    66,295 220.7x18 @cortexkit · version 1.0.0 · It can read.
+    66,313 121x18 Reads: Private, Team
+    66,331 79.3x18 Not saved yet
+box “It can make changes, Only in the calendars you picked. Ada asks first, unless you allowed that kind of change before.”, on  16,361.7 328x99
+    64,373.7 149x21 It can make changes
+    64,394.7 264x54 in 3 lines Only in the calendars you picked. Ada asks first, unless you allowed that kind of change before.
+text “Calendars, Choose 1 to 64”  28,460.7 304x50
+    44,475.3 73x21 Calendars
+    222,476.3 94x19 Choose 1 to 64
+box “Private, iCloud”, on  28,510.7 304x63
+    76,522.7 51.3x21 Private
+    76,543.7 36.3x18 iCloud
+box “Team, iCloud”, on  28,573.7 304x63
+    76,585.7 40.7x21 Team
+    76,606.7 36.3x18 iCloud
+box “Holidays, Subscribed”, off  28,636.7 304x63
+    76,648.7 63x21 Holidays
+    76,669.7 64.7x18 Subscribed
+text “1 change”  22,711 65.7x21
+    22,711 65.7x21 1 change
+button “Cancel”  16,738 81.7x44
+    34,750 45.7x20 Cancel
+button “Verify it’s you to save”  106.7,738 237.3x44
+    154.7,750 141.3x20 Verify it’s you to save

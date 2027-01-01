@@ -2,6 +2,8 @@
 package io.cortexkit.alfonso.bridge
 
 import io.cortexkit.alfonso.bridge.approval.NotHere
+import io.cortexkit.alfonso.bridge.causes.Paragraph
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.permissions.Asking
 import io.cortexkit.alfonso.bridge.permissions.Found
 import io.cortexkit.alfonso.bridge.permissions.HolderKey
@@ -117,6 +119,8 @@ sealed interface OnPermissions {
 data class PermissionsFacts(
     /** The page in the form that the person looks at. */
     val shown: PermissionsShown,
+    /** What the app says on it, in the person's language. */
+    val words: PermissionsWords,
     /**
      * Where the question before a permission or a refusal is removed stands, over whichever form. `null` when nothing
      * is asked.
@@ -128,8 +132,183 @@ data class PermissionsFacts(
      * when nothing is to be signed.
      */
     val cannotSign: NotHere?,
+    /**
+     * Why some of this is so, where a computer has said it. Only what has a reason is here, and each at most once. **A
+     * reason explains and decides nothing:** what is allowed, and what can be done, stands in the other members alone.
+     */
+    val troubles: List<PermissionTrouble>,
+    /**
+     * The words above the permissions that end with another one on this page, once for each such [parent][Row.parent].
+     */
+    val headings: List<LinkedHeading>,
+    /**
+     * What a yes to the question in [PermissionsFacts.asking] ends beside what it's about. `null` when that's nothing.
+     * **It only says so:** the computer does it by itself, and nothing more is sent for it.
+     */
+    val alsoEnds: AlsoEnds?,
+    /** What could not be read on computers where the displayed sheet lifts a refusal. */
+    val warnings: List<PermissionWarning>,
 ) {
     override fun toString() = "PermissionsFacts(..)"
+}
+
+/**
+ * Words to read before lifting a refusal, separate from what is signed.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class PermissionWarning(
+    /** What the phone has not been able to read. */
+    val heading: io.cortexkit.alfonso.bridge.sentences.Sentence,
+    /** Further explanation when the shared words have one. */
+    val text: io.cortexkit.alfonso.bridge.sentences.Sentence?,
+    /** The computers' own explanations of why, translated where possible. */
+    val reasons: List<Trouble>,
+) {
+    override fun toString() = "PermissionWarning(..)"
+}
+
+/**
+ * The words between a permission and those that end with it.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class LinkedHeading(
+    /** The permission that the others stand below. */
+    val parent: RowKey,
+    /** What stands above the first of them. */
+    val heading: io.cortexkit.alfonso.bridge.sentences.Sentence,
+) {
+    override fun toString() = "LinkedHeading(..)"
+}
+
+/**
+ * The other permissions that a yes to a question ends.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class AlsoEnds(
+    /** The question that they belong to. Beside another one they mustn't be shown. */
+    val question: io.cortexkit.alfonso.bridge.permissions.QuestionId,
+    /** What stands above them. */
+    val heading: io.cortexkit.alfonso.bridge.sentences.Sentence,
+    /** For each of the [choices][Question.choices] of the question, in the same order. */
+    val choices: List<EndsWithChoice>,
+) {
+    override fun toString() = "AlsoEnds(..)"
+}
+
+/**
+ * What ends with one choice of a question.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class EndsWithChoice(
+    /** Each of these permissions, in the order of the page. Empty if this choice ends none. */
+    val ends: List<AlsoEnding>,
+) {
+    override fun toString() = "EndsWithChoice(..)"
+}
+
+/**
+ * A permission that ends with a choice.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class AlsoEnding(
+    /** What it allows. */
+    val words: AlsoEndingWords,
+    /** The computers on which it ends. `null` when it ends wherever the choice reaches. */
+    val places: io.cortexkit.alfonso.bridge.sentences.Sentence?,
+) {
+    override fun toString() = "AlsoEnding(..)"
+}
+
+/**
+ * Who has written what a permission allows.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+sealed interface AlsoEndingWords {
+    /** The app, in the person's language: a whole rule about mail. */
+    data class Ours(
+        /** All of its lines. */
+        val paragraphs: List<Paragraph>,
+    ) : AlsoEndingWords {
+        override fun toString() = "Ours(..)"
+    }
+
+    /** The computer. It's shown as it is, and nobody knows its language. */
+    data class AsWritten(
+        /** Its words. */
+        val text: String,
+    ) : AlsoEndingWords {
+        override fun toString() = "AsWritten(..)"
+    }
+}
+
+/**
+ * A reason that a computer gave.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class PermissionTrouble(
+    /** What it's about. */
+    val about: AboutPermission,
+    /**
+     * The reason. **It stands below the words about the same thing,** because they say what happened. Where it has no
+     * [Trouble.code][io.cortexkit.alfonso.bridge.causes.Trouble.code], it takes the place of a sentence of the module,
+     * and of a general one in the place of a question.
+     */
+    val trouble: Trouble,
+) {
+    override fun toString() = "PermissionTrouble(..)"
+}
+
+/**
+ * What a reason is about. It's always on the same page.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+sealed interface AboutPermission {
+    /** The note that this computer is [silent][Note.Silent], or [doesn't show][Note.NotAllowed] its permissions. */
+    data class List(
+        /** The computer. */
+        val computer: ComputerKey,
+    ) : AboutPermission {
+        override fun toString() = "List(..)"
+    }
+
+    /** The note that this module of the computer is [off][Note.ModuleOff], or [couldn't be read][Note.ModuleUnread]. */
+    data class Module(
+        /** The computer. */
+        val computer: ComputerKey,
+        /** The id of the module. */
+        val module: String,
+    ) : AboutPermission {
+        override fun toString() = "Module(..)"
+    }
+
+    /** What became of ending this permission on this computer. */
+    data class Place(
+        /** The permission. */
+        val row: RowKey,
+        /** The computer. */
+        val computer: ComputerKey,
+    ) : AboutPermission {
+        override fun toString() = "Place(..)"
+    }
+
+    /** What a [module said][Said] after a revoke. */
+    data class Said(
+        /** Which of them. */
+        val id: Long,
+    ) : AboutPermission {
+        override fun toString() = "Said(..)"
+    }
+
+    /** What stands in the place of the [question][PermissionsFacts.asking], because it can't be asked. */
+    data object Question : AboutPermission
 }
 
 /**

@@ -129,7 +129,7 @@ fn the_samples_are_unchanged() {
 /// the question stays as it was asked. Whatever is shown, the same bytes are signed.
 #[test]
 fn a_phrase_beside_the_question_changes_what_is_shown_and_nothing_that_is_signed() {
-    let file = folder("presence-words-v1-pretag");
+    let file = folder("presence-words-v1");
     let (with, without) = (&file["words_watch"], &file["plain_watch"]);
     let notices = |watch: &Value| watch["notices"].as_array().expect("a list").clone();
     let (with_words, plain) = (notices(with), notices(without));
@@ -181,10 +181,10 @@ fn a_phrase_beside_the_question_changes_what_is_shown_and_nothing_that_is_signed
     assert_eq!(
         in_german,
         [
-            "Darf Alfonso auf diesem Computer Genehmigungsanfragen von „Studio“ beantworten?",
-            "Die Berechtigungen für alle deine Computer hier wieder nutzen? Berechtigungen, die du \
-             inzwischen auf einem anderen Computer widerrufen hast, würden hier wieder gelten, bis der \
-             andere Computer eingeschaltet ist.",
+            "Darf Alfonso auf Studio Genehmigungsanfragen von „Studio“ beantworten?",
+            "Die Berechtigungen für alle deine Computer auf Studio wieder nutzen? Berechtigungen, die \
+             du inzwischen auf einem anderen Computer widerrufen hast, würden auf Studio wieder gelten, \
+             bis der Computer, auf dem du sie widerrufen hast, eingeschaltet ist.",
         ]
     );
 }

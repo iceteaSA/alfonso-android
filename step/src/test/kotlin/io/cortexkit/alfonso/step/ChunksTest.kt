@@ -18,7 +18,7 @@ class ChunksTest {
 
     @Test
     fun `lines that don't follow each other stand on cards of their own`() {
-        val lines = listOf(4L, 5L, 9L, 20L, 21L).map { NumberedLine(it, "line $it", emptyList()) }
+        val lines = listOf(4L, 5L, 9L, 20L, 21L).map { NumberedLine(it, "line $it", emptyList(), null) }
         assertEquals(listOf(1L..2L, 3L..3L, 4L..5L), cards(codeOf(Shows.Lines(Lines("walk.py", lines, true, null, 0)))))
         assertEquals("without numbers nobody knows", listOf(1L..5L), cards(codeOf(Shows.Lines(Lines("", lines.map { it.copy(number = null) }, true, null, 0)))))
     }

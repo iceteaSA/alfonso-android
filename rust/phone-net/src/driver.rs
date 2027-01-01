@@ -12,7 +12,7 @@ use fed_core::identity::PublicKey;
 use fed_core::profile::RendezvousConfig;
 use phone_core::phone_chat::Number;
 use phone_core::{
-    ChatOrder, ComputerKey, Driver, LinkId, MakeDriver, Order, Report, Reports, SessionId,
+    ChatOrder, ComputerKey, Driver, Leaving, LinkId, MakeDriver, Order, Report, Reports, SessionId,
 };
 use phone_devices::{Action as DevicesAction, Private};
 use phone_join::Action;
@@ -28,7 +28,9 @@ use crate::approving;
 use crate::changes;
 use crate::chats::{self, CallOf};
 use crate::computer::{Computer, Session, Shared, lock};
+use crate::content_reporting;
 use crate::deleting;
+use crate::departing::{self, Departs};
 use crate::enrolling::{EnrollOrder, Enrolling};
 use crate::links::{self, LinkOrder};
 use crate::offers;
@@ -61,6 +63,8 @@ pub struct Parts {
     pub store: Arc<LibraryStore>,
     /// Where the account's service is that has the list of devices and the relay. The phone joins the account there.
     pub service: RendezvousConfig,
+    /// The public trust root for enrollment. The app uses CortexKit's built-in root and list.
+    pub signing_keys: crate::SigningKeys,
     /// The address of the account service where the person signs in, for example `https://account.example`. It isn't the same
     /// service as the one above.
     pub sign_in: String,
@@ -106,8 +110,14 @@ pub fn maker_with_traffic(
 
 /// The driver as the work loop sees it: a list of orders. All the work is done on a thread of its own.
 pub struct NetDriver {
-    orders: UnboundedSender<Order>,
+    orders: UnboundedSender<Issued>,
     outlet: Arc<Outlet>,
+    waiting: changes::Waiting,
+}
+
+struct Issued {
+    order: Order,
+    change: Option<changes::Pending>,
 }
 
 /// Chooses what does the encryption for the driver's own requests (`requests`, `web` and `posts`), once for each process: `reqwest` is
@@ -136,6 +146,7 @@ impl NetDriver {
         Self::start_observing(
             parts,
             reports,
+            Departs::in_the_app(),
             #[cfg(feature = "traffic")]
             None,
         )
@@ -148,12 +159,32 @@ impl NetDriver {
         reports: Reports,
         traffic: crate::TrafficObserver,
     ) -> Self {
-        Self::start_observing(parts, reports, Some(traffic))
+        Self::start_observing(parts, reports, Departs::in_the_app(), Some(traffic))
+    }
+
+    /// Starts the driver with somebody who tells removed computers that the phone has left, or with the client library's call for it, if it has
+    /// one. In place of [`phone_core::DEPARTS`] this says whether it's on.
+    #[doc(hidden)]
+    #[cfg(feature = "fakes")]
+    pub fn start_departing(
+        parts: Parts,
+        reports: Reports,
+        leaver: Option<&crate::fakes::FakeLeaver>,
+        is_on: bool,
+    ) -> Self {
+        Self::start_observing(
+            parts,
+            reports,
+            Departs::with(is_on, leaver.map(|leaver| leaver.shared())),
+            #[cfg(feature = "traffic")]
+            None,
+        )
     }
 
     fn start_observing(
         parts: Parts,
         reports: Reports,
+        departs: Departs,
         #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
     ) -> Self {
         let (orders, to_do) = unbounded_channel();
@@ -166,6 +197,7 @@ impl NetDriver {
                     parts,
                     to_do,
                     &its,
+                    departs,
                     #[cfg(feature = "traffic")]
                     traffic,
                 )
@@ -174,7 +206,11 @@ impl NetDriver {
         {
             outlet.shut();
         }
-        Self { orders, outlet }
+        Self {
+            orders,
+            outlet,
+            waiting: changes::Waiting::default(),
+        }
     }
 
     /// The driver without its thread. The second part is its work, to be run in a runtime of the caller, for example one with
@@ -187,6 +223,7 @@ impl NetDriver {
         Self::without_thread_observing(
             parts,
             reports,
+            Departs::in_the_app(),
             #[cfg(feature = "traffic")]
             None,
         )
@@ -200,12 +237,31 @@ impl NetDriver {
         reports: Reports,
         traffic: crate::TrafficObserver,
     ) -> (Self, impl Future<Output = ()> + Send) {
-        Self::without_thread_observing(parts, reports, Some(traffic))
+        Self::without_thread_observing(parts, reports, Departs::in_the_app(), Some(traffic))
+    }
+
+    /// [`start_departing`](Self::start_departing) without a thread.
+    #[doc(hidden)]
+    #[cfg(feature = "fakes")]
+    pub fn without_thread_departing(
+        parts: Parts,
+        reports: Reports,
+        leaver: Option<&crate::fakes::FakeLeaver>,
+        is_on: bool,
+    ) -> (Self, impl Future<Output = ()> + Send + use<>) {
+        Self::without_thread_observing(
+            parts,
+            reports,
+            Departs::with(is_on, leaver.map(|leaver| leaver.shared())),
+            #[cfg(feature = "traffic")]
+            None,
+        )
     }
 
     fn without_thread_observing(
         parts: Parts,
         reports: Reports,
+        departs: Departs,
         #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
     ) -> (Self, impl Future<Output = ()> + Send) {
         let (orders, to_do) = unbounded_channel();
@@ -216,20 +272,33 @@ impl NetDriver {
                 parts,
                 to_do,
                 its.clone(),
+                departs,
                 #[cfg(feature = "traffic")]
                 traffic,
             )
             .await;
             its.shut();
         };
-        (Self { orders, outlet }, work)
+        (
+            Self {
+                orders,
+                outlet,
+                waiting: changes::Waiting::default(),
+            },
+            work,
+        )
     }
 }
 
 impl Driver for NetDriver {
     fn take(&mut self, order: Order) {
+        let change = match &order {
+            Order::WithdrawChange(number) => return self.waiting.withdraw(*number),
+            Order::Change { change, .. } => Some(self.waiting.accepts(*change)),
+            _ => None,
+        };
         // When the thread has died, the work loop hears of that and not of the order.
-        let _ = self.orders.send(order);
+        let _ = self.orders.send(Issued { order, change });
     }
 }
 
@@ -243,8 +312,9 @@ impl Drop for NetDriver {
 /// Everything that the thread does.
 fn work(
     parts: Parts,
-    orders: UnboundedReceiver<Order>,
+    orders: UnboundedReceiver<Issued>,
     outlet: &Arc<Outlet>,
+    departs: Departs,
     #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
 ) {
     /// Whatever happens, the work loop hears when the thread is at its end.
@@ -277,6 +347,7 @@ fn work(
                 parts,
                 orders,
                 outlet.clone(),
+                departs,
                 #[cfg(feature = "traffic")]
                 traffic,
             ))
@@ -295,8 +366,9 @@ fn work(
 /// when the end may take.
 async fn drive(
     parts: Parts,
-    mut orders: UnboundedReceiver<Order>,
+    mut orders: UnboundedReceiver<Issued>,
     outlet: Arc<Outlet>,
+    departs: Departs,
     #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
 ) -> Instant {
     has_a_provider();
@@ -316,6 +388,7 @@ async fn drive(
         outlet,
         tasks,
         relay,
+        departs,
         #[cfg(feature = "traffic")]
         traffic,
     ));
@@ -333,6 +406,8 @@ async fn drive(
     let (enroll_orders, to_enroll) = unbounded_channel();
     let (pair_orders, to_pair) = unbounded_channel();
     let account = account::run(shared.clone(), requests, account_to_do);
+    let leaver = shared.departures.leaver();
+    let departing = leaver.map(|leaver| departing::run(shared.clone(), leaver));
     let mut desk = Desk {
         account: shared.tasks.spawn(account),
         account_orders,
@@ -340,11 +415,14 @@ async fn drive(
         enroll_orders,
         pairing: shared.tasks.spawn(pairing::run(shared.clone(), to_pair)),
         pair_orders,
+        departing: departing.map(|work| shared.tasks.spawn(work)),
         computers: HashMap::new(),
         links: HashMap::new(),
         shared: shared.clone(),
     };
     let died = desk.serve(&mut orders, &mut failure).await;
+    shared.removals.end();
+    shared.outlet.stop_content_reports();
     if let Some(why) = died {
         record(Line::Died(why));
     }
@@ -363,6 +441,8 @@ struct Desk {
     enroll_orders: UnboundedSender<EnrollOrder>,
     pairing: JoinHandle<()>,
     pair_orders: UnboundedSender<PairOrder>,
+    /// Only when removed computers are told that the phone has left.
+    departing: Option<JoinHandle<()>>,
     computers: HashMap<ComputerKey, Arc<Computer>>,
     /// Which computer a link leads to.
     links: HashMap<LinkId, Arc<Computer>>,
@@ -372,7 +452,7 @@ impl Desk {
     /// Returns when there will be no more orders, or with the reason why it can't go on.
     async fn serve(
         &mut self,
-        orders: &mut UnboundedReceiver<Order>,
+        orders: &mut UnboundedReceiver<Issued>,
         failure: &mut Failure,
     ) -> Option<String> {
         loop {
@@ -444,9 +524,18 @@ impl Desk {
         }
     }
 
-    fn take(&mut self, order: Order) {
+    fn take(
+        &mut self,
+        Issued {
+            order,
+            change: pending,
+        }: Issued,
+    ) {
         match order {
-            Order::Account(open) => self.to_account(AccountOrder::Open(open)),
+            Order::Account(open) => {
+                self.to_account(AccountOrder::Open(open));
+                self.shared.departures.account(open);
+            }
             Order::CheckAccount => self.to_account(AccountOrder::Check),
             Order::Connect { link, computer } => {
                 if let Some(computer) = self.computer(&computer) {
@@ -525,6 +614,8 @@ impl Desk {
                 body,
             } => posts::begin(&self.shared, post, address, body),
             Order::Change {
+                session,
+                report_handoff,
                 change,
                 computer,
                 sequence,
@@ -532,11 +623,36 @@ impl Desk {
                 piece,
                 time,
             } => {
-                if let Some(computer) = self.computer(&computer) {
+                let mut pending = pending.expect("every accepted change has a slot");
+                if !pending.was_withdrawn()
+                    && let Some(computer) = self.computer(&computer)
+                {
                     let what = (call, piece);
-                    changes::begin(&self.shared, &computer, change, sequence, what, time);
+                    changes::begin(
+                        &self.shared,
+                        &computer,
+                        pending,
+                        sequence,
+                        what,
+                        time,
+                        (session, report_handoff),
+                    );
+                } else {
+                    pending.take_slot();
+                    let why = if pending.was_withdrawn() {
+                        phone_core::NotRun::NotDispatched
+                    } else if session.is_some() || report_handoff {
+                        phone_core::NotRun::NoConnection
+                    } else {
+                        return;
+                    };
+                    self.shared.outlet.tell(Report::ChangeEnded(
+                        change,
+                        phone_core::ChangeEnd::DidNotRun(why),
+                    ));
                 }
             }
+            Order::WithdrawChange(_) => unreachable!("withdrawals don't wait in the order channel"),
             Order::Look {
                 look,
                 computer,
@@ -544,7 +660,28 @@ impl Desk {
                 time,
             } => {
                 if let Some(computer) = self.computer(&computer) {
-                    readings::look(&self.shared, computer, look, call, time, Who::Look);
+                    readings::look(&self.shared, computer, look, call, time, Who::Look, None);
+                }
+            }
+            Order::LookInSession {
+                look,
+                computer,
+                session,
+                call,
+                time,
+            } => {
+                if let Some(computer) = self.computers.get(&computer) {
+                    readings::look(
+                        &self.shared,
+                        computer.clone(),
+                        look,
+                        call,
+                        time,
+                        Who::Look,
+                        Some(session),
+                    );
+                } else {
+                    self.shared.outlet.tell(Report::LookNotSent(look));
                 }
             }
             Order::Fetch {
@@ -556,7 +693,7 @@ impl Desk {
             } => {
                 if let Some(computer) = self.computer(&computer) {
                     let who = Who::Fetch(rank);
-                    readings::look(&self.shared, computer, look, call, time, who);
+                    readings::look(&self.shared, computer, look, call, time, who, None);
                 }
             }
             Order::ForgetLook(look) => {
@@ -568,20 +705,48 @@ impl Desk {
             Order::Joining(action) => self.join(action),
             Order::MembersChanged => self.shared.reads_the_members(),
             Order::Devices(action) => self.approve(action),
+            Order::Removing(order) => crate::removing::Removals::take(&self.shared, order),
+            Order::Adding(order) => {
+                crate::adding::Adding::take(&self.shared, &self.computers, order)
+            }
             Order::Deleting(action) => deleting::take(&self.shared, action),
+            Order::ReportContent(report) => content_reporting::send(&self.shared, report),
             Order::Route(address) => routes::begin(&self.shared, address),
-            Order::Leave => {
-                let _ = self.enroll_orders.send(EnrollOrder::Leave);
+            Order::PrepareLeave(review) => {
+                let _ = self.enroll_orders.send(EnrollOrder::PrepareLeave(review));
+            }
+            Order::ForgetLeave(review) => {
+                let _ = self.enroll_orders.send(EnrollOrder::ForgetLeave(review));
+            }
+            Order::ConfirmLeave(review) => {
+                // An older review is already spent. It needn't wait for Android to answer a newer one. A duplicate of the
+                // current review does wait, so its Stale can't arrive before the real confirmation's end for the same number.
+                if self.shared.to_sign.is_older_than_waiter(review) {
+                    self.shared
+                        .outlet
+                        .tell(Report::Left(review, Leaving::Stale));
+                } else {
+                    let _ = self.enroll_orders.send(EnrollOrder::ConfirmLeave(review));
+                }
             }
             // The task that has asked for it waits, so it doesn't go through the list of orders for that one.
-            Order::SignLeaving(Private(end)) => self.shared.to_sign.give(end),
+            Order::SignLeaving(review, Private(end)) => self.shared.to_sign.give(review, end),
             Order::Network { addresses, proxy } => {
                 // Nothing may go to the internet before this, and a new address makes the links try at once.
-                if let Some(order) = self.shared.has_a_proxy(proxy) {
+                if let Some(order) = self.shared.has_a_proxy(proxy.clone()) {
                     self.to_account(order);
                 }
                 self.shared.is_in(&addresses);
+                self.shared.departures.network(addresses, proxy);
             }
+            Order::Depart(number) => {
+                if self.departing.is_some() {
+                    self.shared.departures.job(number);
+                } else {
+                    self.shared.outlet.tell(Report::Departed(number));
+                }
+            }
+            Order::StopDeparting(number) => self.shared.departures.stop_job(number),
             Order::Named(name) => {
                 let mut wanted = lock(&self.shared.device_name);
                 if *wanted != name {
@@ -596,6 +761,9 @@ impl Desk {
                 }
                 self.shared
                     .requests
+                    .app_version(version.as_ref().ok().map(AppVersion::version));
+                self.shared
+                    .adding
                     .app_version(version.as_ref().ok().map(AppVersion::version));
                 *lock(&self.shared.app_version) = version.ok();
             }
@@ -670,6 +838,7 @@ impl Desk {
             DevicesAction::LookAtKey
             | DevicesAction::MakeKey(_)
             | DevicesAction::KeepRegistration(_)
+            | DevicesAction::RemovalKeyed(..)
             | DevicesAction::KeepDeletion(_)
             | DevicesAction::ForgetRegistration
             | DevicesAction::ForgetKey
@@ -729,6 +898,8 @@ impl Desk {
     async fn end(self) {
         // Closes the connection to the account's service, which finishes what it is writing.
         drop(self.account_orders);
+        // An attempt that runs is told to end, and what comes of it is still written down.
+        self.shared.departures.end();
         // A pairing with the person's yes is saved, and an answer that is on its way about joining the account is taken in.
         drop((self.enroll_orders, self.pair_orders));
         // The library says goodbye in all sessions, and waits for the answers and for the store.
@@ -737,7 +908,12 @@ impl Desk {
             library.shutdown(),
             self.account,
             self.enrolling,
-            self.pairing
+            self.pairing,
+            async {
+                if let Some(departing) = self.departing {
+                    let _ = departing.await;
+                }
+            }
         );
     }
 }

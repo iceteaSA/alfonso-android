@@ -41,6 +41,8 @@ public final class InQuestionAttachment extends Table {
   public io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32 pixels(io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32 obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InQuestionOpens opens() { return opens(new io.cortexkit.alfonso.bridge.flat.InQuestionOpens()); }
   public io.cortexkit.alfonso.bridge.flat.InQuestionOpens opens(io.cortexkit.alfonso.bridge.flat.InQuestionOpens obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentNews reviewNews() { return reviewNews(new io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentNews()); }
+  public io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentNews reviewNews(io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentNews obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInQuestionAttachment(FlatBufferBuilder builder,
       int titleOffset,
@@ -48,9 +50,11 @@ public final class InQuestionAttachment extends Table {
       int mimeOffset,
       long bytes,
       int pixelsOffset,
-      int opensOffset) {
-    builder.startTable(6);
+      int opensOffset,
+      int reviewNewsOffset) {
+    builder.startTable(7);
     InQuestionAttachment.addBytes(builder, bytes);
+    InQuestionAttachment.addReviewNews(builder, reviewNewsOffset);
     InQuestionAttachment.addOpens(builder, opensOffset);
     InQuestionAttachment.addPixels(builder, pixelsOffset);
     InQuestionAttachment.addMime(builder, mimeOffset);
@@ -59,13 +63,14 @@ public final class InQuestionAttachment extends Table {
     return InQuestionAttachment.endInQuestionAttachment(builder);
   }
 
-  public static void startInQuestionAttachment(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInQuestionAttachment(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(0, titleOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(1, kindOffset, 0); }
   public static void addMime(FlatBufferBuilder builder, int mimeOffset) { builder.addOffset(2, mimeOffset, 0); }
   public static void addBytes(FlatBufferBuilder builder, long bytes) { builder.addLong(3, bytes, 0L); }
   public static void addPixels(FlatBufferBuilder builder, int pixelsOffset) { builder.addOffset(4, pixelsOffset, 0); }
   public static void addOpens(FlatBufferBuilder builder, int opensOffset) { builder.addOffset(5, opensOffset, 0); }
+  public static void addReviewNews(FlatBufferBuilder builder, int reviewNewsOffset) { builder.addOffset(6, reviewNewsOffset, 0); }
   public static int endInQuestionAttachment(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // kind

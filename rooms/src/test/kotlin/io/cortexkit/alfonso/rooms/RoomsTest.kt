@@ -12,11 +12,8 @@ import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.RoomLine
 import io.cortexkit.alfonso.bridge.RoomPart
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.Offers
-import io.cortexkit.alfonso.bridge.outbox.Room
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.To
-import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.outbox.Command
 import io.cortexkit.alfonso.bridge.rooms.Count
 import io.cortexkit.alfonso.bridge.rooms.HubTrouble
 import io.cortexkit.alfonso.bridge.rooms.Making
@@ -29,7 +26,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RoomsTest : ScreenTest() {
-    private fun looks(name: String, page: RoomsShown?, on: List<Display> = listOf(Display.Light)) = looks(name, on) { RoomsScreen(page, known, {}, {}) }
+    private fun looks(name: String, page: RoomsShown?, on: List<Display> = listOf(Display.Light)) = looks(name, on) { RoomsScreen(page, {}) {} }
 
     @Test
     fun `the rooms`() = looks("36-rooms", list(), Display.all)
@@ -48,7 +45,7 @@ class RoomsTest : ScreenTest() {
     fun `none, and not everybody has answered`() = looks("36-not-whole", list(emptyList(), isWhole = false))
 
     private val stopped = waits(
-        "p1", "Yes, 2 km is right for a sign.", State.Stopped(Why.MayHaveArrived, null, at(13, 0)), Offers(tryNow = false, sendAgain = true, edit = true, delete = true, agree = false),
+        "p1", "Yes, 2 km is right for a sign.", standing(MessageLook.Stopped, "May not have arrived", "studio may already have this message. It disappears from here when the computer shows it arrived.", Command.SendAgain, Command.Edit, Command.Delete), at(13, 0),
     ).post
 
     @Test
@@ -69,12 +66,12 @@ class RoomsTest : ScreenTest() {
 
     @Test
     fun `posts of a room that nobody lists, and one that can't be read`() =
-        looks("36-posts", list(lines.take(1), posts = listOf(stopped.copy(to = To.Room(Room(studio, "rm_gone"), urgent = false, answers = null))), unreadable = listOf(MessageId("p9"))))
+        looks("36-posts", list(lines.take(1), posts = listOf(stopped.copy(room = RoomId("rm_gone"))), unreadable = listOf(MessageId("p9"))))
 
     @Test
     fun `a tap on a room opens it, and the ended ones unfold`() {
         val heard = ArrayList<ToRooms>()
-        screen({ RoomsScreen(list(), known, {}, { heard += it }) }) {
+        screen({ RoomsScreen(list(), {}) { heard += it } }) {
             onNodeWithText("Signs and printing").performTouchInput { click() }
             onNodeWithContentDescription("New room").performTouchInput { click() }
             onNodeWithText("Show 8 ended rooms").performScrollTo().performTouchInput { click() }
@@ -88,7 +85,7 @@ class RoomsTest : ScreenTest() {
     fun `what waits can be deleted`() {
         val heard = ArrayList<OnPost>()
         val page = list(emptyList(), posts = listOf(stopped), unreadable = emptyList())
-        screen({ RoomsScreen(page, known, { heard += it }, {}) }) {
+        screen({ RoomsScreen(page, { heard += it }) {} }) {
             onNodeWithText("Delete").performTouchInput { click() }
             onNodeWithText("Send again").performTouchInput { click() }
             assertEquals(listOf(OnPost(MessageId("p1"), OnMessage.Delete), OnPost(MessageId("p1"), OnMessage.SendAgain)), heard)

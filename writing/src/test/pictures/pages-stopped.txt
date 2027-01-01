@@ -1,0 +1,28 @@
+button “Close”  14,38 44x44
+heading “Juniper asks”  130.7,50 98.3x19.7
+    130.7,50 98.3x19.7 Juniper asks
+text “The recording stopped.”, is said when it changes  32,106 143.7x20
+    32,106 143.7x20 The recording stopped.
+button “Discard”  208.3,106 67.7x20
+    218.3,106 47.7x20 Discard
+button “Use it”  276,99 62x34
+    289,108 36x16.3 Use it
+button “Add photos”  34,142 44x44
+button “Dictate text in this field”  82,142 44x44
+button “Send answer”, Finish the last recording first., can't be pressed  224.3,147 107.7x34
+    237.3,156 81.7x16.3 Send answer
+text “The recording stopped.”, is said when it changes  32,233 116.3x40
+    32,233 116.3x40 in 2 lines The recording stopped.
+button “Discard”  154.3,243 67.7x20
+    164.3,243 47.7x20 Discard
+button “Use it”  222,236 62x34
+    235,245 36x16.3 Use it
+button “Dictate text in this field”  298,233 44x44
+text “The recording stopped.”, is said when it changes  32,302 143.7x20
+    32,302 143.7x20 The recording stopped.
+button “Discard”  104.3,336 67.7x20
+    114.3,336 47.7x20 Discard
+button “Use it”  172,329 62x34
+    185,338 36x16.3 Use it
+button “Dictate text in this field”  248,324 44x44
+button “Add answer”, can't be pressed  304,326 40x40

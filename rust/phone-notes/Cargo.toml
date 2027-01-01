@@ -6,7 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For which words of a draft were spoken.
 phone-voice = { path = "../phone-voice" }
 phone-wire = { path = "../phone-wire" }

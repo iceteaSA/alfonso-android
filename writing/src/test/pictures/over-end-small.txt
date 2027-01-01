@@ -1,6 +1,7 @@
-sheet “Summarize history”  14,272 292x246
-heading “Summarize history  Context and Memory Manager”  30,286 260x42
-    30,286 260x42 in 2 lines Summarize history  Context and Memory Manager
+sheet “Summarize history”  14,275 292x243
+heading “Summarize history, Context and Memory Manager”  30,289 175.7x39
+    30,289 136.7x21 Summarize history
+    30,310 175.7x18 Context and Memory Manager
 text “Done.”, is said when it changes  30,337 260x43
     68,348 38.7x21 Done.
 text “To summarize, 1,199 messages”  30,392 123x39

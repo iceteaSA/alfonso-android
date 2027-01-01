@@ -34,13 +34,17 @@ public final class InDevicesRow extends Table {
   public String id() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InDevicesAdditionRow additionRow() { return additionRow(new io.cortexkit.alfonso.bridge.flat.InDevicesAdditionRow()); }
+  public io.cortexkit.alfonso.bridge.flat.InDevicesAdditionRow additionRow(io.cortexkit.alfonso.bridge.flat.InDevicesAdditionRow obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInDevicesRow(FlatBufferBuilder builder,
       int variant,
       int rowOffset,
       int kind,
-      int idOffset) {
-    builder.startTable(4);
+      int idOffset,
+      int additionRowOffset) {
+    builder.startTable(5);
+    InDevicesRow.addAdditionRow(builder, additionRowOffset);
     InDevicesRow.addId(builder, idOffset);
     InDevicesRow.addRow(builder, rowOffset);
     InDevicesRow.addKind(builder, kind);
@@ -48,11 +52,12 @@ public final class InDevicesRow extends Table {
     return InDevicesRow.endInDevicesRow(builder);
   }
 
-  public static void startInDevicesRow(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInDevicesRow(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(1, rowOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, int kind) { builder.addByte(2, (byte) kind, (byte) 0); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(3, idOffset, 0); }
+  public static void addAdditionRow(FlatBufferBuilder builder, int additionRowOffset) { builder.addOffset(4, additionRowOffset, 0); }
   public static int endInDevicesRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

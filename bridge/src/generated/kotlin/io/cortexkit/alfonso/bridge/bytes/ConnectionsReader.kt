@@ -31,6 +31,7 @@ import io.cortexkit.alfonso.bridge.connections.NeedsAccess as NeedsAccessOfConne
 import io.cortexkit.alfonso.bridge.connections.NotOffered as NotOfferedOfConnections
 import io.cortexkit.alfonso.bridge.connections.NotStarted as NotStartedOfConnections
 import io.cortexkit.alfonso.bridge.connections.Note as NoteOfConnections
+import io.cortexkit.alfonso.bridge.connections.OnlyHere as OnlyHereOfConnections
 import io.cortexkit.alfonso.bridge.connections.PartOfPolicies as PartOfPoliciesOfConnections
 import io.cortexkit.alfonso.bridge.connections.PartOfSandbox as PartOfSandboxOfConnections
 import io.cortexkit.alfonso.bridge.connections.PartOfTools as PartOfToolsOfConnections
@@ -44,6 +45,8 @@ import io.cortexkit.alfonso.bridge.connections.RuleAction as RuleActionOfConnect
 import io.cortexkit.alfonso.bridge.connections.RuleEffect as RuleEffectOfConnections
 import io.cortexkit.alfonso.bridge.connections.RuleRow as RuleRowOfConnections
 import io.cortexkit.alfonso.bridge.connections.RuleSentence as RuleSentenceOfConnections
+import io.cortexkit.alfonso.bridge.connections.RuleSharing as RuleSharingOfConnections
+import io.cortexkit.alfonso.bridge.connections.RuleSheet as RuleSheetOfConnections
 import io.cortexkit.alfonso.bridge.connections.Sandbox as SandboxOfConnections
 import io.cortexkit.alfonso.bridge.connections.Seen as SeenOfConnections
 import io.cortexkit.alfonso.bridge.connections.ServerState as ServerStateOfConnections
@@ -101,6 +104,7 @@ import io.cortexkit.alfonso.bridge.flat.InConnectionsListRow as FlatInConnection
 import io.cortexkit.alfonso.bridge.flat.InConnectionsNeedsAccess as FlatInConnectionsNeedsAccess
 import io.cortexkit.alfonso.bridge.flat.InConnectionsNote as FlatInConnectionsNote
 import io.cortexkit.alfonso.bridge.flat.InConnectionsNoteVariant as FlatInConnectionsNoteVariant
+import io.cortexkit.alfonso.bridge.flat.InConnectionsOnlyHere as FlatInConnectionsOnlyHere
 import io.cortexkit.alfonso.bridge.flat.InConnectionsPartOfPolicies as FlatInConnectionsPartOfPolicies
 import io.cortexkit.alfonso.bridge.flat.InConnectionsPartOfPoliciesVariant as FlatInConnectionsPartOfPoliciesVariant
 import io.cortexkit.alfonso.bridge.flat.InConnectionsPartOfSandbox as FlatInConnectionsPartOfSandbox
@@ -120,6 +124,9 @@ import io.cortexkit.alfonso.bridge.flat.InConnectionsRuleAction as FlatInConnect
 import io.cortexkit.alfonso.bridge.flat.InConnectionsRuleActionVariant as FlatInConnectionsRuleActionVariant
 import io.cortexkit.alfonso.bridge.flat.InConnectionsRuleRow as FlatInConnectionsRuleRow
 import io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSentence as FlatInConnectionsRuleSentence
+import io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSharing as FlatInConnectionsRuleSharing
+import io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSharingVariant as FlatInConnectionsRuleSharingVariant
+import io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSheet as FlatInConnectionsRuleSheet
 import io.cortexkit.alfonso.bridge.flat.InConnectionsSandbox as FlatInConnectionsSandbox
 import io.cortexkit.alfonso.bridge.flat.InConnectionsServerState as FlatInConnectionsServerState
 import io.cortexkit.alfonso.bridge.flat.InConnectionsServerStateVariant as FlatInConnectionsServerStateVariant
@@ -148,6 +155,8 @@ import io.cortexkit.alfonso.bridge.flat.InConnectionsUseTarget as FlatInConnecti
 import io.cortexkit.alfonso.bridge.flat.InConnectionsUsesState as FlatInConnectionsUsesState
 import io.cortexkit.alfonso.bridge.flat.InConnectionsWho as FlatInConnectionsWho
 import io.cortexkit.alfonso.bridge.flat.InConnectionsWhoVariant as FlatInConnectionsWhoVariant
+import io.cortexkit.alfonso.bridge.flat.InPermissionsSheet as FlatInPermissionsSheet
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
@@ -189,8 +198,10 @@ internal class ConnectionsReader(private val all: DownReader) {
     private val inConnectionsListRowKey = FlatInConnectionsConnectionKey()
     private val inConnectionsListRowStartError = FlatInConnectionsStartError()
     private val inConnectionsListRowTitle = FlatInConnectionsTitle()
-    private val inConnectionsNoteCantReadComputer = FlatInConnectionsComputerName()
-    private val inConnectionsNoteNotAnsweringComputer = FlatInConnectionsComputerName()
+    private val inConnectionsNoteCantReadCantReadComputer = FlatInConnectionsComputerName()
+    private val inConnectionsNoteGithubEndedComputer = FlatInConnectionsComputerName()
+    private val inConnectionsNoteGithubEndedExplanation = FlatInSentencesSentence()
+    private val inConnectionsNoteNotAnsweringNotAnsweringComputer = FlatInConnectionsComputerName()
     private val inConnectionsPartOfPoliciesIsValue = FlatInConnectionsPolicies()
     private val inConnectionsPartOfSandboxIsValue = FlatInConnectionsSandbox()
     private val inConnectionsPartOfToolsIsValue = FlatInConnectionsTools()
@@ -202,6 +213,7 @@ internal class ConnectionsReader(private val all: DownReader) {
     private val inConnectionsRuleSentenceAction = FlatInConnectionsRuleAction()
     private val inConnectionsRuleSentenceReach = FlatInConnectionsReach()
     private val inConnectionsRuleSentenceWho = FlatInConnectionsWho()
+    private val inConnectionsRuleSheetSheet = FlatInPermissionsSheet()
     private val inConnectionsSandboxAccess = FlatInConnectionsAccess()
     private val inConnectionsSandboxServer = FlatInConnectionsServerState()
     private val inConnectionsSettingRowChoices = FlatInConnectionsSettingChoice()
@@ -284,11 +296,15 @@ internal class ConnectionsReader(private val all: DownReader) {
     }
 
     fun inConnectionsNote(from: FlatInConnectionsNote): NoteOfConnections = when (val variant = from.variant()) {
+        FlatInConnectionsNoteVariant.GithubEnded -> NoteOfConnections.GithubEnded(
+            computer = from.computer(inConnectionsNoteGithubEndedComputer)?.let { inConnectionsComputerName(it) },
+            explanation = all.sentences.inSentencesSentence(from.explanation(inConnectionsNoteGithubEndedExplanation)),
+        )
         FlatInConnectionsNoteVariant.NotAnswering -> NoteOfConnections.NotAnswering(
-            computer = inConnectionsComputerName(from.computer(inConnectionsNoteNotAnsweringComputer)),
+            computer = inConnectionsComputerName(from.notAnsweringComputer(inConnectionsNoteNotAnsweringNotAnsweringComputer)),
         )
         FlatInConnectionsNoteVariant.CantRead -> NoteOfConnections.CantRead(
-            computer = inConnectionsComputerName(from.computer(inConnectionsNoteCantReadComputer)),
+            computer = inConnectionsComputerName(from.cantReadComputer(inConnectionsNoteCantReadCantReadComputer)),
         )
         else -> throw BadBytes("NoteOfConnections $variant")
     }
@@ -693,6 +709,30 @@ internal class ConnectionsReader(private val all: DownReader) {
         to = from.to()?.let { TheirWordsOfConnections(it) },
         reach = inConnectionsReach(from.reach(inConnectionsRuleSentenceReach)),
     )
+
+    fun inConnectionsOnlyHere(from: FlatInConnectionsOnlyHere): OnlyHereOfConnections = OnlyHereOfConnections(
+        fromMs = if (from.hasFromMs()) from.fromMs() else null,
+        wasShared = from.wasShared(),
+    )
+
+    fun inConnectionsRuleSheet(from: FlatInConnectionsRuleSheet): RuleSheetOfConnections = RuleSheetOfConnections(
+        sheet = all.permissions.inPermissionsSheet(from.sheet(inConnectionsRuleSheetSheet)),
+        hasChanged = from.hasChanged(),
+        takesATap = from.takesATap(),
+    )
+
+    fun inConnectionsRuleSharing(from: FlatInConnectionsRuleSharing): RuleSharingOfConnections = when (val variant = from.variant()) {
+        FlatInConnectionsRuleSharingVariant.Outdated -> RuleSharingOfConnections.Outdated
+        FlatInConnectionsRuleSharingVariant.CantConfirm -> RuleSharingOfConnections.CantConfirm
+        FlatInConnectionsRuleSharingVariant.Adding -> RuleSharingOfConnections.Adding
+        FlatInConnectionsRuleSharingVariant.AddNotKnown -> RuleSharingOfConnections.AddNotKnown
+        FlatInConnectionsRuleSharingVariant.Publishing -> RuleSharingOfConnections.Publishing
+        FlatInConnectionsRuleSharingVariant.Published -> RuleSharingOfConnections.Published
+        FlatInConnectionsRuleSharingVariant.NotPublished -> RuleSharingOfConnections.NotPublished(code = from.code())
+        FlatInConnectionsRuleSharingVariant.PublishNotSent -> RuleSharingOfConnections.PublishNotSent
+        FlatInConnectionsRuleSharingVariant.PublishNotKnown -> RuleSharingOfConnections.PublishNotKnown
+        else -> throw BadBytes("RuleSharingOfConnections $variant")
+    }
 
     fun inConnectionsUsePage(from: FlatInConnectionsUsePage): UsePageOfConnections = UsePageOfConnections(
         row = inConnectionsUseRow(from.row(inConnectionsUsePageRow)),

@@ -150,6 +150,12 @@ impl Devices {
             .flatten()
             .collect();
         if errors.is_empty() {
+            if self
+                .setup_since
+                .is_some_and(|since| under_way.begun >= since)
+            {
+                self.setup_since = None;
+            }
             return self.arrive(under_way.begun);
         }
         if errors.contains(&ApprovalError::RenewToken) && !under_way.is_with_new_token {
@@ -165,7 +171,9 @@ impl Devices {
         if let Some(reason) = errors.into_iter().find_map(ended) {
             account_ended(reason, &mut self.turn);
         }
-        let is_for_all = (self.target.as_ref()).is_some_and(|target| target.card.is_none());
+        // A setup alert needs both halves: a pending deletion prevents a request from opening.
+        let is_for_all =
+            (self.target.as_ref()).is_some_and(|target| target.card.is_none() && !target.for_setup);
         if has_something && is_for_all {
             self.arrive(under_way.begun);
         }

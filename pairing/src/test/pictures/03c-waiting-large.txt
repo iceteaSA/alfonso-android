@@ -1,10 +1,14 @@
-heading “Waiting for approval”  22,68 316x90
-    22,68 316x90 in 2 lines Waiting for approval
-text “Another device has to approve this phone. If you didn’t ask for this, cancel it.”  22,172 316x161.3
-    22,172 316x161.3 in 4 lines Another device has to approve this phone. If you didn’t ask for this, cancel it.
-text “Compare this code with the one on the other device.”  22,349.3 316x121
-    22,349.3 316x121 in 3 lines Compare this code with the one on the other device.
-text “4071 9385”  32,500.3 296x48
-    32,500.3 296x48 4071 9385
-button “Cancel request”  16,728 328x52
-    86,735.7 188.3x37 Cancel request
+heading “Waiting for approval”  22,40 316x90
+    22,40 316x90 in 2 lines Waiting for approval
+text “Another device has to approve this phone. If you didn’t ask for this, cancel it.”  22,138 316x161.3
+    22,138 316x161.3 in 4 lines Another device has to approve this phone. If you didn’t ask for this, cancel it.
+text “Type this code on the device that approves this phone.”  22,307.3 316x121
+    22,307.3 316x121 in 3 lines Type this code on the device that approves this phone.
+text “4071 9385”  32,450.3 296x48
+    32,450.3 296x48 4071 9385
+heading “Before you cancel”  30,537.3 202x34.7
+    30,537.3 202x34.7 Before you cancel
+text “If you cancel, this phone can’t ask again for 24 hours.”  30,577 300x112
+    30,577 300x112 in 3 lines If you cancel, this phone can’t ask again for 24 hours.
+button “Cancel request”  16,713 328x67
+    86,728 188.3x37 Cancel request

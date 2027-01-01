@@ -1,0 +1,22 @@
+button “Back”  14,30 44x44
+heading “Look”  581,42 37.7x19.7
+    581,42 37.7x19.7 Look
+picture “Knitted toys”  526,84 148x148
+button “Wild”, not chosen  316,244 136x96
+    371.3,313 25x18 Wild
+button “Wild++”, not chosen  460,244 136x96
+    508.3,313 39.7x18 Wild++
+button “Sprouts”, not chosen  604,244 136x96
+    649.7,313 45x18 Sprouts
+button “Pixel critters”, not chosen  748,244 136x96
+    780.3,313 71.7x18 Pixel critters
+button “Knitted toys”, chosen  316,348 136x96
+    349,417 70.3x18 Knitted toys
+button “Small robots”, not chosen  460,348 136x96
+    491.7,417 72.7x18 Small robots
+button “Drawn heads”, not chosen  604,348 136x96
+    634.3,417 75.3x18 Drawn heads
+button “Folded paper”, not chosen  748,348 136x96
+    778,417 75.7x18 Folded paper
+button “Another look”  316,460 568x52
+    554,475.7 92.3x21 Another look

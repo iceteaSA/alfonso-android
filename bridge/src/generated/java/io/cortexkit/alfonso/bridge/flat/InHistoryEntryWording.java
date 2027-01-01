@@ -30,11 +30,11 @@ public final class InHistoryEntryWording extends Table {
   public String language() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer languageAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer languageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder texts(int j) { return texts(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder(), j); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder texts(io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder obj, int j) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder texts(int j) { return texts(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder(), j); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder texts(io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder obj, int j) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int textsLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder.Vector textsVector() { return textsVector(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder.Vector textsVector(io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder.Vector textsVector() { return textsVector(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder.Vector textsVector(io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInHistoryEntryWording(FlatBufferBuilder builder,
       int languageOffset,

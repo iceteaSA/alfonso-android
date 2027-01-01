@@ -2,21 +2,19 @@ heading “Approval needed, On studio”  16,36 282x50.7
     16,36 150.7x26.7 Approval needed
     35,62.7 72.3x24 On studio
 button “Close”  300,39.3 44x44
-text “Longest output of a command”  32,90.7 296x27
-    32,43.7 296x74 in 2 lines Longest output of a command
-text “100 lines, 200 lines”  32,117.7 237.7x37.3
-    32,117.7 104.3x37.3 100 lines
-    165.3,117.7 104.3x37.3 200 lines
-text “Changed by Cedar”  32,159 296x46.3
-    64,164 211.3x37.3 Changed by Cedar
-text “Changed while a command of Maple ran., Maple wrote: “Tidy up the settings””  32,205.3 296x195.7
-    64,210.3 264x112 in 3 lines Changed while a command of Maple ran.
-    64,322.3 264x74.7 in 2 lines Maple wrote: “Tidy up the settings”
-text “A person or another program changed it, too.”  64,405 264x112
-    64,405 264x112 in 3 lines A person or another program changed it, too.
-button “Exact values”  22,550.3 146.7x37.3
-    22,550.3 146.7x37.3 Exact values
-button “Approve with your fingerprint”  16,632 328x86
-    64,638 235x74 in 2 lines Approve with your fingerprint
-button “Undo the change”  16,728 328x52
-    74.3,735.7 211.7x37 Undo the change
+text “Before: 100 lines. After: 200 lines.”  32,90.7 296x64.3
+    44,74.7 58.7x35.3 After
+    44,110 114.7x37 200 lines
+text “Changed by Cedar”  32,163 296x46.3
+    64,168 211.3x37.3 Changed by Cedar
+text “Changed while a command of Maple ran., Maple wrote: “Tidy up the settings””  32,209.3 296x195.7
+    64,214.3 264x112 in 3 lines Changed while a command of Maple ran.
+    64,326.3 264x74.7 in 2 lines Maple wrote: “Tidy up the settings”
+text “A person or another program changed it, too.”  64,409 264x112
+    64,409 264x112 in 3 lines A person or another program changed it, too.
+button “Exact values”  22,554.3 146.7x37.3
+    22,554.3 146.7x37.3 Exact values
+button “Approve, with your fingerprint, Approve”  16,636 328x67
+    141.7,651 104.7x37 Approve
+button “Undo the change”  16,713 328x67
+    74.3,728 211.7x37 Undo the change

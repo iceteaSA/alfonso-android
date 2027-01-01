@@ -1,5 +1,5 @@
 sheet “Add a secret”  0,64 360x756
-button “Cancel”, can't be pressed, under way  16,103.3 61x21
+button “Cancel”  16,103.3 61x21
     22,103.3 49x21 Cancel
 button “Save”, can't be pressed, under way  249,92 95x44
     293,104 33x20 Save

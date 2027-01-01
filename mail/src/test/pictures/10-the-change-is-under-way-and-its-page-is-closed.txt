@@ -1,0 +1,9 @@
+button “Back”  14,38 44x44
+heading “Mail”  163.3,50 33.3x19.7
+    163.3,50 33.3x19.7 Mail
+text “Waiting for the change…”  16,92 328x50
+    62,106.7 175x21 Waiting for the change…
+heading “No addresses assigned”  74.7,270 211x28.7
+    74.7,270 211x28.7 No addresses assigned
+button “Assign an address…”, can't be pressed  16,322.7 328x52
+    107.3,338.3 145.3x21 Assign an address…

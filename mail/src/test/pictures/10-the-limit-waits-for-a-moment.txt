@@ -1,0 +1,13 @@
+button “Back”  14,38 44x44
+heading “Mail”  163.3,50 33.3x19.7
+    163.3,50 33.3x19.7 Mail
+text “Mira is told about new mail to these addresses and can read it.”  24,92 312x36
+    24,92 312x36 in 2 lines Mira is told about new mail to these addresses and can read it.
+text “Oak hasn’t confirmed the limit yet. Until it confirms the limit, Mira could still read whole mailboxes there.”  30,154 300x60
+    30,154 300x60 in 3 lines Oak hasn’t confirmed the limit yet. Until it confirms the limit, Mira could still read whole mailboxes there.
+button “billing@example.com, All new mail, Pending. Oak confirms it in a moment.”  16,238 328x99
+    82,250 156x21 billing@example.com
+    82,271 69.3x18 All new mail
+    82,289 221x36 in 2 lines Pending. Oak confirms it in a moment.
+button “Assign an address…”  16,349 328x52
+    107.3,364.7 145.3x21 Assign an address…

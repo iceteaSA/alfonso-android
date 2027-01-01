@@ -30,39 +30,49 @@ public final class InSecretsSheet extends Table {
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsRevokeQuestion revokeQuestion() { return revokeQuestion(new io.cortexkit.alfonso.bridge.flat.InSecretsRevokeQuestion()); }
   public io.cortexkit.alfonso.bridge.flat.InSecretsRevokeQuestion revokeQuestion(io.cortexkit.alfonso.bridge.flat.InSecretsRevokeQuestion obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsReportQuestion reportQuestion() { return reportQuestion(new io.cortexkit.alfonso.bridge.flat.InSecretsReportQuestion()); }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsReportQuestion reportQuestion(io.cortexkit.alfonso.bridge.flat.InSecretsReportQuestion obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsDeleteQuestion deleteQuestion() { return deleteQuestion(new io.cortexkit.alfonso.bridge.flat.InSecretsDeleteQuestion()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsDeleteQuestion deleteQuestion(io.cortexkit.alfonso.bridge.flat.InSecretsDeleteQuestion obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsDeleteQuestion deleteQuestion(io.cortexkit.alfonso.bridge.flat.InSecretsDeleteQuestion obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsKeepQuestion keepQuestion() { return keepQuestion(new io.cortexkit.alfonso.bridge.flat.InSecretsKeepQuestion()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsKeepQuestion keepQuestion(io.cortexkit.alfonso.bridge.flat.InSecretsKeepQuestion obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsKeepQuestion keepQuestion(io.cortexkit.alfonso.bridge.flat.InSecretsKeepQuestion obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsFormPage formPage() { return formPage(new io.cortexkit.alfonso.bridge.flat.InSecretsFormPage()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsFormPage formPage(io.cortexkit.alfonso.bridge.flat.InSecretsFormPage obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsFormPage formPage(io.cortexkit.alfonso.bridge.flat.InSecretsFormPage obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsEditPage editPage() { return editPage(new io.cortexkit.alfonso.bridge.flat.InSecretsEditPage()); }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsEditPage editPage(io.cortexkit.alfonso.bridge.flat.InSecretsEditPage obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsServicePage servicePage() { return servicePage(new io.cortexkit.alfonso.bridge.flat.InSecretsServicePage()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsServicePage servicePage(io.cortexkit.alfonso.bridge.flat.InSecretsServicePage obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsServicePage servicePage(io.cortexkit.alfonso.bridge.flat.InSecretsServicePage obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInSecretsSheet(FlatBufferBuilder builder,
       int variant,
       int revokeQuestionOffset,
+      int reportQuestionOffset,
       int deleteQuestionOffset,
       int keepQuestionOffset,
       int formPageOffset,
+      int editPageOffset,
       int servicePageOffset) {
-    builder.startTable(6);
+    builder.startTable(8);
     InSecretsSheet.addServicePage(builder, servicePageOffset);
+    InSecretsSheet.addEditPage(builder, editPageOffset);
     InSecretsSheet.addFormPage(builder, formPageOffset);
     InSecretsSheet.addKeepQuestion(builder, keepQuestionOffset);
     InSecretsSheet.addDeleteQuestion(builder, deleteQuestionOffset);
+    InSecretsSheet.addReportQuestion(builder, reportQuestionOffset);
     InSecretsSheet.addRevokeQuestion(builder, revokeQuestionOffset);
     InSecretsSheet.addVariant(builder, variant);
     return InSecretsSheet.endInSecretsSheet(builder);
   }
 
-  public static void startInSecretsSheet(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInSecretsSheet(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addRevokeQuestion(FlatBufferBuilder builder, int revokeQuestionOffset) { builder.addOffset(1, revokeQuestionOffset, 0); }
-  public static void addDeleteQuestion(FlatBufferBuilder builder, int deleteQuestionOffset) { builder.addOffset(2, deleteQuestionOffset, 0); }
-  public static void addKeepQuestion(FlatBufferBuilder builder, int keepQuestionOffset) { builder.addOffset(3, keepQuestionOffset, 0); }
-  public static void addFormPage(FlatBufferBuilder builder, int formPageOffset) { builder.addOffset(4, formPageOffset, 0); }
-  public static void addServicePage(FlatBufferBuilder builder, int servicePageOffset) { builder.addOffset(5, servicePageOffset, 0); }
+  public static void addReportQuestion(FlatBufferBuilder builder, int reportQuestionOffset) { builder.addOffset(2, reportQuestionOffset, 0); }
+  public static void addDeleteQuestion(FlatBufferBuilder builder, int deleteQuestionOffset) { builder.addOffset(3, deleteQuestionOffset, 0); }
+  public static void addKeepQuestion(FlatBufferBuilder builder, int keepQuestionOffset) { builder.addOffset(4, keepQuestionOffset, 0); }
+  public static void addFormPage(FlatBufferBuilder builder, int formPageOffset) { builder.addOffset(5, formPageOffset, 0); }
+  public static void addEditPage(FlatBufferBuilder builder, int editPageOffset) { builder.addOffset(6, editPageOffset, 0); }
+  public static void addServicePage(FlatBufferBuilder builder, int servicePageOffset) { builder.addOffset(7, servicePageOffset, 0); }
   public static int endInSecretsSheet(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

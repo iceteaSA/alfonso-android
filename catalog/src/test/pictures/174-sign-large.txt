@@ -1,0 +1,13 @@
+sheet “Confirm this permission?”  0,149.7 360x670.3
+heading “Confirm this permission?”  22,175.7 316x84.7
+    22,175.7 316x84.7 in 2 lines Confirm this permission?
+text “Juniper may use “Open pages” of Webreader without asking.”  32,290.3 296x111
+    32,290.3 296x111 in 3 lines Juniper may use “Open pages” of Webreader without asking.
+text “@cortexkit/plugin-webreader”  32,406.3 296x74.7
+    32,406.3 296x74.7 in 2 lines @cortexkit/plugin-webreader
+text “On studio, home-pc, attic and boat · Until Jan 22, 2:06 PM”  32,486 296x120
+    59,490 269x112 in 3 lines On studio, home-pc, attic and boat · Until Jan 22, 2:06 PM
+button “Allow, with your fingerprint, Allow”  16,632 328x67
+    159,647 70.3x37 Allow
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

@@ -4,17 +4,17 @@ text “Enter the 8-digit code we sent to ada@harbour.example.”  22,127 316x12
     22,127 316x121 in 3 lines Enter the 8-digit code we sent to ada@harbour.example.
 field “Check your email, ____ ____”  16,264 328x76
     16,264 299.3x48 ____ ____
-button “Sign in”, can't be pressed  16,356 328x52
-    137,363.7 86.3x37 Sign in
-text “8 digits are missing.”  24,414 224x34.7
-    24,414 224x34.7 8 digits are missing.
-text “No email yet?”  32,462.7 161.7x59
-    32,474.7 161.7x35 No email yet?
-button “Send a new code, No email yet?, Send a new code”  32,524.3 223x42.3
-    45,530.3 197x30.3 Send a new code
-text “Wrong address?”  32,569.7 191.7x59
-    32,581.7 191.7x35 Wrong address?
-button “Change it, Wrong address?, Change it”  32,631.3 137.3x42.3
-    45,637.3 111.3x30.3 Change it
-button “Restart”  16,734 328x52
-    134,741.7 92.3x37 Restart
+button “Sign in”, can't be pressed  16,356 328x67
+    137,371 86.3x37 Sign in
+text “8 digits are missing.”  24,429 224x34.7
+    24,429 224x34.7 8 digits are missing.
+text “No email yet?”  32,477.7 161.7x59
+    32,489.7 161.7x35 No email yet?
+button “Ask for a new code, No email yet?, Ask for a new code”  32,537.3 248.3x46.3
+    45,545.3 222.3x30.3 Ask for a new code
+text “Wrong address?”  32,584.7 191.7x59
+    32,596.7 191.7x35 Wrong address?
+button “Change it, Wrong address?, Change it”  32,644.3 137.3x46.3
+    45,652.3 111.3x30.3 Change it
+button “Restart”  16,719 328x67
+    134,734 92.3x37 Restart

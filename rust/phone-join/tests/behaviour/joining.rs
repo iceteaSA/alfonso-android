@@ -23,7 +23,66 @@ fn waiting(stopping: Stopping) -> Page {
         code,
         since,
         stopping,
+        account_key_unproven: false,
     }
+}
+
+#[test]
+fn account_key_unproven_needs_the_person_to_retry_joining() {
+    let mut phone = Phone::new();
+    let first = phone.signs_in();
+    assert_eq!(
+        phone.does(Event::NotJoined(first, JoinFailure::AccountKeyUnproven)),
+        []
+    );
+    assert_eq!(
+        phone.page(),
+        Page::Joining {
+            trouble: Some(Trouble::AccountKeyUnproven)
+        }
+    );
+    assert_eq!(phone.waits(10 * SECOND), []);
+    let again = joins(&phone.does(Event::TryAgain));
+    phone.does(Event::Joined(again));
+    assert_eq!(phone.page(), NO_COMPUTER);
+}
+
+#[test]
+fn a_short_wait_that_the_service_names_is_kept_and_then_it_tries_again() {
+    let wait = 10 * SECOND;
+    let mut phone = Phone::new();
+    let first = phone.signs_in();
+    assert_eq!(
+        phone.does(Event::NotJoined(first, JoinFailure::ServiceBusy { wait })),
+        []
+    );
+    assert_eq!(phone.page(), joining(false));
+    assert_eq!(phone.waits(wait - SECOND), []);
+    assert_eq!(phone.does(Event::TryAgain), []);
+    let again = joins(&phone.waits(SECOND));
+    // The time that the service wanted doesn't use up the tries: a lost connection still gets its second one.
+    phone.does(Event::NotJoined(again, JoinFailure::NoConnection));
+    assert_eq!(phone.page(), joining(false));
+    let third = joins(&phone.waits(SECOND));
+    phone.does(Event::Joined(third));
+    assert_eq!(phone.page(), NO_COMPUTER);
+}
+
+#[test]
+fn a_long_wait_that_the_service_names_is_the_persons_to_decide() {
+    let mut phone = Phone::new();
+    let first = phone.signs_in();
+    let wait = 11 * SECOND;
+    assert_eq!(
+        phone.does(Event::NotJoined(first, JoinFailure::ServiceBusy { wait })),
+        []
+    );
+    assert_eq!(phone.page(), joining(true));
+    assert_eq!(phone.waits(MINUTE), []);
+    let again = joins(&phone.does(Event::TryAgain));
+    phone.does(Event::NotJoined(again, JoinFailure::ServiceBusy { wait }));
+    phone.does(Event::Close);
+    assert!(matches!(phone.page(), Page::SignIn { .. }));
 }
 
 fn asks_again(actions: &[Action]) -> (JoinId, u32) {

@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, not chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+text “What your Fonsos may do without asking you. / Checked just now”  24,146 264.7x36
+    24,146 264.7x36 in 2 lines What your Fonsos may do without asking you. / Checked just now
+field “Search permissions, ”  16,196 328x48
+    16,196 113.3x21 
+    60,208.7 140.7x23 Search permissions
+heading “Fonsos, FONSOS”  22,270 57.7x18
+    22,270 57.7x18 FONSOS
+button “Juniper, 4 permissions”  16,296 328x63
+    82,308 55x21 Juniper
+    82,329 81.3x18 4 permissions
+text “home-pc isn’t answering, Its permissions are from 1:06 PM.”  16,371 328x63
+    66,383 177x21 home-pc isn’t answering
+    66,404 196x18 Its permissions are from 1:06 PM.
+text “Nothing can be approved on home-pc at the moment. Your permissions stay as they are. / The database of Approvals is damaged.”  66,434 262x84
+    66,434 262x60 in 3 lines Nothing can be approved on home-pc at the moment. Your permissions stay as they are.
+    66,498 247x20 The database of Approvals is damaged.
+text “studio isn’t answering, so its permissions aren’t listed here.”  16,530 328x66
+    66,542 262x42 in 2 lines studio isn’t answering, so its permissions aren’t listed here.
+text “Approvals couldn’t find out which parts of CortexKit are there. / Try again in a moment.”  66,596 262x64
+    66,596 262x40 in 2 lines Approvals couldn’t find out which parts of CortexKit are there.
+    66,640 141.7x20 Try again in a moment.
+text “This phone isn’t allowed to view permissions on attic · 3f0a.”  16,672 328x66
+    66,684 262x42 in 2 lines This phone isn’t allowed to view permissions on attic · 3f0a.
+text “Credential Vault is off on home-pc, These are from 1:06 PM.”  16,738 328x63
+    66,750 247x21 Credential Vault is off on home-pc
+    66,771 142.7x18 These are from 1:06 PM.
+text “Credential Vault can’t open its database. / Check that the disk works and has free space. If that doesn’t help, let CortexKit check itself.”  66,801 262x19
+    66,801 249.7x20 Credential Vault can’t open its database.

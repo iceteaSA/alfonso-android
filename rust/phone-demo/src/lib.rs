@@ -26,6 +26,7 @@ mod account;
 mod body;
 mod computer;
 mod demo;
+mod model_changes;
 mod moments;
 mod player;
 #[cfg(feature = "test-world")]
@@ -39,6 +40,8 @@ pub use demo::Demo;
 pub use player::{Player, Way};
 #[cfg(feature = "test-world")]
 pub use test_world::long::Diary;
+#[cfg(feature = "test-world")]
+pub use test_world::{LeaveScript, LeaveVerdict, RemovalQuestion, RemovalScript, RemovalVerdict};
 pub use world::{Files, Mistake, World};
 
 /// The mark of a world that an app for people may have.

@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipDescription
-import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -15,6 +14,7 @@ import androidx.core.net.toUri
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.files.OutgoingFiles
+import io.cortexkit.alfonso.ui.WaysOut
 import java.io.File
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
@@ -36,6 +36,9 @@ enum class Followed {
 
     /** No app on this phone can open it. */
     NoApp,
+
+    /** Nothing opens another app now, and the person reads why, see [WaysOut]. */
+    StaysInside,
 }
 
 /**
@@ -137,6 +140,8 @@ class Exchange(
      * "Copy".
      *
      * @param isSecret Android then doesn't show it in its small preview, and keyboards shouldn't remember it.
+     * While nothing may leave the app nothing is copied, and the person reads why. Whoever says "Copied" asks [WaysOut.leads] first.
+     *
      * @return false when it's too long. The page says so and offers "Share" (`copy_too_large` in `words/`).
      */
     fun copy(text: String, isSecret: Boolean = false): Boolean {
@@ -145,7 +150,7 @@ class Exchange(
         // The older versions of Android don't know the word, but their keyboards may.
         val word = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE"
         if (isSecret) clip.description.extras = PersistableBundle().apply { putBoolean(word, true) }
-        application.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+        WaysOut.copies(application, clip)
         return true
     }
 
@@ -155,6 +160,7 @@ class Exchange(
      * @param page the page that they have tapped on.
      */
     fun follow(page: Context, link: String): Followed {
+        if (!WaysOut.leads()) return Followed.StaysInside
         val address = addressToOpen(link) ?: return Followed.NotALink
         return try {
             val opens = Intent(Intent.ACTION_VIEW, address.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)

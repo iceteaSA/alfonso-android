@@ -28,46 +28,51 @@ public final class InAutomationsShows extends Table {
   public InAutomationsShows __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupCard groupCard() { return groupCard(new io.cortexkit.alfonso.bridge.flat.InAutomationsGroupCard()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupCard groupCard(io.cortexkit.alfonso.bridge.flat.InAutomationsGroupCard obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsHeading heading() { return heading(new io.cortexkit.alfonso.bridge.flat.InAutomationsHeading()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsHeading heading(io.cortexkit.alfonso.bridge.flat.InAutomationsHeading obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sentence() { return sentence(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sentence(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsKindCard kindCard() { return kindCard(new io.cortexkit.alfonso.bridge.flat.InAutomationsKindCard()); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsKindCard kindCard(io.cortexkit.alfonso.bridge.flat.InAutomationsKindCard obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsCard card() { return card(new io.cortexkit.alfonso.bridge.flat.InAutomationsCard()); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsCard card(io.cortexkit.alfonso.bridge.flat.InAutomationsCard obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsMarks marks() { return marks(new io.cortexkit.alfonso.bridge.flat.InAutomationsMarks()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsMarks marks(io.cortexkit.alfonso.bridge.flat.InAutomationsMarks obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsBeside beside() { return beside(new io.cortexkit.alfonso.bridge.flat.InAutomationsBeside()); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsBeside beside(io.cortexkit.alfonso.bridge.flat.InAutomationsBeside obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsTemplateCard templateCard() { return templateCard(new io.cortexkit.alfonso.bridge.flat.InAutomationsTemplateCard()); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsTemplateCard templateCard(io.cortexkit.alfonso.bridge.flat.InAutomationsTemplateCard obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsMarks marks() { return marks(new io.cortexkit.alfonso.bridge.flat.InAutomationsMarks()); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsMarks marks(io.cortexkit.alfonso.bridge.flat.InAutomationsMarks obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsRemovedOn removedOn() { return removedOn(new io.cortexkit.alfonso.bridge.flat.InAutomationsRemovedOn()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsRemovedOn removedOn(io.cortexkit.alfonso.bridge.flat.InAutomationsRemovedOn obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsRemovedOn removedOn(io.cortexkit.alfonso.bridge.flat.InAutomationsRemovedOn obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInAutomationsShows(FlatBufferBuilder builder,
       int variant,
-      int groupCardOffset,
-      int headingOffset,
+      int sentenceOffset,
+      int kindCardOffset,
       int cardOffset,
-      int marksOffset,
+      int besideOffset,
       int templateCardOffset,
+      int marksOffset,
       int removedOnOffset) {
-    builder.startTable(7);
+    builder.startTable(8);
     InAutomationsShows.addRemovedOn(builder, removedOnOffset);
-    InAutomationsShows.addTemplateCard(builder, templateCardOffset);
     InAutomationsShows.addMarks(builder, marksOffset);
+    InAutomationsShows.addTemplateCard(builder, templateCardOffset);
+    InAutomationsShows.addBeside(builder, besideOffset);
     InAutomationsShows.addCard(builder, cardOffset);
-    InAutomationsShows.addHeading(builder, headingOffset);
-    InAutomationsShows.addGroupCard(builder, groupCardOffset);
+    InAutomationsShows.addKindCard(builder, kindCardOffset);
+    InAutomationsShows.addSentence(builder, sentenceOffset);
     InAutomationsShows.addVariant(builder, variant);
     return InAutomationsShows.endInAutomationsShows(builder);
   }
 
-  public static void startInAutomationsShows(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInAutomationsShows(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addGroupCard(FlatBufferBuilder builder, int groupCardOffset) { builder.addOffset(1, groupCardOffset, 0); }
-  public static void addHeading(FlatBufferBuilder builder, int headingOffset) { builder.addOffset(2, headingOffset, 0); }
+  public static void addSentence(FlatBufferBuilder builder, int sentenceOffset) { builder.addOffset(1, sentenceOffset, 0); }
+  public static void addKindCard(FlatBufferBuilder builder, int kindCardOffset) { builder.addOffset(2, kindCardOffset, 0); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(3, cardOffset, 0); }
-  public static void addMarks(FlatBufferBuilder builder, int marksOffset) { builder.addOffset(4, marksOffset, 0); }
+  public static void addBeside(FlatBufferBuilder builder, int besideOffset) { builder.addOffset(4, besideOffset, 0); }
   public static void addTemplateCard(FlatBufferBuilder builder, int templateCardOffset) { builder.addOffset(5, templateCardOffset, 0); }
-  public static void addRemovedOn(FlatBufferBuilder builder, int removedOnOffset) { builder.addOffset(6, removedOnOffset, 0); }
+  public static void addMarks(FlatBufferBuilder builder, int marksOffset) { builder.addOffset(6, marksOffset, 0); }
+  public static void addRemovedOn(FlatBufferBuilder builder, int removedOnOffset) { builder.addOffset(7, removedOnOffset, 0); }
   public static int endInAutomationsShows(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

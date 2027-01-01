@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.OnAccount
@@ -58,6 +59,7 @@ import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.text
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.DeviceWords
 import io.cortexkit.alfonso.words.Means
@@ -84,14 +86,25 @@ sealed interface OnDevice {
  *   mail tells it.
  */
 @Composable
-fun DeviceScreen(page: Page, address: Address?, means: Means, does: (OnDevice) -> Unit) {
+fun DeviceScreen(page: Page, address: Address?, means: Means?, overSetup: Boolean = false, does: (OnDevice) -> Unit) {
     OnlyThisWindow()
     if (page.code != null || page.state is State.Typing) NoScreenshots()
-    Seen(page) { seen -> Device(page, address, means, { button -> does(OnDevice.Card(OnCard.Tap(Tap(seen().version, button)))) }, { does(OnDevice.Card(OnCard.Confirm(seen().version))) }, does) }
+    val content = @Composable {
+        Seen(page) { seen ->
+            Device(
+                page, address, means, { button -> does(OnDevice.Card(OnCard.Tap(Tap(seen().version, button)))) },
+                { does(OnDevice.Card(OnCard.Confirm(seen().version))) }, overSetup, does,
+            )
+        }
+    }
+    if (overSetup) {
+        val title = text(say(DeviceWords.title(page)))
+        Box(Modifier.semantics { paneTitle = title }) { content() }
+    } else content()
 }
 
 @Composable
-private fun Device(page: Page, address: Address?, means: Means, taps: (Button) -> Unit, confirms: () -> Unit, does: (OnDevice) -> Unit) {
+private fun Device(page: Page, address: Address?, means: Means?, taps: (Button) -> Unit, confirms: () -> Unit, overSetup: Boolean, does: (OnDevice) -> Unit) {
     val state = page.state
     val answering = state as? State.Answering
     // While the answer is on its way the field stays, because after a check that was cancelled the code is still there.
@@ -104,7 +117,7 @@ private fun Device(page: Page, address: Address?, means: Means, taps: (Button) -
     if (entry != null && field != null) LaunchedEffect(field, page.version, entry) {
         if (entry != Entry.Incomplete(12) && field.text.isEmpty()) typed("")
     }
-    if (state is State.Typing) BackHandler { does(OnDevice.Card(OnCard.CloseField)) }
+    if (state is State.Typing && !overSetup) BackHandler { does(OnDevice.Card(OnCard.CloseField)) }
     io.cortexkit.alfonso.ui.Page(
         title = null, onBack = { does(OnDevice.Close) }, back = say(R.string.page_close), asks = yourAccount(address),
         state = rememberPage(page.id),
@@ -202,7 +215,7 @@ private fun SetsUp(page: Page, does: (OnDevice) -> Unit) {
 
 /** The no stands first and works with one press. A yes only opens the field, and the one behind the field asks Android who is there. */
 @Composable
-private fun DeviceButtons(page: Page, means: Means, taps: (Button) -> Unit, confirms: () -> Unit) = Column {
+private fun DeviceButtons(page: Page, means: Means?, taps: (Button) -> Unit, confirms: () -> Unit) = Column {
     val state = page.state
     if (state !is State.Waiting && state !is State.Typing) return@Column
     if (page.no) MainButton(say(DeviceWords.button(Button.No, page.about)), { taps(Button.No) }, look = ButtonLook.Plain)
@@ -215,17 +228,18 @@ private fun DeviceButtons(page: Page, means: Means, taps: (Button) -> Unit, conf
             // What is wrong stands at the field.
             Entry.TooMany, Entry.Wrong -> Press.Not(say(DeviceWords.typing(page)))
         }
-        MainButton(say(DeviceWords.confirm(page.about, means)), confirms, press, sign = Sign.Finger)
+        MainButton(say(DeviceWords.button(Button.Yes, page.about)), confirms, press, check = means)
     }
 }
 
 /** After a tap on an alert of the account, as long as there's no page to go to. */
 @Composable
-fun ArrivalScreen(arrival: Arrival, address: Address?, tryAgain: () -> Unit, close: () -> Unit) = io.cortexkit.alfonso.ui.Page(
+fun ArrivalScreen(arrival: Arrival, address: Address?, tryAgain: () -> Unit, close: () -> Unit, overSetup: Boolean = false) = io.cortexkit.alfonso.ui.Page(
     title = null, onBack = close, back = say(R.string.page_close), asks = yourAccount(address),
 ) {
     item("arrival") {
-        val words = say(DeviceWords.arrival(arrival))
+        // The bell isn't available before pairing, so it isn't a way to try again from here.
+        val words = if (overSetup && arrival == Arrival.Failed) say(R.string.account_check_failed) else say(DeviceWords.arrival(arrival))
         when (arrival) {
             Arrival.Checking -> Waiting(words)
             Arrival.NothingWaits -> Empty(words, Sign.Tick)

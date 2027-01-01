@@ -2,6 +2,7 @@
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use cortexkit_recovery_file::Answer;
+use phone_causes::Reasons;
 use phone_wire::services::{CINGULATE, CLAUSTRUM};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -179,6 +180,17 @@ pub(crate) enum Means {
 }
 
 impl Code {
+    pub(crate) fn has_own_sentence(&self) -> bool {
+        matches!(
+            self,
+            Self::HomeElsewhere
+                | Self::SetupIncomplete
+                | Self::NoRecoveryKey
+                | Self::ChangeUnfinished
+                | Self::KeyChanged
+        )
+    }
+
     pub(crate) fn means(&self) -> Means {
         match self {
             Self::InProgress => Means::IsBeingMade,
@@ -215,7 +227,7 @@ pub(crate) enum Reply {
         name: String,
         key: String,
     },
-    Refused(Refusal),
+    Refused(Refusal, Option<Reasons>),
     /// It has answered, and nobody can read it. The same request would only bring the same answer.
     Unreadable,
 }
@@ -225,8 +237,8 @@ pub(crate) fn read_reply(bytes: &[u8]) -> Reply {
         return Reply::Unreadable;
     };
     let body = whole.get_mut("result").map(Value::take).unwrap_or(whole);
-    if let Some(refusal) = refusal_in(&body) {
-        return Reply::Refused(refusal);
+    if let Some((refusal, reasons)) = refusal_in(&body) {
+        return Reply::Refused(refusal, reasons);
     }
     let text = |name: &str| body[name].as_str();
     let file = text("file_b64url")
@@ -245,17 +257,18 @@ pub(crate) fn read_reply(bytes: &[u8]) -> Reply {
 }
 
 /// Reads `{"error": {"code": …}}`, and also `{"code": …}`, which is how a call is refused that hasn't reached the vault.
-fn refusal_in(body: &Value) -> Option<Refusal> {
+fn refusal_in(body: &Value) -> Option<(Refusal, Option<Reasons>)> {
     let members = body.as_object()?;
     let error = match members.get("error") {
         Some(error) if members.len() == 1 => error,
         Some(_) => return None,
         None => body,
     };
-    Some(Refusal {
+    let refusal = Refusal {
         code: error["code"].as_str()?.into(),
         remedy: error["remedy_member"].as_str().map(str::to_owned),
-    })
+    };
+    Some((refusal, error.get("detail").and_then(Reasons::in_value)))
 }
 
 /// The vault's name for the file, if it has the form that the contract gives it. Any other one could hold a folder or an

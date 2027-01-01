@@ -50,6 +50,8 @@ public final class InInstallPackage extends Table {
   public StringVector skillsVector() { return skillsVector(new StringVector()); }
   public StringVector skillsVector(StringVector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean needsApprovalHere() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InInstallChangelog changelog() { return changelog(new io.cortexkit.alfonso.bridge.flat.InInstallChangelog()); }
+  public io.cortexkit.alfonso.bridge.flat.InInstallChangelog changelog(io.cortexkit.alfonso.bridge.flat.InInstallChangelog obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInInstallPackage(FlatBufferBuilder builder,
       int nameOffset,
@@ -60,8 +62,10 @@ public final class InInstallPackage extends Table {
       int parentsOffset,
       int summaryOffset,
       int skillsOffset,
-      boolean needsApprovalHere) {
-    builder.startTable(9);
+      boolean needsApprovalHere,
+      int changelogOffset) {
+    builder.startTable(10);
+    InInstallPackage.addChangelog(builder, changelogOffset);
     InInstallPackage.addSkills(builder, skillsOffset);
     InInstallPackage.addSummary(builder, summaryOffset);
     InInstallPackage.addParents(builder, parentsOffset);
@@ -74,7 +78,7 @@ public final class InInstallPackage extends Table {
     return InInstallPackage.endInInstallPackage(builder);
   }
 
-  public static void startInInstallPackage(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startInInstallPackage(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(0, nameOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, int versionOffset) { builder.addOffset(1, versionOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(2, kindOffset, 0); }
@@ -88,6 +92,7 @@ public final class InInstallPackage extends Table {
   public static int createSkillsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSkillsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addNeedsApprovalHere(FlatBufferBuilder builder, boolean needsApprovalHere) { builder.addBoolean(8, needsApprovalHere, false); }
+  public static void addChangelog(FlatBufferBuilder builder, int changelogOffset) { builder.addOffset(9, changelogOffset, 0); }
   public static int endInInstallPackage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // name

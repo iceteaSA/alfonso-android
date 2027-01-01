@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.bytes
 
 import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.changes.AgreeToPost as AgreeToPostOfChanges
+import io.cortexkit.alfonso.bridge.changes.AllRead as AllReadOfChanges
 import io.cortexkit.alfonso.bridge.changes.AnswerQuestion as AnswerQuestionOfChanges
 import io.cortexkit.alfonso.bridge.changes.Answers as AnswersOfChanges
 import io.cortexkit.alfonso.bridge.changes.Approve as ApproveOfChanges
@@ -13,6 +14,7 @@ import io.cortexkit.alfonso.bridge.changes.CreateRoom as CreateRoomOfChanges
 import io.cortexkit.alfonso.bridge.changes.Dismiss as DismissOfChanges
 import io.cortexkit.alfonso.bridge.changes.EndRoom as EndRoomOfChanges
 import io.cortexkit.alfonso.bridge.changes.FormAnswer as FormAnswerOfChanges
+import io.cortexkit.alfonso.bridge.changes.HowRead as HowReadOfChanges
 import io.cortexkit.alfonso.bridge.changes.Invite as InviteOfChanges
 import io.cortexkit.alfonso.bridge.changes.Keep as KeepOfChanges
 import io.cortexkit.alfonso.bridge.changes.KeepForLater as KeepForLaterOfChanges
@@ -30,6 +32,7 @@ import io.cortexkit.alfonso.bridge.changes.Tap as TapOfChanges
 import io.cortexkit.alfonso.bridge.changes.Unmute as UnmuteOfChanges
 import io.cortexkit.alfonso.bridge.changes.Whom as WhomOfChanges
 import io.cortexkit.alfonso.bridge.flat.InChangesAgreeToPost as FlatInChangesAgreeToPost
+import io.cortexkit.alfonso.bridge.flat.InChangesAllRead as FlatInChangesAllRead
 import io.cortexkit.alfonso.bridge.flat.InChangesAnswerQuestion as FlatInChangesAnswerQuestion
 import io.cortexkit.alfonso.bridge.flat.InChangesAnswers as FlatInChangesAnswers
 import io.cortexkit.alfonso.bridge.flat.InChangesAnswersVariant as FlatInChangesAnswersVariant
@@ -43,6 +46,8 @@ import io.cortexkit.alfonso.bridge.flat.InChangesDismiss as FlatInChangesDismiss
 import io.cortexkit.alfonso.bridge.flat.InChangesEndRoom as FlatInChangesEndRoom
 import io.cortexkit.alfonso.bridge.flat.InChangesFormAnswer as FlatInChangesFormAnswer
 import io.cortexkit.alfonso.bridge.flat.InChangesFormAnswerVariant as FlatInChangesFormAnswerVariant
+import io.cortexkit.alfonso.bridge.flat.InChangesHowRead as FlatInChangesHowRead
+import io.cortexkit.alfonso.bridge.flat.InChangesHowReadVariant as FlatInChangesHowReadVariant
 import io.cortexkit.alfonso.bridge.flat.InChangesInvite as FlatInChangesInvite
 import io.cortexkit.alfonso.bridge.flat.InChangesKeep as FlatInChangesKeep
 import io.cortexkit.alfonso.bridge.flat.InChangesKeepForLater as FlatInChangesKeepForLater
@@ -74,6 +79,13 @@ internal class ChangesWriter(private val all: UpWriter, to: FlatBufferBuilder) :
             FlatInChangesOwed.startInChangesOwed(to)
             FlatInChangesOwed.addVariant(to, FlatInChangesOwedVariant.NoticeRead)
             FlatInChangesOwed.addNotice(to, from.notice)
+            FlatInChangesOwed.endInChangesOwed(to)
+        }
+        is OwedOfChanges.NoticesRead -> {
+            val allRead = inChangesAllRead(from.allRead)
+            FlatInChangesOwed.startInChangesOwed(to)
+            FlatInChangesOwed.addVariant(to, FlatInChangesOwedVariant.NoticesRead)
+            FlatInChangesOwed.addAllRead(to, allRead)
             FlatInChangesOwed.endInChangesOwed(to)
         }
         is OwedOfChanges.NoticeDismissed -> {
@@ -138,6 +150,45 @@ internal class ChangesWriter(private val all: UpWriter, to: FlatBufferBuilder) :
             FlatInChangesOwed.addVariant(to, FlatInChangesOwedVariant.Here)
             FlatInChangesOwed.addPerson(to, person)
             FlatInChangesOwed.endInChangesOwed(to)
+        }
+    }
+
+    fun inChangesAllRead(from: AllReadOfChanges): Int {
+        val unread = numbers(from.unread)
+        val how = inChangesHowRead(from.how)
+        FlatInChangesAllRead.startInChangesAllRead(to)
+        FlatInChangesAllRead.addThrough(to, from.through)
+        FlatInChangesAllRead.addUnread(to, unread)
+        FlatInChangesAllRead.addHow(to, how)
+        return FlatInChangesAllRead.endInChangesAllRead(to)
+    }
+
+    fun inChangesHowRead(from: HowReadOfChanges): Int = when (from) {
+        HowReadOfChanges.AtOnce -> {
+            FlatInChangesHowRead.startInChangesHowRead(to)
+            FlatInChangesHowRead.addVariant(to, FlatInChangesHowReadVariant.AtOnce)
+            FlatInChangesHowRead.endInChangesHowRead(to)
+        }
+        is HowReadOfChanges.Unanswered -> {
+            FlatInChangesHowRead.startInChangesHowRead(to)
+            FlatInChangesHowRead.addVariant(to, FlatInChangesHowReadVariant.Unanswered)
+            FlatInChangesHowRead.addNumber(to, from.number)
+            FlatInChangesHowRead.endInChangesHowRead(to)
+        }
+        HowReadOfChanges.NeedsNumbers -> {
+            FlatInChangesHowRead.startInChangesHowRead(to)
+            FlatInChangesHowRead.addVariant(to, FlatInChangesHowReadVariant.NeedsNumbers)
+            FlatInChangesHowRead.endInChangesHowRead(to)
+        }
+        HowReadOfChanges.OneByOne -> {
+            FlatInChangesHowRead.startInChangesHowRead(to)
+            FlatInChangesHowRead.addVariant(to, FlatInChangesHowReadVariant.OneByOne)
+            FlatInChangesHowRead.endInChangesHowRead(to)
+        }
+        HowReadOfChanges.Listed -> {
+            FlatInChangesHowRead.startInChangesHowRead(to)
+            FlatInChangesHowRead.addVariant(to, FlatInChangesHowReadVariant.Listed)
+            FlatInChangesHowRead.endInChangesHowRead(to)
         }
     }
 

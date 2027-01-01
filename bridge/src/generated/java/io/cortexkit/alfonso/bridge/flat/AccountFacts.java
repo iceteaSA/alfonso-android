@@ -40,6 +40,10 @@ public final class AccountFacts extends Table {
   public int arrival() { int o = __offset(14); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InDevicesApprovals approvals() { return approvals(new io.cortexkit.alfonso.bridge.flat.InDevicesApprovals()); }
   public io.cortexkit.alfonso.bridge.flat.InDevicesApprovals approvals(io.cortexkit.alfonso.bridge.flat.InDevicesApprovals obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.SetupRequest setupRequest() { return setupRequest(new io.cortexkit.alfonso.bridge.flat.SetupRequest()); }
+  public io.cortexkit.alfonso.bridge.flat.SetupRequest setupRequest(io.cortexkit.alfonso.bridge.flat.SetupRequest obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasSetupVisit() { return 0 != __offset(20); }
+  public long setupVisit() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createAccountFacts(FlatBufferBuilder builder,
       int sectionOffset,
@@ -48,8 +52,12 @@ public final class AccountFacts extends Table {
       int askingOffset,
       boolean offersDeletion,
       int arrival,
-      int approvalsOffset) {
-    builder.startTable(7);
+      int approvalsOffset,
+      int setupRequestOffset,
+      long setupVisit) {
+    builder.startTable(9);
+    AccountFacts.addSetupVisit(builder, setupVisit);
+    AccountFacts.addSetupRequest(builder, setupRequestOffset);
     AccountFacts.addApprovals(builder, approvalsOffset);
     AccountFacts.addAsking(builder, askingOffset);
     AccountFacts.addDeletion(builder, deletionOffset);
@@ -60,7 +68,7 @@ public final class AccountFacts extends Table {
     return AccountFacts.endAccountFacts(builder);
   }
 
-  public static void startAccountFacts(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startAccountFacts(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addSection(FlatBufferBuilder builder, int sectionOffset) { builder.addOffset(0, sectionOffset, 0); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(1, cardOffset, 0); }
   public static void addDeletion(FlatBufferBuilder builder, int deletionOffset) { builder.addOffset(2, deletionOffset, 0); }
@@ -68,6 +76,8 @@ public final class AccountFacts extends Table {
   public static void addOffersDeletion(FlatBufferBuilder builder, boolean offersDeletion) { builder.addBoolean(4, offersDeletion, false); }
   public static void addArrival(FlatBufferBuilder builder, int arrival) { builder.addByte(5, (byte) arrival, (byte) 0); }
   public static void addApprovals(FlatBufferBuilder builder, int approvalsOffset) { builder.addOffset(6, approvalsOffset, 0); }
+  public static void addSetupRequest(FlatBufferBuilder builder, int setupRequestOffset) { builder.addOffset(7, setupRequestOffset, 0); }
+  public static void addSetupVisit(FlatBufferBuilder builder, long setupVisit) { builder.addLong(8, setupVisit, 0L); }
   public static int endAccountFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // section

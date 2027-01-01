@@ -1,0 +1,19 @@
+heading “Approval needed, On studio”  16,36 282x50.7
+    16,36 150.7x26.7 Approval needed
+    35,62.7 72.3x24 On studio
+button “Close”  300,39.3 44x44
+text “Before: 100 lines. After: 200 lines.”  32,90.7 296x120.3
+    44,130.7 58.7x35.3 After
+    44,166 114.7x37 200 lines
+text “Changed by Cedar”  32,219 296x46.3
+    64,224 211.3x37.3 Changed by Cedar
+button “Exact values”  22,294.7 146.7x37.3
+    22,294.7 146.7x37.3 Exact values
+heading “studio asks once about this phone”  30,388.3 300x69.3
+    30,388.3 300x69.3 in 2 lines studio asks once about this phone
+text “Answer here, then say yes to this phone on studio. After that, your answer counts.”  30,462.7 300x149.3
+    30,462.7 300x149.3 in 4 lines Answer here, then say yes to this phone on studio. After that, your answer counts.
+button “Approve, with your fingerprint, Approve”  16,636 328x67
+    141.7,651 104.7x37 Approve
+button “Undo the change”  16,713 328x67
+    74.3,728 211.7x37 Undo the change

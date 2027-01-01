@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.automations
 
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /**
  * Something that a program on a computer or a Fonso wrote: what an automation does, or what somebody is to be reminded
@@ -32,37 +33,31 @@ data class AutomationKey(
     val id: String,
 )
 
-/** Which automations stand together on one card. */
-sealed interface GroupKey {
-    /** Those that come with a persona, one for each Fonso that has it. */
-    data class Persona(
-        /** The persona's id. */
-        val id: String,
-        /** The package that they run. */
-        val `package`: String,
-    ) : GroupKey
-
-    /** The copies of this template. */
-    data class Template(val template: String) : GroupKey
-
-    /** One that was installed on its own. */
-    data class Single(val automation: AutomationKey) : GroupKey
-}
-
 /** Which page is looked at. The sheet of one automation lies over it; see `Automations::open`. */
 sealed interface View {
-    /** All automations, in groups. */
-    data class Groups(
+    /** The first page: what needs the person and what runs. With words typed it's what a search has found. */
+    data class All(
         /** The whole text of the search. */
         val search: String,
         /** The filter. */
         val filter: Filter,
     ) : View
 
-    /** The copies of one group. */
-    data class Group(val group: GroupKey) : View
+    /** Everything of one kind, such as all reminders. */
+    data class Kind(
+        /** The id of the kind. It's the same on all computers. */
+        val id: String,
+        /** The filter of the first page, so that this one has as many rows as the number there says. */
+        val filter: Filter,
+    ) : View
 
-    /** The templates. */
+    /** What somebody has paused. */
+    data class Paused(
+        /** The filter of the first page, for the same reason. */
+        val filter: Filter,
+    ) : View
+
+    /** The templates: what Fonsos can set up. */
     data class Templates(
         /** The whole text of the search. */
         val search: String,
@@ -75,27 +70,39 @@ sealed interface View {
     data object Removed : View
 }
 
-/** What the page is narrowed to. It goes by what stands on the card. */
+/**
+ * What the page is narrowed to. An empty list lets everything through. One that reaches every Fonso is never hidden,
+ * and one that belongs to no Fonso always is.
+ */
 data class Filter(
-    /** How it stands. */
-    val which: Which,
-    /** Only what reaches this Fonso. */
-    val fonso: FonsoId?,
+    /** Only what belongs to one of these Fonsos. */
+    val fonsos: List<FonsoId>,
+    /** Only what belongs to one of these workspaces, by their ids. */
+    val workspaces: List<String>,
 )
 
-/** How an automation has to stand to be shown. */
-enum class Which {
-    /** Any way. */
-    All,
+/** What holds an automation up until the person does something. */
+enum class Need {
+    /** It waits for the person's approval. */
+    Approval,
 
-    /** [Standing.Running]. */
-    Running,
+    /** It runs, and an update of it waits for the approval. */
+    UpdateApproval,
 
-    /** [Standing.Paused], [Standing.TurnedOff] or [Standing.AfterMove]. */
-    Paused,
+    /** It waits for a key, or its update does. */
+    Key,
 
-    /** [Standing.LastRunFailed] or [Standing.NeedsReconciling]. */
-    Failed,
+    /** Its last run failed. */
+    RunFailed,
+
+    /** Nobody knows how a run ended, and the person decides how it goes on. */
+    Decision,
+
+    /** The computer has turned it off. */
+    StoppedByComputer,
+
+    /** It's off since its Fonso moved to another computer. */
+    StoppedByMove,
 }
 
 /**
@@ -363,17 +370,16 @@ data class Card(
     val words: List<TheirWords>,
     /** Whom it serves. */
     val reaches: Reaches,
+    /**
+     * The Fonso that it belongs to, whose face stands in its row: the one that it wakes, and else the one that has it.
+     */
+    val fonso: FonsoId?,
     /** The Fonso that the list says installed a standalone flow. */
     val installedBy: FonsoId?,
     /** The installer's name from the phone's list of Fonsos. Without a name there is no installer badge. */
     val installerName: String?,
     /** How it stands. */
     val standing: Standing,
-    /**
-     * It stands as [Standing.LastRunFailed] or [Standing.NeedsReconciling], so somebody should look at it. One that is
-     * paused doesn't, whatever its last run was.
-     */
-    val hasFailed: Boolean,
     /** The version that runs. `null` if none does. */
     val version: Long?,
     /** `null` if it hasn't run yet. */
@@ -388,42 +394,54 @@ data class Card(
     val tapped: Tapped?,
 )
 
-/** Several automations on one card. */
-data class GroupCard(
-    /** Which ones. */
-    val key: GroupKey,
-    /** What they are called. */
+/** Several automations of one kind in one row. */
+data class KindCard(
+    /** The id of the kind. */
+    val id: String,
+    /** What it's called. */
     val title: TheirWords,
-    /** The title of the persona, if they come with one. `null` for a persona without a title: then its id has to do. */
-    val persona: TheirWords?,
     /** As in [Card.icon]. */
     val icon: String?,
-    /** What each of them does. */
-    val does: TheirWords?,
-    /** For how many different Fonsos they are. */
-    val fonsos: Long,
-    /** How many there are. */
-    val copies: Long,
-    /**
-     * How many of them say that a run failed or that somebody has to look. One that is paused isn't among them: whoever
-     * has paused it because it fails has dealt with it.
-     */
-    val failed: Long,
-    /** Their computer, if all are on the same one and more than one is paired. */
-    val computer: ComputerName?,
+    /** What stands below its name. The first is cut to one line, and the kind's own page has all of it. */
+    val below: Below?,
+    /** How many of them are on. `null` in a row about what needs the person: there [KindCard.below] says how many. */
+    val count: Long?,
+    /** What all of them need from the person, in a row about that. */
+    val need: Need?,
 )
 
-/** The name of a group over those of it that were found. */
-data class Heading(
-    /** The group. */
-    val group: GroupKey,
-    /** As in [GroupCard.title]. */
-    val title: TheirWords,
-    /** How many were found. */
-    val found: Long,
-    /** How many there are. */
-    val copies: Long,
+/** What stands below the name of a kind. */
+sealed interface Below {
+    /** What it's for, by whoever made it. */
+    data class Theirs(val theirWords: TheirWords) : Below
+
+    /** How many of them need the person, or when the next one comes. */
+    data class Ours(val sentence: Sentence) : Below
+}
+
+/** What stands beside the name of an automation in this list. In another list it can be something else. */
+data class Beside(
+    /**
+     * Why it stands among those that need the person. The screen puts it into words, in the place of [Beside.below].
+     */
+    val need: Need?,
+    /** What stands below its name. */
+    val below: TheirWords?,
+    /** What stands at the end of its row. */
+    val end: AtEnd?,
 )
+
+/** What stands at the end of the row of an automation. */
+sealed interface AtEnd {
+    /** How long ago its last run was, which the screen keeps right. */
+    data class Ran(
+        /** When it ended. */
+        val at: Long,
+    ) : AtEnd
+
+    /** When it runs, or that it's paused. */
+    data class Says(val sentence: Sentence) : AtEnd
+}
 
 /** Something of which copies can be made. */
 data class TemplateCard(
@@ -494,11 +512,42 @@ sealed interface ParamKind {
         val within: Long?,
     ) : ParamKind
 
+    /** A duration between these bounds, including both endpoints. */
+    data class Duration(
+        /** The least. */
+        val min: DurationBound,
+        /** The greatest. */
+        val max: DurationBound,
+    ) : ParamKind
+
     /** Anything else. */
     data class Other(
         /** The computer's word. `null` if it's no word. */
         val word: String?,
     ) : ParamKind
+}
+
+/** One endpoint of a duration range, in the unit supplied by its computer. */
+data class DurationBound(
+    /** How many of the unit. */
+    val count: Long,
+    /** The unit used for this endpoint. */
+    val unit: DurationUnit,
+)
+
+/** The units that a computer can use for a duration bound. */
+enum class DurationUnit {
+    /** Seconds. */
+    Seconds,
+
+    /** Minutes of 60 seconds. */
+    Minutes,
+
+    /** Hours of 60 minutes. */
+    Hours,
+
+    /** Days of 24 hours. */
+    Days,
 }
 
 /** What is known about the removed ones of one computer. */
@@ -530,17 +579,52 @@ enum class More {
 
 /** What a line is known by. */
 sealed interface LineKey {
-    /** A card or a heading of this group. */
-    data class Group(val group: GroupKey) : LineKey
+    /** What stands over some of the lines. */
+    data class Heading(val heading: io.cortexkit.alfonso.bridge.automations.Heading) : LineKey
+
+    /** Those of a kind that are on, by the id of the kind. */
+    data class Kind(val text: String) : LineKey
+
+    /** Those of a kind that need the same from the person. */
+    data class KindInNeed(
+        /** The id of the kind. */
+        val id: String,
+        /** What they need. */
+        val need: Need,
+    ) : LineKey
 
     /** One automation. */
     data class Automation(val automation: AutomationKey) : LineKey
+
+    /** One automation among what needs the person. It can stand among what runs as well. */
+    data class AutomationInNeed(val automation: AutomationKey) : LineKey
 
     /** A template. */
     data class Template(val text: String) : LineKey
 
     /** What stands over the removed ones of this computer. */
     data class Computer(val computer: ComputerKey) : LineKey
+}
+
+/** Which heading it is. */
+enum class Heading {
+    /** Over what needs the person. */
+    NeedsYou,
+
+    /** Over what is on. */
+    Running,
+
+    /** Over what runs once today, or is late. */
+    Today,
+
+    /** Over what runs once tomorrow. */
+    Tomorrow,
+
+    /** Over what runs once on a later day. */
+    Later,
+
+    /** Over what somebody has paused. */
+    Paused,
 }
 
 /** One line of a page. */
@@ -553,14 +637,14 @@ data class Line(
 
 /** What a line shows. */
 sealed interface Shows {
-    /** The card of a group. */
-    data class Group(val groupCard: GroupCard) : Shows
+    /** The words of a heading, in capitals. */
+    data class Heading(val sentence: Sentence) : Shows
 
-    /** The name of a group over what was found in it. */
-    data class Heading(val heading: io.cortexkit.alfonso.bridge.automations.Heading) : Shows
+    /** Several of one kind. */
+    data class Kind(val kindCard: KindCard) : Shows
 
     /** One automation. */
-    data class Automation(val card: Card, val marks: Marks) : Shows
+    data class Automation(val card: Card, val beside: Beside) : Shows
 
     /** A template. */
     data class Template(val templateCard: TemplateCard, val marks: Marks) : Shows
@@ -571,18 +655,14 @@ sealed interface Shows {
 
 /** Where the words of a search stand, to be set in bold. */
 data class Marks(
-    /** In [Card.name] or [TemplateCard.title]. */
+    /** In [TemplateCard.title]. */
     val name: List<Mark>,
-    /** In [Card.does] or [TemplateCard.does]. */
+    /** In [TemplateCard.does]. */
     val does: List<Mark>,
-    /** In [Card.words]. */
-    val words: List<Mark>,
 )
 
 /** One found word. */
 data class Mark(
-    /** In which of several texts, counted from 0. */
-    val text: Long,
     /** Where it begins, in the units of UTF-16. */
     val from: Long,
     /** Where it ends. */
@@ -640,30 +720,30 @@ sealed interface Note {
         /** How many. */
         val count: Long,
     ) : Note
-
-    /**
-     * With a filter for one Fonso: nobody can tell of so many whether they reach it, because its workspace isn't known,
-     * or because they name somebody whom this version can't read. They aren't on the page.
-     */
-    data class MayReach(
-        /** How many. */
-        val count: Long,
-    ) : Note
 }
 
 /** Why a page has no line. */
-enum class Empty {
+sealed interface Empty {
     /** It's being read. */
-    Reading,
+    data object Reading : Empty
 
     /** There is nothing. Said only when every computer has told its whole list. */
-    Nothing,
+    data object Nothing : Empty
 
-    /** There is something, and nothing of it fits the search and the filter. */
-    NoHits,
+    /**
+     * There isn't a single automation, and none was removed either. Also said only when every computer has told its
+     * whole list.
+     */
+    data class NothingYet(val sentence: Sentence) : Empty
+
+    /** There is something, and it doesn't have the words that were typed. */
+    data object NoHits : Empty
+
+    /** There is something, and the filter hides it. */
+    data object Hidden : Empty
 
     /** It can't be said. The notes say why. */
-    NotKnown,
+    data object NotKnown : Empty
 }
 
 /** What a page has beside its lines. It always comes whole. */
@@ -671,36 +751,84 @@ data class Facts(
     /** What stands over the lines. */
     val head: Head,
     /**
-     * When the lists were right last, if no watch keeps them so: the oldest moment of the computers that answer. The
-     * others have a [Note].
+     * When the lists were right last, if no watch keeps them so: the oldest moment on the steady clock of the computers
+     * that answer. The others have a [Note].
      */
     val checkedAt: Long?,
     /** What isn't known. */
     val notes: List<Note>,
-    /** `null` if there is a line. */
+    /**
+     * `null` if there is a line. On the first page also when all that there is lies behind its [links][Links] or waits
+     * in a review.
+     */
     val empty: Empty?,
 )
 
 /** What a page has over its lines. */
 sealed interface Head {
-    /** For [View.Groups]. */
-    data class Groups(
-        /** How many were removed on all computers, as far as they have said it. 0 has no row. */
-        val removed: Long,
+    /** For [View.All]. */
+    data class All(
+        /** The rows below everything else. `null` while something is typed. */
+        val links: Links?,
     ) : Head
 
-    /** For [View.Group]. `null` once it has no copies any more. */
-    data class Group(val groupCard: GroupCard?) : Head
+    /**
+     * For [View.Kind]. `null` once there's no automation of this kind any more, or as long as nobody has told of one.
+     */
+    data class Kind(val kindHead: KindHead?) : Head
+
+    /** For [View.Paused]. */
+    data class Paused(
+        /** The title of the page, as in the row that leads there. */
+        val title: Sentence,
+    ) : Head
 
     /** For [View.Templates]. */
-    data object Templates : Head
+    data class Templates(
+        /** The title of the page. */
+        val title: Sentence,
+    ) : Head
 
     /** For [View.Template]. `null` if no computer has it. */
     data class Template(val templatePage: TemplatePage?) : Head
 
     /** For [View.Removed]. */
-    data object Removed : Head
+    data class Removed(
+        /** The title of the page, as in the row that leads there. */
+        val title: Sentence,
+    ) : Head
 }
+
+/** Where the first page leads, below everything else. */
+data class Links(
+    /** To [View.Paused]. `null` if nothing is paused. */
+    val paused: PausedLink?,
+    /** To [View.Removed]. `null` if no computer has said that something was removed there. */
+    val removed: Sentence?,
+    /** To [View.Templates]. */
+    val canSetUp: Sentence,
+)
+
+/** The row that leads to what is paused. */
+data class PausedLink(
+    /** Its words. */
+    val label: Sentence,
+    /** How many there are. */
+    val count: Long,
+)
+
+/** What the page of a kind has over its lines. */
+data class KindHead(
+    /** The name of the kind. */
+    val title: TheirWords,
+    /** What it's for. */
+    val does: TheirWords?,
+    /**
+     * Whether that is the whole purpose, which can be long. Otherwise it's only a short line, and there's no more
+     * behind it.
+     */
+    val isWhole: Boolean,
+)
 
 /** The page of a template, without its newest copies, which are the lines. */
 data class TemplatePage(
@@ -708,8 +836,8 @@ data class TemplatePage(
     val card: TemplateCard,
     /** What it asks for. */
     val asksFor: List<AsksFor>,
-    /** The groups that have all copies, the largest first. */
-    val groups: List<GroupKey>,
+    /** The kind whose page has its copies. `null` if there are none. */
+    val kind: String?,
 )
 
 /** One automation in full. */
@@ -728,6 +856,8 @@ data class Sheet(
     val endsAt: Long?,
     /** Keys that somebody has to add on its computer before it, or its update, can run. */
     val keys: List<KeyNeeded>,
+    /** How the last runs went. `null` as long as nobody has told of them. */
+    val runs: RunsInShort?,
     /** Who would put it back if it were uninstalled. */
     val keptBy: KeptBy?,
     /** What only its own page has. */
@@ -735,6 +865,32 @@ data class Sheet(
     /** The question before it's uninstalled, while it's asked. */
     val asking: Question?,
 )
+
+/** How the last runs of an automation went. */
+data class RunsInShort(
+    /** The words of the heading, in capitals. */
+    val heading: Sentence,
+    /** What stands below it. */
+    val says: LastRuns,
+)
+
+/** The runs that the computer has told of, in a few words. */
+sealed interface LastRuns {
+    /** It hasn't run yet, in these words. */
+    data class Never(val sentence: Sentence) : LastRuns
+
+    /** It has run. */
+    data class Ran(
+        /** How many of them are looked at. */
+        val label: Sentence,
+        /** How they went: all is fine, or how many failed. */
+        val result: Sentence,
+        /** Not all is fine. */
+        val hasFailed: Boolean,
+        /** When the last one of these failed. */
+        val lastFailure: Long?,
+    ) : LastRuns
+}
 
 /** Where an automation came from. */
 sealed interface CameFrom {

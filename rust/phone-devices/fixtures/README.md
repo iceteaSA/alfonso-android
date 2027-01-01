@@ -12,5 +12,7 @@ published for tests; they protect nothing.
 | `device-approval-server/enroll-flow.json` | phones that join, from the first request to the end |
 | `device-approval-pair/pair-flow.json` | a computer that joins with both of its parts |
 
+`device-approval-server` is from `callosum` commit `34955e0be402466ffa68674ba47219492aa2766c`.
+
 Only the files that the tests read are here. `SHA256SUMS` has their checksums, as they stand in the source:
 `shasum -a 256 -c SHA256SUMS` in this folder. When the service records new ones, copy the files and their sums anew.

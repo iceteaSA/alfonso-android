@@ -1,0 +1,22 @@
+button “Back”  14,38 44x44
+heading “Mail”  163.3,50 33.3x19.7
+    163.3,50 33.3x19.7 Mail
+heading “repairs@example.com”  22,92 242.3x38
+    72,98.7 192.3x25 repairs@example.com
+heading “Receiving”  22,153.3 70.7x21
+    22,153.3 70.7x21 Receiving
+button “What counts?”  251.7,154 86.3x20
+    251.7,154 86.3x20 What counts?
+button “Remove this rule, From”  296,193 48x40
+text “ada@example.org”  44,249 114.7x16.3
+    44,249 114.7x16.3 ada@example.org
+button “Remove ada@example.org”  158.7,233 34x48
+field “From, ”  200.7,233 127.3x48
+    200.7,233 113.3x21 
+button “Remove this rule, Subject contains”  296,285 48x40
+field “Subject contains, Invoice”  32,325 296x36
+    32,325 113.3x21 Invoice
+text “When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.”  24,377 312x72
+    24,377 312x72 in 4 lines When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+button “Save”  16,728 328x52
+    162.3,743.7 35.3x21 Save

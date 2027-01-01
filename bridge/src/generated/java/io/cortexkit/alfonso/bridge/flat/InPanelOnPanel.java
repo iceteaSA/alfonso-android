@@ -42,6 +42,10 @@ public final class InPanelOnPanel extends Table {
   public ByteBuffer effortInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
   public io.cortexkit.alfonso.bridge.flat.InPanelSpeed speed() { return speed(new io.cortexkit.alfonso.bridge.flat.InPanelSpeed()); }
   public io.cortexkit.alfonso.bridge.flat.InPanelSpeed speed(io.cortexkit.alfonso.bridge.flat.InPanelSpeed obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long seen() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String button() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer buttonAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer buttonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
 
   public static int createInPanelOnPanel(FlatBufferBuilder builder,
       int variant,
@@ -49,8 +53,12 @@ public final class InPanelOnPanel extends Table {
       int providerOffset,
       int modelOffset,
       int effortOffset,
-      int speedOffset) {
-    builder.startTable(6);
+      int speedOffset,
+      long seen,
+      int buttonOffset) {
+    builder.startTable(8);
+    InPanelOnPanel.addSeen(builder, seen);
+    InPanelOnPanel.addButton(builder, buttonOffset);
     InPanelOnPanel.addSpeed(builder, speedOffset);
     InPanelOnPanel.addEffort(builder, effortOffset);
     InPanelOnPanel.addModel(builder, modelOffset);
@@ -60,13 +68,15 @@ public final class InPanelOnPanel extends Table {
     return InPanelOnPanel.endInPanelOnPanel(builder);
   }
 
-  public static void startInPanelOnPanel(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInPanelOnPanel(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(1, textOffset, 0); }
   public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(2, providerOffset, 0); }
   public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(3, modelOffset, 0); }
   public static void addEffort(FlatBufferBuilder builder, int effortOffset) { builder.addOffset(4, effortOffset, 0); }
   public static void addSpeed(FlatBufferBuilder builder, int speedOffset) { builder.addOffset(5, speedOffset, 0); }
+  public static void addSeen(FlatBufferBuilder builder, long seen) { builder.addLong(6, seen, 0L); }
+  public static void addButton(FlatBufferBuilder builder, int buttonOffset) { builder.addOffset(7, buttonOffset, 0); }
   public static int endInPanelOnPanel(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

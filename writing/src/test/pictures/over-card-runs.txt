@@ -1,6 +1,7 @@
-sheet “Summarize history”  14,372 332x350
-heading “Summarize history  Context and Memory Manager”  30,386 300x42
-    30,386 300x42 in 2 lines Summarize history  Context and Memory Manager
+sheet “Summarize history”  14,375 332x347
+heading “Summarize history, Context and Memory Manager”  30,389 175.7x39
+    30,389 136.7x21 Summarize history
+    30,410 175.7x18 Context and Memory Manager
 field “Keep the newest N messages, 20”, can't be pressed  244,437 86x48
     244,437 64x21 20
 text “Running…”, is said when it changes  30,491 300x43

@@ -37,16 +37,17 @@ import io.cortexkit.alfonso.words.Line as WordsLine
 import io.cortexkit.alfonso.words.nameOf
 import io.cortexkit.alfonso.words.textsOf
 
-/** The list of the flows, a group, a template, or what was removed: whichever [place] says, and over it the place for a key that a flow waits for. */
+/** The list of the flows, a kind, a template, what is paused or what was removed: whichever [place] says, and over it the place for a key that a flow waits for. */
 @Composable
 internal fun AtFlows(core: Core, navigator: Navigator, open: OpenPages, facts: AppFacts?, place: Destination.Flows, isTop: Boolean) {
     val computers: (ComputerKey) -> ComputerName? = remember(facts?.computers) { { facts?.computers.orEmpty().nameOf(it) } }
     val last = remember { open.keptWith(itsFlows, ::LastFlows) as LastFlows? ?: LastFlows() }
     AtFeature(core, open, itsFlows, core.pages.automations) { page, does ->
-        FlowsArea(place.view, page?.page, last, isTop, page?.number ?: 0, computers, { does(Input.Automations(it)) }) {
+        FlowsArea(place.view, page?.page, last, isTop, page?.number ?: 0, computers, { does(Input.Automations(it)) }, rememberCauseActions(navigator)) {
             when (it) {
                 ToFlows.Back -> navigator.back()
                 is ToFlows.Deeper -> navigator.open(Destination.Flows(it.view))
+                is ToFlows.Approval -> navigator.open(Destination.Approval(it.computer, it.id))
                 is ToFlows.AddKey -> navigator.turnsInto(place.copy(key = FlowKey(it.computer, it.key.provider, it.key.connection.text)))
             }
         }

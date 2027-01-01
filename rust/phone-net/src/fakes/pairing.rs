@@ -10,7 +10,7 @@ use fed_core::pairing::{
 };
 use fed_core::transport::{NoiseSession, RecordReader, read_handshake_record};
 use tokio::io::{AsyncRead, AsyncWrite};
-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use super::computer::{FakeComputer, Inside, Seen};
 use crate::computer::lock;
@@ -155,8 +155,20 @@ impl Inside {
             Ok(known) => known.finish().ok()?.send_message2(stream).await.ok(),
             Err(new) => {
                 let phone = new.initiator_static;
-                let noise = new.finish().ok()?.send_message2(stream).await.ok()?;
-                self.pairs(phone, noise, stream).await;
+                let done = new.finish().ok()?;
+                // The answer lets the phone show its words, so by then this computer has to know them, too: a test types them at once.
+                let (ends, end) = unbounded_channel();
+                lock(&self.state).pairing = Some(Pairing {
+                    phone,
+                    words: confirmation_words(&done.handshake_hash),
+                    ends,
+                });
+                let Ok(noise) = done.send_message2(stream).await else {
+                    lock(&self.state).pairing = None;
+                    return None;
+                };
+                self.log.push(Seen::Pairing(phone));
+                self.pairs(noise, end, stream).await;
                 self.log.push(Seen::PairingOver);
                 None
             }
@@ -165,17 +177,10 @@ impl Inside {
 
     async fn pairs<S: AsyncRead + AsyncWrite + Unpin>(
         &self,
-        phone: PublicKey,
         mut noise: NoiseSession,
+        mut end: UnboundedReceiver<End>,
         stream: &mut S,
     ) {
-        let (ends, mut end) = unbounded_channel();
-        lock(&self.state).pairing = Some(Pairing {
-            phone,
-            words: confirmation_words(&noise.handshake_hash()),
-            ends,
-        });
-        self.log.push(Seen::Pairing(phone));
         let (mut records, mut frames) = (RecordReader::new(), PendingFrames::default());
         let mut bytes = Vec::new();
         loop {

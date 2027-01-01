@@ -139,6 +139,22 @@ impl Making {
         })
     }
 
+    /// Why the file couldn't be made, only when the page has no specific refusal sentence of its own.
+    pub fn explanation(&self, view: &phone_causes::View<'_>) -> Option<phone_causes::Trouble> {
+        let open = self.open.as_ref()?;
+        let its = self
+            .attempts
+            .iter()
+            .find(|its| its.number == open.attempt)?;
+        let At::Over(End::Refused(refusal)) = &its.at else {
+            return None;
+        };
+        if refusal.code.has_own_sentence() {
+            return None;
+        }
+        its.end_reasons.as_ref()?.show_explanation(view, None)
+    }
+
     /// Every request that was approved here and isn't at its end. After a restart the vault has often taken the card back
     /// already, so nothing else on the phone leads to them.
     pub fn unfinished(&self) -> Vec<Unfinished> {
@@ -748,16 +764,16 @@ impl Making {
             SendEnd::NotStored if was_out => self.was_not_stored(place),
             SendEnd::NotSent | SendEnd::NotStored => {}
             SendEnd::NotKnown => self.is_lost(place, was_out),
-            SendEnd::Refused(code) => {
+            SendEnd::Refused(code, reasons) => {
                 let refusal = Refusal {
                     code: code.as_str().into(),
                     remedy: None,
                 };
-                self.refused(place, refusal, was_out);
+                self.refused(place, refusal, reasons, was_out);
             }
             SendEnd::Replied(body) => match wire::read_reply(&body.0) {
                 Reply::File { file, name, key } => self.gets(place, file, name, &key),
-                Reply::Refused(refusal) => self.refused(place, refusal, was_out),
+                Reply::Refused(refusal, reasons) => self.refused(place, refusal, reasons, was_out),
                 Reply::Unreadable => self.goes_over(place, End::WrongFile),
             },
         }
@@ -811,12 +827,19 @@ impl Making {
         }
     }
 
-    fn refused(&mut self, place: usize, refusal: Refusal, was_out: bool) {
+    fn refused(
+        &mut self,
+        place: usize,
+        refusal: Refusal,
+        reasons: Option<phone_causes::Reasons>,
+        was_out: bool,
+    ) {
         let its = &mut self.attempts[place];
         let At::Out(out) = &mut its.at else {
             return;
         };
         let said = out.said.replace(refusal.clone());
+        let prior_reasons = std::mem::replace(&mut out.said_reasons, reasons);
         match refusal.code.means() {
             Means::IsBeingMade | Means::Lost => self.is_lost(place, was_out),
             // Of an earlier sending. The later one says how it stands.
@@ -837,21 +860,24 @@ impl Making {
             Means::Failed => {
                 // The vault says that it had the request and has made nothing.
                 out.doubt = false;
+                let reasons = out.said_reasons.take();
                 self.goes_over(place, End::Refused(refusal));
+                self.attempts[place].end_reasons = reasons;
             }
             Means::Register | Means::AtTheDoor | Means::Over => {
                 let is_unknown = refusal.code == Code::RequestUnknown;
-                let end = match said {
+                let (end, reasons) = match said {
                     _ if is_unknown && !out.doubt && its.is_answered_elsewhere => {
-                        End::AnsweredElsewhere
+                        (End::AnsweredElsewhere, None)
                     }
                     // It had taken the request and failed. Now it only says that the request is over.
                     Some(said) if is_unknown && !out.doubt && said.code == Code::StoreError => {
-                        End::Refused(said)
+                        (End::Refused(said), prior_reasons)
                     }
-                    _ => End::Refused(refusal),
+                    _ => (End::Refused(refusal), out.said_reasons.take()),
                 };
                 self.goes_over(place, end);
+                self.attempts[place].end_reasons = reasons;
             }
         }
     }
@@ -1027,7 +1053,7 @@ impl Making {
         let was_out = its.no.out.take_if(|(its, _)| *its == id).is_some();
         let no = match end {
             SendEnd::Replied(body) => wire::read_no(&body.0),
-            SendEnd::Refused(code) => wire::no_refused(&code),
+            SendEnd::Refused(code, _) => wire::no_refused(&code),
             SendEnd::NotSent | SendEnd::NotStored => No::Refused,
             SendEnd::NotKnown => No::NotKnown,
         };
@@ -1057,6 +1083,7 @@ impl Making {
         its.was_in_doubt |= matches!(&its.at, At::Out(out) if out.doubt);
         its.line = None;
         its.no.out = None;
+        its.end_reasons = None;
         its.at = At::Over(end);
         if was_signed {
             self.keeps(place);

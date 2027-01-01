@@ -1,0 +1,16 @@
+sheet ““Test Mac” is added”  0,64 360x756
+heading ““Test Mac” is added”  34,110 292x42.3
+    34,110 292x42.3 “Test Mac” is added
+text “Now press Continue on “Test Mac”. It works together with your computers after that.”, is said when it changes  34,159.3 292x161.3
+    34,159.3 292x161.3 in 4 lines Now press Continue on “Test Mac”. It works together with your computers after that.
+heading “It works together with, IT WORKS TOGETHER WITH”  22,356.7 316x67.3
+    22,356.7 316x67.3 in 2 lines IT WORKS TOGETHER WITH
+text “mac-studio, on now”, is said when it changes  16,432 328x113
+    32,440 143.3x37 mac-studio
+    32,477 81x34.7 on now
+text “Test VM, connects when it’s on again”, is said when it changes  16,545 328x39
+    32,553 105x37 Test VM
+button “Done”, is said when it changes  16,632 328x67
+    147.7,647 65x37 Done
+button “Open “Test Mac””, is said when it changes  16,709 328x67
+    74.3,724 211.3x37 Open “Test Mac”

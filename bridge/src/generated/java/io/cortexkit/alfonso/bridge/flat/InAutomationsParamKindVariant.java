@@ -8,9 +8,10 @@ public final class InAutomationsParamKindVariant {
   public static final int Choice = 0;
   public static final int Number = 1;
   public static final int Moment = 2;
-  public static final int Other = 3;
+  public static final int Duration = 3;
+  public static final int Other = 4;
 
-  public static final String[] names = { "Choice", "Number", "Moment", "Other", };
+  public static final String[] names = { "Choice", "Number", "Moment", "Duration", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -430,7 +430,7 @@ impl Model {
             package: if twin.is_some() {
                 None
             } else {
-                choices::package(&found.home)
+                choices::package(&found.home, &found.module)
             },
             is_twin: twin.is_some(),
             module: found.module.clone(),
@@ -1008,15 +1008,15 @@ impl Model {
                 is_followed: false,
             })
             .collect();
-        let like = self.sources.find(
-            module,
-            &[of.split("::").nth(1).unwrap_or_default().to_owned()],
-        );
+        let like = of
+            .rsplit("::")
+            .nth(1)
+            .and_then(|owner| self.sources.find(module, &[owner.to_owned()]));
         let like = like.ok_or("a tuple in a type that isn't there")?;
         self.types.push(TypeDef {
             name: (*kotlin).to_owned(),
             kotlin: (*kotlin).to_owned(),
-            package: choices::package(&like.home),
+            package: choices::package(&like.home, &like.module),
             is_twin: false,
             module: module.clone(),
             file: like.file.display().to_string(),

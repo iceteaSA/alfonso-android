@@ -2,18 +2,18 @@
 //! computer, before their message or answer goes. What is only about the photos of answers stands in
 //! [`photos`](super::photos).
 //!
-//! `phone_files` decides what is asked next. Here it gets everything that it has to know, and this table says from whom:
+//! `chat_files` decides what is asked next. Here it gets everything that it has to know, and this table says from whom:
 //!
 //! | From | To | Rule |
 //! |---|---|---|
-//! | the outbox's first write of a message | `phone_files`, as `Has` | when the write is handed over, and not at the tap: the same command can come twice, and by then the files may be those of another message |
-//! | the outbox's word about the files of a message | `phone_files` | as it is |
-//! | `phone_files`: what has become of them | the outbox | as it is |
-//! | `phone_files`' `Write` | the storage | through the same queue as the outbox's writes, in the order given |
-//! | `phone_files`' `Call` | `phone_changes`, as a ticket | all of them for one computer in [`Order::UPLOADS`], so that they hold up nothing but each other |
-//! | the driver: a piece leaves | `phone_files` | how large the next one is depends on this moment |
-//! | `phone_files`' `MakeSmaller` | Android | as a question. It can be answered late, twice or never |
-//! | `session.details` | `phone_files`, as `Takes` | asked for once in each session, when files have to come to a chat whose limits aren't known, or when somebody else has asked for it, see [`details`](super::details) |
+//! | the outbox's first write of a message | `chat_files`, as `Has` | when the write is handed over, and not at the tap: the same command can come twice, and by then the files may be those of another message |
+//! | the outbox's word about the files of a message | `chat_files` | as it is |
+//! | `chat_files`: what has become of them | the outbox | as it is |
+//! | `chat_files`' `Write` | the storage | through the same queue as the outbox's writes, in the order given |
+//! | `chat_files`' `Call` | `phone_changes`, as a ticket | all of them for one computer in [`Order::UPLOADS`], so that they hold up nothing but each other |
+//! | the driver: a piece leaves | `chat_files` | how large the next one is depends on this moment |
+//! | `chat_files`' `MakeSmaller` | Android | as a question. It can be answered late, twice or never |
+//! | `session.details` | `chat_files`, as `Takes` | asked for once in each session, when files have to come to a chat whose limits aren't known, or when somebody else has asked for it, see [`details`](super::details) |
 //! | how far the files are | whoever shows the message | only while the page says that it waits for them, and twice a second at most |
 //!
 //! No file is ever read here. The driver gets a path and a place in it, and reads the piece when it really leaves.
@@ -21,14 +21,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
+use chat_files::{Action, Call, Change, Event, File, Kept, Limits, OwnerId, Record, WriteId};
 use chat_outbox::{
     Address, FileId, FileTrouble, FilesSay, MessageId, NotRun as Their, Outcome, State, WaitsFor,
 };
 use phone_changes::{Answer, Order, Ticket};
-use phone_files::{Action, Call, Change, Event, File, Kept, Limits, OwnerId, Record, WriteId};
 use phone_store::{Error, FileOwner, KeptFile, SentFile};
 use phone_views::{ComputerKey, FonsoId, Millis, Now};
-use phone_wire::read_attachment_limits;
+use upload_pieces::read_attachment_limits;
 
 use super::ends::outcome_for_the_outbox;
 use super::photos::owner_of_kept;
@@ -47,7 +47,7 @@ const CALL: Millis = 30_000;
 const BETWEEN_NEWS: Millis = 500;
 
 pub(super) struct Files {
-    machine: phone_files::Files,
+    machine: chat_files::Files,
     /// The app's folder for them.
     folder: PathBuf,
     /// Every file that this core knows of, whoever it belongs to. The storage decides whose each one is.
@@ -95,7 +95,7 @@ impl Files {
             });
         }
         Self {
-            machine: phone_files::Files::start(on_their_way, now.steady),
+            machine: chat_files::Files::start(on_their_way, now.steady),
             folder,
             known,
             calls: BTreeMap::new(),
@@ -127,7 +127,7 @@ impl Files {
     }
 
     /// How far the files of an owner are, while somebody waits for them.
-    pub fn how_far(&self, owner: &OwnerId) -> Option<phone_files::Progress> {
+    pub fn how_far(&self, owner: &OwnerId) -> Option<chat_files::Progress> {
         self.machine.progress(owner)
     }
 
@@ -136,7 +136,7 @@ impl Files {
     }
 }
 
-/// A file in the words of `phone_files` and of the app.
+/// A file in the words of `chat_files` and of the app.
 pub(crate) fn file_of(kept: SentFile) -> File {
     File {
         id: FileId::new(kept.id),
@@ -266,7 +266,7 @@ impl Doing {
         self.tell_files(has, now);
     }
 
-    /// The storage has written what `phone_files` wanted, or couldn't.
+    /// The storage has written what `chat_files` wanted, or couldn't.
     pub fn files_were_stored(&mut self, number: WriteId, stored: &Result<(), Error>, now: Now) {
         let replaced = self.files.replacing.remove(&number).unwrap_or_default();
         let event = match stored {
@@ -288,7 +288,7 @@ impl Doing {
         }
     }
 
-    // `phone_files`
+    // `chat_files`
 
     pub(super) fn tell_files(&mut self, event: Event, now: Now) {
         match &event {
@@ -580,7 +580,7 @@ impl Doing {
     pub(super) fn progress_of(
         &self,
         message: &chat_outbox::Message,
-    ) -> Option<phone_files::Progress> {
+    ) -> Option<chat_files::Progress> {
         let owner = OwnerId::from(message.id.clone());
         let progress = self.files.machine.progress(&owner);
         progress.filter(|_| waits_for_files(&message.state))

@@ -227,7 +227,7 @@ fn notice(
     language: phone_causes::Language,
     on: Option<(&str, &str)>,
 ) -> Option<AlertText> {
-    use phone_causes::filed;
+    use card_words::filed;
 
     let title = line(member(text, "title")?, usize::MAX)?;
     let body = member(text, "body").and_then(lines);

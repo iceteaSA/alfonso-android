@@ -1,0 +1,13 @@
+button “Back”  14,30 44x44
+heading “Checks”  131.7,42 56.7x19.7
+    131.7,42 56.7x19.7 Checks
+button “Allow once, with your fingerprint, Allow once”  16,84 288x52
+    134.7,99.7 79x21 Allow once
+button “Allow once, with your face, Allow once”  16,146 288x52
+    134.7,161.7 79x21 Allow once
+button “Allow once, with your screen lock, Allow once”  16,208 288x52
+    134.7,223.7 79x21 Allow once
+button “Allow once, then verify it’s you”  16,270 288x52
+    41.3,285.7 217.7x21 Allow once, then verify it’s you
+button “Waiting for you to verify it’s you…”, can't be pressed, under way  16,332 288x72
+    89,347 170x42 in 2 lines Waiting for you to verify it’s you…

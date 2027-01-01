@@ -7,11 +7,9 @@ text “After 4:45 PM, it can also start at a context reduction.”  22,266.3 31
     22,266.3 316x112 in 3 lines After 4:45 PM, it can also start at a context reduction.
 text “What changes”  22,388.3 203.3x42.3
     22,388.3 203.3x42.3 What changes
-heading “Tools, TOOLS”  22,456.7 92.7x22.7
-    22,456.7 92.7x35.3 TOOLS
-text “Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.”  22,479.3 316x138.7
-    22,479.3 316x138.7 in 4 lines Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.
-button “Apply on next context reduction”  16,628 328x86
-    36,634 263x74 in 2 lines Apply on next context reduction
-button “Apply now”  16,724 328x52
-    114.7,731.7 130.7x37 Apply now
+text “Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.”  22,446.3 316x138.7
+    22,446.3 316x138.7 in 4 lines Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.
+button “Apply on next context reduction”  16,595 328x104
+    61,610 238x74 in 2 lines Apply on next context reduction
+button “Apply now”  16,709 328x67
+    114.7,724 130.7x37 Apply now

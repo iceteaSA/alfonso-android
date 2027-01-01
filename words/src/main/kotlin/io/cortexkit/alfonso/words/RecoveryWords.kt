@@ -160,10 +160,7 @@ object RecoveryWords {
         return Heading(say(R.string.recovery_leave_title), say(R.string.recovery_leave_text, card.name.calledComputer()))
     }
 
-    /** "Make it with your fingerprint". */
-    fun make(means: Means): Sentence = means.with(R.string.recovery_make)
-
-    /** The label of a touch on the page, by the touch the screen sends for it. For [Touch.Make] without how the person is checked, see [make]. */
+    /** The label of a touch on the page, by the touch the screen sends for it. */
     fun button(touch: Touch): Sentence = when (touch) {
         Touch.Make -> say(R.string.recovery_make)
         Touch.Decline -> say(R.string.act_decline)
@@ -257,6 +254,9 @@ object RecoveryWords {
         Code.Warming, Code.Reloading, Code.TargetUnavailable, is Code.Other ->
             say(R.string.recovery_cant_make_ask, computer.calledComputer())
     }
+
+    /** What to do when a refusal of the file has no advice of its own. */
+    fun askAgainOn(computer: ComputerName?): Sentence = say(R.string.recovery_ask_again_on, computer.calledComputer())
 
     // ---- Opening a file from Settings ----
 

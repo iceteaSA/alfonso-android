@@ -54,7 +54,10 @@ fn the_files_are_the_recorded_ones() {
 #[test]
 fn every_recorded_answer_makes_its_page() {
     let mut pages = String::new();
-    for name in names().iter().filter(|name| name.ends_with(".json")) {
+    for name in names()
+        .iter()
+        .filter(|name| name.ends_with(".json") && !name.starts_with("participant-causes-v1/"))
+    {
         let text = fs::read_to_string(here().join("fixtures").join(name)).expect("a file");
         let cases: Vec<Value> = serde_json::from_str(&text).expect("a list");
         for case in &cases {
@@ -208,6 +211,130 @@ fn running(cut: &str) -> Phone {
     phone.place(Some(A), Some(way(cut)));
     phone.answers(MOVES, &moves(&[record(cut, "preparing", &json!({}))]));
     phone
+}
+
+fn recorded_participant_stop(file: &str, computer: &str) -> Value {
+    let path = here().join("fixtures/agent-move-v1").join(file);
+    let cases: Vec<Value> = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    cases
+        .iter()
+        .filter(|case| case["computer"] == computer)
+        .map(Case::of)
+        .find(|case| case.operation == STATUS)
+        .unwrap()
+        .reply["result"]
+        .clone()
+}
+
+fn stopped_at(record: &Value) -> Phone {
+    let mut phone = running(record["cut_id"].as_str().unwrap());
+    phone.is_said(record);
+    phone
+}
+
+fn cause_view<'a>(
+    module: &'a str,
+    computer: &'a ComputerKey,
+    language: &str,
+) -> phone_causes::View<'a> {
+    phone_causes::View {
+        module,
+        computer: "studio",
+        computer_id: Some(computer.as_str()),
+        clock_ahead: None,
+        app_version: "1",
+        language: phone_causes::app_language(language),
+        names: &(),
+        fonso: Some(JUNIPER),
+        may_unlock: false,
+        may_install: false,
+        changes: false,
+        same_again: false,
+    }
+}
+
+#[test]
+fn a_stopped_move_keeps_the_causes_of_the_part_that_refused_and_explains_them() {
+    let file = "import-participant-failed-causes.json";
+    let record = recorded_participant_stop(file, "A");
+    let receiver = recorded_participant_stop(file, "B");
+    let refusal: Value = serde_json::from_str(include_str!(
+        "../../fixtures/participant-causes-v1/refusal.json"
+    ))
+    .unwrap();
+    // Both move records carry the original reason from the part that refused.
+    assert_eq!(
+        record["detail"]["detail"]["causes"],
+        refusal["detail"]["causes"]
+    );
+    assert_eq!(
+        receiver["detail"]["detail"]["causes"],
+        refusal["detail"]["causes"]
+    );
+    let phone = stopped_at(&record);
+    let card = phone.page().card.expect("the stopped card");
+    let (computer, module, reasons) = phone
+        .journey
+        .stopped_reasons(&card)
+        .expect("the nested causes");
+    assert_eq!(module, "prefrontal");
+    assert_eq!(computer.as_str(), "studio");
+    assert_eq!(
+        reasons.add_to(None)["causes"],
+        record["detail"]["detail"]["causes"]
+    );
+    assert!(
+        reasons
+            .show_explanation(&cause_view(module, computer, "en"), None)
+            .is_some()
+    );
+    assert_eq!(
+        phone.page(),
+        stopped_at(&recorded_participant_stop(
+            "import-participant-failed.json",
+            "A"
+        ))
+        .page()
+    );
+}
+
+#[test]
+fn stopped_move_causes_replace_only_the_general_reason() {
+    let mut record = recorded_participant_stop("import-participant-failed-causes.json", "A");
+    record["detail"]["detail"]["causes"] = json!([{"code":"no_model_available", "group":"other"}]);
+    let phone = stopped_at(&record);
+    let card = phone.page().card.expect("the stopped card");
+    let (computer, module, reasons) = phone
+        .journey
+        .stopped_reasons(&card)
+        .expect("the nested causes");
+    let en = reasons
+        .show_explanation(&cause_view(module, computer, "en"), None)
+        .expect("the known reason");
+    let de = reasons
+        .show_explanation(&cause_view(module, computer, "de"), None)
+        .expect("the known reason in German");
+    assert_ne!(en.says, de.says);
+    assert!(!en.can_try_again);
+    assert_eq!(
+        phone.page(),
+        stopped_at(&recorded_participant_stop(
+            "import-participant-failed.json",
+            "A"
+        ))
+        .page()
+    );
+}
+
+#[test]
+fn a_truncated_participant_refusal_keeps_the_general_reason_without_details() {
+    let record = recorded_participant_stop("import-participant-failed-truncated.json", "A");
+    let phone = stopped_at(&record);
+    let card = phone.page().card.expect("the stopped card");
+    assert!(matches!(card.state, CardState::Stopped {
+        why: WhyStopped::ByService(ref service, ServiceSaid::Refused), details: None,
+    } if service.as_ref() == "prefrontal"));
+    assert!(phone.journey.stopped_reasons(&card).is_none());
 }
 
 /// The record says the same wherever the Fonso is, and the page doesn't.

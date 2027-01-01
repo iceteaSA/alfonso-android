@@ -114,8 +114,8 @@ private fun search(): ShownStep {
     fun part(shows: Shows) = Part(null, Width.Whole, shows)
     val found = Matches(
         listOf(
-            MatchGroup("handout.css", "", null, listOf(NumberedLine(4, "@page {", listOf(0L to 5L)), NumberedLine(31, "@page :first {", listOf(0L to 5L)))),
-            MatchGroup("poster.css", "", null, listOf(NumberedLine(2, "@page { size: A2; }", listOf(0L to 5L)))),
+            MatchGroup("handout.css", "", null, null, listOf(NumberedLine(4, "@page {", listOf(0L to 5L), null), NumberedLine(31, "@page :first {", listOf(0L to 5L), null))),
+            MatchGroup("poster.css", "", null, null, listOf(NumberedLine(2, "@page { size: A2; }", listOf(0L to 5L), null))),
         ),
         3, 3, 0,
     )

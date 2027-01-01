@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+heading “Assign to Mira”  124.3,50 111.3x19.7
+    124.3,50 111.3x19.7 Assign to Mira
+heading “billing@example.com”  22,92 234.7x38
+    72,98.7 184.7x25 billing@example.com
+text “This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.”  30,152 300x42
+    30,152 300x42 in 2 lines This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.
+text “It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.”  30,199 300x54
+    30,199 300x54 in 3 lines It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+heading “Receiving”  22,290.3 70.7x21
+    22,290.3 70.7x21 Receiving
+button “What counts?”  251.7,291 86.3x20
+    251.7,291 86.3x20 What counts?
+button “Remove this rule, From”  296,330 48x40
+text “ada@example.org”  44,386 114.7x16.3
+    44,386 114.7x16.3 ada@example.org
+button “Remove ada@example.org”  158.7,370 34x48
+field “From, ”  200.7,370 127.3x48
+    200.7,370 113.3x21 
+button “Remove this rule, Subject contains”  296,422 48x40
+field “Subject contains, Invoice”  32,462 296x36
+    32,462 113.3x21 Invoice
+text “When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.”  24,514 312x72
+    24,514 312x72 in 4 lines When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+text “Alfonso can’t reach Oak.”  24,694 312x28
+    51,698 285x20 Alfonso can’t reach Oak.
+button “Limit access and assign, with your fingerprint, Limit access and assign”  16,728 328x52
+    107.3,743.7 173.7x21 Limit access and assign

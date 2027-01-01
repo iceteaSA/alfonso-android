@@ -5,11 +5,11 @@ heading “Your account will be deleted”  22,100 316x90
     22,100 316x90 in 2 lines Your account will be deleted
 text “Deletion starts on Thursday at 2:06 PM. Any device can cancel it.”  32,218 296x112
     32,218 296x112 in 3 lines Deletion starts on Thursday at 2:06 PM. Any device can cancel it.
-button “Cancel deletion”  32,332.7 207.3x42.3
+button “Cancel deletion”  32,330.7 207.3x46.3
     45,338.7 181.3x30.3 Cancel deletion
 text “Apple can also be told that your account ends. For that, sign in with Apple once more. You don’t have to.”  32,418 296x186.7
     32,418 296x186.7 in 5 lines Apple can also be told that your account ends. For that, sign in with Apple once more. You don’t have to.
-button “Sign in with Apple”  32,607.3 236.3x42.3
+button “Sign in with Apple”  32,605.3 236.3x46.3
     45,613.3 210.3x30.3 Sign in with Apple
-button “Done”  16,728 328x52
-    147.7,735.7 65x37 Done
+button “Done”  16,713 328x67
+    147.7,728 65x37 Done

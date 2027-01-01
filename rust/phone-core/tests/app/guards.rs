@@ -124,7 +124,7 @@ static PERMISSION: LazyLock<Value> = LazyLock::new(|| {
 
 /// The owner's sample of a saved key with an hour among its choices.
 static HOUR: LazyLock<Value> = LazyLock::new(|| {
-    let sample = sample("grant-hour-v1-pretag/key-card.json");
+    let sample = sample("grant-hour-v1/key-card.json");
     sample["paired-phone"]["get"]["reply"]["result"].clone()
 });
 
@@ -337,6 +337,8 @@ pub struct Guard {
     pub ahead: Millis,
     /// The approval key that it knows for this phone, as 65 bytes.
     pub key: Option<Vec<u8>>,
+    /// What it says when asked whether the phone's registered key counts.
+    pub approval_standing: Option<&'static str>,
     /// It doesn't take the key, with this code and this reason.
     pub refuses_the_key: Option<(&'static str, Option<&'static str>)>,
     /// The second key that it knows, which signs after a tap. It counts only together with the first one.
@@ -449,6 +451,17 @@ fn own_text(params: &Value) -> Vec<u8> {
 impl Guards {
     pub fn at(&mut self, at: At) -> &mut Guard {
         self.all.entry(at).or_default()
+    }
+
+    pub fn approval_key_standing(&self, at: At) -> Value {
+        match self
+            .all
+            .get(&at)
+            .and_then(|guard| Some((guard.key.as_deref()?, guard.approval_standing?)))
+        {
+            Some((key, standing)) => json!({"approving": standing, "fingerprint": digest(key)}),
+            None => json!({"approving": "no_key"}),
+        }
     }
 
     pub fn clock(&self, at: At) -> Millis {

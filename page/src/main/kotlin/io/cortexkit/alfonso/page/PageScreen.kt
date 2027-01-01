@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.page
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -17,24 +18,27 @@ import io.cortexkit.alfonso.design.TextLook
 
 /** The bar at the top, the page or a message below it, and the lines at the bottom. It's made anew when the colors of the phone change. */
 @SuppressLint("ViewConstructor") // No layout file ever makes one.
-internal class PageScreen(context: Context, title: String, detail: String, private val actions: Actions) : LinearLayout(context) {
+internal class PageScreen(context: Context, title: String, detail: String, isOfDemo: Boolean, private val actions: Actions) : LinearLayout(context) {
     interface Actions {
         fun source()
         fun more(anchor: View)
         fun close()
         fun fully()
         fun stop()
+        fun leavesDemo()
     }
 
     private val look = PageLook(context)
     private val middle = FrameLayout(context)
     private val notes = LinearLayout(context).apply { orientation = VERTICAL }
     private lateinit var detail: TextView
+    private val demo = if (isOfDemo) demoLine() else null
 
     init {
         orientation = VERTICAL
         setBackgroundColor(look.color(Design.color.paper))
-        addView(bar(title, detail))
+        demo?.let { addView(it, LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
+        addView(bar(title, detail, canGiveOut = !isOfDemo))
         addView(line())
         addView(choice())
         addView(line())
@@ -43,6 +47,7 @@ internal class PageScreen(context: Context, title: String, detail: String, priva
         setOnApplyWindowInsetsListener { _, insets ->
             @Suppress("DEPRECATION") // The newer ones need Android 11. These also hold the keyboard, for a page with fields.
             setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            demo?.goesToEdges(insets.systemWindowInsetLeft, insets.systemWindowInsetRight)
             insets
         }
         @Suppress("DEPRECATION")
@@ -54,7 +59,28 @@ internal class PageScreen(context: Context, title: String, detail: String, priva
         layoutParams = LayoutParams(MATCH_PARENT, look.size(Design.dimen.hairline_width).coerceAtLeast(1))
     }
 
-    private fun bar(title: String, detail: String) = LinearLayout(context).apply {
+    /** The same line as above every other page of the demo, see `DemoLine` in ui/. Its words grow less than others, so that there's room for the page. */
+    private fun demoLine(): LinearLayout {
+        val configuration = Configuration(resources.configuration).apply { fontScale = fontScale.coerceAtMost(LARGEST_IN_LINE) }
+        val look = PageLook(context.createConfigurationContext(configuration))
+        return LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(look.color(Design.color.wash))
+            addView(look.text(TextLook.toolDetail, Design.color.soft, context.getString(R.string.page_demo)), LayoutParams(0, WRAP_CONTENT, 1f).apply { setMargins(0, look.dp(8), 0, look.dp(8)) })
+            addView(look.button(R.string.page_demo_leave, TextLook.label, Design.color.ink, height = look.dp(40)) { actions.leavesDemo() }, LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        }
+    }
+
+    /** The page keeps clear of a camera at its side, and the color of the line goes on below it. */
+    private fun LinearLayout.goesToEdges(left: Int, right: Int) {
+        setPadding(left + look.dp(18), 0, right + look.dp(2), 0)
+        layoutParams = (layoutParams as LayoutParams).apply {
+            leftMargin = -left
+            rightMargin = -right
+        }
+    }
+
+    private fun bar(title: String, detail: String, canGiveOut: Boolean) = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(look.dp(18), look.dp(12), look.dp(16), look.dp(12))
         clipToPadding = false
@@ -67,7 +93,8 @@ internal class PageScreen(context: Context, title: String, detail: String, priva
         }
         addView(words, LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = look.dp(10); marginEnd = look.dp(12) })
         val round = look.size(Design.dimen.round_button)
-        addView(look.roundButton(R.drawable.page_more, R.string.page_more, actions::more), LayoutParams(round, round))
+        // Behind it are only the ways to another app and to the phone's files.
+        if (canGiveOut) addView(look.roundButton(R.drawable.page_more, R.string.page_more, actions::more), LayoutParams(round, round))
         addView(look.roundButton(R.drawable.page_close, R.string.page_leave) { actions.close() }, LayoutParams(round, round).apply { marginStart = look.dp(12) })
     }
 
@@ -154,3 +181,6 @@ internal class PageScreen(context: Context, title: String, detail: String, priva
         notes.addView(row, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
 }
+
+/** How much larger than usual the words of the line get at most. The line above the other pages has the same limit, `barDensity` in ui/. */
+private const val LARGEST_IN_LINE = 1.3f

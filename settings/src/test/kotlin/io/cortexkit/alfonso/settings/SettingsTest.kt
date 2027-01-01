@@ -66,6 +66,20 @@ class SettingsTest : ScreenTest() {
         for ((name, one) in deletions) looks("22-settings-deletion-$name") { SettingsScreen(with(account.copy(deletion = one)).copy(canDelete = false), {}) {} }
     }
 
+    @Test
+    fun `a computer is added from here only where one code is enough`() {
+        looks("22-settings-adds-computer", Display.all) { SettingsScreen(facts.copy(addsComputer = true), {}) {} }
+        val heard = ArrayList<ToSettings>()
+        var isOffered by mutableStateOf(false)
+        screen({ SettingsScreen(facts.copy(addsComputer = isOffered), {}) { heard += it } }) {
+            onNodeWithText("Add a computer").assertDoesNotExist()
+            isOffered = true
+            waitForIdle()
+            onNodeWithText("Add a computer").performTouchInput { click() }
+            assertEquals(listOf(ToSettings.AddComputer), heard)
+        }
+    }
+
     private val look = LookFacts(Appearance.System, null, IconFacts(IconLook.Butter))
 
     @Test

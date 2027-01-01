@@ -12,9 +12,8 @@ text “Juniper will have to ask again.”  22,388.7 316x74.7
 one of several “On all computers, home-pc and studio”, chosen  16,477.3 328x100.3
     30,489.3 206x38 On all computers
     30,528.3 228.7x37.3 home-pc and studio
-one of several “Only on home-pc, studio keeps this permission.”, not chosen  16,586.7 328x41.3
-    30,598.7 206x38 Only on home-pc
-button “Revoke on all computers”  16,628 328x86
-    36,634 263x74 in 2 lines Revoke on all computers
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+one of several “Only on home-pc, This permission stays on studio.”, not chosen  16,586.7 328x8.3
+button “Scroll down to revoke”  16,595 328x104
+    61,610 238x74 in 2 lines Scroll down to revoke
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

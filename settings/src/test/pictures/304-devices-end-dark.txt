@@ -1,0 +1,46 @@
+button “Back”  14,38 44x44
+heading “studio”  156,50 48x19.7
+    156,50 48x19.7 studio
+text “Laptop, Main computer · Last seen: 11:06 AM”  66,88 182.3x55
+    66,76 44.3x19 Laptop
+    66,95 182.3x36 in 2 lines Main computer · Last seen: 11:06 AM
+button “Unpair, Laptop, Unpair”  260.3,88 67.7x32.3
+    273.3,95.3 41.7x16.3 Unpair
+text “Attic · 42bb44f0, Connected”  66,143 105x61
+    66,155 105x19 Attic · 42bb44f0
+    66,174 62.7x18 Connected
+button “Unpair, Attic · 42bb44f0, Unpair”  260.3,156.3 67.7x34
+    273.3,165.3 41.7x16.3 Unpair
+text “Phone · bae93fea, Connected, This phone can’t approve anything on studio yet, so it can’t unpair this device.”  66,204 182.3x115
+    66,216 113x19 Phone · bae93fea
+    66,235 62.7x18 Connected
+    66,253 182.3x54 in 3 lines This phone can’t approve anything on studio yet, so it can’t unpair this device.
+button “Unpair, Phone · bae93fea, Unpair”, This phone can’t approve anything on studio yet, so it can’t unpair this device., can't be pressed  260.3,244.3 67.7x34
+    273.3,253.3 41.7x16.3 Unpair
+text “Phone · f607f615, Not connected”  66,319 112.7x61
+    66,331 112.7x19 Phone · f607f615
+    66,350 85.3x18 Not connected
+button “Unpair, Phone · f607f615, Unpair”  260.3,332.3 67.7x34
+    273.3,341.3 41.7x16.3 Unpair
+text “Device without a name · 7f343b4e, Simulator · Not connected”  66,380 182.3x80
+    66,392 182.3x38 in 2 lines Device without a name · 7f343b4e
+    66,430 150.7x18 Simulator · Not connected
+button “Unpair, Device without a name · 7f343b4e, Unpair”  260.3,403 67.7x34
+    273.3,412 41.7x16.3 Unpair
+text “Glasses, Connected, studio can’t do this right now.”  66,460 169x79
+    66,472 50.7x19 Glasses
+    66,491 62.7x18 Connected
+    66,509 169x18 studio can’t do this right now.
+button “Unpair, Glasses, Unpair”, studio can’t do this right now., can't be pressed  260.3,482.3 67.7x34
+    273.3,491.3 41.7x16.3 Unpair
+text “Pocket phone, This phone”  16,539 328x61
+    66,551 88.3x19 Pocket phone
+    66,570 63.7x18 This phone
+text “Laptop isn’t paired with Attic · 42bb44f0”  32,612 197x62
+    32,624 197x38 in 2 lines Laptop isn’t paired with Attic · 42bb44f0
+button “Pair them, Laptop isn’t paired with Attic · 42bb44f0, Pair them”  241,626 87x34
+    254,635 61x16.3 Pair them
+text “What each device may do is set on the computer.”  24,686 283x18
+    24,686 283x18 What each device may do is set on the computer.
+button “Remove from this phone”  16,718 328x50
+    66,732.7 176.7x21 Remove from this phone

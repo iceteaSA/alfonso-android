@@ -11,14 +11,14 @@ text “2 notes, 1 reply and 3 marks go with your answer”  24,200 272x36
     24,200 272x36 in 2 lines 2 notes, 1 reply and 3 marks go with your answer
 field “Or answer in your own words, The map, but please turn it so that the harbour is at the bottom.”  16,250 288x61
     16,250 256x42 in 2 lines The map, but please turn it so that the harbour is at the bottom.
-button “Send answer with 2 notes, 1 reply and 3 marks”  32,360.7 260x44.7
-    45,366.7 234x32.7 in 2 lines Send answer with 2 notes, 1 reply and 3 marks
-heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,443 182.7x18
-    22,443 182.7x18 ASK JUNIPER A QUESTION
-field “Ask Juniper a question, Ask for clarification, ”  16,469 288x48
-    16,469 113.3x21 
-    32,482 138.3x23 Ask for clarification
-text “This asks for more information without sending an answer or closing the question.”  32,517 256x36
-    32,517 256x36 in 2 lines This asks for more information without sending an answer or closing the question.
-button “Send question”, can't be pressed  175,564 117x28
-    188,573 91x16.3 Send question
+button “Send answer with 2 notes, 1 reply and 3 marks”  32,359 260x48.7
+    45,367 234x32.7 in 2 lines Send answer with 2 notes, 1 reply and 3 marks
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,443.7 182.7x18
+    22,443.7 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,469.7 288x48
+    16,469.7 113.3x21 
+    32,482.7 138.3x23 Ask for clarification
+text “This asks for more information without sending an answer or closing the question.”  32,517.7 256x36
+    32,517.7 256x36 in 2 lines This asks for more information without sending an answer or closing the question.
+button “Send question”, can't be pressed  175,564.7 117x27.3
+    188,573.7 91x16.3 Send question

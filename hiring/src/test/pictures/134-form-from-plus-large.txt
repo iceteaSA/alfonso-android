@@ -1,0 +1,27 @@
+button “Close”  14,38 44x44
+heading “New Fonso”  128.3,47.7 103.3x24.3
+    128.3,47.7 103.3x24.3 New Fonso
+button “Change the look”  31,139 46x46
+field “Name, ”  90,102 240x71.7
+    90,102 200x37 
+button “Another look”  90,179 150x37.3
+    90,179 150x37.3 Another look
+button “Project, Pick a project”  16,243.7 328x61
+    32,255.7 90.3x37 Project
+    146.3,256.3 156.7x35.3 Pick a project
+button “Workspace, Pick a workspace”  16,304.7 328x96.3
+    32,316.7 140.3x37 Workspace
+    32,353.7 202x35.3 Pick a workspace
+field “What is it in charge of?, ”  16,413 328x100.7
+    16,413 200x37 
+    22,413 257.3x34.7 What is it in charge of?
+text “Kind, Fonso”  16,525.7 328x61
+    32,537.7 56.3x37 Kind
+    256.7,538.3 71.3x35.3 Fonso
+text “Model, –”  16,586.7 328x61
+    32,598.7 78.7x37 Model
+    311,599.3 17x35.3 –
+button “Hire”, can't be pressed  16,668.3 328x67
+    154,683.3 52.3x37 Hire
+text “Pick a project”  24,741.3 151x34.7
+    24,741.3 151x34.7 Pick a project

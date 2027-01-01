@@ -35,33 +35,41 @@ public final class InFeaturesSignInsPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSigninsPage list() { return list(new io.cortexkit.alfonso.bridge.flat.InSigninsPage()); }
   public io.cortexkit.alfonso.bridge.flat.InSigninsPage list(io.cortexkit.alfonso.bridge.flat.InSigninsPage obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean listSame() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold vaultHolds(int j) { return vaultHolds(new io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold vaultHolds(io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int vaultHoldsLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold.Vector vaultHoldsVector() { return vaultHoldsVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold.Vector vaultHoldsVector(io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean vaultHoldsSame() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSigninsPlace focus() { return focus(new io.cortexkit.alfonso.bridge.flat.InSigninsPlace()); }
-  public io.cortexkit.alfonso.bridge.flat.InSigninsPlace focus(io.cortexkit.alfonso.bridge.flat.InSigninsPlace obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSigninsPlace focus(io.cortexkit.alfonso.bridge.flat.InSigninsPlace obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSigninsRow row() { return row(new io.cortexkit.alfonso.bridge.flat.InSigninsRow()); }
-  public io.cortexkit.alfonso.bridge.flat.InSigninsRow row(io.cortexkit.alfonso.bridge.flat.InSigninsRow obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean rowSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSigninsRow row(io.cortexkit.alfonso.bridge.flat.InSigninsRow obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean rowSame() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSigninsSignInPage one() { return one(new io.cortexkit.alfonso.bridge.flat.InSigninsSignInPage()); }
-  public io.cortexkit.alfonso.bridge.flat.InSigninsSignInPage one(io.cortexkit.alfonso.bridge.flat.InSigninsSignInPage obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean oneSame() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSigninsSignInPage one(io.cortexkit.alfonso.bridge.flat.InSigninsSignInPage obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean oneSame() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSigninsAccessPage access() { return access(new io.cortexkit.alfonso.bridge.flat.InSigninsAccessPage()); }
-  public io.cortexkit.alfonso.bridge.flat.InSigninsAccessPage access(io.cortexkit.alfonso.bridge.flat.InSigninsAccessPage obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSigninsAccessPage access(io.cortexkit.alfonso.bridge.flat.InSigninsAccessPage obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSigninsSheet sheet() { return sheet(new io.cortexkit.alfonso.bridge.flat.InSigninsSheet()); }
-  public io.cortexkit.alfonso.bridge.flat.InSigninsSheet sheet(io.cortexkit.alfonso.bridge.flat.InSigninsSheet obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean sheetSame() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSigninsSheet sheet(io.cortexkit.alfonso.bridge.flat.InSigninsSheet obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean sheetSame() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices linkedServices() { return linkedServices(new io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices()); }
-  public io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices linkedServices(io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices linkedServices(io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.CauseOn troubles(int j) { return troubles(new io.cortexkit.alfonso.bridge.flat.CauseOn(), j); }
-  public io.cortexkit.alfonso.bridge.flat.CauseOn troubles(io.cortexkit.alfonso.bridge.flat.CauseOn obj, int j) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int troublesLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn troubles(io.cortexkit.alfonso.bridge.flat.CauseOn obj, int j) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int troublesLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.CauseOn.Vector troublesVector() { return troublesVector(new io.cortexkit.alfonso.bridge.flat.CauseOn.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.CauseOn.Vector troublesVector(io.cortexkit.alfonso.bridge.flat.CauseOn.Vector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean troublesSame() { int o = __offset(32); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn.Vector troublesVector(io.cortexkit.alfonso.bridge.flat.CauseOn.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean troublesSame() { int o = __offset(36); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesSignInsPage(FlatBufferBuilder builder,
       int atOffset,
       int searchOffset,
       int listOffset,
       boolean listSame,
+      int vaultHoldsOffset,
+      boolean vaultHoldsSame,
       int focusOffset,
       int rowOffset,
       boolean rowSame,
@@ -73,7 +81,7 @@ public final class InFeaturesSignInsPage extends Table {
       int linkedServicesOffset,
       int troublesOffset,
       boolean troublesSame) {
-    builder.startTable(15);
+    builder.startTable(17);
     InFeaturesSignInsPage.addTroubles(builder, troublesOffset);
     InFeaturesSignInsPage.addLinkedServices(builder, linkedServicesOffset);
     InFeaturesSignInsPage.addSheet(builder, sheetOffset);
@@ -81,6 +89,7 @@ public final class InFeaturesSignInsPage extends Table {
     InFeaturesSignInsPage.addOne(builder, oneOffset);
     InFeaturesSignInsPage.addRow(builder, rowOffset);
     InFeaturesSignInsPage.addFocus(builder, focusOffset);
+    InFeaturesSignInsPage.addVaultHolds(builder, vaultHoldsOffset);
     InFeaturesSignInsPage.addList(builder, listOffset);
     InFeaturesSignInsPage.addSearch(builder, searchOffset);
     InFeaturesSignInsPage.addAt(builder, atOffset);
@@ -88,28 +97,33 @@ public final class InFeaturesSignInsPage extends Table {
     InFeaturesSignInsPage.addSheetSame(builder, sheetSame);
     InFeaturesSignInsPage.addOneSame(builder, oneSame);
     InFeaturesSignInsPage.addRowSame(builder, rowSame);
+    InFeaturesSignInsPage.addVaultHoldsSame(builder, vaultHoldsSame);
     InFeaturesSignInsPage.addListSame(builder, listSame);
     return InFeaturesSignInsPage.endInFeaturesSignInsPage(builder);
   }
 
-  public static void startInFeaturesSignInsPage(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startInFeaturesSignInsPage(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addAt(FlatBufferBuilder builder, int atOffset) { builder.addOffset(0, atOffset, 0); }
   public static void addSearch(FlatBufferBuilder builder, int searchOffset) { builder.addOffset(1, searchOffset, 0); }
   public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(2, listOffset, 0); }
   public static void addListSame(FlatBufferBuilder builder, boolean listSame) { builder.addBoolean(3, listSame, false); }
-  public static void addFocus(FlatBufferBuilder builder, int focusOffset) { builder.addOffset(4, focusOffset, 0); }
-  public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(5, rowOffset, 0); }
-  public static void addRowSame(FlatBufferBuilder builder, boolean rowSame) { builder.addBoolean(6, rowSame, false); }
-  public static void addOne(FlatBufferBuilder builder, int oneOffset) { builder.addOffset(7, oneOffset, 0); }
-  public static void addOneSame(FlatBufferBuilder builder, boolean oneSame) { builder.addBoolean(8, oneSame, false); }
-  public static void addAccess(FlatBufferBuilder builder, int accessOffset) { builder.addOffset(9, accessOffset, 0); }
-  public static void addSheet(FlatBufferBuilder builder, int sheetOffset) { builder.addOffset(10, sheetOffset, 0); }
-  public static void addSheetSame(FlatBufferBuilder builder, boolean sheetSame) { builder.addBoolean(11, sheetSame, false); }
-  public static void addLinkedServices(FlatBufferBuilder builder, int linkedServicesOffset) { builder.addOffset(12, linkedServicesOffset, 0); }
-  public static void addTroubles(FlatBufferBuilder builder, int troublesOffset) { builder.addOffset(13, troublesOffset, 0); }
+  public static void addVaultHolds(FlatBufferBuilder builder, int vaultHoldsOffset) { builder.addOffset(4, vaultHoldsOffset, 0); }
+  public static int createVaultHoldsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startVaultHoldsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addVaultHoldsSame(FlatBufferBuilder builder, boolean vaultHoldsSame) { builder.addBoolean(5, vaultHoldsSame, false); }
+  public static void addFocus(FlatBufferBuilder builder, int focusOffset) { builder.addOffset(6, focusOffset, 0); }
+  public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(7, rowOffset, 0); }
+  public static void addRowSame(FlatBufferBuilder builder, boolean rowSame) { builder.addBoolean(8, rowSame, false); }
+  public static void addOne(FlatBufferBuilder builder, int oneOffset) { builder.addOffset(9, oneOffset, 0); }
+  public static void addOneSame(FlatBufferBuilder builder, boolean oneSame) { builder.addBoolean(10, oneSame, false); }
+  public static void addAccess(FlatBufferBuilder builder, int accessOffset) { builder.addOffset(11, accessOffset, 0); }
+  public static void addSheet(FlatBufferBuilder builder, int sheetOffset) { builder.addOffset(12, sheetOffset, 0); }
+  public static void addSheetSame(FlatBufferBuilder builder, boolean sheetSame) { builder.addBoolean(13, sheetSame, false); }
+  public static void addLinkedServices(FlatBufferBuilder builder, int linkedServicesOffset) { builder.addOffset(14, linkedServicesOffset, 0); }
+  public static void addTroubles(FlatBufferBuilder builder, int troublesOffset) { builder.addOffset(15, troublesOffset, 0); }
   public static int createTroublesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startTroublesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addTroublesSame(FlatBufferBuilder builder, boolean troublesSame) { builder.addBoolean(14, troublesSame, false); }
+  public static void addTroublesSame(FlatBufferBuilder builder, boolean troublesSame) { builder.addBoolean(16, troublesSame, false); }
   public static int endInFeaturesSignInsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // at

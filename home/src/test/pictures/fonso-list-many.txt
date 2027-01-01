@@ -1,0 +1,37 @@
+button “Menu”  14,38 44x44
+button “Filter”, on  302,38 44x44
+text “Fonsos”  153.7,50.7 52.3x19
+    153.7,50.7 52.3x19 Fonsos
+sheet “Fonsos”  0,0 360x820
+button “Fonso P”, 4 waiting for you  0,88 360x38
+    72,87.7 58.3x21 Fonso P
+    329,90 6.3x16 4
+button “Fonso K”, 3 waiting for you  0,126 360x56
+    72,143.7 58.3x21 Fonso K
+    329,146 6x16 3
+button “Fonso A”, 1 waiting for you  0,182 360x56
+    72,199.7 58.7x21 Fonso A
+    330,202 4.3x16 1
+button “Fonso B”  0,238 360x56
+    72,255.7 58.3x21 Fonso B
+button “Fonso C”  0,294 360x56
+    72,311.7 58.3x21 Fonso C
+button “Fonso D”  0,350 360x56
+    72,367.7 58.3x21 Fonso D
+button “Fonso E”  0,406 360x56
+    72,423.7 57x21 Fonso E
+button “Fonso G”  0,462 360x56
+    72,479.7 59x21 Fonso G
+button “Fonso H”  0,518 360x56
+    72,535.7 59.3x21 Fonso H
+button “Fonso I”  0,574 360x56
+    72,591.7 52.7x21 Fonso I
+button “Fonso J”  0,630 360x56
+    72,647.7 57x21 Fonso J
+button “Fonso L”  0,686 360x56
+    72,703.7 56.7x21 Fonso L
+button “Fonso M”  0,742 360x56
+    72,759.7 62x21 Fonso M
+button “Fonso N”  0,798 360x22
+    72,815.7 59.3x21 Fonso N
+button “Close the list”  158,742 44x44

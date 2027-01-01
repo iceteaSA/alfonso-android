@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Mail”  160,47.7 39.7x24.3
+    160,47.7 39.7x24.3 Mail
+text “Mira is told about new mail to these addresses and can read it.”  24,92 312x104
+    24,92 312x104 in 3 lines Mira is told about new mail to these addresses and can read it.
+button “billing@example.com, From ada@example.org, “Invoice” in the subject, Last checked 09:41”  16,210 328x271.3
+    82,222 221x74 in 2 lines billing@example.com
+    82,296 221x138.7 in 4 lines From ada@example.org, “Invoice” in the subject
+    82,434.7 216x34.7 Last checked 09:41
+button “repairs@example.com, All new mail, Birch isn’t answering, and Alfonso looks from there.”  16,481.3 328x271.3
+    82,493.3 221x74 in 2 lines repairs@example.com
+    82,567.3 134.3x34.7 All new mail
+    82,602 221x138.7 in 4 lines Birch isn’t answering, and Alfonso looks from there.
+button “Assign an address…”  16,764.7 328x55.3
+    46.7,779.7 252.3x37 Assign an address…

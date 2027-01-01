@@ -13,12 +13,18 @@ import io.cortexkit.alfonso.bridge.flat.InDocumentsStored as FlatInDocumentsStor
 import io.cortexkit.alfonso.bridge.flat.View as FlatView
 
 internal class DownReader() {
+    private var cachedAddcomputerpage: AddcomputerpageReader? = null
+    internal val addcomputerpage: AddcomputerpageReader
+        get() = cachedAddcomputerpage ?: AddcomputerpageReader(this).also { cachedAddcomputerpage = it }
     private var cachedAlerts: AlertsReader? = null
     internal val alerts: AlertsReader
         get() = cachedAlerts ?: AlertsReader(this).also { cachedAlerts = it }
     private var cachedApproval: ApprovalReader? = null
     internal val approval: ApprovalReader
         get() = cachedApproval ?: ApprovalReader(this).also { cachedApproval = it }
+    private var cachedApprovalstanding: ApprovalstandingReader? = null
+    internal val approvalstanding: ApprovalstandingReader
+        get() = cachedApprovalstanding ?: ApprovalstandingReader(this).also { cachedApprovalstanding = it }
     private var cachedApprovalwords: ApprovalwordsReader? = null
     internal val approvalwords: ApprovalwordsReader
         get() = cachedApprovalwords ?: ApprovalwordsReader(this).also { cachedApprovalwords = it }
@@ -58,6 +64,9 @@ internal class DownReader() {
     private var cachedCommands: CommandsReader? = null
     internal val commands: CommandsReader
         get() = cachedCommands ?: CommandsReader(this).also { cachedCommands = it }
+    private var cachedComputers: ComputersReader? = null
+    internal val computers: ComputersReader
+        get() = cachedComputers ?: ComputersReader(this).also { cachedComputers = it }
     private var cachedConnections: ConnectionsReader? = null
     internal val connections: ConnectionsReader
         get() = cachedConnections ?: ConnectionsReader(this).also { cachedConnections = it }
@@ -109,6 +118,15 @@ internal class DownReader() {
     private var cachedJourney: JourneyReader? = null
     internal val journey: JourneyReader
         get() = cachedJourney ?: JourneyReader(this).also { cachedJourney = it }
+    private var cachedKeyedit: KeyeditReader? = null
+    internal val keyedit: KeyeditReader
+        get() = cachedKeyedit ?: KeyeditReader(this).also { cachedKeyedit = it }
+    private var cachedMail: MailReader? = null
+    internal val mail: MailReader
+        get() = cachedMail ?: MailReader(this).also { cachedMail = it }
+    private var cachedMailrules: MailrulesReader? = null
+    internal val mailrules: MailrulesReader
+        get() = cachedMailrules ?: MailrulesReader(this).also { cachedMailrules = it }
     private var cachedMakeup: MakeupReader? = null
     internal val makeup: MakeupReader
         get() = cachedMakeup ?: MakeupReader(this).also { cachedMakeup = it }
@@ -127,6 +145,12 @@ internal class DownReader() {
     private var cachedOutbox: OutboxReader? = null
     internal val outbox: OutboxReader
         get() = cachedOutbox ?: OutboxReader(this).also { cachedOutbox = it }
+    private var cachedOutboxwords: OutboxwordsReader? = null
+    internal val outboxwords: OutboxwordsReader
+        get() = cachedOutboxwords ?: OutboxwordsReader(this).also { cachedOutboxwords = it }
+    private var cachedPackagewords: PackagewordsReader? = null
+    internal val packagewords: PackagewordsReader
+        get() = cachedPackagewords ?: PackagewordsReader(this).also { cachedPackagewords = it }
     private var cachedPanel: PanelReader? = null
     internal val panel: PanelReader
         get() = cachedPanel ?: PanelReader(this).also { cachedPanel = it }
@@ -154,9 +178,9 @@ internal class DownReader() {
     private var cachedRecovery: RecoveryReader? = null
     internal val recovery: RecoveryReader
         get() = cachedRecovery ?: RecoveryReader(this).also { cachedRecovery = it }
-    private var cachedRestore: RestoreReader? = null
-    internal val restore: RestoreReader
-        get() = cachedRestore ?: RestoreReader(this).also { cachedRestore = it }
+    private var cachedRemovecomputer: RemovecomputerReader? = null
+    internal val removecomputer: RemovecomputerReader
+        get() = cachedRemovecomputer ?: RemovecomputerReader(this).also { cachedRemovecomputer = it }
     private var cachedRooms: RoomsReader? = null
     internal val rooms: RoomsReader
         get() = cachedRooms ?: RoomsReader(this).also { cachedRooms = it }

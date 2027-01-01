@@ -1,27 +1,27 @@
 sheet “Add a secret”  0,64 360x756
-button “Cancel”  16,95.3 98x37
-    22,95.3 86x37 Cancel
-button “Save”  249,90 95x48
-    267,96 59x36 Save
-heading “Add a secret”  22,146 180.7x42.3
-    22,146 180.7x42.3 Add a secret
-one of several “API key”, chosen  16,202.3 114.7x50.7
-    29,209.3 88.7x36.7 API key
-one of several “Site login”, not chosen  137.7,202.3 139x50.7
-    150.7,209.3 113x36.7 Site login
-one of several “Password for sudo”, not chosen  16,253 250x50.7
-    29,260 224x36.7 Password for sudo
-field “Name, Fonsos ask for it by this name., printer-api”  16,303.7 328x176
-    16,303.7 200x37 printer-api
-    22,303.7 66.3x34.7 Name
-    22,410.3 316x69.3 in 2 lines Fonsos ask for it by this name.
-field “Where it’s used, api.harbour-print.example”  16,531.3 328x61
-    16,531.3 318.7x37 api.harbour-print.example
-field “Path prefix (optional), such as /v1, /v1”  16,593 328x61
-    16,593 200x37 /v1
-button “Add another host”  22,671.3 201x37.3
-    22,671.3 201x37.3 Add another host
-heading “Where the key goes”  22,714 221.7x34.7
-    22,714 221.7x34.7 Where the key goes
-one of several “Authorization: Bearer”, not chosen  16,753.7 286.3x32.3
-    29,760.7 260.3x36.7 Authorization: Bearer
+button “Cancel”  16,101.3 98x37
+    22,101.3 86x37 Cancel
+button “Save”  249,90 95x60
+    267,102 59x36 Save
+heading “Add a secret”  22,158 180.7x42.3
+    22,158 180.7x42.3 Add a secret
+one of several “API key”, chosen  16,214.3 114.7x50.7
+    29,221.3 88.7x36.7 API key
+one of several “Site login”, not chosen  137.7,214.3 139x50.7
+    150.7,221.3 113x36.7 Site login
+one of several “Password for sudo”, not chosen  16,265 250x50.7
+    29,272 224x36.7 Password for sudo
+field “Name, Fonsos ask for it by this name., printer-api”  16,315.7 328x176
+    16,315.7 200x37 printer-api
+    22,315.7 66.3x34.7 Name
+    22,422.3 316x69.3 in 2 lines Fonsos ask for it by this name.
+field “Where it’s used, api.harbour-print.example”  16,543.3 328x61
+    16,543.3 318.7x37 api.harbour-print.example
+field “Path prefix (optional), such as /v1, /v1”  16,605 328x61
+    16,605 200x37 /v1
+button “Add another host”  22,683.3 201x37.3
+    22,683.3 201x37.3 Add another host
+heading “Where the key goes”  22,726 221.7x34.7
+    22,726 221.7x34.7 Where the key goes
+one of several “Authorization: Bearer”, not chosen  16,765.7 286.3x20.3
+    29,772.7 260.3x36.7 Authorization: Bearer

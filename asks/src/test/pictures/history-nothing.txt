@@ -8,5 +8,5 @@ tab “History”, chosen  180,94 164x44
 DropdownList “Answered by, You”  16,153 151.3x34
     29,160 80x20 Answered by
     114,162 24.3x16.3 You
-heading “Nothing here yet. When you answer a request, your answer appears here.”  24,310 312x84.7
-    24,310 312x84.7 in 3 lines Nothing here yet. When you answer a request, your answer appears here.
+heading “Nothing here yet. When you answer a request, it appears here.”  24,310 312x84.7
+    24,310 312x84.7 in 3 lines Nothing here yet. When you answer a request, it appears here.

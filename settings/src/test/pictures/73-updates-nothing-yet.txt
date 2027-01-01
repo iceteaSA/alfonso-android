@@ -1,0 +1,10 @@
+button “Back”  14,38 44x44
+heading “Updates”  148.3,50 63.3x19.7
+    148.3,50 63.3x19.7 Updates
+heading “Your computers, YOUR COMPUTERS”  22,108 130x18
+    22,108 130x18 YOUR COMPUTERS
+text “Birch”  16,134 328x50
+    52,148.7 38x21 Birch
+text “Oak server, It isn’t known whether it has updates.”  16,184 328x63
+    52,196 78.3x21 Oak server
+    52,217 214.7x18 It isn’t known whether it has updates.

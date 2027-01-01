@@ -1,0 +1,5 @@
+button “Back”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+heading “studio is still starting, so some of its permissions may be missing here.”  24,208 312x84.7
+    24,208 312x84.7 in 3 lines studio is still starting, so some of its permissions may be missing here.

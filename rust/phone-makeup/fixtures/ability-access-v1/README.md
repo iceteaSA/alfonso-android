@@ -46,9 +46,8 @@ when turning on the ability. Both also include the package `version` and an
 `acts` boolean that is true if any operation can act. `list` reports package
 and grant information without reading personal stores or checking setup.
 `unavailable` appears only on catalog-installed ability rows; built-in rows
-never carry it. The host review key is a compile-time switch that a release
-build sets only after a security review of the code that runs installed
-abilities. Without it, installed (catalog) abilities are refused; built-in
+never carry it. The host review key is a compile-time switch, set in every
+release. Without it, installed (catalog) abilities are refused; built-in
 readers are unaffected. `list.unavailable` is recorded on Linux with the key
 set (`reach_unenforceable` only occurs on Linux, and `ability_host_unavailable`
 would mask the other codes when the key is unset); `list.unavailable-host` is
@@ -65,6 +64,12 @@ for example, “Choose at least one calendar first.” The Cingulate card's
 `card_picks` sections carry the same `item_noun` from the same table, so the
 greyed Allow reads “Choose at least one calendar first.” The noun is display
 only and is not part of `picks_digest`.
+
+`item_kind` beside it says the same as a word that never changes, so that an app can
+have a whole sentence of its own for each kind: `app`, `site`, `mail_command`,
+`calendar`, `reminder_list`, `contact_group`, `chat`, `mailbox` or `email_address`.
+An app that doesn't know the word uses `item_noun`. Only `choices` replies have it: it
+never stands on a card and isn't part of `picks_digest`.
 
 ## Optional section and option members
 
@@ -149,7 +154,10 @@ stem. `missing_ability` gives `ability_unknown` when there was no grant and
 `ability_not_installed` when removal clears a saved grant. `retired_method`
 gives an `unknown_method` error frame. The other refusal replies reuse the
 normal request: `get` with an unauthorized caller, `list` with an unusable
-grants store, or `choices` with source or setup problems. All confirmation
+grants store, or `choices` with source or setup problems. For `setup_needed` and
+`source_missing` the reply has a `remedy`, a sentence for the person that names
+the app to open or install; for `source_missing` there is one per store. All
+confirmation
 refusals use the normal `grant` request. In particular, `cancelled.reply.json`
 records a confirmation withdrawn while `grant` is still live;
 `request_cancelled.reply.json` records cancellation of `grant` itself.

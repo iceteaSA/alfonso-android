@@ -1,15 +1,15 @@
-sheet “Revoke access to printer-api?”  0,240 360x580
-heading “Revoke access to printer-api?”  22,266 316x84.7
-    22,266 316x84.7 in 2 lines Revoke access to printer-api?
-text “Juniper and its workers will have to ask again.”  22,366.7 316x74.7
-    22,366.7 316x74.7 in 2 lines Juniper and its workers will have to ask again.
-text “This ends it on studio.”  22,447.3 254x37.3
-    22,447.3 254x37.3 This ends it on studio.
-text “It still counts on studio until studio has heard of it.”  22,490.7 316x74.7
-    22,490.7 316x74.7 in 2 lines It still counts on studio until studio has heard of it.
-text “2 versions of this permission end together.”  22,571.3 316x74.7
-    22,571.3 316x74.7 in 2 lines 2 versions of this permission end together.
-button “Revoke”  16,662 328x52
-    133.7,669.7 93x37 Revoke
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+sheet “Revoke access to printer-api?”  0,210 360x610
+heading “Revoke access to printer-api?”  22,236 316x84.7
+    22,236 316x84.7 in 2 lines Revoke access to printer-api?
+text “Juniper and its workers will have to ask again.”  22,336.7 316x74.7
+    22,336.7 316x74.7 in 2 lines Juniper and its workers will have to ask again.
+text “This ends it on studio.”  22,417.3 254x37.3
+    22,417.3 254x37.3 This ends it on studio.
+text “It still counts on studio until studio has heard of it.”  22,460.7 316x74.7
+    22,460.7 316x74.7 in 2 lines It still counts on studio until studio has heard of it.
+text “2 versions of this permission end together.”  22,541.3 316x74.7
+    22,541.3 316x74.7 in 2 lines 2 versions of this permission end together.
+button “Revoke”  16,632 328x67
+    133.7,647 93x37 Revoke
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

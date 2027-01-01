@@ -10,26 +10,32 @@ heading “Code Tools, CODE TOOLS”  22,219 90x18
     22,219 90x18 CODE TOOLS
 text “Keep edits inside project”  32,257 178.3x21
     32,257 178.3x21 Keep edits inside project
-text “On, Off”  32,278 66x20
-    32,278 17.3x20 On
-    78.3,278 19.7x20 Off
-text “Loosens a protection”  32,298 296x28
-    59,302 269x20 Loosens a protection
-heading “Context and Memory Manager, CONTEXT AND MEMORY MANAGER”  22,366 242.3x18
-    22,366 242.3x18 CONTEXT AND MEMORY MANAGER
-text “Clock note interval”  32,404 135.3x21
-    32,404 135.3x21 Clock note interval
-text “30m, 1h”  32,425 73x20
-    32,425 28.3x20 30m
-    89.3,425 15.7x20 1h
-text “Reranking candidate count”  32,469 193.3x21
-    32,469 193.3x21 Reranking candidate count
-text “5, 10”  32,490 53x20
-    32,490 8x20 5
-    69,490 16x20 10
-button “Exact values”  22,548 79.3x20
-    22,548 79.3x20 Exact values
-button “Approve with your fingerprint”  16,666 328x52
-    89,681.7 210x21 Approve with your fingerprint
+text “Before: On. After: Off.”  32,288 296x55
+    44,296 39.3x18 Before
+    44,314 20x21 On
+    210,296 29.7x18 After
+    210,314 22.3x21 Off
+text “Loosens a protection”  32,347 296x28
+    59,351 269x20 Loosens a protection
+heading “Context and Memory Manager, CONTEXT AND MEMORY MANAGER”  22,415 242.3x18
+    22,415 242.3x18 CONTEXT AND MEMORY MANAGER
+text “Clock note interval”  32,453 135.3x21
+    32,453 135.3x21 Clock note interval
+text “Before: 30m. After: 1h.”  32,484 296x55
+    44,492 39.3x18 Before
+    44,510 32x21 30m
+    210,492 29.7x18 After
+    210,510 18.3x21 1h
+text “Reranking candidate count”  32,567 193.3x21
+    32,567 193.3x21 Reranking candidate count
+text “Before: 5. After: 10.”  32,598 296x30
+    44,606 39.3x18 Before
+    44,624 9x21 5
+    210,606 29.7x18 After
+    210,624 18.7x21 10
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
 button “Undo the changes”  16,728 328x52
     115.3,743.7 129.7x21 Undo the changes

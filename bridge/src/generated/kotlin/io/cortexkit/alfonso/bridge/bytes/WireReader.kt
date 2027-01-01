@@ -391,6 +391,7 @@ internal class WireReader(private val all: DownReader) {
         code = from.code(),
         text = from.text(),
         cardId = from.cardId(),
+        admissionReason = from.admissionReason(),
     )
 
     fun heldState(from: FlatHeldState): HeldState = when (val variant = from.variant()) {

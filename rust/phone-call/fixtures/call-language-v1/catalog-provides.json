@@ -1,0 +1,16 @@
+{
+    "provides": [
+        "media-provider/v1",
+        "doctor/v1",
+        "scope-federated/v1",
+        "operator-app/v1",
+        "head-session-voice-front/v1",
+        "realtime-languages/v1",
+        "notice-record-writer/v1",
+        "tool-provider/v1",
+        "tool-views/v1",
+        "call-modes/v1",
+        "image-generate/v1",
+        "worker-runs/v1"
+    ]
+}

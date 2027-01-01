@@ -30,54 +30,63 @@ public final class InPermissionsRow extends Table {
   public String key() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer keyAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer keyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
+  public String parent() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer parentAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer parentInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsHolderKey holder() { return holder(new io.cortexkit.alfonso.bridge.flat.InPermissionsHolderKey()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsHolderKey holder(io.cortexkit.alfonso.bridge.flat.InPermissionsHolderKey obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String heldBy() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer heldByAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer heldByInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public boolean throughWorker() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String subject() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer subjectAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer subjectInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
-  public String sentence() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer sentenceAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
-  public ByteBuffer sentenceInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
-  public String line() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer lineAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer lineInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsHolderKey holder(io.cortexkit.alfonso.bridge.flat.InPermissionsHolderKey obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String heldBy() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer heldByAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer heldByInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public boolean throughWorker() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String subject() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer subjectAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer subjectInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public String sentence() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer sentenceAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer sentenceInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public String line() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer lineAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer lineInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionText read() { return read(new io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionText()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionText read(io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionText obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionText read(io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionText obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsModule module() { return module(new io.cortexkit.alfonso.bridge.flat.InPermissionsModule()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsModule module(io.cortexkit.alfonso.bridge.flat.InPermissionsModule obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean broad() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public int effect() { int o = __offset(24); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean everywhere() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean counts() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String methods(int j) { int o = __offset(30); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int methodsLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsModule module(io.cortexkit.alfonso.bridge.flat.InPermissionsModule obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionIdentity identity() { return identity(new io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionIdentity()); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionIdentity identity(io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionIdentity obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean broad() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public int effect() { int o = __offset(28); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean everywhere() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean counts() { int o = __offset(32); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String methods(int j) { int o = __offset(34); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int methodsLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
   public StringVector methodsVector() { return methodsVector(new StringVector()); }
-  public StringVector methodsVector(StringVector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public StringVector methodsVector(StringVector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsMail mail() { return mail(new io.cortexkit.alfonso.bridge.flat.InPermissionsMail()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsMail mail(io.cortexkit.alfonso.bridge.flat.InPermissionsMail obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsMail mail(io.cortexkit.alfonso.bridge.flat.InPermissionsMail obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsEnds ends() { return ends(new io.cortexkit.alfonso.bridge.flat.InPermissionsEnds()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsEnds ends(io.cortexkit.alfonso.bridge.flat.InPermissionsEnds obj) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsEnds ends(io.cortexkit.alfonso.bridge.flat.InPermissionsEnds obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName fonsoIsOn() { return fonsoIsOn(new io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName fonsoIsOn(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName fonsoIsOn(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsPlace places(int j) { return places(new io.cortexkit.alfonso.bridge.flat.InPermissionsPlace(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsPlace places(io.cortexkit.alfonso.bridge.flat.InPermissionsPlace obj, int j) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int placesLength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsPlace places(io.cortexkit.alfonso.bridge.flat.InPermissionsPlace obj, int j) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int placesLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsPlace.Vector placesVector() { return placesVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsPlace.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsPlace.Vector placesVector(io.cortexkit.alfonso.bridge.flat.InPermissionsPlace.Vector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsPlace.Vector placesVector(io.cortexkit.alfonso.bridge.flat.InPermissionsPlace.Vector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere elsewhere(int j) { return elsewhere(new io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere elsewhere(io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere obj, int j) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int elsewhereLength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere elsewhere(io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere obj, int j) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int elsewhereLength() { int o = __offset(44); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector elsewhereVector() { return elsewhereVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector elsewhereVector(io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean revoked() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public int offer() { int o = __offset(44); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector elsewhereVector(io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean revoked() { int o = __offset(46); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String removedOnlyOn() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer removedOnlyOnAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer removedOnlyOnInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  public int offer() { int o = __offset(50); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createInPermissionsRow(FlatBufferBuilder builder,
       int keyOffset,
+      int parentOffset,
       int holderOffset,
       int heldByOffset,
       boolean throughWorker,
@@ -86,6 +95,7 @@ public final class InPermissionsRow extends Table {
       int lineOffset,
       int readOffset,
       int moduleOffset,
+      int identityOffset,
       boolean broad,
       int effect,
       boolean everywhere,
@@ -97,14 +107,17 @@ public final class InPermissionsRow extends Table {
       int placesOffset,
       int elsewhereOffset,
       boolean revoked,
+      int removedOnlyOnOffset,
       int offer) {
-    builder.startTable(21);
+    builder.startTable(24);
+    InPermissionsRow.addRemovedOnlyOn(builder, removedOnlyOnOffset);
     InPermissionsRow.addElsewhere(builder, elsewhereOffset);
     InPermissionsRow.addPlaces(builder, placesOffset);
     InPermissionsRow.addFonsoIsOn(builder, fonsoIsOnOffset);
     InPermissionsRow.addEnds(builder, endsOffset);
     InPermissionsRow.addMail(builder, mailOffset);
     InPermissionsRow.addMethods(builder, methodsOffset);
+    InPermissionsRow.addIdentity(builder, identityOffset);
     InPermissionsRow.addModule(builder, moduleOffset);
     InPermissionsRow.addRead(builder, readOffset);
     InPermissionsRow.addLine(builder, lineOffset);
@@ -112,6 +125,7 @@ public final class InPermissionsRow extends Table {
     InPermissionsRow.addSubject(builder, subjectOffset);
     InPermissionsRow.addHeldBy(builder, heldByOffset);
     InPermissionsRow.addHolder(builder, holderOffset);
+    InPermissionsRow.addParent(builder, parentOffset);
     InPermissionsRow.addKey(builder, keyOffset);
     InPermissionsRow.addOffer(builder, offer);
     InPermissionsRow.addRevoked(builder, revoked);
@@ -123,41 +137,44 @@ public final class InPermissionsRow extends Table {
     return InPermissionsRow.endInPermissionsRow(builder);
   }
 
-  public static void startInPermissionsRow(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startInPermissionsRow(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
-  public static void addHolder(FlatBufferBuilder builder, int holderOffset) { builder.addOffset(1, holderOffset, 0); }
-  public static void addHeldBy(FlatBufferBuilder builder, int heldByOffset) { builder.addOffset(2, heldByOffset, 0); }
-  public static void addThroughWorker(FlatBufferBuilder builder, boolean throughWorker) { builder.addBoolean(3, throughWorker, false); }
-  public static void addSubject(FlatBufferBuilder builder, int subjectOffset) { builder.addOffset(4, subjectOffset, 0); }
-  public static void addSentence(FlatBufferBuilder builder, int sentenceOffset) { builder.addOffset(5, sentenceOffset, 0); }
-  public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(6, lineOffset, 0); }
-  public static void addRead(FlatBufferBuilder builder, int readOffset) { builder.addOffset(7, readOffset, 0); }
-  public static void addModule(FlatBufferBuilder builder, int moduleOffset) { builder.addOffset(8, moduleOffset, 0); }
-  public static void addBroad(FlatBufferBuilder builder, boolean broad) { builder.addBoolean(9, broad, false); }
-  public static void addEffect(FlatBufferBuilder builder, int effect) { builder.addByte(10, (byte) effect, (byte) 0); }
-  public static void addEverywhere(FlatBufferBuilder builder, boolean everywhere) { builder.addBoolean(11, everywhere, false); }
-  public static void addCounts(FlatBufferBuilder builder, boolean counts) { builder.addBoolean(12, counts, false); }
-  public static void addMethods(FlatBufferBuilder builder, int methodsOffset) { builder.addOffset(13, methodsOffset, 0); }
+  public static void addParent(FlatBufferBuilder builder, int parentOffset) { builder.addOffset(1, parentOffset, 0); }
+  public static void addHolder(FlatBufferBuilder builder, int holderOffset) { builder.addOffset(2, holderOffset, 0); }
+  public static void addHeldBy(FlatBufferBuilder builder, int heldByOffset) { builder.addOffset(3, heldByOffset, 0); }
+  public static void addThroughWorker(FlatBufferBuilder builder, boolean throughWorker) { builder.addBoolean(4, throughWorker, false); }
+  public static void addSubject(FlatBufferBuilder builder, int subjectOffset) { builder.addOffset(5, subjectOffset, 0); }
+  public static void addSentence(FlatBufferBuilder builder, int sentenceOffset) { builder.addOffset(6, sentenceOffset, 0); }
+  public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(7, lineOffset, 0); }
+  public static void addRead(FlatBufferBuilder builder, int readOffset) { builder.addOffset(8, readOffset, 0); }
+  public static void addModule(FlatBufferBuilder builder, int moduleOffset) { builder.addOffset(9, moduleOffset, 0); }
+  public static void addIdentity(FlatBufferBuilder builder, int identityOffset) { builder.addOffset(10, identityOffset, 0); }
+  public static void addBroad(FlatBufferBuilder builder, boolean broad) { builder.addBoolean(11, broad, false); }
+  public static void addEffect(FlatBufferBuilder builder, int effect) { builder.addByte(12, (byte) effect, (byte) 0); }
+  public static void addEverywhere(FlatBufferBuilder builder, boolean everywhere) { builder.addBoolean(13, everywhere, false); }
+  public static void addCounts(FlatBufferBuilder builder, boolean counts) { builder.addBoolean(14, counts, false); }
+  public static void addMethods(FlatBufferBuilder builder, int methodsOffset) { builder.addOffset(15, methodsOffset, 0); }
   public static int createMethodsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startMethodsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addMail(FlatBufferBuilder builder, int mailOffset) { builder.addOffset(14, mailOffset, 0); }
-  public static void addEnds(FlatBufferBuilder builder, int endsOffset) { builder.addOffset(15, endsOffset, 0); }
-  public static void addFonsoIsOn(FlatBufferBuilder builder, int fonsoIsOnOffset) { builder.addOffset(16, fonsoIsOnOffset, 0); }
-  public static void addPlaces(FlatBufferBuilder builder, int placesOffset) { builder.addOffset(17, placesOffset, 0); }
+  public static void addMail(FlatBufferBuilder builder, int mailOffset) { builder.addOffset(16, mailOffset, 0); }
+  public static void addEnds(FlatBufferBuilder builder, int endsOffset) { builder.addOffset(17, endsOffset, 0); }
+  public static void addFonsoIsOn(FlatBufferBuilder builder, int fonsoIsOnOffset) { builder.addOffset(18, fonsoIsOnOffset, 0); }
+  public static void addPlaces(FlatBufferBuilder builder, int placesOffset) { builder.addOffset(19, placesOffset, 0); }
   public static int createPlacesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startPlacesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addElsewhere(FlatBufferBuilder builder, int elsewhereOffset) { builder.addOffset(18, elsewhereOffset, 0); }
+  public static void addElsewhere(FlatBufferBuilder builder, int elsewhereOffset) { builder.addOffset(20, elsewhereOffset, 0); }
   public static int createElsewhereVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startElsewhereVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addRevoked(FlatBufferBuilder builder, boolean revoked) { builder.addBoolean(19, revoked, false); }
-  public static void addOffer(FlatBufferBuilder builder, int offer) { builder.addByte(20, (byte) offer, (byte) 0); }
+  public static void addRevoked(FlatBufferBuilder builder, boolean revoked) { builder.addBoolean(21, revoked, false); }
+  public static void addRemovedOnlyOn(FlatBufferBuilder builder, int removedOnlyOnOffset) { builder.addOffset(22, removedOnlyOnOffset, 0); }
+  public static void addOffer(FlatBufferBuilder builder, int offer) { builder.addByte(23, (byte) offer, (byte) 0); }
   public static int endInPermissionsRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key
-    builder.required(o, 6);  // holder
-    builder.required(o, 12);  // subject
-    builder.required(o, 20);  // module
-    builder.required(o, 34);  // ends
+    builder.required(o, 8);  // holder
+    builder.required(o, 14);  // subject
+    builder.required(o, 22);  // module
+    builder.required(o, 38);  // ends
     return o;
   }
 

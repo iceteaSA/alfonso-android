@@ -1,0 +1,9 @@
+sheet “Hiring Juniper”  0,423.3 360x396.7
+heading “Hiring Juniper”  22,449.3 204.7x42.3
+    22,449.3 204.7x42.3 Hiring Juniper
+text “The project “Garden” is there now, but nobody has been hired yet.”  24,507.7 312x104
+    24,507.7 312x104 in 3 lines The project “Garden” is there now, but nobody has been hired yet.
+text “The hire couldn’t be saved. Try again in a moment.”  24,625.7 312x69.3
+    24,625.7 312x69.3 in 2 lines The hire couldn’t be saved. Try again in a moment.
+button “Close”  16,709 328x67
+    144.7,724 71x37 Close

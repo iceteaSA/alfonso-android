@@ -1,0 +1,32 @@
+heading “ALF asks, On studio, agent-alf”  16,28 242x58
+    64,28 66x21 ALF asks
+    83,49 55.7x18 On studio
+    64,67 66x19 agent-alf
+button “Close”  260,35 44x44
+text “~/Work/orchard/plans/2027/may/week-two-inventory-archive, Folder”  16,90 288x12
+text “From Agent Foundational Toolkit”  24,114 188.7x18
+    24,114 188.7x18 From Agent Foundational Toolkit
+heading “Always allow changes in”  32,160 174x23
+    32,160 174x23 Always allow changes in
+text “/Users/alice”  32,189 256x156
+    40,197.7 7.3x19 ~
+one of several “/Users/alice/Work”, not chosen  61.3,189 48x48
+    69.3,203.7 29.3x19 Work
+one of several “/Users/alice/Work/orchard, Covers this project (suggested).”, chosen  115.3,189 67.3x48
+    123.3,203.7 51.3x19 orchard
+one of several “/Users/alice/Work/orchard/plans”, not chosen  188.7,189 52.7x48
+    196.7,203.7 36.7x19 plans
+one of several “/Users/alice/Work/orchard/plans/2027”, not chosen  32,243 48x48
+    40,257.7 29.3x19 2027
+one of several “/Users/alice/Work/orchard/plans/2027/may”, not chosen  86,243 48x48
+    94,257.7 22x19 may
+one of several “/Users/alice/Work/orchard/plans/2027/may/week-two-inventory-archive”, not chosen  32,297 206.7x48
+    40,311.7 190.7x19 week-two-inventory-archive
+text “Covers this project (suggested).”, is said when it changes  32,353 198.3x20
+    32,353 198.3x20 Covers this project (suggested).
+button “Allow once”  16,400 288x52
+    120.7,415.7 79x21 Allow once
+button “Always allow in orchard”  16,462 288x52
+    74.7,477.7 170.7x21 Always allow in orchard
+button “Don't allow”  16,524 288x52
+    121,539.7 78x21 Don't allow

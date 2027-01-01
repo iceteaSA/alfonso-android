@@ -1,6 +1,7 @@
-sheet “Summarize history”  14,124 332x598
-heading “Summarize history  Context and Memory Manager”  30,138 300x42
-    30,138 300x42 in 2 lines Summarize history  Context and Memory Manager
+sheet “Summarize history”  14,127 332x595
+heading “Summarize history, Context and Memory Manager”  30,141 175.7x39
+    30,141 136.7x21 Summarize history
+    30,162 175.7x18 Context and Memory Manager
 field “For whom, Moss”  30,210 300x48
     30,210 113.3x21 Moss
 field “Reason, The old notes”  30,285 300x48

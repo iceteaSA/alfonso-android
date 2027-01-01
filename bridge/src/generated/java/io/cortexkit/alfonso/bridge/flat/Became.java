@@ -30,24 +30,28 @@ public final class Became extends Table {
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.ComputerName computer() { return computer(new io.cortexkit.alfonso.bridge.flat.ComputerName()); }
   public io.cortexkit.alfonso.bridge.flat.ComputerName computer(io.cortexkit.alfonso.bridge.flat.ComputerName obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxWhy why() { return why(new io.cortexkit.alfonso.bridge.flat.InOutboxWhy()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxWhy why(io.cortexkit.alfonso.bridge.flat.InOutboxWhy obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence why() { return why(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence why(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean roomHasEnded() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createBecame(FlatBufferBuilder builder,
       int variant,
       int computerOffset,
-      int whyOffset) {
-    builder.startTable(3);
+      int whyOffset,
+      boolean roomHasEnded) {
+    builder.startTable(4);
     Became.addWhy(builder, whyOffset);
     Became.addComputer(builder, computerOffset);
+    Became.addRoomHasEnded(builder, roomHasEnded);
     Became.addVariant(builder, variant);
     return Became.endBecame(builder);
   }
 
-  public static void startBecame(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startBecame(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
   public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(2, whyOffset, 0); }
+  public static void addRoomHasEnded(FlatBufferBuilder builder, boolean roomHasEnded) { builder.addBoolean(3, roomHasEnded, false); }
   public static int endBecame(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

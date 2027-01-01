@@ -115,7 +115,7 @@ internal fun AtHome(core: Core, navigator: Navigator, open: OpenPages, facts: Ap
         // This page is taken away while another one lies over it.
         DisposableEffect(Unit) { onDispose { last(Input.Artifacts(OnArtifacts.InFront(false))) } }
         HomeScreen(
-            shownHome, board, remember { Around(ways) },
+            shownHome, board, Around(ways, facts?.hasVaultHold == true),
             does = {
                 when (it) {
                     is OnHome.Passes -> open.passes(it.fonso)
@@ -173,13 +173,13 @@ internal fun AtHome(core: Core, navigator: Navigator, open: OpenPages, facts: Ap
 }
 
 @Composable
-internal fun AtDeskRail(core: Core, navigator: Navigator, open: OpenPages, home: HomePage?, where: Where) {
+internal fun AtDeskRail(core: Core, navigator: Navigator, open: OpenPages, home: HomePage?, where: Where, hasVaultHold: Boolean) {
     val application = LocalContext.current.applicationContext as AlfonsoApplication
     val screens = application.screens
     val bell by core.pages.bell.collectAsStateWithLifecycle()
     val badge = bell?.facts?.let { it.approvals + it.questions + it.account + it.features + it.notices } ?: 0L
     DeskRail(
-        shownHome(home, open.requestedFonso), remember { Around(ways) }, where.isAll, badge, screens::picksAtDesk,
+        shownHome(home, open.requestedFonso), Around(ways, hasVaultHold), where.isAll, badge, screens::picksAtDesk,
         screens::showsAllAtDesk, { navigator.open(Sheet.Bell) }, { way -> way.page()?.let(screens::opensAtDesk) ?: screens.showsAllAtDesk() },
     )
 }

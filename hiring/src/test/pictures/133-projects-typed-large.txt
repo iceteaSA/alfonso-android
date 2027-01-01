@@ -1,0 +1,15 @@
+sheet “Project”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Project”  146.7,105.7 66.7x24.3
+    146.7,105.7 66.7x24.3 Project
+field “har”  16,146 328x48
+    16,146 200x37 har
+button “Clear”  311,161 18x18
+heading “Projects, PROJECTS”  22,224 143.7x35.3
+    22,224 143.7x35.3 PROJECTS
+box “Harbour walk, Has a head: the new Fonso joins under Juniper”, on  16,267.3 328x165
+    66,279.3 167.7x37 Harbour walk
+    66,316.3 202x104 in 3 lines Has a head: the new Fonso joins under Juniper
+button “Repairs at the harbour, No head yet: the new Fonso becomes its head”  16,432.3 328x202
+    66,444.3 262x74 in 2 lines Repairs at the harbour
+    66,518.3 262x104 in 3 lines No head yet: the new Fonso becomes its head

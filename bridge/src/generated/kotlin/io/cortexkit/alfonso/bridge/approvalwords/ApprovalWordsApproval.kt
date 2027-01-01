@@ -20,6 +20,8 @@ data class Shown(
     val line: Sentence?,
     /** The app's question and warning, if the card's own don't stand there. */
     val question: Heading?,
+    /** What no text names. Draw these bare values below the question. */
+    val leftOut: LeftOut,
     /** When the request ends, if the page says that it can end by itself. */
     val end: Sentence?,
     /** How long the requester waits to continue at once. */
@@ -52,12 +54,19 @@ data class Shown(
     val programs: ProgramWords?,
     /** Each option's app text, in the same order as `Page::options`. */
     val options: List<OptionWords>,
+    /** The group to draw in place of its ordinary options, if there is a readable choice. */
+    val folderChoice: FolderWords?,
     /** Why an ordinary card offers only a no. */
     val onlyDecline: Sentence?,
     /** The words above options that reach much further than the request. */
     val danger: Heading?,
     /** The signed part of the card, if there is one. */
     val signed: SignedWords?,
+    /**
+     * What the person has to know about this device before they answer a change of settings. It stands above the
+     * buttons.
+     */
+    val keyNote: NoteWords?,
     /** What to put on a button to read the card again, when there's such a button. */
     val tryAgain: Sentence?,
     /**
@@ -89,8 +98,6 @@ data class Head(
     val place: Sentence,
     /** Where the card was asked, when that isn't the scope of the answer. */
     val askedOn: Sentence?,
-    /** A warning that the request gives itself another name than the one in the [Head.title]. */
-    val callsItself: Sentence?,
     /** The part of CortexKit that has filed a Fonso's request. */
     val filedBy: Sentence?,
 )
@@ -200,6 +207,12 @@ data class TextWords(
     val label: Sentence,
     /** What stands in its place or in the button until it is read. */
     val status: Sentence?,
+    /**
+     * Sentences of the service that asks about the text, such as what a lasting yes allows from then on, or that a
+     * deletion can't be undone. **All of them have to stand above the text,** each as a paragraph of its own. The text
+     * itself stays in English and has them, too, so there are none when the card is shown in English.
+     */
+    val notes: List<Sentence>,
 )
 
 /** App words around the project and programs on a command card. */
@@ -218,6 +231,8 @@ data class ProgramWords(
 
 /** App words around one answer numbered by its position in `Page::options`. */
 data class OptionWords(
+    /** Draw this option through the folder group, not as a separate button. */
+    val inFolderChoice: Boolean,
     /** The button label, if it isn't the card's own. */
     val title: Sentence?,
     /** What a press does or that there is a check. */

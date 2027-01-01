@@ -77,6 +77,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -143,7 +144,7 @@ fun rememberSheet(about: Any? = null): SheetState = remember(about) { SheetState
  * @param onEnd the end of the content was really drawn, while the sheet stood and nothing lay over it. Said once for each [state].
  * @param over a small caption above the title, as on a sheet about one account.
  * @param closeAtStart a close button alongside the title, even when there is no caption.
- * @param top a [SheetTop] in place of the title, for a sheet that is closed with a button of its own.
+ * @param top a [SheetTop] in place of the title, for a sheet that is closed with a button of its own. Use its callback for that button.
  * @param isUnkept whether the form has changes it would lose on close, beyond what its fields report.
  * @param isFull whether it takes the available height even when the words need less room.
  */
@@ -151,7 +152,7 @@ fun rememberSheet(about: Any? = null): SheetState = remember(about) { SheetState
 fun Sheet(
     onClose: () -> Unit, title: Words, words: Words? = null, isHeld: Boolean = false, foot: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
     state: SheetState = rememberSheet(), onBack: (() -> Unit)? = null, onEnd: (() -> Unit)? = null,
-    over: Words? = null, closeAtStart: Boolean = over != null, top: (@Composable () -> Unit)? = null, isUnkept: () -> Boolean = { false },
+    over: Words? = null, closeAtStart: Boolean = over != null, top: (@Composable (close: () -> Unit) -> Unit)? = null, isUnkept: () -> Boolean = { false },
     isFull: Boolean = false, content: @Composable ColumnScope.() -> Unit = {},
 ) = Rising(onClose, title, isHeld, isFull = isFull, onBack = onBack, isUnkept = isUnkept) { layer, close ->
     val scroll = state.scroll
@@ -162,12 +163,12 @@ fun Sheet(
     }
     if (onEnd != null && state.isEndDrawn) LaunchedEffect(state) { onEnd() }
     val isLow = LocalSheetRoom.current.isLow
-    if (!isLow) top?.invoke()
+    if (!isLow) top?.invoke(close)
     // A low sheet takes all of its room anyway. While its content grew with an animation, the line that is being written couldn't be scrolled to.
     val grows = if (isLow) Modifier else Modifier.animateContentSize(tween(200))
     Scrolls(scroll, Modifier.weight(1f, fill = false).then(looks), grows) {
         Column(Modifier.onSizeChanged { state.whole = it.height }) {
-            if (isLow) top?.invoke()
+            if (isLow) top?.invoke(close)
             if (closeAtStart || over != null) SheetTitle(title, over, close.takeIf { closeAtStart }, isHeld)
             else if (top == null) Text(title, TextLook.sheetTitle, colors.ink, Modifier.padding(horizontal = 22.dp).semantics { heading() })
             if (words != null) Text(words, TextLook.sheetWords, colors.soft, Modifier.padding(start = 22.dp, end = 22.dp, top = 7.dp))
@@ -220,7 +221,7 @@ private fun SheetTitle(title: Words, over: Words?, close: (() -> Unit)?, isHeld:
     Row(Modifier.fillMaxWidth().padding(start = if (close == null) 22.dp else 16.dp, end = 22.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         if (close != null) RoundButton(Sign.Close, say(R.string.page_close), close, if (isHeld) Press.UnderWay else Press.Yes)
         Column(Modifier.weight(1f)) {
-            if (over != null) Text(Words(over.shown.uppercase(), over.said, isOwn = over.isOwn), TextLook.section, colors.soft)
+            if (over != null) Text(over.inCapitals(), TextLook.section, colors.soft)
             Text(title, TextLook.sheetTitle, colors.ink, Modifier.semantics { heading() })
         }
     }
@@ -264,11 +265,14 @@ private fun TitleAndButtons(title: Words, lines: Int, start: (@Composable () -> 
         // A title that would break inside of a word stands below the buttons.
         val isBelow = words.minIntrinsicWidth(constraints.maxHeight) > room
         val middle = words.measure(loose.copy(maxWidth = if (isBelow) constraints.maxWidth else room))
-        val high = maxOf(one.height, other.height, if (isBelow) 0 else middle.height)
+        val besides = if (isBelow) listOf(one, other) else listOf(one, other, middle)
+        val line = besides.maxOf { it.twiceInLine }
+        fun top(one: Placeable) = (line - one.twiceInLine) / 2
+        val high = besides.maxOf { top(it) + it.height }
         layout(constraints.maxWidth, if (isBelow) high + middle.height else high) {
-            one.placeRelative(0, (high - one.height) / 2)
-            other.placeRelative(constraints.maxWidth - other.width, (high - other.height) / 2)
-            middle.placeRelative(if (isBelow) 0 else from, if (isBelow) high else (high - middle.height) / 2)
+            one.placeRelative(0, top(one))
+            other.placeRelative(constraints.maxWidth - other.width, top(other))
+            middle.placeRelative(if (isBelow) 0 else from, if (isBelow) high else top(middle))
         }
     }
 }
@@ -289,10 +293,10 @@ fun FullSheet(
     val isLow = LocalSheetRoom.current.isLow
     val buttons = @Composable {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Box(Modifier.roomForFinger().pressed(if (isHeld) Press.UnderWay else Press.Yes, 12.dp, onPress = close).padding(horizontal = 6.dp), Alignment.Center) {
+            Box(Modifier.alignBy { it.twiceInLine / 2 }.roomForFinger().pressed(if (isHeld) Press.UnderWay else Press.Yes, 12.dp, onPress = close).padding(horizontal = 6.dp), Alignment.Center) {
                 Text(start, TextLook.lineName, colors.ink)
             }
-            end()
+            Box(Modifier.alignBy { it.twiceInLine / 2 }) { end() }
         }
     }
     if (!isLow) buttons()
@@ -320,14 +324,15 @@ fun FullSheet(
  * @param foot the buttons, which stay in sight below the list, unless the window [isLow][SheetRoom.isLow]. A sheet with one of them that closes it needs
  *   no [actions].
  * @param watches hears when a piece of the list was read to its end, as on a [Page].
+ * @param isHeld something is under way that nobody may cut off by closing the sheet. Then neither a finger nor "back" does it.
  * @param isUnkept whether the form has changes it would lose on close. Give list fields `isKept = true`, because they don't all stay composed.
  */
 @Composable
 fun ListSheet(
     onClose: () -> Unit, title: Words, actions: (@Composable (close: () -> Unit) -> Unit)? = null, state: PageState = rememberPage(), above: (@Composable () -> Unit)? = null,
     isAboutOne: Boolean = false, top: (@Composable (close: () -> Unit) -> Unit)? = null, foot: (@Composable ColumnScope.() -> Unit)? = null, watches: Watched? = null,
-    start: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null, isUnkept: () -> Boolean = { false }, content: PageScope.() -> Unit,
-) = Rising(onClose, title, isHeld = false, isFull = true, onBack = onBack, isUnkept = isUnkept) { over, close ->
+    start: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null, isUnkept: () -> Boolean = { false }, isHeld: Boolean = false, content: PageScope.() -> Unit,
+) = Rising(onClose, title, isHeld, isFull = true, onBack = onBack, isUnkept = isUnkept) { over, close ->
     val texts = LocalLook.current.texts
     val list = state.list
     val overlays = LocalOverlays.current
@@ -407,7 +412,7 @@ fun StepSheet(
     }
 }
 
-private fun Modifier.tells(state: PageState) = pointerInput(state) {
+internal fun Modifier.tells(state: PageState) = pointerInput(state) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
         state.isTouched = true
@@ -446,10 +451,15 @@ private fun sheetRoom(isCentered: Boolean): SheetRoom {
     val window = LocalWindowInfo.current
     val density = LocalDensity.current
     val taken = WindowInsets.safeDrawing
-    return remember(window, density, taken, isCentered) {
+    val above = LocalTakenAbove.current
+    return remember(window, density, taken, above, isCentered) {
         val besides = with(density) { if (isCentered) (BESIDE_CENTERED * 2).roundToPx() else ABOVE_SHEET.roundToPx() }
         SheetRoom(
-            { window.containerSize.height - besides - taken.getBottom(density) - if (isCentered) taken.getTop(density) else 0 },
+            {
+                // What stands above all pages begins below the clock, and the sheet ends below it.
+                val line = maxOf(0, above.height - taken.getTop(density))
+                window.containerSize.height - line - besides - taken.getBottom(density) - if (isCentered) taken.getTop(density) else 0
+            },
             { with(density) { LOW.roundToPx() } },
         )
     }

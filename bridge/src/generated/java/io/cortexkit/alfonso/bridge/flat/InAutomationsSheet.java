@@ -45,12 +45,14 @@ public final class InAutomationsSheet extends Table {
   public io.cortexkit.alfonso.bridge.flat.InAutomationsKeyNeeded.Vector keysVector() { return keysVector(new io.cortexkit.alfonso.bridge.flat.InAutomationsKeyNeeded.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsKeyNeeded.Vector keysVector(io.cortexkit.alfonso.bridge.flat.InAutomationsKeyNeeded.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean keysSame() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsRunsInShort runs() { return runs(new io.cortexkit.alfonso.bridge.flat.InAutomationsRunsInShort()); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsRunsInShort runs(io.cortexkit.alfonso.bridge.flat.InAutomationsRunsInShort obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsKeptBy keptBy() { return keptBy(new io.cortexkit.alfonso.bridge.flat.InAutomationsKeptBy()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsKeptBy keptBy(io.cortexkit.alfonso.bridge.flat.InAutomationsKeptBy obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsKeptBy keptBy(io.cortexkit.alfonso.bridge.flat.InAutomationsKeptBy obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsDetails details() { return details(new io.cortexkit.alfonso.bridge.flat.InAutomationsDetails()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsDetails details(io.cortexkit.alfonso.bridge.flat.InAutomationsDetails obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsDetails details(io.cortexkit.alfonso.bridge.flat.InAutomationsDetails obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsQuestion asking() { return asking(new io.cortexkit.alfonso.bridge.flat.InAutomationsQuestion()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsQuestion asking(io.cortexkit.alfonso.bridge.flat.InAutomationsQuestion obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsQuestion asking(io.cortexkit.alfonso.bridge.flat.InAutomationsQuestion obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInAutomationsSheet(FlatBufferBuilder builder,
       int cardOffset,
@@ -62,14 +64,16 @@ public final class InAutomationsSheet extends Table {
       long endsAt,
       int keysOffset,
       boolean keysSame,
+      int runsOffset,
       int keptByOffset,
       int detailsOffset,
       int askingOffset) {
-    builder.startTable(12);
+    builder.startTable(13);
     InAutomationsSheet.addEndsAt(builder, endsAt);
     InAutomationsSheet.addAsking(builder, askingOffset);
     InAutomationsSheet.addDetails(builder, detailsOffset);
     InAutomationsSheet.addKeptBy(builder, keptByOffset);
+    InAutomationsSheet.addRuns(builder, runsOffset);
     InAutomationsSheet.addKeys(builder, keysOffset);
     InAutomationsSheet.addFires(builder, firesOffset);
     InAutomationsSheet.addCameFrom(builder, cameFromOffset);
@@ -81,7 +85,7 @@ public final class InAutomationsSheet extends Table {
     return InAutomationsSheet.endInAutomationsSheet(builder);
   }
 
-  public static void startInAutomationsSheet(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInAutomationsSheet(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(0, cardOffset, 0); }
   public static void addCardSame(FlatBufferBuilder builder, boolean cardSame) { builder.addBoolean(1, cardSame, false); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(2, computerOffset, 0); }
@@ -93,15 +97,16 @@ public final class InAutomationsSheet extends Table {
   public static int createKeysVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startKeysVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addKeysSame(FlatBufferBuilder builder, boolean keysSame) { builder.addBoolean(8, keysSame, false); }
-  public static void addKeptBy(FlatBufferBuilder builder, int keptByOffset) { builder.addOffset(9, keptByOffset, 0); }
-  public static void addDetails(FlatBufferBuilder builder, int detailsOffset) { builder.addOffset(10, detailsOffset, 0); }
-  public static void addAsking(FlatBufferBuilder builder, int askingOffset) { builder.addOffset(11, askingOffset, 0); }
+  public static void addRuns(FlatBufferBuilder builder, int runsOffset) { builder.addOffset(9, runsOffset, 0); }
+  public static void addKeptBy(FlatBufferBuilder builder, int keptByOffset) { builder.addOffset(10, keptByOffset, 0); }
+  public static void addDetails(FlatBufferBuilder builder, int detailsOffset) { builder.addOffset(11, detailsOffset, 0); }
+  public static void addAsking(FlatBufferBuilder builder, int askingOffset) { builder.addOffset(12, askingOffset, 0); }
   public static int endInAutomationsSheet(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 8);  // computer
     builder.required(o, 10);  // came_from
     builder.required(o, 12);  // fires
-    builder.required(o, 24);  // details
+    builder.required(o, 26);  // details
     return o;
   }
 

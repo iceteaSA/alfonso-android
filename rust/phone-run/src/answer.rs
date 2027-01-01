@@ -40,6 +40,7 @@ pub(crate) struct Step {
     pub time: WorkTime,
     pub paused_reason: Option<OwnWords>,
     pub failure: Option<OwnWords>,
+    pub causes: Option<phone_causes::Reasons>,
     pub detail: Option<Detail>,
     pub opens: Option<Transcript>,
     /// The ids of the steps that it needed. An answer that is cut off can name some that it doesn't have.
@@ -82,6 +83,8 @@ struct SentStep<'a> {
     detail: Option<&'a RawValue>,
     #[serde(borrow)]
     failure: Option<&'a RawValue>,
+    #[serde(borrow)]
+    causes: Option<&'a RawValue>,
     #[serde(borrow)]
     replaced: Option<&'a RawValue>,
 }
@@ -212,6 +215,9 @@ impl Step {
             } else {
                 None
             },
+            causes: optional(sent.causes)
+                .as_ref()
+                .and_then(phone_causes::Reasons::in_list),
             paused_reason: match doing {
                 Doing::Paused { reason } => reason,
                 _ => None,

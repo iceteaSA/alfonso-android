@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+button “How limits work”  302,38 44x44
+heading “Budgets”  141.3,47.7 77.3x24.3
+    141.3,47.7 77.3x24.3 Budgets
+text “Today, $1,234.56, of $1,000.00”  32,106 296x83.7
+    32,106 67.3x34.7 Today
+    32,144.7 127x37 $1,234.56
+    167,146 139x34.7 of $1,000.00
+text “This month, $98,765.43, of $100,000.00”  32,199.7 296x118.3
+    32,199.7 126x34.7 This month
+    32,238.3 143x37 $98,765.43
+    32,275.3 167x34.7 of $100,000.00
+text “Asks you first”  41,331 160x35.3
+    41,331 160x35.3 Asks you first
+text “1 call has no price yet”  32,379.3 240.7x34.7
+    32,379.3 240.7x34.7 1 call has no price yet
+heading “Computers, COMPUTERS”  22,456 173.7x35.3
+    22,456 173.7x35.3 COMPUTERS
+text “Today $1,234.56, This month $98,765.43, The computer in the boathouse, Last report Dec 21 at 6:32 AM, Its limits are different, Its rules are different, $1,234.56, $98,765.43, This report counts for this month but not for today.”  16,499.3 328x320.7
+    80,509.3 248x74 in 2 lines The computer in the boathouse
+    80,583.3 248x69.3 in 2 lines Last report Dec 21 at 6:32 AM
+    80,652.7 237.3x34.7 Its limits are different
+    80,687.3 230.3x34.7 Its rules are different
+    32,730 67.3x34.7 Today
+    32,764.7 119x30.3 $1,234.56
+    184,730 126x34.7 This month
+    184,764.7 134x30.3 $98,765.43
+    32,799 296x69.3 in 2 lines This report counts for this month but not for today.

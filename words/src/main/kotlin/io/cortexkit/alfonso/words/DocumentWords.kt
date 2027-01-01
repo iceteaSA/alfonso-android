@@ -82,6 +82,9 @@ object DocumentWords {
     /** That the computer has another version by now. Beside it stands "Show the newer version". */
     fun newer(page: Page, computer: ComputerName?): Sentence? = if (page.newer && !page.sourceIsGone) say(R.string.doc_newer, computer.calledComputer()) else null
 
+    /** Above a file that a call has named: what the call had found in it isn't there any more. */
+    fun hasChanged(): Sentence = say(R.string.doc_changed_since)
+
     /**
      * Above a document whose file has gone from its computer while the page was open. Null as long as it's there. A newer version of it was seen before that
      * and can't be shown any more, so [newer] says nothing then.

@@ -837,7 +837,7 @@ fn the_files_go_when_the_phone_signs_out() {
     assert_eq!(world.outgoing_files().len(), 1);
     world.command(phone_core::Kind::Leave(phone_core::OnLeaving::Ask));
     world.run(SECOND);
-    world.command(phone_core::Kind::Leave(phone_core::OnLeaving::Yes));
+    world.remove_phone();
     world.run(5 * MINUTE);
     assert_eq!(world.started_over, 1);
     assert_eq!(world.view, View::Home);

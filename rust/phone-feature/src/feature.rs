@@ -13,6 +13,18 @@ use crate::random::Random;
 use crate::told::ToldKind;
 use crate::waits::Waits;
 
+/// Permission to start one queued change. A later receipt can still be recovered
+/// on a new connection, but that connection must never issue a session-bound request.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dispatch {
+    /// Cancel before sending.
+    Refuse,
+    /// Any connection to this pairing may start the change.
+    Paired,
+    /// Use the same connection that supplied the facts the person agreed to.
+    Only(crate::Session),
+}
+
 /// A retained message that can lend one of its blocks to a local document.
 pub struct MessageWords<'a> {
     /// What was written.
@@ -105,6 +117,23 @@ pub trait Feature: Send + 'static {
         now: Now,
     ) -> Vec<Order<Self::Open, Self::Page>>;
 
+    /// Whether a queued [`Change::Call`](crate::Change::Call) is still valid just before the core hands it to the driver.
+    /// The number is the feature's own tap number. Returning false ends the tap without sending it.
+    /// A [`Change::Known`](crate::Change::Known) follows its built-in rules and is not checked here.
+    fn may_dispatch(&self, _number: crate::Number) -> bool {
+        true
+    }
+
+    /// The last check at driver handoff. A feature with a one-use authorization can consume it
+    /// here, not when it queues the change. A refusal still gets a terminal not-sent event.
+    fn begin_dispatch(&mut self, number: crate::Number, _now: Now) -> Dispatch {
+        if self.may_dispatch(number) {
+            Dispatch::Paired
+        } else {
+            Dispatch::Refuse
+        }
+    }
+
     /// What waits for the person here, as rows of the bell. It's asked after every event. **Give the same [`Arc`] again as long as nothing has
     /// changed.** Then it costs nothing.
     fn waits(&self) -> Arc<[Waits<Self::Open>]> {
@@ -128,6 +157,11 @@ pub trait Feature: Send + 'static {
 
     /// The source, displayed words and computer of a message still on this page, for opening a local copy of a block.
     fn words_of_message(&self, _page: PageNumber, _message: &str) -> Option<MessageWords<'_>> {
+        None
+    }
+
+    /// Display names already read for the model picker. The outbox needs no separate catalog read.
+    fn outbox_model_names(&self) -> Option<&Arc<crate::causes::outbox::ModelNames>> {
         None
     }
 

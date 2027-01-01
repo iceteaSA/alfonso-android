@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-causes/src/filed.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/card-words/src/filed.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.causes
 
 import io.cortexkit.alfonso.bridge.sentences.Sentence
@@ -15,4 +15,6 @@ data class NoticeText(
     val title: List<Paragraph>?,
     /** The replacement for the original body, if the reader wrote one. */
     val body: List<Paragraph>?,
+    /** The replacement for how it ended, once that's over and the service gave words for it. */
+    val resolution: List<Paragraph>?,
 )

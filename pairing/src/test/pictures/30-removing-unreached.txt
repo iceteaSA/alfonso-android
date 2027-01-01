@@ -1,0 +1,25 @@
+sheet “Remove Anna’s laptop from your account?”  0,116 360x704
+heading “Remove Anna’s laptop from your account?”  22,142 316x50
+    22,142 316x50 in 2 lines Remove Anna’s laptop from your account?
+text “For a computer that you lost, sold or gave away.”  22,199 316x44
+    22,199 316x44 in 2 lines For a computer that you lost, sold or gave away.
+heading “What it loses”  32,273 93.3x21
+    32,273 93.3x21 What it loses
+text “Its place in your account”  32,299 296x20
+    45.7,299 151x20 Its place in your account
+text “Its connection to your other computers and phones”  32,324 296x40
+    45.7,324 282.3x40 in 2 lines Its connection to your other computers and phones
+heading “What stays on it”  32,404 115.3x21
+    32,404 115.3x21 What stays on it
+text “Its files, and the keys and passwords that were synced to it. Change those afterwards.”  32,430 296x40
+    45.7,430 282.3x40 in 2 lines Its files, and the keys and passwords that were synced to it. Change those afterwards.
+text “If it used your cloud backup, it may still be able to read your backups.”  32,475 296x40
+    45.7,475 282.3x40 in 2 lines If it used your cloud backup, it may still be able to read your backups.
+text “Cedar and Mae. They work on that computer and won’t show in this app any more.”  32,520 296x40
+    45.7,520 282.3x40 in 2 lines Cedar and Mae. They work on that computer and won’t show in this app any more.
+text “Your account didn’t answer, so nothing can be removed now.”  30,598 300x40
+    30,598 300x40 in 2 lines Your account didn’t answer, so nothing can be removed now.
+button “Try again”  16,662 328x52
+    146.3,677.7 67.3x21 Try again
+button “Keep it”  16,724 328x52
+    155,739.7 50.3x21 Keep it

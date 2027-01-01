@@ -5,5 +5,5 @@ heading “This phone can’t read studio’s spending yet.”  24,208 312x56.7
     24,208 312x56.7 in 2 lines This phone can’t read studio’s spending yet.
 button “Try again”  137.7,289.7 85x34
     150.7,298.7 59x16.3 Try again
-button “Quotas”  25.3,374.7 45.3x20
-    25.3,374.7 45.3x20 Quotas
+button “Subscriptions are on Quotas”  24,374.7 179.3x20
+    24,374.7 179.3x20 Subscriptions are on Quotas

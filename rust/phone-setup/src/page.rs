@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use phone_causes::Reasons;
+use phone_causes::{Reasons, Sentence};
 use phone_merge::{ComputerKey, FonsoId, Millis};
 
 use crate::events::{Model, ModelList, QuestionId, Refusal};
@@ -284,6 +284,15 @@ pub struct MoveCard {
     pub stop_news: Option<StopNews>,
     /// "Try again" is there and can be tapped.
     pub can_try_again: bool,
+}
+
+/// Words for why a move stopped, without service details or actions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MoveExplanation {
+    /// Why the move stopped.
+    pub says: Sentence,
+    /// What to do before starting a new move.
+    pub help: Option<Sentence>,
 }
 
 /// How a move stands.

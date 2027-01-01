@@ -161,7 +161,7 @@ class SmallChoice(internal val words: Words, internal val isOn: Boolean, interna
  * A model in the list of them.
  *
  * @param provider whose mark stands before the name.
- * @param apart the line below the name. With null its room is still there, because it can come later, and the rows below would jump.
+ * @param apart the line below the name. It can come later. The name has the room of a finger, and that's enough for both, so the rows below don't jump.
  * @param onChoose a tap on the name. The [choices] have a tap each.
  * @param choices the lines of what else can be chosen with it, each of which begins anew.
  */
@@ -169,16 +169,20 @@ class SmallChoice(internal val words: Words, internal val isOn: Boolean, interna
 fun ModelRow(provider: String, name: Words, apart: Words?, isOn: Boolean, onChoose: () -> Unit, choices: List<List<SmallChoice>>) {
     val look = colors
     Column(Modifier.padding(horizontal = 6.dp, vertical = 2.dp).fillMaxWidth().drawBehind { if (isOn) drawRoundRect(look.chosen, cornerRadius = CornerRadius(20.dp.toPx())) }.padding(vertical = 3.dp)) {
-        Row(
-            Modifier.fillMaxWidth().semantics { selected = isOn }.pressed(Press.Yes, 18.dp, Role.RadioButton, onPress = onChoose).heightIn(min = 48.dp).padding(start = 12.dp, end = 12.dp, top = 7.dp),
-            Arrangement.spacedBy(8.dp),
+        // The buttons below have some free room above them. The name gets as much, so that it stands in the middle between the edge and the buttons.
+        val above = if (choices.any { it.isNotEmpty() }) 6.dp else 0.dp
+        Box(
+            Modifier.fillMaxWidth().semantics { selected = isOn }.pressed(Press.Yes, 18.dp, Role.RadioButton, onPress = onChoose).heightIn(min = 48.dp).padding(start = 12.dp, end = 12.dp, top = above),
+            Alignment.CenterStart,
         ) {
-            Box(Modifier.height(20.dp), Alignment.Center) { ProviderMark(provider, name) }
-            Column(Modifier.weight(1f)) {
-                Text(name, TextLook.option, look.ink)
-                if (apart == null) Text(own(""), TextLook.meta, look.soft, Modifier.clearAndSetSemantics {}) else Text(apart, TextLook.meta, look.soft)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.height(20.dp), Alignment.Center) { ProviderMark(provider, name) }
+                Column(Modifier.weight(1f)) {
+                    Text(name, TextLook.option, look.ink)
+                    if (apart != null) Text(apart, TextLook.meta, look.soft)
+                }
+                Box(Modifier.size(20.dp), Alignment.Center) { if (isOn) Drawn(Sign.Tick, 20.dp, look.ink) }
             }
-            Box(Modifier.size(20.dp), Alignment.Center) { if (isOn) Drawn(Sign.Tick, 20.dp, look.ink) }
         }
         for (line in choices) if (line.isNotEmpty()) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
             for (one in line) Small(one)

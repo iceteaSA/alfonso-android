@@ -14,10 +14,7 @@ pub use serde_json::{Value, json};
 pub const NOW: Millis = 1_700_000_000_000;
 
 pub fn clocks(at: Millis) -> phone_secrets::Now {
-    phone_secrets::Now {
-        real: at,
-        lasting: at,
-    }
+    phone_secrets::Now { real: at }
 }
 pub const MINUTE: Millis = 60_000;
 pub const DAY: Millis = 24 * 60 * MINUTE;
@@ -47,6 +44,8 @@ pub fn computer(index: usize) -> Computer {
         keeps_secrets: Some(true),
         keeps_alone: Some(true),
         deletes_elsewhere: false,
+        offers_revoke: true,
+        edits_keys: None,
     }
 }
 
@@ -309,21 +308,14 @@ pub fn seals(to_seal: &ToSeal, values: Values) -> Result<Sealed, CantSeal> {
     )
 }
 
-/// "Save", the seal and the line on the storage. Returns what goes out.
+/// "Save" seals the value and hands off one call without writing down the seal.
 pub fn saves(all: &mut Secrets, sheet: SheetId, values: Values, index: usize) -> (SavingId, Call) {
     all.save(sheet, FIRST, NOW);
     let (id, to_seal) = to_seal(all, index);
-    all.sealed(
-        &id,
-        Ok(seals(&to_seal, values).expect("it can be sealed")),
-        NOW,
-    );
-    assert!(matches!(&all.orders()[..], [Order::Keep(kept, _), Order::Wipe] if *kept == id));
-    all.kept(&id, true, NOW);
+    all.sealed(&id, Ok(seals(&to_seal, values).expect("it can be sealed")));
     let orders = all.orders();
-    assert_eq!(orders.len(), 1);
-    match &orders[0] {
-        Order::Change(call) => (id, call.clone()),
+    match &orders[..] {
+        [Order::Wipe, Order::Change(call)] => (id, call.clone()),
         other => panic!("it goes out: {other:?}"),
     }
 }

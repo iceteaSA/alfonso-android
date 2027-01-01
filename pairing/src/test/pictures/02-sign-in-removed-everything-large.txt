@@ -6,5 +6,5 @@ text “Sign in the same way you did on the computer. Another method can create 
     22,536.3 316x201.7 in 5 lines Sign in the same way you did on the computer. Another method can create a separate account.
 text “This phone: Pixel 9”  32,754 168.7x66
     32,766 168.7x70 in 2 lines This phone: Pixel 9
-button “Change, This phone: Pixel 9, Change”  212.7,779.7 115.3x40.3
+button “Change, This phone: Pixel 9, Change”  212.7,777.7 115.3x42.3
     225.7,785.7 89.3x30.3 Change

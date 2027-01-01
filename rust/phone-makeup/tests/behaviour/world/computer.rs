@@ -41,6 +41,9 @@ pub struct Computer {
     pub plugins: BTreeMap<&'static str, Option<String>>,
     permissions: u32,
     pub abilities: BTreeMap<&'static str, Option<BTreeSet<String>>>,
+    pub organizer_changes: bool,
+    pub ability_changes: BTreeSet<String>,
+    pub can_save_ability_changes: bool,
     pub digest: u32,
     pub has_home: bool,
     pub at_once: Option<usize>,
@@ -188,6 +191,9 @@ impl Computer {
                 ("contacts", None),
             ]
             .into(),
+            organizer_changes: false,
+            ability_changes: BTreeSet::new(),
+            can_save_ability_changes: true,
             digest: 1,
             has_home: true,
             at_once: Some(3),
@@ -232,6 +238,10 @@ impl Computer {
         for (id, picks) in &self.abilities {
             let picks = picks.as_ref().map_or("off".into(), joined);
             truth.insert(format!("ability {id}"), picks);
+            truth.insert(
+                format!("ability_changes {id}"),
+                self.ability_changes.contains(*id).to_string(),
+            );
         }
         truth
     }
@@ -441,10 +451,13 @@ impl Computer {
             }
             "permissions.revoke" => self.revoke_plugin(&params, pends),
             "ability_access.list" => {
-                let rows = self
-                    .abilities
-                    .iter()
-                    .map(|(id, it)| ability(id, it.is_some()));
+                let rows = self.abilities.iter().map(|(id, it)| {
+                    let mut row = ability(id, it.is_some());
+                    if self.offers_changes(id) {
+                        row["changes"] = self.ability_changes.contains(*id).into();
+                    }
+                    row
+                });
                 let mut list = json!({"abilities": rows.collect::<Vec<_>>()});
                 if let Some(max) = self.at_once {
                     list["grant_items"] = json!({ "max": max });
@@ -474,6 +487,7 @@ impl Computer {
             "ability_access.revoke" => {
                 let id = params["ability"].as_str().expect("an id");
                 *self.abilities.get_mut(id).expect("an ability") = None;
+                self.ability_changes.remove(id);
                 self.done.push((format!("ability {id}"), "off".into()));
                 says(json!({"state": "none"}))
             }
@@ -483,6 +497,17 @@ impl Computer {
             "session_data.read" => says(json!({"state": "waiting"})),
             other => panic!("nobody serves {other}"),
         }
+    }
+
+    fn offers_changes(&self, id: &str) -> bool {
+        self.organizer_changes && matches!(id, "calendar" | "contacts")
+    }
+
+    pub fn turns_on_calendar_changes(&mut self) {
+        self.organizer_changes = true;
+        self.abilities
+            .insert("calendar", Some(["work".into()].into()));
+        self.ability_changes.insert("calendar".into());
     }
 
     fn grant(&mut self, params: &Value, has_said_yes: bool) -> Served {
@@ -495,13 +520,34 @@ impl Computer {
         };
         let digest = format!("sha256:{}", self.digest);
         let mut wrong = Vec::new();
+        let mut widens = false;
         for item in &items {
+            let id = item["ability"].as_str().expect("an id");
+            let changes = item["changes"].as_bool();
+            let saved = self.ability_changes.contains(id);
+            let offers = self.offers_changes(id);
+            if !offers && item.get("changes").is_some() {
+                return outcome(
+                    "invalid_request",
+                    json!({"ability": id, "field": "changes"}),
+                );
+            }
+            if saved && changes.is_none() {
+                return outcome("ability_changes_required", json!({"ability": id}));
+            }
             let picks = item["picks"]["calendar"]
                 .as_array()
                 .cloned()
                 .unwrap_or_default();
             assert!((1..=2).contains(&picks.len()), "{item}");
             let is_offered = |pick: &Value| self.options().any(|it| *pick == it);
+            widens |= !offers
+                || changes == Some(true) && !saved
+                || self.abilities[id].as_ref().is_none_or(|saved| {
+                    picks
+                        .iter()
+                        .any(|pick| !saved.contains(pick.as_str().expect("a pick")))
+                });
             if item["reach_digest"] != digest {
                 wrong.push(item["ability"].clone());
             } else if !picks.iter().all(is_offered) {
@@ -517,20 +563,40 @@ impl Computer {
             }
             return outcome("ability_changed", detail);
         }
-        if !has_said_yes {
+        if widens && !has_said_yes {
             return Served::AsksThePerson;
         }
+        let mut replies = Vec::new();
         for item in &items {
             let id = item["ability"].as_str().expect("an id");
             let picks = item["picks"]["calendar"].as_array().expect("a list").iter();
             let picks: BTreeSet<String> = picks.map(|it| it.as_str().unwrap().to_owned()).collect();
             self.done.push((format!("ability {id}"), joined(&picks)));
             *self.abilities.get_mut(id).expect("an ability") = Some(picks);
+            let mut reply = json!({"ability": id, "state": "granted"});
+            if self.offers_changes(id) {
+                let asked = item["changes"].as_bool().unwrap_or(false);
+                let saved =
+                    asked && (self.can_save_ability_changes || self.ability_changes.contains(id));
+                if saved {
+                    self.ability_changes.insert(id.into());
+                } else {
+                    self.ability_changes.remove(id);
+                }
+                if item.get("changes").is_some() && asked == saved {
+                    self.done
+                        .push((format!("ability_changes {id}"), saved.to_string()));
+                }
+                reply["changes"] = saved.into();
+            }
+            replies.push(reply);
         }
-        let row = |item: &Value| json!({"ability": item["ability"], "state": "granted"});
-        match params["items"].is_null() {
-            true => says(json!({"state": "granted"})),
-            false => says(json!({"items": items.iter().map(row).collect::<Vec<_>>()})),
+        if params["items"].is_null() {
+            let mut reply = replies.remove(0);
+            reply.as_object_mut().unwrap().remove("ability");
+            says(reply)
+        } else {
+            says(json!({"items": replies}))
         }
     }
 

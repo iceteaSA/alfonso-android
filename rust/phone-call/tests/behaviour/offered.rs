@@ -66,14 +66,18 @@ fn during_a_call_none_is_offered() {
 #[test]
 fn everything_that_is_asked_was_looked_for_before() {
     let mut used = BTreeSet::from([("colliculus", "realtime.watch")]);
-    for mut phone in [Phone::prepares(), Phone::asks(), Phone::runs()] {
+    for mut phone in [
+        Phone::routes(),
+        Phone::prepares(),
+        Phone::asks(),
+        Phone::runs(),
+    ] {
         phone.does(Event::HangUp(CALL));
         let asked = phone.out.values();
         used.extend(asked.map(|request| (request.service, request.operation)));
     }
-    let mut phone = Phone::prepares();
-    used.extend(phone.out.values().map(|it| (it.service, it.operation)));
-    phone = Phone::asks();
-    used.extend(phone.out.values().map(|it| (it.service, it.operation)));
+    for phone in [Phone::routes(), Phone::prepares(), Phone::asks()] {
+        used.extend(phone.out.values().map(|it| (it.service, it.operation)));
+    }
     assert_eq!(used, NEEDED.into_iter().collect());
 }

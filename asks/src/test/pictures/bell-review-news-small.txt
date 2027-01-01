@@ -1,0 +1,35 @@
+sheet “Needs you”  0,64 320x576
+button “Newest first”  212,96 44x44
+button “Close”  262,96 44x44
+heading “Needs you”  119.3,108 81.3x19.7
+    119.3,108 81.3x19.7 Needs you
+one of several “All 3”, chosen  16,153 52.7x34
+    29,160.3 26.7x19.3 All 3
+one of several “Approvals”, not chosen  75.7,153 89.7x34
+    88.7,160.3 63.7x19.3 Approvals
+one of several “Asks 3”, not chosen  172.3,153 66x34
+    185.3,160.3 40x19.3 Asks 3
+one of several “Notices”, not chosen  245.3,153 74x34
+    258.3,160.3 48x19.3 Notices
+heading “Asks, ASKS, 3”  22,214 48.7x18
+    22,214 36x18 ASKS
+    64,214 6.7x16 3
+heading “2”  18,243 109.7x32
+    121,251 6.7x16 2
+text “Juniper”  18,243 96x32
+    59,248.7 55x21 Juniper
+button “What should the first page of the handout show?, Juniper answered with a new version, Blocking, 12m”  16,282 288x123.3
+    30,295 260x46.3 in 2 lines What should the first page of the handout show?
+    30,346.3 213.7x18 Juniper answered with a new version
+    39,372.3 52x18 Blocking
+    244,372.3 23x18 12m
+button “May the ramp get its own picture?, Juniper answered your notes, 1h”  16,417.3 288x94.3
+    30,430.3 257.7x23.3 May the ramp get its own picture?
+    30,458.7 167.7x18 Juniper answered your notes
+    254.7,481.7 12.3x18 1h
+heading “1”  18,526.7 92.7x32
+    105.7,534.7 5x16 1
+text “Moss”  18,526.7 80.7x32
+    59,532.3 39.7x21 Moss
+button “Which paper should the sign be printed on?, Moss changed the document, Hard to undo, 3h”  16,565.7 288x16.3
+    30,578.7 260x46.3 in 2 lines Which paper should the sign be printed on?

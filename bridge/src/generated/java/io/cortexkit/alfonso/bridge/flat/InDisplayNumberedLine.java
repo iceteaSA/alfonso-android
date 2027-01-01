@@ -37,24 +37,29 @@ public final class InDisplayNumberedLine extends Table {
   public int marksLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32.Vector marksVector() { return marksVector(new io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32.Vector marksVector(io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InDisplaySpot spot() { return spot(new io.cortexkit.alfonso.bridge.flat.InDisplaySpot()); }
+  public io.cortexkit.alfonso.bridge.flat.InDisplaySpot spot(io.cortexkit.alfonso.bridge.flat.InDisplaySpot obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInDisplayNumberedLine(FlatBufferBuilder builder,
       long number,
       int textOffset,
-      int marksOffset) {
-    builder.startTable(3);
+      int marksOffset,
+      int spotOffset) {
+    builder.startTable(4);
     InDisplayNumberedLine.addNumber(builder, number);
+    InDisplayNumberedLine.addSpot(builder, spotOffset);
     InDisplayNumberedLine.addMarks(builder, marksOffset);
     InDisplayNumberedLine.addText(builder, textOffset);
     return InDisplayNumberedLine.endInDisplayNumberedLine(builder);
   }
 
-  public static void startInDisplayNumberedLine(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInDisplayNumberedLine(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addNumber(FlatBufferBuilder builder, long number) { builder.addLong(0, number, 0L); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(1, textOffset, 0); }
   public static void addMarks(FlatBufferBuilder builder, int marksOffset) { builder.addOffset(2, marksOffset, 0); }
   public static int createMarksVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startMarksVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSpot(FlatBufferBuilder builder, int spotOffset) { builder.addOffset(3, spotOffset, 0); }
   public static int endInDisplayNumberedLine(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // text

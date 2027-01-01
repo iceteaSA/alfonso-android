@@ -1,0 +1,38 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+text “12m”  307,88 23x15
+    307,85 23x18 12m
+heading “Context, CONTEXT”  22,143 65.3x18
+    22,143 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,183 296x40
+heading “Your answer, YOUR ANSWER”  22,265 103x18
+    22,265 103x18 YOUR ANSWER
+one of several “The map with the upper path, Everybody finds the way without turning the page.”, not chosen  16,291 328x86
+    30,303 191x21 The map with the upper path
+    30,325 300x40 in 2 lines Everybody finds the way without turning the page.
+one of several “The photo of the lighthouse, Nicer to look at, and the map moves to page 2.”, not chosen  16,386 328x66
+    30,398 184.3x21 The photo of the lighthouse
+    30,420 287.7x20 Nicer to look at, and the map moves to page 2.
+heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,477 242.7x18
+    22,477 242.7x18 OR ANSWER IN YOUR OWN WORDS
+field “Or answer in your own words, Type an answer, ”  16,503 328x48
+    16,503 113.3x21 
+    32,516 111.7x23 Type an answer
+button “Dictate text in this field”  34,553 44x44
+button “Send answer”, can't be pressed  224.3,558 107.7x34
+    237.3,567 81.7x16.3 Send answer
+text “Choose an answer first.”  192,605 136x18
+    192,605 136x18 Choose an answer first.
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,665 182.7x18
+    22,665 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,691 328x48
+    16,691 113.3x21 
+    32,704 138.3x23 Ask for clarification
+text “This asks for more information without sending an answer or closing the question.”  32,739 296x36
+    32,739 296x36 in 2 lines This asks for more information without sending an answer or closing the question.
+button “Add photos”  34,781 44x39
+button “Dictate text in this field”  82,781 44x39
+button “Send question”, can't be pressed  215,786 117x34
+    228,795 91x16.3 Send question

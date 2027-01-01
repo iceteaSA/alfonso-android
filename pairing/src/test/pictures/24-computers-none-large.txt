@@ -2,13 +2,11 @@ heading “Set up your computer”  22,68 316x90
     22,68 316x90 in 2 lines Set up your computer
 text “Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.”  22,172 316x322.7
     22,172 316x322.7 in 8 lines Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.
-button “Share the link”  16,510.7 328x52
-    93.7,518.3 172.7x37 Share the link
-button “Copy the link”  16,572.7 328x52
-    98.3,580.3 163.3x37 Copy the link
-button “Add a computer”  16,634.7 328x52
-    80,642.3 200.3x37 Add a computer
-text “Waiting for your computer, This page moves on by itself.”  16,696.7 328x29.3
-    62,708.7 266x74 in 2 lines Waiting for your computer
-button “Sign out”  16,728 328x52
-    128,735.7 104.3x37 Sign out
+button “Share the link”  16,510.7 328x67
+    93.7,525.7 172.7x37 Share the link
+button “Copy the link”  16,587.7 328x67
+    98.3,602.7 163.3x37 Copy the link
+button “Add a computer”  16,664.7 328x46.3
+    80,679.7 200.3x37 Add a computer
+button “Sign out”  16,713 328x67
+    128,728 104.3x37 Sign out

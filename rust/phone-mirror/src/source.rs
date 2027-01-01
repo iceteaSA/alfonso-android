@@ -486,6 +486,18 @@ impl Sources {
         }
         let mut modules = (2..=found.module.len()).map(|end| &found.module[..end]);
         let is_open = modules.all(|module| self.open.contains(module));
+        // A public module can show the contents of a private child without exporting that child.
+        if !is_open {
+            for end in 2..found.module.len() {
+                let module = &found.module[..end];
+                if !self.open.contains(module) {
+                    break;
+                }
+                if let Some(name) = self.name_in_module(module, found) {
+                    return Some(format!("{}::{name}", module.join("::")));
+                }
+            }
+        }
         if let Some((_, facade)) = REEXPORTED_BY.iter().find(|(of, _)| *of == found.module[0]) {
             let path = [&found.module[1..], std::slice::from_ref(&found.name)].concat();
             return self
@@ -498,10 +510,13 @@ impl Sources {
 
     /// The name that this crate shows a type under.
     pub fn name_in(&self, its_crate: &str, found: &Found) -> Option<String> {
-        let its_crate = [its_crate.to_owned()];
-        let root = self.modules.get(&its_crate[..])?;
+        self.name_in_module(&[its_crate.to_owned()], found)
+    }
+
+    fn name_in_module(&self, path: &[String], found: &Found) -> Option<String> {
+        let root = self.modules.get(path)?;
         let is_it = |name: &&String| {
-            self.find(&its_crate, &[(*name).clone()])
+            self.find(path, &[(*name).clone()])
                 .is_some_and(|other| other.module == found.module && other.name == found.name)
         };
         // The name that it has at home goes before all others.
@@ -510,7 +525,7 @@ impl Sources {
         }
         let mut all = vec![root];
         for glob in &root.globs {
-            let module = [&its_crate[..], glob].concat();
+            let module = [path, glob].concat();
             all.extend(self.modules.get(&module));
         }
         all.iter()

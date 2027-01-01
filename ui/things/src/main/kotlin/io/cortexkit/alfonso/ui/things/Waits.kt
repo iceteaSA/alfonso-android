@@ -36,7 +36,10 @@ fun WaitsCard(row: NeedsRow, margin: PaddingValues = WAIT_CARD_MARGIN, onTap: ()
     val end = timed { now -> BellWords.end(row, now) }
     val age = timed { now -> BellWords.age(row, now) }
     when (row.key) {
-        is NeedsKey.Question -> AskCard(question, opens, age, marks(row), BellWords.worker(row)?.let { say(it) }, end, why, margin)
+        is NeedsKey.Question -> AskCard(
+            question, opens, age, marks(row), BellWords.worker(row)?.let { say(it) }, end, why, margin,
+            reviewNews = row.reviewNews?.let { say(it) },
+        )
         // Its age would stand beside the time that is left, and only that one matters.
         is NeedsKey.Approval -> ApprovalCard(say(BellWords.byline(row)), question, opens, end, if (end == null) age else null, marks(row), why, margin = margin)
         is NeedsKey.Feature -> ApprovalCard(row.computerName?.let { say(computerName(it)) }, question, opens, end, age, sign = Sign.Key, margin = margin)

@@ -41,6 +41,3 @@ pub(crate) const CIPHERTEXT: usize = 16_384;
 
 /// **A rule for the person:** a computer that hasn't confirmed a "Revoke" for so long is named, and "Revoke" is there again.
 pub(crate) const CONFIRMS: Millis = 10 * 60 * 1_000;
-/// **A rule for the person:** a sealed secret is sent for so long and not longer. Whoever saves something expects it to be
-/// there today or not at all.
-pub(crate) const SENDS: Millis = 24 * 60 * 60 * 1_000;

@@ -1,0 +1,28 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  130.7,105.7 98.3x24.3
+    130.7,105.7 98.3x24.3 Needs you
+one of several “All 4”, chosen  16,146 77.3x50.7
+    29,153 51.3x36.7 All 4
+one of several “Approvals 1”, not chosen  100.3,146 164x50.7
+    113.3,153 138x36.7 Approvals 1
+one of several “Asks 3”, not chosen  271.3,146 88.7x50.7
+    284.3,153 76.7x36.7 Asks 3
+button “What should the first page of the handout show?, Blocking, 12m”  16,196.7 328x151.7
+    30,171.7 300x118.3 in 3 lines What should the first page of the handout show?
+    39,298 103.3x35.3 Blocking
+    261.3,298 45.7x35.3 12m
+button “May the ramp get its own picture?, 1h”  16,360.3 328x144.3
+    30,373.3 300x79 in 2 lines May the ramp get its own picture?
+    282.7,457.3 24.3x35.3 1h
+heading “1”  18,519.7 127x37
+    135.3,522.3 9.7x32 1
+text “Moss”  18,519.7 110.3x37
+    59,519.7 69.3x37 Moss
+button “Which paper should the sign be printed on?, Hard to undo, 3h”  16,563.7 328x150.3
+    30,576.7 300x79 in 2 lines Which paper should the sign be printed on?
+    39,663.7 157.7x35.3 Hard to undo
+    278.7,663.7 28.3x35.3 3h
+button “All notices”  12,726 135.3x48
+    20,732.7 119.3x34.7 All notices

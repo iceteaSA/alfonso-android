@@ -5,5 +5,5 @@ heading “Tell Apple about the deletion?”  22,100 316x90
     22,100 316x90 in 2 lines Tell Apple about the deletion?
 text “Apple is told when the deletion starts.”  32,218 296x74.7
     32,218 296x74.7 in 2 lines Apple is told when the deletion starts.
-button “Hold to tell Apple”  16,728 328x52
-    72.3,735.7 215.7x37 Hold to tell Apple
+button “Hold to tell Apple”  16,713 328x67
+    72.3,728 215.7x37 Hold to tell Apple

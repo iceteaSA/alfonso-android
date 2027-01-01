@@ -46,7 +46,7 @@ fn the_dark_color_is_the_one_of_the_library() {
         assert_eq!(face.dark_color(), Some(dark), "{:?}", face.color);
         compared += 1;
     }
-    assert_eq!(compared, 1140);
+    assert_eq!(compared, 1178);
     let gray = Face {
         file: None,
         color: Some([90; 3]),

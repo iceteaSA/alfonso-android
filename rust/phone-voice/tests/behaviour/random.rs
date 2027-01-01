@@ -435,6 +435,7 @@ impl<'a> World<'a> {
                 let left = self.now;
                 self.app.as_mut().unwrap().flights.push((call, left));
             }
+            Action::Query { .. } => {}
             Action::Insert { id, field, text } => {
                 assert_eq!(text, word(&id), "the words of another recording");
                 let sha256 = sha256(&id);
@@ -1066,6 +1067,7 @@ impl<'a> World<'a> {
                     field,
                     fonso,
                     computer,
+                    hints: None,
                 });
             }
             None => self.writes(field),

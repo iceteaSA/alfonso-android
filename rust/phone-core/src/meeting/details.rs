@@ -161,6 +161,27 @@ impl Meeting {
         }
     }
 
+    /// The history has the work itself; the current computer facts say which remedies can be opened.
+    pub(crate) fn look_at_work_causes(&mut self, features: &Features, now: Now) {
+        let Some(computer) = self.views.details_cause_computer().cloned() else {
+            return;
+        };
+        let facts = features.facts();
+        let names = phone_feature::causes::KnownNames::new(facts, &computer);
+        let view = names.view(PREFRONTAL);
+        let (clock_ahead, may_install) = (view.clock_ahead, view.may_install);
+        if let Some(view) = self.views.set_details_cause_options(
+            computer,
+            facts.app_version.clone(),
+            clock_ahead,
+            may_install,
+            now,
+        ) && !self.has_news(&view)
+        {
+            self.news.push(view);
+        }
+    }
+
     /// The person has done something on the page of this Fonso's history. If another page is shown by now, they have gone on.
     pub fn on_details(&mut self, fonso: &FonsoId, what: OnDetails, now: Now) {
         if self.shown_history() != Some(fonso) {

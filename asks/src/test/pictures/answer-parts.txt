@@ -3,34 +3,36 @@ heading “Answered request”  110.3,50 139x19.7
     110.3,50 139x19.7 Answered request
 text “A request”  20,98 82.3x25
     20,98 82.3x25 A request
-text “One of Juniper’s workers asked, on studio · for Wren”  20,131 320x40
-    20,131 320x40 in 2 lines One of Juniper’s workers asked, on studio · for Wren
+text “One of Juniper’s workers asked, on studio”  20,131 257.7x20
+    20,131 257.7x20 One of Juniper’s workers asked, on studio
+text “For Wren”  20,151 55.3x20
+    20,151 55.3x20 For Wren
 text “Drawing the map”  20,179 105.7x20
     20,179 105.7x20 Drawing the map
 text “May the worker run this on studio?”  32,227 244x23
     32,227 244x23 May the worker run this on studio?
 text “Terminal”  16,276 328x50
     66,290.7 64.3x21 Terminal
-text “Command”  32,352 60x18
-    32,352 60x18 Command
-text “apt-get install ghostscript --yes”  32,370 262x39
-    32,370 242x19 apt-get install ghostscript --yes
-heading “Not allowed, NOT ALLOWED”  22,451 101.7x18
-    22,451 101.7x18 NOT ALLOWED
-text “The folder of the letters”  16,477 328x50
-    32,491.7 170.7x21 The folder of the letters
-heading “Answer, ANSWER”  22,555 59.7x18
-    22,555 59.7x18 ANSWER
-text “Answer, It isn’t known what was answered”  16,581 328x66
-    32,594.3 46.7x20 Answer
-    90.7,593 237.3x42 in 2 lines It isn’t known what was answered
-text “Only this project”  16,647 328x50
-    66,661.7 118x21 Only this project
-text “When, December 23, 2026 at 1:47:09 PM”  16,697 328x50
-    32,712.7 35x20 When
-    80,711.3 248x21 December 23, 2026 at 1:47:09 PM
-text “From, It isn’t known”  16,747 328x50
-    32,762.7 32.7x20 From
-    232.7,761.3 95.3x21 It isn’t known
-text “Shortened when it was saved.”  24,809 172.3x11
-    24,809 172.3x18 Shortened when it was saved.
+heading “Allowed, ALLOWED”  22,354 68x18
+    22,354 68x18 ALLOWED
+text “Command”  32,394 60x18
+    32,394 60x18 Command
+text “apt-get install ghostscript --yes”  32,412 262x39
+    32,412 242x19 apt-get install ghostscript --yes
+heading “Not allowed, NOT ALLOWED”  22,493 101.7x18
+    22,493 101.7x18 NOT ALLOWED
+text “The folder of the letters”  16,519 328x50
+    32,533.7 170.7x21 The folder of the letters
+heading “Answer, ANSWER”  22,597 59.7x18
+    22,597 59.7x18 ANSWER
+text “Answer, It isn’t known what was answered”  16,623 328x66
+    32,636.3 46.7x20 Answer
+    90.7,635 237.3x42 in 2 lines It isn’t known what was answered
+text “Only this project”  16,689 328x50
+    66,703.7 118x21 Only this project
+text “When, December 23, 2026 at 1:47:09 PM”  16,739 328x50
+    32,754.7 35x20 When
+    80,753.3 248x21 December 23, 2026 at 1:47:09 PM
+text “From, It isn’t known”  16,789 328x31
+    32,804.7 32.7x20 From
+    232.7,803.3 95.3x21 It isn’t known

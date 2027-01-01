@@ -58,6 +58,10 @@ pub enum Event {
     AlertCame,
     /// The person has tapped an alert of the account. It names nothing, so the lists say what it was about.
     AlertTapped,
+    /// An account alert was tapped before pairing, where the bell is not available.
+    SetupAlertTapped,
+    /// The person returned to setup after leaving the app. A list from before the return isn't enough to open a request.
+    SetupReturned,
 
     // ---- What the person does ----
     /// The bell is opened.
@@ -79,6 +83,10 @@ pub enum Event {
     Confirm(Version),
     /// "Set up approvals".
     SetUp,
+    /// Set up approvals for a removal, even when the account didn't recognize a previously registered key.
+    SetUpForRemoval(crate::account_removal::Correlation, bool),
+    /// The visit no longer needs key setup.
+    LeaveRemovalSetup(crate::account_removal::Correlation),
     /// "Cancel deletion", on its page or in the bell. One tap is enough: whoever cancels it by mistake can ask for it again. It has to
     /// name the deletion that was on the screen.
     CancelDeletion(CardId),
@@ -198,6 +206,8 @@ pub enum KeyLook {
 /// Why there's no key after [`Action::MakeKey`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NoKey {
+    /// The person closed the check.
+    Stopped,
     /// The phone has no screen lock.
     NoScreenLock,
     /// Android 10 has a screen lock but no fingerprint or face is enrolled.
@@ -224,6 +234,8 @@ pub enum Action {
     Register(CallId, P256PublicKey),
     /// Write the registration into the store.
     KeepRegistration(Box<PhoneRegistration>),
+    /// The setup this removal was waiting for has ended.
+    RemovalKeyed(crate::account_removal::Correlation, remove_computer::Keyed),
     /// Remove the registration from the store. The key stays: the account may take it again.
     ForgetRegistration,
     /// Remove the registration from the store and the key from Android. The phone has left the account.
@@ -293,6 +305,14 @@ pub enum PromptFor {
     ///
     /// Title: "Verify it's you to sign out". Text: "This phone leaves your CortexKit account."
     Leave,
+    /// The person removes another computer from the account. As with `Leave`, these rules never ask for it.
+    ///
+    /// Title: "Verify it's you to remove this computer". Text: "It loses its place in your CortexKit account."
+    RemoveComputer,
+    /// The same for a single entry of the account, of which nobody can say that it's a whole computer.
+    ///
+    /// Title: "Verify it's you to remove this entry", with the same text.
+    RemoveEntry,
 }
 
 /// Where to go.
@@ -302,4 +322,6 @@ pub enum Place {
     Page(CardId),
     /// The bell, at the section of the account.
     Bell,
+    /// The new-device page reached from the alert over setup, in place of its checking page.
+    SetupRequest(CardId),
 }

@@ -11,8 +11,10 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PersistableBundle
 import android.util.Log
+import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Core
+import io.cortexkit.alfonso.bridge.DepartureWork
 import io.cortexkit.alfonso.bridge.Stage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,43 +68,44 @@ private fun note(line: String) {
 private class CoreWithWaits(private val core: Core, private val send: (then: () -> Unit) -> Unit, private val end: () -> Unit) : WaitingCore {
     override fun look(): Look {
         val page = core.pages.app.value
-        val waits = page?.facts?.waits
-        val says = when {
-            core.isDemo.value -> Says.Nothing
-            page == null -> Says.NotYet
-            waits != null -> Says.Something(Content(waits.computers.associate { (computer, time) -> unreadable(computer) to time }))
-            // The store wasn't read, so nobody knows what is in it.
-            page.facts.stage is Stage.Starting || page.facts.stage is Stage.CantOpen -> Says.NotYet
-            else -> Says.Nothing
-        }
-        return Look(page?.core, says)
+        return Look(page?.core, whatWaitsOn(page?.facts, core.isDemo.value))
     }
 
     override fun sendWhatWaits(then: () -> Unit) = send(then)
     override fun workEnds() = end()
     override fun isWorking(works: Boolean) = core.isWorking(works)
-
-    /** Android keeps it with the job and writes it into every bug report, where the key of a computer has no business. */
-    private fun unreadable(computer: ComputerKey) =
-        MessageDigest.getInstance("SHA-256").digest(computer.text.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
 }
+
+internal fun whatWaitsOn(facts: AppFacts?, isDemo: Boolean): Says {
+    val waits = facts?.waits
+    val departure = facts?.departureWork
+    return when {
+        isDemo -> Says.Nothing
+        facts == null || departure == DepartureWork.Reading -> Says.NotYet
+        waits != null || departure == DepartureWork.Ready -> {
+            val computers = waits?.computers.orEmpty().associate { (computer, time) -> unreadable(computer) to time }
+            Says.Something(Content(computers, departure == DepartureWork.Ready))
+        }
+        // The store wasn't read, so nobody knows what is in it.
+        facts.stage is Stage.Starting || facts.stage is Stage.CantOpen -> Says.NotYet
+        else -> Says.Nothing
+    }
+}
+
+/** Android keeps it with the job and writes it into every bug report, where the key of a computer has no business. */
+private fun unreadable(computer: ComputerKey) =
+    MessageDigest.getInstance("SHA-256").digest(computer.text.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
 
 private class AndroidJobs(private val context: Context) : Jobs {
     private val scheduler = context.getSystemService(JobScheduler::class.java)
 
     override fun present(): Content? {
         val extras = scheduler.getPendingJob(NUMBER)?.extras ?: return null
-        return Content(extras.keySet().associateWith { extras.getLong(it) })
+        return Content(extras.keySet().filter { it != DEPARTURE }.associateWith { extras.getLong(it) }, extras.getBoolean(DEPARTURE))
     }
 
     override fun make(content: Content, after: Long, isExpedited: Boolean): Boolean {
-        val job = JobInfo.Builder(NUMBER, ComponentName(context, WaitsService::class.java))
-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-            // Android doubles this pause each time, up to five hours.
-            .setBackoffCriteria(FIRST_PAUSE, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
-            // Also after a restart of the phone. Without RECEIVE_BOOT_COMPLETED in the manifest, Android throws.
-            .setPersisted(true)
-            .setExtras(PersistableBundle().apply { content.computers.forEach(::putLong) })
+        val job = waitsJob(context, content)
         if (isExpedited) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
             job.setExpedited(true)
@@ -120,16 +123,25 @@ private class AndroidJobs(private val context: Context) : Jobs {
 
     override fun cancel() = scheduler.cancel(NUMBER)
 
-    private companion object {
-        /**
-         * Android knows the job by it, also after an update of the app, so it never changes. The jobs of libraries share the numbers with ours,
-         * hence none that somebody else would take.
-         */
-        const val NUMBER = 7_301_225
-
-        const val FIRST_PAUSE = 30_000L
-    }
 }
+
+/** Android knows this number across app updates. Keep it out of the range used by the app's libraries. */
+private const val NUMBER = 7_301_225
+
+/** Unlike computer keys, this extras entry is not a hex digest. */
+private const val DEPARTURE = "departure"
+
+internal fun waitsJob(context: Context, content: Content): JobInfo.Builder =
+    JobInfo.Builder(NUMBER, ComponentName(context, WaitsService::class.java))
+        .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+        // Android doubles this pause each time, up to five hours.
+        .setBackoffCriteria(30_000L, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
+        // Also after a restart of the phone. Without RECEIVE_BOOT_COMPLETED in the manifest, Android throws.
+        .setPersisted(true)
+        .setExtras(PersistableBundle().apply {
+            content.computers.forEach(::putLong)
+            if (content.departure) putBoolean(DEPARTURE, true)
+        })
 
 private class PhoneClock : Clock {
     private val main = Handler(Looper.getMainLooper())

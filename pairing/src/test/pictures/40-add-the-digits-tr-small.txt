@@ -1,0 +1,11 @@
+sheet “Bilgisayar ekleyin”  0,64 320x576
+heading “Bilgisayar ekleyin”  34,110 252x25
+    34,110 252x25 Bilgisayar ekleyin
+text “Yeni bilgisayarın gösterdiği 12 rakamı yazın.”, is said when it changes  34,142 252x46
+    34,142 252x46 in 2 lines Yeni bilgisayarın gösterdiği 12 rakamı yazın.
+field “Yeni bilgisayarın gösterdiği 12 rakamı yazın., ____ ____ ____”  16,216 288x62
+    16,216 231.3x34 ____ ____ ____
+button “Devam et”, Yeni bilgisayarın gösterdiği 12 rakamı yazın., can't be pressed, is said when it changes  16,458 288x52
+    126.3,473.7 67.7x21 Devam et
+button “Vazgeç”, is said when it changes  16,520 288x52
+    133.7,535.7 52.7x21 Vazgeç

@@ -1,0 +1,12 @@
+sheet “New key for deploy-key”  0,280 320x360
+heading “New key for deploy-key”  22,306 199.7x25
+    22,306 199.7x25 New key for deploy-key
+text “It takes the place of the old one on Studio.”  22,338 276x44
+    22,338 276x44 in 2 lines It takes the place of the old one on Studio.
+field “New key, ”  16,398 288x48
+    16,398 113.3x21 
+button “Show”  270,412 20x20
+button “Replace key”, can't be pressed  16,458 288x52
+    116.3,473.7 87.3x21 Replace key
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

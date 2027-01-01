@@ -1,0 +1,26 @@
+button “Back”  14,38 44x44
+heading “Automations”  131,50 98x19.7
+    131,50 98x19.7 Automations
+field “Search, ”  16,92 272x48
+    16,92 113.3x21 
+    60,104.7 49x23 Search
+button “Filter”  298,94 44x44
+heading “studio was brought back”  32,164 208.7x25
+    32,164 208.7x25 studio was brought back
+text “There are no automations to switch back on.”  32,192 275.7x20
+    32,192 275.7x20 There are no automations to switch back on.
+button “Reminders to check, 3”  16,224 328x50
+    32,238.7 143.7x21 Reminders to check
+    295,239.7 8x19 3
+button “Done”  32,290 296x52
+    161.7,305.7 37x21 Done
+heading “RUNNING”  22,380 65.7x18
+    22,380 65.7x18 RUNNING
+button “Morning note, Writes what’s on today and which letters wait”  16,406 328x57
+    76,415 96.3x21 Morning note
+    76,436 227x18 Writes what’s on today and which letters wait
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change.”  16,463 328x57
+    76,472 179.7x21 Tide table every morning
+    76,493 227x18 Fetches the tides for the harbour walk and tells Harbour when they change.
+button “What Fonsos can set up”  16,532 328x50
+    32,546.7 171.7x21 What Fonsos can set up

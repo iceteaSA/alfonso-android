@@ -1,0 +1,26 @@
+button “Geri”  14,38 44x44
+heading “Mira için adres ata”  108.7,50 142.3x19.7
+    108.7,50 142.3x19.7 Mira için adres ata
+heading “billing@example.com”  22,92 234.7x38
+    72,98.7 184.7x25 billing@example.com
+text “Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.”  30,152 300x63
+    30,152 300x63 in 3 lines Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.
+text “Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.”  30,220 300x54
+    30,220 300x54 in 3 lines Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.
+heading “Gelen e-posta kuralı”  22,311.3 146x21
+    22,311.3 146x21 Gelen e-posta kuralı
+button “Hangi e-postalar sayılır?”  183.3,312 154.7x20
+    183.3,312 154.7x20 Hangi e-postalar sayılır?
+button “Bu kuralı kaldır, Kimden”  296,351 48x40
+text “ada@example.org”  44,407 114.7x16.3
+    44,407 114.7x16.3 ada@example.org
+button “ada@example.org adresini kaldır”  158.7,391 34x48
+field “Kimden, ”  200.7,391 127.3x48
+    200.7,391 113.3x21 
+button “Bu kuralı kaldır, Konuda geçen”  296,443 48x40
+field “Konuda geçen, Invoice”  32,483 296x36
+    32,483 113.3x21 Invoice
+text “Alfonso bu adrese gelen, göndereni ada@example.org olan ve konusunda “Invoice” geçen yeni bir e-posta bulduğunda Mira haberdar olur ve e-postayı okuyabilir. Bu kural, aynı adrese gelen diğer e-postalar için bildirim veya okuma izni vermez. Ekler dahil değil.”  24,535 312x90
+    24,535 312x90 in 5 lines Alfonso bu adrese gelen, göndereni ada@example.org olan ve konusunda “Invoice” geçen yeni bir e-posta bulduğunda Mira haberdar olur ve e-postayı okuyabilir. Bu kural, aynı adrese gelen diğer e-postalar için bildirim veya okuma izni vermez. Ekler dahil değil.
+button “Erişimi sınırla ve ata, parmak iziyle, Erişimi sınırla ve ata”  16,728 328x52
+    120.7,743.7 146.7x21 Erişimi sınırla ve ata

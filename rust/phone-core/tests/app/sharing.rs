@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use phone_core::chat_outbox::{FileId, Why};
+use phone_core::chat_outbox::FileId;
 use phone_core::{
     Became, End, Error, Field, InShare, Kind, Membership, OnLeaving, OnMessage, Refused,
     ShareFacts, ShareNumber, ShareTo, Shared, ToShare, View,
@@ -210,10 +210,18 @@ fn a_room_takes_words_and_says_no_in_its_own_line() {
     let command = sends(&mut world, "Look", &[], &to);
     world.run(5 * SECOND);
     assert_eq!(end(&world, command), Some(&End::Done));
-    let [Became::Sent, Became::Refused(why), Became::Sent] = &became(&world)[..] else {
+    let [
+        Became::Sent,
+        Became::Refused {
+            why: Some(why),
+            room_has_ended: false,
+        },
+        Became::Sent,
+    ] = &became(&world)[..]
+    else {
         panic!("{:?}", became(&world));
     };
-    assert_ne!(*why, Why::MayHaveArrived);
+    assert!(!why.pieces.is_empty());
     let posts: Vec<_> = world
         .truth
         .asked
@@ -514,7 +522,7 @@ fn android_gets_other_shortcuts_only_when_there_are_others_and_none_after_signin
     assert!(!photo.as_str().is_empty() && !world.outgoing_files().is_empty());
     world.command(Kind::Leave(OnLeaving::Ask));
     world.run(SECOND);
-    world.command(Kind::Leave(OnLeaving::Yes));
+    world.remove_phone();
     let mut waits = 0;
     while world.started_over == 0 {
         world.run(SECOND);

@@ -219,12 +219,17 @@ sealed interface HeldState {
 data class Held(
     /** Whether it waits or couldn't begin. */
     val state: HeldState,
-    /** The computer's word for the reason, such as `waiting_for_permission`. */
+    /**
+     * The computer's word for the reason, such as `waiting_for_permission`. Empty where it has none: the sentence says
+     * enough.
+     */
     val code: String,
     /** A finished sentence for the person. */
     val text: String,
     /** The approval for which it waits, as long as that is open. */
     val cardId: String?,
+    /** Only `fonso_admission_wait` distinguishes a restored chat from a first start with the same status code. */
+    val admissionReason: String?,
 )
 
 /** How the last turn of a Fonso's chat failed. One that waits, was stopped or was cancelled doesn't count. */

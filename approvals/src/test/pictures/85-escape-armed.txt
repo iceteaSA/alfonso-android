@@ -2,29 +2,27 @@ heading “Tally asks, On home-pc”  16,40.7 282x39
     64,40.7 72.3x21 Tally asks
     83,61.7 70x18 On home-pc
 button “Close”  300,38 44x44
-text “Why, in Tally’s words”  32,88 117x9.7
-    32,79.7 117x18 Why, in Tally’s words
-text “The report needs a font that only your own folder has.”  32,101.7 296x46.3
-    32,101.7 296x46.3 in 2 lines The report needs a font that only your own folder has.
-heading “From now on, FROM NOW ON”  22,191 105x18
-    22,191 105x18 FROM NOW ON
-text “/Users/mila/garden, Project”  16,217 328x50
-    32,231.7 51.3x21 Project
-    205.3,232.7 122.7x19 /Users/mila/garden
-text “/usr/bin/make, /opt/tools/bin/pandoc, Programs”  16,267 328x85
-    32,279 69.3x23 Programs
-    32,302 95.3x19 /usr/bin/make
-    32,321 154x19 /opt/tools/bin/pandoc
-box “/Users/mila/garden-spring, Also in this project’s other worktrees”, on  16,352 328x63
-    64,364 263.7x21 Also in this project’s other worktrees
-    64,385 153.3x18 /Users/mila/garden-spring
-button “Always allow these programs for this project”  16,427 328x54
-    64,433 235x42 in 2 lines Always allow these programs for this project
+text “The report needs a font that only your own folder has.”  32,88 296x42
+    32,83.7 296x46.3 in 2 lines The report needs a font that only your own folder has.
+heading “From now on, FROM NOW ON”  22,173 105x18
+    22,173 105x18 FROM NOW ON
+text “/Users/mila/garden, Project”  16,199 328x50
+    32,213.7 51.3x21 Project
+    205.3,214.7 122.7x19 /Users/mila/garden
+text “/usr/bin/make, /opt/tools/bin/pandoc, Programs”  16,249 328x85
+    32,261 69.3x23 Programs
+    32,284 95.3x19 /usr/bin/make
+    32,303 154x19 /opt/tools/bin/pandoc
+box “/Users/mila/garden-spring, Also in this project’s other worktrees”, on  16,334 328x63
+    64,346 263.7x21 Also in this project’s other worktrees
+    64,367 153.3x18 /Users/mila/garden-spring
+button “Always allow these programs for this project, with your fingerprint, Always allow these programs for this project”  16,409 328x72
+    89,424 210x42 in 2 lines Always allow these programs for this project
 text “Tap again to allow this much broader access”  24,491 277x20
     24,491 277x20 Tap again to allow this much broader access
 text “The Fonso can make these programs run any code, through their options or the project’s build files, with your full access.”  32,535 296x68
     59,539 269x60 in 3 lines The Fonso can make these programs run any code, through their options or the project’s build files, with your full access.
-button “Run once, Verify it’s you to approve”  16,655 328x63
+button “Run once, with your fingerprint, Run once, Verify it’s you to approve”  16,655 328x63
     160.7,666 67.3x21 Run once
     123.7,689 141x18 Verify it’s you to approve
 button “Don’t run”  16,728 328x52

@@ -7,7 +7,8 @@ invented. The files are byte for byte those of the services, under the same fold
 |---|---|---|
 | `mc-app-read-samples-v42`, only what is about the context | Magic Context, repository `magic-context`, `crates/mc-module/testdata/mc-app-read-samples-v42` at the commit `b66b4a96d10b24596f679050d92b7353d813d6cb` | `session_data.read` with `token_breakdown` and `summarizer`, `context.cache_why`, `context.watch` |
 | `mc-app-read-waiting-v1` | Magic Context, tag `mc-app-read-waiting-v1` (`ea9c73cd45`) | `session_data.read` with `token_breakdown` and `meta`, and `context.cache_why`, of a chat that waits for its next message |
-| `mc-app-read-summarizer-cause-v2` | Magic Context | `session_data.read` with `summarizer`: no model may be used, or a pause has another cause, and the notice about a change |
+| `mc-app-read-summarizer-cause-v3` | Magic Context | `session_data.read` with `summarizer`: no available model, a changed approval, structured causes and the notice about a change |
+| `mc-app-read-summarizer-spend-limit-v2` | Magic Context | `session_data.read` with `summarizer`: a spending limit was reached or couldn't be checked, and when the computer will try again |
 | `usage-steps-0.2.1`, `usage-steps-cache-chain-v2`, `usage-steps-estimated-v1`, `usage-steps-service-tier-v1`, `usage-steps-turn-v1` | the Spending Tracker, `astrocyte` | `usage.steps.read` and `usage.steps.subscribe` |
 | `usage-cache-steps-v1`, `usage-cache-steps-estimated-v1`, `usage-cache-steps-antigravity-v1` | the Spending Tracker | `usage.cache.steps`, and for Antigravity the feed, too |
 | `usage-cache-steps-history-v1` | the Spending Tracker, the tag of the same name | `usage.cache.steps` with `before_cursor`, back to the first step |

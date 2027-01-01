@@ -1,10 +1,12 @@
 //! The approval key: its states, what is offered in each, and setting it up.
 
 use cortexkit_fed_client::approvals::{ApprovalError, PhoneRegistration, SignerError};
+use phone_devices::account_removal::{AccountLifetime, Correlation, OperationId, Sheet, SheetId};
 use phone_devices::{
     Action, Approvals, Button, CallId, Event, Key, KeyLook, Line, NoKey, Private, PromptFor,
     SetUpLine, State, Yes,
 };
+use remove_computer::{Keyed, Lock, Refusal};
 
 use crate::support::{
     CANCELLED, MINUTE, OTHER_P256, P256, Phone, SECOND, answer_in, card, device_id, joins, key,
@@ -30,6 +32,118 @@ fn begins(phone: &mut Phone) -> CallId {
     match phone.does(Event::SetUp)[..] {
         [Action::MakeKey(call)] => call,
         ref other => panic!("{other:?}"),
+    }
+}
+
+const REMOVAL: Correlation = Correlation {
+    sheet: Sheet {
+        account: AccountLifetime(1),
+        id: SheetId(4),
+    },
+    operation: OperationId(2),
+};
+
+#[test]
+fn removal_key_setup_waits_for_the_devices_page_and_uses_its_registration() {
+    let mut phone = phone(None, Some(KeyLook::Gone));
+    let call = is_signed(&mut phone);
+    assert!(
+        phone
+            .does(Event::SetUpForRemoval(REMOVAL, false))
+            .is_empty()
+    );
+    let saved = Box::new(registration());
+    assert_eq!(
+        phone.does(Event::Registered(call, Ok(saved.clone()))),
+        [
+            Action::KeepRegistration(saved),
+            Action::RemovalKeyed(REMOVAL, Keyed::Made),
+        ]
+    );
+    assert_eq!(phone.devices.approvals().key, Key::Ready);
+    assert_eq!(
+        phone.does(Event::SetUpForRemoval(REMOVAL, false)),
+        [Action::RemovalKeyed(REMOVAL, Keyed::Made)]
+    );
+    assert!(
+        matches!(phone.does(Event::SetUpForRemoval(REMOVAL, true)).as_slice(), [Action::Register(_, public)] if *public == key(P256))
+    );
+}
+
+#[test]
+fn removal_key_setup_reports_android_and_registration_failures() {
+    for (failure, expected) in [
+        (NoKey::Stopped, Keyed::Stopped),
+        (NoKey::NoScreenLock, Keyed::NoLock(Lock::ScreenLock)),
+        (NoKey::NoFinger, Keyed::NoLock(Lock::ScreenLock)),
+        (NoKey::NoSensor, Keyed::NoLock(Lock::ScreenLock)),
+        (NoKey::Failed, Keyed::Refused(Refusal::NoKey)),
+    ] {
+        let mut phone = phone(None, Some(KeyLook::Gone));
+        let actions = phone.does(Event::SetUpForRemoval(REMOVAL, false));
+        let [Action::MakeKey(call)] = actions.as_slice() else {
+            panic!("{actions:?}")
+        };
+        assert_eq!(
+            phone.does(Event::KeyMade(*call, Err(failure))),
+            [Action::RemovalKeyed(REMOVAL, expected)]
+        );
+    }
+    for (failure, expected) in [
+        (CANCELLED, Keyed::Stopped),
+        (ApprovalError::RegistrationUnconfirmed, Keyed::Unreached),
+        (ApprovalError::Transport, Keyed::Unreached),
+        (ApprovalError::TooLate, Keyed::Refused(Refusal::TooLate)),
+        (
+            refused("phone_action_key_conflict"),
+            Keyed::Refused(Refusal::NoKey),
+        ),
+    ] {
+        let mut phone = phone(None, Some(KeyLook::Gone));
+        let call = is_signed(&mut phone);
+        phone.does(Event::SetUpForRemoval(REMOVAL, false));
+        assert_eq!(
+            phone.does(Event::Registered(call, Err(failure))),
+            [Action::RemovalKeyed(REMOVAL, expected)]
+        );
+        if expected == Keyed::Unreached {
+            let retry = Correlation {
+                operation: OperationId(3),
+                ..REMOVAL
+            };
+            assert!(
+                matches!(phone.does(Event::SetUpForRemoval(retry, false)).as_slice(), [Action::Register(next, public)] if *next != call && *public == key(P256))
+            );
+        }
+    }
+}
+
+#[test]
+fn removal_key_setup_drops_an_unsigned_call_but_keeps_a_registered_key() {
+    for signed in [false, true] {
+        let mut phone = phone(None, Some(KeyLook::Gone));
+        let actions = phone.does(Event::SetUpForRemoval(REMOVAL, false));
+        let [Action::MakeKey(call)] = actions.as_slice() else {
+            panic!("{actions:?}")
+        };
+        phone.does(Event::KeyMade(*call, Ok(key(P256))));
+        phone.does(Event::AskedToSign(*call));
+        if signed {
+            phone.does(Event::Signed(*call, Private(Ok(vec![1]))));
+        }
+        let abandoned = phone.does(Event::LeaveRemovalSetup(REMOVAL));
+        let saved = Box::new(registration());
+        let late = phone.does(Event::Registered(*call, Ok(saved.clone())));
+        if signed {
+            assert!(abandoned.is_empty());
+            assert_eq!(late, [Action::KeepRegistration(saved)]);
+        } else {
+            assert_eq!(
+                abandoned,
+                [Action::ClosePrompt(*call), Action::Abandon(*call)]
+            );
+            assert!(late.is_empty());
+        }
     }
 }
 

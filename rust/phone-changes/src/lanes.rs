@@ -29,7 +29,7 @@ impl Order {
     /// long video.
     pub const VOICE: Self = Self::named("voice");
 
-    /// Ending what somebody may do without asking. The computer can ask first who is there, and then the answer takes minutes.
+    /// Publishing and revoking permissions must stay in order, even while the computer confirms who is there.
     pub const PERMISSIONS: Self = Self::named("permissions");
 
     /// Do not disturb. "On" and "off" one after the other must not change places, and one for all Fonsos includes each of them.

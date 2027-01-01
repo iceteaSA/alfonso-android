@@ -1,0 +1,16 @@
+button “Close”  14,38 44x44
+heading “Juniper asks”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Juniper asks
+field “Your answer, The map.”  16,92 328x56
+    16,92 200x37 The map.
+button “Add photos”  34,150 44x44
+button “Dictate text in this field”  82,150 44x44
+button “Send answer”  156,148.7 176x46.3
+    169,156.7 150x30.3 Send answer
+field “Why (optional), Mention the upper path.”  16,255.7 274x98
+    16,255.7 246x74 in 2 lines Mention the upper path.
+button “Dictate text in this field”  298,307.7 44x44
+field “Answer, Thanks”  16,365.7 224x61
+    16,365.7 196x37 Thanks
+button “Dictate text in this field”  248,380.7 44x44
+button “Add answer”  304,382.7 40x40

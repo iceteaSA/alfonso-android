@@ -1,0 +1,49 @@
+button “Back”  14,38 44x44
+heading “Automations”  131,50 98x19.7
+    131,50 98x19.7 Automations
+field “Search, ”  16,92 272x48
+    16,92 113.3x21 
+    60,104.7 49x23 Search
+button “Filter”  298,94 44x44
+heading “NEEDS YOU”  22,166 79.3x18
+    22,166 79.3x18 NEEDS YOU
+button “Nightly backup check, Failed at 2:00 AM. The server didn’t answer.”, Needs you  16,192 328x75
+    76,201 155x21 Nightly backup check
+    76,222 227x36 in 2 lines Failed at 2:00 AM. The server didn’t answer.
+heading “RUNNING”  22,295 65.7x18
+    22,295 65.7x18 RUNNING
+button “Reminders, Next: today at 18:00, 71”  16,321 328x57
+    76,330 78.3x21 Reminders
+    76,351 115.7x18 Next: today at 18:00
+    287,340 16x19 71
+button “Board reminders, Finds forgotten work on a Fonso’s board, 38”  16,378 328x57
+    76,387 121x21 Board reminders
+    76,408 199x18 Finds forgotten work on a Fonso’s board
+    287,397 16x19 38
+button “Processor watches, Wakes the owner when a program works too hard for five minutes, 24”  16,435 328x57
+    76,444 138x21 Processor watches
+    76,465 199x18 Wakes the owner when a program works too hard for five minutes
+    287,454 16x19 24
+button “GitHub activity, Tells a Fonso about new issues and pull requests in a repository, 4”  16,492 328x57
+    76,501 106.3x21 GitHub activity
+    76,522 207x18 Tells a Fonso about new issues and pull requests in a repository
+    295,511 8x19 4
+button “Morning note, Writes what’s on today and which letters wait”  16,549 328x57
+    76,558 96.3x21 Morning note
+    76,579 227x18 Writes what’s on today and which letters wait
+button “Nightly backup check, Checks every night whether the backup of the photos is whole.”  16,606 328x57
+    76,615 155x21 Nightly backup check
+    76,636 227x18 Checks every night whether the backup of the photos is whole.
+button “Prices for Saturday’s cake, Compares three bakeries every evening”  16,663 328x57
+    76,672 187.7x21 Prices for Saturday’s cake
+    76,693 227x18 Compares three bakeries every evening
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change.”  16,720 328x57
+    76,729 179.7x21 Tide table every morning
+    76,750 227x18 Fetches the tides for the harbour walk and tells Harbour when they change.
+button “Paused, 9”  16,789 328x50
+    32,803.7 54x21 Paused
+    295,804.7 8x19 9
+button “Removed”  16,839 328x50
+    32,853.7 67.7x21 Removed
+button “What Fonsos can set up”  16,889 328x50
+    32,903.7 171.7x21 What Fonsos can set up

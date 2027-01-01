@@ -31,6 +31,7 @@ import io.cortexkit.alfonso.bridge.NameInRoom
 import io.cortexkit.alfonso.bridge.NeedsKey
 import io.cortexkit.alfonso.bridge.NeedsRow
 import io.cortexkit.alfonso.bridge.OnTheWay
+import io.cortexkit.alfonso.bridge.PauseWords
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.RoomEntry
@@ -39,6 +40,7 @@ import io.cortexkit.alfonso.bridge.RoomListFacts
 import io.cortexkit.alfonso.bridge.RoomNews
 import io.cortexkit.alfonso.bridge.RoomPageFacts
 import io.cortexkit.alfonso.bridge.RoomPageRow
+import io.cortexkit.alfonso.bridge.RoomPost
 import io.cortexkit.alfonso.bridge.ShareFonso
 import io.cortexkit.alfonso.bridge.ShareRoom
 import io.cortexkit.alfonso.bridge.SilentComputer
@@ -92,6 +94,7 @@ import io.cortexkit.alfonso.bridge.flat.NeedsRow as FlatNeedsRow
 import io.cortexkit.alfonso.bridge.flat.NeedsRowRows as FlatNeedsRowRows
 import io.cortexkit.alfonso.bridge.flat.NeedsRowStep as FlatNeedsRowStep
 import io.cortexkit.alfonso.bridge.flat.OnTheWay as FlatOnTheWay
+import io.cortexkit.alfonso.bridge.flat.PauseWords as FlatPauseWords
 import io.cortexkit.alfonso.bridge.flat.Reach as FlatReach
 import io.cortexkit.alfonso.bridge.flat.ReachVariant as FlatReachVariant
 import io.cortexkit.alfonso.bridge.flat.RoomEntry as FlatRoomEntry
@@ -104,6 +107,7 @@ import io.cortexkit.alfonso.bridge.flat.RoomPageRow as FlatRoomPageRow
 import io.cortexkit.alfonso.bridge.flat.RoomPageRowRows as FlatRoomPageRowRows
 import io.cortexkit.alfonso.bridge.flat.RoomPageRowStep as FlatRoomPageRowStep
 import io.cortexkit.alfonso.bridge.flat.RoomPageRowVariant as FlatRoomPageRowVariant
+import io.cortexkit.alfonso.bridge.flat.RoomPost as FlatRoomPost
 import io.cortexkit.alfonso.bridge.flat.ShareFonso as FlatShareFonso
 import io.cortexkit.alfonso.bridge.flat.ShareRoom as FlatShareRoom
 import io.cortexkit.alfonso.bridge.flat.SilentComputer as FlatSilentComputer
@@ -352,6 +356,12 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
             from.endedAt?.let { present { FlatStanding.addEndedAt(to, it) } }
             FlatStanding.endStanding(to)
         }
+        is Standing.Admission -> {
+            FlatStanding.startStanding(to)
+            FlatStanding.addVariant(to, FlatStandingVariant.Admission)
+            FlatStanding.addTemporary(to, from.temporary)
+            FlatStanding.endStanding(to)
+        }
         is Standing.Held -> {
             val says = from.says?.let { text(it) } ?: 0
             val card = from.card?.let { all.merge.approvalKey(it) } ?: 0
@@ -360,6 +370,13 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
             FlatStanding.addWhy(to, from.why.ordinal)
             FlatStanding.addSays(to, says)
             FlatStanding.addCard(to, card)
+            FlatStanding.endStanding(to)
+        }
+        is Standing.Paused -> {
+            val words = pauseWords(from.words)
+            FlatStanding.startStanding(to)
+            FlatStanding.addVariant(to, FlatStandingVariant.Paused)
+            FlatStanding.addWords(to, words)
             FlatStanding.endStanding(to)
         }
         Standing.Working -> {
@@ -384,6 +401,15 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
             from.since?.let { present { FlatStanding.addSince(to, it) } }
             FlatStanding.endStanding(to)
         }
+    }
+
+    fun pauseWords(from: PauseWords): Int {
+        val line = text(from.line)
+        val sentence = text(from.sentence)
+        FlatPauseWords.startPauseWords(to)
+        FlatPauseWords.addLine(to, line)
+        FlatPauseWords.addSentence(to, sentence)
+        return FlatPauseWords.endPauseWords(to)
     }
 
     fun speech(from: Speech): Int = when (from) {
@@ -469,6 +495,7 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
         val fonso = from.fonso?.let { asker(it) } ?: 0
         val words = words(from.words)
         val approvalWords = from.approvalWords?.let { all.approvalwords.inApprovalwordsGlanceWords(it) } ?: 0
+        val reviewNews = from.reviewNews?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val draft = from.draft?.let { text(it) } ?: 0
         val computerName = from.computerName?.let { computerName(it) } ?: 0
         val reach = reach(from.reach)
@@ -480,6 +507,7 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
         FlatNeedsRow.addByWorker(to, from.byWorker)
         FlatNeedsRow.addWords(to, words)
         FlatNeedsRow.addApprovalWords(to, approvalWords)
+        FlatNeedsRow.addReviewNews(to, reviewNews)
         FlatNeedsRow.addStops(to, from.stops)
         FlatNeedsRow.addHardToUndo(to, from.hardToUndo)
         FlatNeedsRow.addDraft(to, draft)
@@ -743,9 +771,10 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
         FlatWorkFacts.addList(to, list)
         FlatWorkFacts.addKinds(to, kinds)
         FlatWorkFacts.addChosen(to, chosen)
-        from.runs?.let { present { FlatWorkFacts.addRuns(to, it) } }
+        from.active?.let { present { FlatWorkFacts.addActive(to, it) } }
         from.runningCount?.let { present { FlatWorkFacts.addRunningCount(to, it) } }
         from.pausedCount?.let { present { FlatWorkFacts.addPausedCount(to, it) } }
+        from.waitingCount?.let { present { FlatWorkFacts.addWaitingCount(to, it) } }
         return FlatWorkFacts.endWorkFacts(to)
     }
 
@@ -792,6 +821,22 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
         return FlatRoomListFacts.endRoomListFacts(to)
     }
 
+    fun roomPost(from: RoomPost): Int {
+        val id = text(from.id.text)
+        val room = text(from.room.text)
+        val text = text(from.text)
+        val standing = all.causes.inCausesMessageStanding(from.standing)
+        val helpOn = from.helpOn?.let { text(it.text) } ?: 0
+        FlatRoomPost.startRoomPost(to)
+        FlatRoomPost.addId(to, id)
+        FlatRoomPost.addRoom(to, room)
+        FlatRoomPost.addText(to, text)
+        FlatRoomPost.addWritten(to, from.written)
+        FlatRoomPost.addStanding(to, standing)
+        FlatRoomPost.addHelpOn(to, helpOn)
+        return FlatRoomPost.endRoomPost(to)
+    }
+
     fun roomNews(from: RoomNews): Int {
         val rows = roomPageRowRows(from.rows)
         val facts = roomPageFacts(from.facts)
@@ -812,7 +857,7 @@ internal class ViewsDownWriter(private val all: DownWriter, to: FlatBufferBuilde
         }
         is RoomPageRow.Waits -> {
             val place = all.rooms.inRoomsRowKey(from.place)
-            val post = all.outbox.inOutboxMessage(from.post)
+            val post = roomPost(from.post)
             val written = all.words.inWordsWritten(from.written)
             val answers = from.answers?.let { all.rooms.inRoomsAnswers(it) } ?: 0
             FlatRoomPageRow.startRoomPageRow(to)

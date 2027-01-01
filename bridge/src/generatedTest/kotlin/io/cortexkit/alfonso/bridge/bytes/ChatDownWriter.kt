@@ -3,6 +3,8 @@ package io.cortexkit.alfonso.bridge.bytes
 
 import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.approvalwords.GlanceWords as GlanceWordsOfApprovalwords
+import io.cortexkit.alfonso.bridge.chat.Admission as AdmissionOfChat
+import io.cortexkit.alfonso.bridge.chat.AdmissionPage as AdmissionPageOfChat
 import io.cortexkit.alfonso.bridge.chat.Answer as AnswerOfChat
 import io.cortexkit.alfonso.bridge.chat.ArrivalOpens as ArrivalOpensOfChat
 import io.cortexkit.alfonso.bridge.chat.Batch as BatchOfChat
@@ -34,6 +36,7 @@ import io.cortexkit.alfonso.bridge.chat.Person as PersonOfChat
 import io.cortexkit.alfonso.bridge.chat.Picture as PictureOfChat
 import io.cortexkit.alfonso.bridge.chat.Place as PlaceOfChat
 import io.cortexkit.alfonso.bridge.chat.Printing as PrintingOfChat
+import io.cortexkit.alfonso.bridge.chat.ProgramCard as ProgramCardOfChat
 import io.cortexkit.alfonso.bridge.chat.Question as QuestionOfChat
 import io.cortexkit.alfonso.bridge.chat.Remark as RemarkOfChat
 import io.cortexkit.alfonso.bridge.chat.Row as RowOfChat
@@ -49,6 +52,10 @@ import io.cortexkit.alfonso.bridge.chat.Who as WhoOfChat
 import io.cortexkit.alfonso.bridge.chat.Whose as WhoseOfChat
 import io.cortexkit.alfonso.bridge.chat.Why as WhyOfChat
 import io.cortexkit.alfonso.bridge.chat.Words as WordsOfChat
+import io.cortexkit.alfonso.bridge.flat.InChatAdmission as FlatInChatAdmission
+import io.cortexkit.alfonso.bridge.flat.InChatAdmissionPage as FlatInChatAdmissionPage
+import io.cortexkit.alfonso.bridge.flat.InChatAdmissionPageVariant as FlatInChatAdmissionPageVariant
+import io.cortexkit.alfonso.bridge.flat.InChatAdmissionVariant as FlatInChatAdmissionVariant
 import io.cortexkit.alfonso.bridge.flat.InChatAnswer as FlatInChatAnswer
 import io.cortexkit.alfonso.bridge.flat.InChatArrivalOpens as FlatInChatArrivalOpens
 import io.cortexkit.alfonso.bridge.flat.InChatArrivalOpensVariant as FlatInChatArrivalOpensVariant
@@ -86,6 +93,7 @@ import io.cortexkit.alfonso.bridge.flat.InChatPicture as FlatInChatPicture
 import io.cortexkit.alfonso.bridge.flat.InChatPlace as FlatInChatPlace
 import io.cortexkit.alfonso.bridge.flat.InChatPlaceVariant as FlatInChatPlaceVariant
 import io.cortexkit.alfonso.bridge.flat.InChatPrinting as FlatInChatPrinting
+import io.cortexkit.alfonso.bridge.flat.InChatProgramCard as FlatInChatProgramCard
 import io.cortexkit.alfonso.bridge.flat.InChatQuestion as FlatInChatQuestion
 import io.cortexkit.alfonso.bridge.flat.InChatRemark as FlatInChatRemark
 import io.cortexkit.alfonso.bridge.flat.InChatRow as FlatInChatRow
@@ -415,25 +423,44 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val text = text(from.text)
         val quote = from.quote?.let { text(it) } ?: 0
         val files = places(from.files) { inChatFile(it) }
-        val state = all.outbox.inOutboxState(from.state)
-        val refusedBy = from.refusedBy?.let { all.outbox.inOutboxAddress(it) } ?: 0
+        val standing = all.causes.inCausesMessageStanding(from.standing)
+        val helpOn = from.helpOn?.let { text(it.text) } ?: 0
+        val programCard = from.programCard?.let { inChatProgramCard(it) } ?: 0
         val accountWait = from.accountWait?.let { text(it) } ?: 0
-        val offers = all.outbox.inOutboxOffers(from.offers)
         val time = text(from.time)
         FlatInChatOwn.startInChatOwn(to)
         FlatInChatOwn.addId(to, id)
         FlatInChatOwn.addText(to, text)
         FlatInChatOwn.addQuote(to, quote)
         FlatInChatOwn.addFiles(to, files)
-        FlatInChatOwn.addState(to, state)
-        FlatInChatOwn.addRefusedBy(to, refusedBy)
+        FlatInChatOwn.addStanding(to, standing)
+        FlatInChatOwn.addHelpOn(to, helpOn)
+        FlatInChatOwn.addProgramCard(to, programCard)
         from.takingBack?.let { present { FlatInChatOwn.addTakingBack(to, it.ordinal) } }
         FlatInChatOwn.addShowsState(to, from.showsState)
         FlatInChatOwn.addAccountWait(to, accountWait)
-        FlatInChatOwn.addOffers(to, offers)
+        FlatInChatOwn.addShowsWaitStrip(to, from.showsWaitStrip)
+        FlatInChatOwn.addShowsWaitSummary(to, from.showsWaitSummary)
+        FlatInChatOwn.addTakeBackFirst(to, from.takeBackFirst)
+        FlatInChatOwn.addFinishEdit(to, from.finishEdit)
+        FlatInChatOwn.addEditFirst(to, from.editFirst)
+        FlatInChatOwn.addWarnTwoCopies(to, from.warnTwoCopies)
         FlatInChatOwn.addOffersModels(to, from.offersModels)
         FlatInChatOwn.addTime(to, time)
         return FlatInChatOwn.endInChatOwn(to)
+    }
+
+    fun inChatProgramCard(from: ProgramCardOfChat): Int {
+        val computer = text(from.computer.text)
+        val program = from.program?.let { all.programs.inProgramsProgram(it) } ?: 0
+        val harness = text(from.harness)
+        FlatInChatProgramCard.startInChatProgramCard(to)
+        FlatInChatProgramCard.addComputer(to, computer)
+        FlatInChatProgramCard.addProgram(to, program)
+        FlatInChatProgramCard.addHarness(to, harness)
+        FlatInChatProgramCard.addIsBroken(to, from.isBroken)
+        FlatInChatProgramCard.addSince(to, from.since)
+        return FlatInChatProgramCard.endInChatProgramCard(to)
     }
 
     fun inChatWords(from: WordsOfChat): Int {
@@ -617,6 +644,11 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatInChatWho.addVariant(to, FlatInChatWhoVariant.Other)
             FlatInChatWho.addWhat(to, what)
             FlatInChatWho.addOtherName(to, otherName)
+            FlatInChatWho.endInChatWho(to)
+        }
+        WhoOfChat.Mail -> {
+            FlatInChatWho.startInChatWho(to)
+            FlatInChatWho.addVariant(to, FlatInChatWhoVariant.Mail)
             FlatInChatWho.endInChatWho(to)
         }
     }
@@ -817,6 +849,7 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val stops = from.stops?.let { inChatStops(it) } ?: 0
         val fonsos = places(from.fonsos) { inChatNamedFonso(it) }
         val approvals = places(from.approvals) { pairOfTextAndInApprovalwordsGlanceWords(it) }
+        val admission = from.admission?.let { inChatAdmission(it) } ?: 0
         FlatInChatFacts.startInChatFacts(to)
         FlatInChatFacts.addWhose(to, whose)
         FlatInChatFacts.addLevel(to, from.level.ordinal)
@@ -835,6 +868,7 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatInChatFacts.addLooking(to, from.looking.ordinal)
         FlatInChatFacts.addFonsos(to, fonsos)
         FlatInChatFacts.addApprovals(to, approvals)
+        FlatInChatFacts.addAdmission(to, admission)
         return FlatInChatFacts.endInChatFacts(to)
     }
 
@@ -990,6 +1024,41 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatInChatNamedFonso.addId(to, id)
         FlatInChatNamedFonso.addName(to, name)
         return FlatInChatNamedFonso.endInChatNamedFonso(to)
+    }
+
+    fun inChatAdmission(from: AdmissionOfChat): Int = when (from) {
+        is AdmissionOfChat.Explained -> {
+            val says = all.sentences.inSentencesSentence(from.says)
+            val help = all.sentences.inSentencesSentence(from.help)
+            val opens = from.opens?.let { inChatAdmissionPage(it) } ?: 0
+            FlatInChatAdmission.startInChatAdmission(to)
+            FlatInChatAdmission.addVariant(to, FlatInChatAdmissionVariant.Explained)
+            FlatInChatAdmission.addSays(to, says)
+            FlatInChatAdmission.addHelp(to, help)
+            FlatInChatAdmission.addOpens(to, opens)
+            FlatInChatAdmission.endInChatAdmission(to)
+        }
+        is AdmissionOfChat.Status -> {
+            FlatInChatAdmission.startInChatAdmission(to)
+            FlatInChatAdmission.addVariant(to, FlatInChatAdmissionVariant.Status)
+            FlatInChatAdmission.addTemporary(to, from.temporary)
+            FlatInChatAdmission.endInChatAdmission(to)
+        }
+    }
+
+    fun inChatAdmissionPage(from: AdmissionPageOfChat): Int = when (from) {
+        is AdmissionPageOfChat.Folders -> {
+            val computer = text(from.computer)
+            FlatInChatAdmissionPage.startInChatAdmissionPage(to)
+            FlatInChatAdmissionPage.addVariant(to, FlatInChatAdmissionPageVariant.Folders)
+            FlatInChatAdmissionPage.addComputer(to, computer)
+            FlatInChatAdmissionPage.endInChatAdmissionPage(to)
+        }
+        AdmissionPageOfChat.Computers -> {
+            FlatInChatAdmissionPage.startInChatAdmissionPage(to)
+            FlatInChatAdmissionPage.addVariant(to, FlatInChatAdmissionPageVariant.Computers)
+            FlatInChatAdmissionPage.endInChatAdmissionPage(to)
+        }
     }
 
     fun inChatOpens(from: OpensOfChat): Int {

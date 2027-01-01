@@ -40,12 +40,17 @@ public final class InApprovalwordsPermissionRow extends Table {
   public int effectsLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector effectsVector() { return effectsVector(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector effectsVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot abilities(int j) { return abilities(new io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot(), j); }
+  public io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot abilities(io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int abilitiesLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot.Vector abilitiesVector() { return abilitiesVector(new io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot.Vector abilitiesVector(io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence methods() { return methods(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence methods(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence methods(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsDestinationWords destination() { return destination(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsDestinationWords()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsDestinationWords destination(io.cortexkit.alfonso.bridge.flat.InApprovalwordsDestinationWords obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsDestinationWords destination(io.cortexkit.alfonso.bridge.flat.InApprovalwordsDestinationWords obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence signsIn() { return signsIn(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence signsIn(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence signsIn(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsPermissionRow(FlatBufferBuilder builder,
       int holderOffset,
@@ -53,13 +58,15 @@ public final class InApprovalwordsPermissionRow extends Table {
       int unnamedOffset,
       int resourceOffset,
       int effectsOffset,
+      int abilitiesOffset,
       int methodsOffset,
       int destinationOffset,
       int signsInOffset) {
-    builder.startTable(8);
+    builder.startTable(9);
     InApprovalwordsPermissionRow.addSignsIn(builder, signsInOffset);
     InApprovalwordsPermissionRow.addDestination(builder, destinationOffset);
     InApprovalwordsPermissionRow.addMethods(builder, methodsOffset);
+    InApprovalwordsPermissionRow.addAbilities(builder, abilitiesOffset);
     InApprovalwordsPermissionRow.addEffects(builder, effectsOffset);
     InApprovalwordsPermissionRow.addResource(builder, resourceOffset);
     InApprovalwordsPermissionRow.addUnnamed(builder, unnamedOffset);
@@ -68,7 +75,7 @@ public final class InApprovalwordsPermissionRow extends Table {
     return InApprovalwordsPermissionRow.endInApprovalwordsPermissionRow(builder);
   }
 
-  public static void startInApprovalwordsPermissionRow(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startInApprovalwordsPermissionRow(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addHolder(FlatBufferBuilder builder, int holderOffset) { builder.addOffset(0, holderOffset, 0); }
   public static void addSubject(FlatBufferBuilder builder, int subjectOffset) { builder.addOffset(1, subjectOffset, 0); }
   public static void addUnnamed(FlatBufferBuilder builder, int unnamedOffset) { builder.addOffset(2, unnamedOffset, 0); }
@@ -76,9 +83,12 @@ public final class InApprovalwordsPermissionRow extends Table {
   public static void addEffects(FlatBufferBuilder builder, int effectsOffset) { builder.addOffset(4, effectsOffset, 0); }
   public static int createEffectsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startEffectsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addMethods(FlatBufferBuilder builder, int methodsOffset) { builder.addOffset(5, methodsOffset, 0); }
-  public static void addDestination(FlatBufferBuilder builder, int destinationOffset) { builder.addOffset(6, destinationOffset, 0); }
-  public static void addSignsIn(FlatBufferBuilder builder, int signsInOffset) { builder.addOffset(7, signsInOffset, 0); }
+  public static void addAbilities(FlatBufferBuilder builder, int abilitiesOffset) { builder.addOffset(5, abilitiesOffset, 0); }
+  public static int createAbilitiesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startAbilitiesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addMethods(FlatBufferBuilder builder, int methodsOffset) { builder.addOffset(6, methodsOffset, 0); }
+  public static void addDestination(FlatBufferBuilder builder, int destinationOffset) { builder.addOffset(7, destinationOffset, 0); }
+  public static void addSignsIn(FlatBufferBuilder builder, int signsInOffset) { builder.addOffset(8, signsInOffset, 0); }
   public static int endInApprovalwordsPermissionRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // holder

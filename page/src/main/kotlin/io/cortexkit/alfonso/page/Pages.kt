@@ -33,12 +33,14 @@ interface PageEvents {
 }
 
 /** One page on the screen. */
-class PageOpening internal constructor(val number: Long, internal val events: PageEvents, private val start: (Class<out PageActivity>, nth: Int) -> Unit) {
+class PageOpening internal constructor(
+    val number: Long, internal val events: PageEvents, private val isOfDemo: Boolean = false, private val start: (Class<out PageActivity>, nth: Int) -> Unit,
+) {
     internal var state: PageState = PageState.Preparing
     internal var screen: IPageScreen? = null
 
     /** The screen for the process in which the page has to be shown, the one that was started, and how many there were before that one. */
-    internal var wanted: Class<out PageActivity> = PageActivity::class.java
+    internal var wanted: Class<out PageActivity> = if (isOfDemo) PageWithoutNetworkActivity::class.java else PageActivity::class.java
     internal var started: Class<out PageActivity>? = null
     internal var nth = -1
 
@@ -52,6 +54,8 @@ class PageOpening internal constructor(val number: Long, internal val events: Pa
 
     /** Main thread. Any state begins the page anew. */
     fun show(state: PageState) {
+        // Nothing leaves the phone in the demo, so a page that would have network anywhere else has none here.
+        val state = if (isOfDemo && state is PageState.Ready && state.network) state.withoutNetwork() else state
         this.state = state
         // Whether a page has network is known only when its list is there, and its first screen was opened before that.
         if (state is PageState.Ready) wanted = if (state.network) PageActivity::class.java else PageWithoutNetworkActivity::class.java
@@ -127,12 +131,13 @@ object Pages {
     /**
      * Opens the screen of a page. It says "Preparing" until [PageOpening.show] says more. [detail] is the line below
      * the title, and [computer] the name of the computer that prepares it.
-     * [isFromRight] is the direction of the app's own language. This process has no other way to know it.
+     * [isFromRight] is the direction of the app's own language. The process of the page has no other way to know it.
+     * With [isOfDemo] the page has the demo's line above it, no way to another app and no network.
      */
-    fun open(context: Context, title: String, detail: String, computer: String, isFromRight: Boolean, events: PageEvents): PageOpening {
+    fun open(context: Context, title: String, detail: String, computer: String, isFromRight: Boolean, events: PageEvents, isOfDemo: Boolean = false): PageOpening {
         current?.let(::end)
         val number = SecureRandom().nextLong()
-        val opening = PageOpening(number, events) { screen, nth ->
+        val opening = PageOpening(number, events, isOfDemo) { screen, nth ->
             context.startActivity(
                 Intent(context, screen)
                     // From the app itself it can only begin with this, and then it still lies over the page that was in front.
@@ -144,7 +149,8 @@ object Pages {
                     .putExtra(PageActivity.TITLE, title)
                     .putExtra(PageActivity.DETAIL, detail)
                     .putExtra(PageActivity.COMPUTER, computer)
-                    .putExtra(PageActivity.FROM_RIGHT, isFromRight),
+                    .putExtra(PageActivity.FROM_RIGHT, isFromRight)
+                    .putExtra(PageActivity.OF_DEMO, isOfDemo),
             )
         }
         current = opening

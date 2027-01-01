@@ -7,6 +7,7 @@ import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
 import io.cortexkit.alfonso.bridge.setup.Model
+import io.cortexkit.alfonso.bridge.setup.MoveExplanation
 import io.cortexkit.alfonso.bridge.setup.Place
 import io.cortexkit.alfonso.bridge.setup.QuestionId
 import io.cortexkit.alfonso.bridge.setup.QuietKind
@@ -129,6 +130,8 @@ data class SetupPage(
     val modelsTrouble: Trouble?,
     /** More about refused taps on the page, where it says only that they didn't work and the computer has said why. */
     val refused: List<SetupRefused>,
+    /** Why the chat move on the Setup tab stopped, if there are words for its cause. */
+    val stoppedExplanation: MoveExplanation?,
 )
 
 /** Why a tap was refused. */

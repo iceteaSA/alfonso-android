@@ -70,6 +70,8 @@ pub struct Server {
     /// What was answered to each command that has run, by its `request_id`.
     pub runs: BTreeMap<String, Value>,
     pub notices: BTreeMap<i64, &'static str>,
+    /// Up to this moment all notices were read. A computer with an odd number is too old for that.
+    read_through: Option<i64>,
     muted: BTreeSet<i64>,
     pub mutes: BTreeSet<i64>,
     pub rooms: BTreeMap<String, u64>,
@@ -416,6 +418,7 @@ impl Server {
                 (self.runs.entry(text("request_id")).or_insert(answer)).clone()
             }
             "permissions.revoke" => json!({"outcome": "revoked"}),
+            "fleet.record_publish" => json!({"records": []}),
             "feature.tap" | "feature.checked" => json!(["done"]),
             "usage.use_saved_reset" => json!({"outcome": "reset", "person_id": params["person_id"],
                 "request_id": params["request_id"]}),
@@ -431,6 +434,14 @@ impl Server {
                 let mute = params["muteId"].as_i64().expect("a number");
                 self.mutes.remove(&mute);
                 json!({"muteId": mute})
+            }
+            "notice.read" if params.get("throughMs").is_some() => {
+                if self.knows_only_numbers() {
+                    return refuse("notice.not_found");
+                }
+                let through = params["throughMs"].as_i64().expect("a number");
+                self.read_through = self.read_through.max(Some(through));
+                json!({"throughMs": through, "readCount": 1})
             }
             "notice.read" | "notice.dismiss" | "notice.mute" => {
                 let notice = params["noticeId"].as_i64().expect("a number");
@@ -616,8 +627,10 @@ impl Server {
             | Tap::RunCommand(_)
             | Tap::Approve(_)
             | Tap::Revoke(_)
+            | Tap::PublishPermission(_)
             | Tap::OfAFeature(_)
             | Tap::UseSavedReset(_) => ran > 0,
+            Tap::OpenAgain(_) | Tap::ParkClosed(_) => false,
             Tap::Unmute(tap) => !self.mutes.contains(&tap.mute),
         }
     }
@@ -644,9 +657,19 @@ impl Server {
         thread.filter(|line| line["text"] == words).count()
     }
 
+    /// It knows only the numbers of notices, and no moment.
+    pub fn knows_only_numbers(&self) -> bool {
+        self.number % 2 == 1
+    }
+
     pub fn has(&self, owed: &Owed) -> bool {
         match owed {
             Owed::NoticeRead { notice } => self.notices.contains_key(notice),
+            Owed::NoticesRead(all) => {
+                let is_read = |notice: &i64| self.notices.contains_key(notice);
+                self.read_through.is_some_and(|read| read >= all.through)
+                    || all.unread.iter().all(is_read)
+            }
             Owed::NoticeDismissed { notice } => self.notices.get(notice) == Some(&"dismissed"),
             Owed::NoticeMuted { notice, .. } => self.muted.contains(notice),
             Owed::RoomRead { room, through } => {

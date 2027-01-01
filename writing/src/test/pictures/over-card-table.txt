@@ -1,6 +1,7 @@
 sheet “Code tools status”  14,378 332x344
-heading “Code tools status  Agent Foundational Toolkit”  30,392 289.3x21
-    30,392 289.3x21 Code tools status  Agent Foundational Toolkit
+heading “Code tools status, Agent Foundational Toolkit”  30,392 289.3x21
+    30,392 126x21 Code tools status
+    164,394.7 155.3x18 Agent Foundational Toolkit
 text “Search, Ready”  30,422 143x39
     30,422 39.7x18 Search
     30,440 41.7x21 Ready

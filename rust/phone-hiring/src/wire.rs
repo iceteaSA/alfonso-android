@@ -19,6 +19,8 @@ pub struct Member {
     pub project_name: Option<Arc<str>>,
     /// The folders of this project on this computer.
     pub folders: Vec<Arc<str>>,
+    /// The workspace that it belongs to, and the name of that if this computer says one.
+    pub workspace: Option<(String, Option<Arc<str>>)>,
     /// The workspace that it leads.
     pub leads: Option<String>,
     /// The name of this workspace, if this computer says one.
@@ -34,8 +36,21 @@ pub struct Member {
 pub struct Inventory {
     /// The workspaces.
     pub workspaces: Vec<WorkspaceThere>,
-    /// The names of the projects, by their ids.
-    pub projects: Vec<(String, Arc<str>)>,
+    /// The projects.
+    pub projects: Vec<ProjectThere>,
+}
+
+/// A project on one computer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProjectThere {
+    /// Its id.
+    pub id: String,
+    /// Its name.
+    pub name: Arc<str>,
+    /// The workspace that it belongs to.
+    pub workspace: Option<String>,
+    /// Its folders on this computer. `None` when the computer doesn't say them.
+    pub folders: Option<Vec<Arc<str>>>,
 }
 
 /// A workspace on one computer.
@@ -116,6 +131,7 @@ impl Member {
                 .map(Arc::from)
                 .into_iter()
                 .collect(),
+            workspace: workspace.map(|it| (it.id.clone(), name(&it.name))),
             leads: workspace.filter(|_| leads).map(|it| it.id.clone()),
             workspace_name: workspace.and_then(|workspace| name(&workspace.name)),
             is_under_another: row.supervisor_agent_id.is_some(),
@@ -148,8 +164,18 @@ pub fn read_inventory(bytes: &[u8]) -> Option<Inventory> {
             is_allowed: approval.and_then(Value::as_str) == Some("approved"),
         })
     });
-    let projects = (list(&body, "projects").iter())
-        .filter_map(|row| Some((either(row, "project_id", "projectId")?, name(row)?)));
+    let projects = list(&body, "projects").iter().filter_map(|row| {
+        let folders = row.get("roots").and_then(Value::as_array);
+        Some(ProjectThere {
+            id: either(row, "project_id", "projectId")?,
+            name: name(row)?,
+            workspace: either(row, "workspace_id", "workspaceId").filter(|id| !id.is_empty()),
+            folders: folders.map(|its| {
+                let its = its.iter().filter_map(Value::as_str);
+                its.map(Arc::from).collect()
+            }),
+        })
+    });
     Some(Inventory {
         workspaces: workspaces.collect(),
         projects: projects.collect(),

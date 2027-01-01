@@ -50,14 +50,18 @@ pub(crate) fn object<'a, T: Deserialize<'a>>(raw: &'a RawValue) -> Result<T, Une
 
 /// Reads a whole answer, bare or in its `{"result": ...}`.
 pub(crate) fn answer<'a, T: Deserialize<'a>>(body: &'a [u8]) -> Result<T, Unexpected> {
+    object(answer_value(body)?)
+}
+
+pub(crate) fn answer_value(body: &[u8]) -> Result<&RawValue, Unexpected> {
     #[derive(Deserialize)]
     struct Envelope<'a> {
         #[serde(borrow)]
         result: Option<&'a RawValue>,
     }
     let whole: &RawValue = serde_json::from_slice(body)?;
-    let envelope: Envelope<'a> = object(whole)?;
-    object(envelope.result.unwrap_or(whole))
+    let envelope: Envelope<'_> = object(whole)?;
+    Ok(envelope.result.unwrap_or(whole))
 }
 
 /// A text with something in it, without the space around it.

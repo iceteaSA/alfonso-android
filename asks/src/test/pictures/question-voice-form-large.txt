@@ -1,0 +1,30 @@
+heading “Juniper asks, home-pc”  16,36 282x50.7
+    64,36 115.7x26.7 Juniper asks
+    83,62.7 66.3x24 home-pc
+button “Close”  300,39.3 44x44
+field “Write my own, Welsh”  16,90.7 274x42.3
+    16,72 200x37 Welsh
+button “Dictate text in this field”  298,90.7 44x40.3
+text “Which paper?”  22,149 170.7x37
+    22,149 170.7x37 Which paper?
+box “English”, on  16,194 328x61
+    64,206 92x37 English
+box “Write my own”, off  16,255 328x61
+    64,267 171.3x37 Write my own
+field “How many?, sheets, 200”  16,328 220x141.3
+    16,328 192x37 200
+    22,328 130.3x34.7 How many?
+    22,434.7 74.7x34.7 sheets
+button “Decrease”  254,382.7 44x44
+button “Increase”  302,382.7 44x44
+field “What should stand on top?, The upper path”  16,521 274x61
+    16,521 200x37 The upper path
+button “Dictate text in this field”  298,536 44x44
+text “One line is enough.”  22,588 210.7x34.7
+    22,588 210.7x34.7 One line is enough.
+button “Send answers”  16,640.7 328x67
+    92,655.7 176x37 Send answers
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,733.7 316x67.3
+    22,733.7 316x67.3 in 2 lines ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,809 328x11
+    16,809 200x37 

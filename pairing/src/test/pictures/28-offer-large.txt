@@ -7,9 +7,9 @@ text “home-pc”  16,316.7 328x61
     32,328.7 112.3x37 home-pc
 text “workshop”  16,377.7 328x61
     32,389.7 123.7x37 workshop
-text “Each computer gives this phone its standard phone access. Using passwords and keys waits for confirmation on each computer.”  24,450.7 312x208
+text “Each computer gives this phone its standard phone access. Using passwords and keys waits for confirmation on each computer.”  24,450.7 312x181.3
     24,450.7 312x208 in 6 lines Each computer gives this phone its standard phone access. Using passwords and keys waits for confirmation on each computer.
-button “Scroll down to pair”  16,662 328x52
-    62.7,669.7 235x37 Scroll down to pair
-button “Not now”  16,724 328x52
-    128,731.7 104.3x37 Not now
+button “Scroll down to pair”  16,632 328x67
+    62.7,647 235x37 Scroll down to pair
+button “Not now”  16,709 328x67
+    128,724 104.3x37 Not now

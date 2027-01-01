@@ -1,5 +1,5 @@
-sheet “This phone isn’t allowed to see permissions on home-pc.”  0,632 360x188
-heading “This phone isn’t allowed to see permissions on home-pc.”  22,658 316x50
-    22,658 316x50 in 2 lines This phone isn’t allowed to see permissions on home-pc.
+sheet “This phone isn’t allowed to view permissions on home-pc.”  0,632 360x188
+heading “This phone isn’t allowed to view permissions on home-pc.”  22,658 316x50
+    22,658 316x50 in 2 lines This phone isn’t allowed to view permissions on home-pc.
 button “Done”  16,724 328x52
     161.7,739.7 37x21 Done

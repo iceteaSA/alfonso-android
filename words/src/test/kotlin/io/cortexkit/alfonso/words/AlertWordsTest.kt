@@ -15,6 +15,7 @@ class AlertWordsTest {
         )
         val words = listOf(
             Fixed.App to "Alfonso", Fixed.Security to "A security action is waiting for review", Fixed.Decision to "A decision needs you",
+            Fixed.ComputerAdded to "A computer was added to your account",
             Fixed.Update to "An ask has an update", Fixed.Mention to "You were mentioned in a room", Fixed.Notice to "You have a new notice",
             Fixed.Notices to "You have new notices", Fixed.Confirmation to "A confirmation is waiting", Fixed.Something to "Something new in Alfonso",
             Fixed.InRoom("Mila", "Harbour") to "Mila in Harbour", Fixed.OnQuestion("Where?", "In the shop") to "On “Where?”: In the shop",

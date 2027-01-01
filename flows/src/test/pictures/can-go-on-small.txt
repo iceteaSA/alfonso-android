@@ -1,0 +1,20 @@
+button “Back”  14,30 44x44
+heading “Can go on”  121.3,42 77x19.7
+    121.3,42 77x19.7 Can go on
+text “Off since studio was brought back. They go on from now when you switch them back on.”  22,84 276x60
+    22,84 276x60 in 3 lines Off since studio was brought back. They go on from now when you switch them back on.
+button “Tidy Juniper’s board, Keeps forgotten work and dates in order., Off · Reaches Juniper”  16,158 288x113
+    73,171 217x21 Tidy Juniper’s board
+    73,194 217x40 in 2 lines Keeps forgotten work and dates in order.
+    89,240 125x18 Off · Reaches Juniper
+button “Tidy Harbour’s board, Keeps forgotten work and dates in order., Off · Reaches Harbour”  16,281 288x113
+    73,294 217x21 Tidy Harbour’s board
+    73,317 217x40 in 2 lines Keeps forgotten work and dates in order.
+    89,363 129.3x18 Off · Reaches Harbour
+button “Tidy Moss’s board, Keeps forgotten work and dates in order., Off · Reaches Moss”  16,404 288x113
+    73,417 217x21 Tidy Moss’s board
+    73,440 217x40 in 2 lines Keeps forgotten work and dates in order.
+    89,486 111.7x18 Off · Reaches Moss
+button “harbour-walk #14, Wakes Juniper when somebody comments on the pull request or its checks end., Off · Reaches Juniper”  16,527 288x65
+    73,540 217x21 harbour-walk #14
+    73,563 217x60 in 3 lines Wakes Juniper when somebody comments on the pull request or its checks end.

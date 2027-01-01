@@ -4,7 +4,7 @@ text “This video can’t be played.”  32,317 296x80.7
     32,317 296x80.7 in 2 lines This video can’t be played.
 text “84 of 231 MB”  102.7,411.7 155x37.3
     102.7,411.7 155x37.3 84 of 231 MB
-button “Open with…”  99,465.7 162.3x42.3
+button “Open with…”  99,463.7 162.3x46.3
     112,471.7 136.3x30.3 Open with…
 text “1 of 2”  37,167 61.7x36.7
     37,167 61.7x36.7 1 of 2

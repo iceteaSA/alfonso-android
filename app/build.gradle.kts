@@ -3,6 +3,9 @@ import groovy.json.JsonSlurper
 
 plugins {
     id("alfonso.app")
+    // One test runs the whole app: with the code of Android, and with the core as it's built for this computer.
+    id("alfonso.android-in-tests")
+    id("alfonso.rust-in-tests")
 }
 
 // The number of a release, which only scripts/build-release.sh gives. An ordinary build has 1, and no release ever does.
@@ -58,6 +61,7 @@ android {
         // For Android's page "App languages". It's made of the same folders, and res/resources.properties says that `values` is English.
         generateLocaleConfig = true
     }
+    testOptions { unitTests.isIncludeAndroidResources = true }
     // PDFs and videos for trying out the page for them, also broken ones.
     sourceSets.getByName("debug").assets.directories.add("../viewer/samples/files")
     if (isMeasured) sourceSets.getByName("release") {
@@ -132,6 +136,7 @@ dependencies {
     implementation(project(":flows"))
     implementation(project(":home"))
     implementation(project(":keys"))
+    implementation(project(":mail"))
     implementation(project(":money"))
     implementation(project(":navigation"))
     implementation(project(":page"))
@@ -158,6 +163,7 @@ dependencies {
     // Only the list of pages in the debug app opens it until a chat does.
     debugImplementation(project(":drawing"))
     testImplementation(libs.junit)
+    testImplementation(project(":ui:checks"))
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)
@@ -170,4 +176,12 @@ tasks.withType<Test>().configureEach {
     val limits = rootProject.layout.projectDirectory.file("rust/phone-call/src/limits.rs")
     inputs.file(limits).withPropertyName("limits").withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("alfonso.limits", limits.asFile.path)
+    // Where the test of the demo puts what it has seen, for somebody who wants to look at it.
+    val seen = layout.buildDirectory.dir("demo")
+    outputs.dir(seen).withPropertyName("seen")
+    systemProperty("alfonso.seen", seen.get().asFile.path)
+    // -Palfonso.pictures=new also draws the demo on every kind of display, which takes ten minutes and compares nothing.
+    val draws = providers.gradleProperty("alfonso.pictures").getOrElse("") == "new"
+    inputs.property("draws", draws)
+    systemProperty("alfonso.draws", draws)
 }

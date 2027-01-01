@@ -28,7 +28,7 @@ text “Juniper now lives on home-pc.”  32,579 296x74.7
     32,579 296x74.7 in 2 lines Juniper now lives on home-pc.
 text “This phone isn’t paired with home-pc.”  32,659.7 296x74.7
     32,659.7 296x74.7 in 2 lines This phone isn’t paired with home-pc.
-button “Add a computer”  32,743 212x42.3
+button “Add a computer”  32,741 212x46.3
     45,749 186x30.3 Add a computer
 text “home-pc doesn’t run Chat Bots, so Chat Bots’s part of Juniper stayed on studio. It goes with Juniper if it comes back there, or once home-pc runs Chat Bots.”  32,794.3 296x25.7
     32,794.3 296x261.3 in 7 lines home-pc doesn’t run Chat Bots, so Chat Bots’s part of Juniper stayed on studio. It goes with Juniper if it comes back there, or once home-pc runs Chat Bots.

@@ -3,6 +3,7 @@
 mod beginning;
 mod camera;
 mod causes;
+mod consent;
 mod ending;
 mod google;
 mod offered;

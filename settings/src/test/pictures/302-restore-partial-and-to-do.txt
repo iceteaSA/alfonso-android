@@ -1,0 +1,22 @@
+button “Back”  14,38 44x44
+heading “studio”  156,50 48x19.7
+    156,50 48x19.7 studio
+text “Connected, 2 Fonsos: Moss and Tally”  16,92 328x63
+    52,104 77.3x21 Connected
+    52,125 146x18 2 Fonsos: Moss and Tally
+button “Only part of the backup was restored, Automations needs a newer version of itself first., Fern Study has already left your account., You can go on with it in Alfonso on studio.”  16,167 328x171
+    66,179 237x42 in 2 lines Only part of the backup was restored
+    66,226 237x36 in 2 lines Automations needs a newer version of itself first.
+    66,267 234.7x18 Fern Study has already left your account.
+    66,290 237x36 in 2 lines You can go on with it in Alfonso on studio.
+heading “What’s left to do, WHAT’S LEFT TO DO, 3”  22,366 152.7x18
+    22,366 140x18 WHAT’S LEFT TO DO
+    168,366 6.7x16 3
+box “Pair your phone with this computer”, on  16,392 50x48
+box “After a restore, 3 automations are paused, so that you can look at them first. / They stay paused until you turn them back on.”, off  16,442 50x48
+button “Open Automations, After a restore, 3 automations are paused, so that you can look at them first., Open Automations”  66,554 118x48
+    66,559 118x20 Open Automations
+box “Check whether the lost computer is still listed under Computers. If it is, remove it from your account.”, off  16,602 50x48
+button “Computers, Check whether the lost computer is still listed under Computers. If it is, remove it from your account., Computers”  66,678 70x48
+    66,683 70x20 Computers
+box “Connected Devices has a problem with a sign-in or a key.”, off  16,726 50x48

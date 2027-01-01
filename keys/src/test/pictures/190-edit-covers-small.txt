@@ -1,0 +1,29 @@
+button “Back”  14,30 44x44
+button “Add a secret”  262,30 44x44
+heading “Sign-ins & keys”  100,42 119.7x19.7
+    100,42 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,86 144x44
+    39,100 98x16.3 Sign-ins & keys
+tab “Secrets”, chosen  160,86 144x44
+    208,100 48.3x16.3 Secrets
+field “Search secrets, ”  16,132 288x48
+    16,132 113.3x21 
+    60,144.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,190 272x90
+    24,190 272x90 in 5 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “deploy-key, API key”  32,307 163.7x25
+    32,307 94x25 deploy-key
+    143,310.7 43.7x18 API key
+text “Used on api.example.com, every path”  32,334 256x48
+    59,338 229x40 in 2 lines Used on api.example.com, every path
+text “Used on old.example.com, every path”  32,384 256x48
+    59,388 229x40 in 2 lines Used on old.example.com, every path
+text “Key goes in the Authorization header, as a bearer token”  32,434 256x40
+    32,434 256x40 in 2 lines Key goes in the Authorization header, as a bearer token
+text “Moss, Only on api.example.com, Until revoked”  82,487 121.3x97
+    82,499 35.3x19 Moss
+    82,518 121.3x36 in 2 lines Only on api.example.com
+    82,554 75x18 Until revoked
+button “Revoke, Moss, Revoke”  215.3,518.3 72.7x34
+    228.3,527.3 46.7x16.3 Revoke
+text “Tally, On no website any more, Until revoked”  82,584 121.3x8

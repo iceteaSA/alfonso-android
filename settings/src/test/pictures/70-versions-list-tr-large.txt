@@ -1,0 +1,24 @@
+button “Geri”  14,38 44x44
+heading “Bilgisayarlar”  122,47.7 115.7x24.3
+    122,47.7 115.7x24.3 Bilgisayarlar
+button “Güncellemeler, Birch, Oak server ve Willow için”  16,92 328x130.3
+    66,104 181.7x37 Güncellemeler
+    66,141 237x69.3 in 2 lines Birch, Oak server ve Willow için
+heading “Eşleştirilenler, EŞLEŞTİRİLENLER, 3”  22,250.3 265.7x35.3
+    22,250.3 246x35.3 EŞLEŞTİRİLENLER
+    274,250.3 13.7x32 3
+button “Birch, Bağlı · 6 Fonso, İlgilenilecek bölüm: 1”  16,293.7 328x131
+    52,305.7 66x37 Birch
+    52,342.7 164.3x34.7 Bağlı · 6 Fonso
+    52,377.3 242x35.3 İlgilenilecek bölüm: 1
+button “Oak server, Bağlı · 2 Fonso, 4 güncelleme”  16,436.7 328x131
+    52,448.7 136x37 Oak server
+    52,485.7 164.3x34.7 Bağlı · 2 Fonso
+    52,520.3 154.3x35.3 4 güncelleme
+button “Willow, Yanıt vermiyor · son görülme: 21 sa. önce, 0 Fonso”  16,579.7 328x165
+    52,591.7 83.3x37 Willow
+    52,628.7 251x69.3 in 2 lines Yanıt vermiyor · son görülme: 21 sa. önce
+    52,698 89.3x34.7 0 Fonso
+button “Bilgisayar ekle, Gösterdiği kodu tarayın”  16,756.7 328x63.3
+    66,768.7 183.7x37 Bilgisayar ekle
+    66,805.7 237x69.3 in 2 lines Gösterdiği kodu tarayın

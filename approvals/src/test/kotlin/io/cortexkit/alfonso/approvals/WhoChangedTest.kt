@@ -9,6 +9,7 @@ import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -63,6 +64,20 @@ class WhoChangedTest : AllowingTest() {
     @Test fun `somebody that this phone doesn't know asks`() = looks("asker-not-known-here", listOf(Display.Light, Display.Large)) { Shown(siteForUnknown) }
     @Test fun `the file of a project`() = looks("project", changedSetting(cedar, NoDoes.LeavesTheFile))
 
+    @Test
+    fun `declining without a file action never promises to undo a change`() {
+        val page = changedSetting(cedar, NoDoes.NotSaid)
+        for (display in listOf(Display.Light, Display.Large, Display.Small)) {
+            val heard = ArrayList<OnApproval>()
+            screen({ Shown(page, heard::add) }, display) {
+                draw()
+                onNodeWithText("Undo the change", substring = true).assertDoesNotExist()
+                onNodeWithText("Don’t use the new settings").assertIsDisplayed().performTouchInput { click() }
+                assertEquals(listOf<OnApproval>(OnApproval.Tap(Tap(page.version, page.choices, "decline"))), heard)
+            }
+        }
+    }
+
     /** Several long ones, so that the last can't be on the first screen. */
     private val many = ChangedBy(mapleAtLength.authors + mapleAtLength.authors + cedar.authors, others = true)
 
@@ -99,9 +114,9 @@ class WhoChangedTest : AllowingTest() {
         var page by mutableStateOf(changedSetting(null))
         screen({ Shown(page) }) {
             draw()
-            fun places() = listOf("Longest output of a command", "200 lines", "Approve with your fingerprint", "Undo the change").map {
-                onNodeWithText(it, useUnmergedTree = true).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-            }
+            fun places() = listOf("Longest output of a command", "Approve", "Undo the change").map { onNodeWithText(it, useUnmergedTree = true) }
+                .plus(onNodeWithContentDescription("Before: 100 lines. After: 200 lines."))
+                .map { it.assertIsDisplayed().fetchSemanticsNode().boundsInRoot }
             val before = places()
             page = changedSetting(cedar).copy(version = Version(2), line = Line.Changed)
             waitForIdle()
@@ -117,11 +132,11 @@ class WhoChangedTest : AllowingTest() {
         var page by mutableStateOf(changedSetting(null))
         screen({ Shown(page) }) {
             draw()
-            onNodeWithText("Approve with your fingerprint").assertIsDisplayed()
+            onNodeWithText("Approve").assertIsDisplayed()
             page = changedSetting(many).copy(version = Version(2), line = Line.Changed)
             waitForIdle()
             draw()
-            onNodeWithText("Approve with your fingerprint").assertDoesNotExist()
+            onNodeWithText("Approve").assertDoesNotExist()
             scrollsToAllow()
             repeat(3) {
                 onRoot().performTouchInput { swipe(center, center.copy(y = center.y * 1.6f)) }
@@ -131,7 +146,7 @@ class WhoChangedTest : AllowingTest() {
             page = page.copy(signed = page.signed!!.copy(changes = page.signed!!.changes.map { row -> row.copy(changedBy = ChangedBy(many.authors.map(::renamed), many.others)) }))
             waitForIdle()
             draw()
-            onNodeWithText("Approve with your fingerprint").assertIsDisplayed()
+            onNodeWithText("Approve").assertIsDisplayed()
         }
     }
 

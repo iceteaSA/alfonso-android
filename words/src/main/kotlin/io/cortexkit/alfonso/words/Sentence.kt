@@ -232,7 +232,8 @@ abstract class Texts {
     fun write(sentence: Sentence): String {
         val count = sentence.count
         val pattern = if (count == null) string(sentence.resource) else plural(sentence.resource, count.coerceIn(0, Int.MAX_VALUE.toLong()).toInt())
-        val with = listOfNotNull(count?.toString()) + sentence.with.map(::write)
+        val counted = listOfNotNull(count?.toString())
+        val with = counted + sentence.with.map(::write)
         return if (with.isEmpty()) pattern else PLACE.replace(pattern) { with[it.groupValues[1].toInt() - 1] }
     }
 

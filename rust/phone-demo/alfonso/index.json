@@ -264,6 +264,8 @@
     "artifact.list_for_user agent_ffca0b9bd42e42ae": "boards/artifacts.json",
     "artifact.list_for_user agent_6d0a32b8803350d7": "boards/no-artifacts.json",
     "artifact.list_for_user": "boards/artifacts.json",
+    "route.head_choices": "fonsos/models.json",
+    "display.model_names": "fonsos/model-names.json",
     "board.versions": "boards/versions/open-puts-open.json",
     "review.list": "boards/reviews.json"
    },
@@ -378,6 +380,7 @@
    "computer": "studio",
    "answers": {
     "callosum.own_proof_read": "menu/proof.json",
+    "callosum.computer_page_read": "menu/computer-devices.json",
     "callosum.own_declared_operations_read": "menu/phone.json",
     "flow.overview": "menu/automations.json",
     "flow.details": "menu/automation.json",
@@ -408,8 +411,8 @@
  "changes": [
   {
    "computer": "studio",
-   "call": "fleet.status",
-   "reply": "fonsos/fleet/open-puts-open-unread.json",
+   "call": "agent.fleet_identity",
+   "reply": "fonsos/names.json",
    "nth": 1,
    "then": [
     {

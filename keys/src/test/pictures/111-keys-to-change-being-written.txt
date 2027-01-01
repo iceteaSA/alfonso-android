@@ -1,0 +1,16 @@
+button “Back”  14,38 44x44
+heading “Keys and passwords to change”  68,50 236.7x19.7
+    68,50 236.7x19.7 Keys and passwords to change
+text “Anna’s laptop had these. Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.”  24,92 312x72
+    24,92 312x72 in 4 lines Anna’s laptop had these. Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.
+box “OpenAI / API key”, on, Changed, can't be pressed  16,178 50x48
+box “Google / Sign-in”, on, Changed, can't be pressed  16,243 50x48
+box “sudo / Password on Studio”, off, Not changed yet, can't be pressed  16,308 50x48
+box “build-key / API key for Fonsos”, off, Not changed yet, can't be pressed  16,373 50x48
+box “Stripe / API key”, off, Not changed yet, can't be pressed  16,438 50x48
+box “shop.example.com / Website login”, off, Not changed yet, can't be pressed  16,503 50x48
+box “deploy-key”, off, Not changed yet, can't be pressed  16,568 50x48
+text “This list may be incomplete. Check your other computers, too.”  24,630 312x36
+    24,630 312x36 in 2 lines This list may be incomplete. Check your other computers, too.
+button “Delete this list”  16,680 328x52
+    128.3,695.7 103.3x21 Delete this list

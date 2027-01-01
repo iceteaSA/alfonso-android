@@ -1,8 +1,8 @@
-button “Close”  15,49 48x48
-button “Undo”  131.3,49 48x48
-button “Redo”, can't be pressed  186.3,49 48x48
-button “Done”  241.3,49 102.7x48
-    261.3,55 62.7x36 Done
+button “Close”  15,55 48x48
+button “Undo”  131.3,55 48x48
+button “Redo”, can't be pressed  186.3,55 48x48
+button “Done”  241.3,49 102.7x60
+    261.3,61 62.7x36 Done
 picture “Your photo”, is said when it changes  0,0 360x820
 one of several “Thin”, not chosen  108,659 48x48
 one of several “Medium”, chosen  156,659 48x48

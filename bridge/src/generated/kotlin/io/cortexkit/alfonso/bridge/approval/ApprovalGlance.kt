@@ -2,6 +2,8 @@
 package io.cortexkit.alfonso.bridge.approval
 
 import io.cortexkit.alfonso.bridge.signed.Decision
+import io.cortexkit.alfonso.bridge.signed.Named
+import io.cortexkit.alfonso.bridge.signed.TransferNames
 
 /** What goes above the line in a list. */
 sealed interface GlanceAsker {
@@ -65,7 +67,7 @@ sealed interface GlanceLine {
     /** What a Fonso wants to do with a saved secret. */
     data class Secret(val secret: SecretGlance) : GlanceLine
 
-    /** “A setting was changed in CortexKit’s files.” */
+    /** “A change to CortexKit’s settings.” */
     data object Settings : GlanceLine
 
     /** “Install the flow ‹name›?” */
@@ -81,6 +83,9 @@ sealed interface GlanceLine {
         /** Whether it would be admitted for the first time. */
         val newPlugin: Boolean,
     ) : GlanceLine
+
+    /** Ask about giving the recovery key, with the two roles as signed. */
+    data class RecoveryTransfer(val transferNames: TransferNames) : GlanceLine
 
     /** “Make a recovery passkey file.” */
     data object RecoveryFile : GlanceLine
@@ -115,5 +120,15 @@ sealed interface SecretGlance {
     data class Ssh(
         /** The host that the Fonso would log in to. */
         val host: String,
+    ) : SecretGlance
+
+    /** “Ada wants to run restic on studio.” The computer is the glance's place. */
+    data class Program(
+        /** The basename from the signed requested path. */
+        val program: String,
+        /** Whether the requester is a worker or asks on its own behalf. */
+        val part: io.cortexkit.alfonso.bridge.signed.Part,
+        /** The Fonso resolved from its signed id using only names the caller knows. */
+        val fonso: Named?,
     ) : SecretGlance
 }

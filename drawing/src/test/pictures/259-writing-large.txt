@@ -1,11 +1,11 @@
-button “Close”  15,49 48x48
-button “Undo”, can't be pressed  131.3,49 48x48
-button “Redo”, can't be pressed  186.3,49 48x48
-button “Done”  241.3,49 102.7x48
-    261.3,55 62.7x36 Done
+button “Close”  15,55 48x48
+button “Undo”, can't be pressed  131.3,55 48x48
+button “Redo”, can't be pressed  186.3,55 48x48
+button “Done”  241.3,49 102.7x60
+    261.3,61 62.7x36 Done
 picture “Your photo”, is said when it changes  0,0 360x820
-field “Text on the photo, this one?”  208.7,587 137.3x23.7
-    208.7,587 137.3x23.7 this one?
+field “Text on the photo, this one?”  208.7,593 137.3x23.7
+    208.7,593 137.3x23.7 this one?
 one of several “Pen”, chosen  33,727 48x48
 one of several “Marker”, not chosen  81,727 48x48
 one of several “Arrow”, not chosen  129,727 48x48

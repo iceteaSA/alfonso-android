@@ -95,6 +95,7 @@ struct AtOnce {
     gate: Arc<Gate>,
     orders: Arc<Mutex<Vec<Order>>>,
     library: Arc<Mutex<FilesOfFonsos>>,
+    leave_review: Option<u64>,
 }
 
 impl AtOnce {
@@ -134,7 +135,7 @@ impl Driver for AtOnce {
                 let mut library = self.library.lock().expect("nobody panics with it");
                 if !library.withholds(&call) {
                     let answer = library.serve(0, &call);
-                    self.report(Report::Looked(look, Some(answer)));
+                    self.report(Report::Looked(look, Some(answer), None));
                 }
             }
             Order::OpenWatch { watch, call, .. } => {
@@ -155,12 +156,17 @@ impl Driver for AtOnce {
                 self.report(Report::ChangeEnded(change, ChangeEnd::Ran(answer)));
             }
             // This computer knows nothing of approval keys.
+            Order::LookInSession { look, .. } => self.report(Report::Looked(look, None, None)),
             Order::Look { look, call, .. } if call.service == "callosum" => {
-                self.report(Report::Looked(look, None));
+                self.report(Report::Looked(look, None, None));
             }
             Order::Look { look, call, .. } => {
                 let body = self.computer.read(&call, &self.truth);
-                self.report(Report::Looked(look, Some(phone_core::Said::Body(body))));
+                self.report(Report::Looked(
+                    look,
+                    Some(phone_core::Said::Body(body)),
+                    None,
+                ));
             }
             Order::Account(_)
             | Order::CheckAccount
@@ -168,7 +174,23 @@ impl Driver for AtOnce {
             | Order::AppVersion(_)
             | Order::Named(_)
             | Order::Joining(phone_core::phone_join::Action::ListenForOffers(_)) => {}
-            Order::Leave => self.report(Report::Left(Leaving::Gone)),
+            Order::PrepareLeave(review) => {
+                self.leave_review = Some(review);
+                self.report(Report::LeavePrepared(review, Ok(false)));
+            }
+            Order::ForgetLeave(review) => {
+                self.leave_review.take_if(|number| *number == review);
+            }
+            Order::ConfirmLeave(review) => {
+                let ready = self
+                    .leave_review
+                    .take_if(|number| *number == review)
+                    .is_some();
+                self.report(Report::Left(
+                    review,
+                    if ready { Leaving::Gone } else { Leaving::Stale },
+                ));
+            }
             Order::Devices(Action::Read(number)) => {
                 let nothing = Private(Ok(PendingCards::default()));
                 self.report(Report::Devices(Event::Read(
@@ -180,15 +202,22 @@ impl Driver for AtOnce {
             Order::Disconnect(_)
             | Order::CloseWatch(_)
             | Order::ForgetReading(_)
-            | Order::ForgetLook(_) => {}
+            | Order::ForgetLook(_)
+            // This driver has no service that could say what other devices have added.
+            | Order::Adding(_)
+            | Order::WithdrawChange(_) => {}
             Order::Change { .. }
             | Order::Proof { .. }
             | Order::Joining(_)
             | Order::Devices(_)
+            | Order::Removing(_)
             | Order::Deleting(_)
+            | Order::ReportContent(_)
             | Order::Route(_)
-            | Order::SignLeaving(_)
+            | Order::SignLeaving(..)
             | Order::ReadSecrets { .. }
+            | Order::Depart(_)
+            | Order::StopDeparting(_)
             | Order::MembersChanged => unreachable!(),
         }
     }
@@ -295,6 +324,7 @@ impl Test {
                 truth.hire(0);
             }
             Box::new(AtOnce {
+                leave_review: None,
                 computer: Computer::new(0, &truth),
                 truth,
                 reports: Some(reports),
@@ -317,6 +347,7 @@ impl Test {
             recorder: phone_core::recorder(&config.cache_folder, self.clock.clone()),
             alerts: self.alerts.clone(),
             features: Arc::new(Vec::new),
+            removes_computers: false,
         };
         let handle = (self.cores).open_with(config, outside, self.painter.clone());
         for command in self.screens.meet_a_new_core() {
@@ -696,6 +727,9 @@ fn a_day_in_the_back_is_neither_answered_nor_counted_and_wakes_nobody() {
     let id = test.command(handle, Kind::KeysAgain);
     test.end_of(handle, id);
 
+    // The end of a command is told within a turn, and only the end of that turn counts it.
+    test.takes_turns(handle);
+
     let waiting = test.waiting(handle);
     let (turns, sleeps) = (test.look(handle).turns, test.clock.sleeps());
     // Hour by hour, because a stopped app may also run for a moment in between.
@@ -780,18 +814,24 @@ fn a_phone_that_signs_out_ends_its_core_in_an_orderly_way_and_the_next_one_is_em
     test.comes_to_rest(handle);
     let ask = test.command(handle, Kind::Leave(OnLeaving::Ask));
     test.end_of(handle, ask);
-    let asks = |test: &Test| {
+    let reviewed = |test: &Test| {
         let leaving = test
             .screens
             .app
             .as_ref()
             .and_then(|app| app.leaving.clone());
-        leaving.is_some_and(|facts| facts.step == LeavingStep::Asks)
+        match leaving?.step {
+            LeavingStep::Reviewed { review, .. } => Some(review),
+            _ => None,
+        }
     };
-    while !asks(&test) {
+    let review = loop {
+        if let Some(review) = reviewed(&test) {
+            break review;
+        }
         test.take_one(handle);
-    }
-    let yes = test.command(handle, Kind::Leave(OnLeaving::Yes));
+    };
+    let yes = test.command(handle, Kind::RemovePhone(review));
     assert_eq!(test.end_of(handle, yes), End::Done);
     while !test.screens.starts_over {
         test.take_one(handle);
@@ -838,6 +878,7 @@ fn a_folder_that_cant_be_used_is_told_and_nothing_panics() {
         recorder: phone_core::recorder(&file, test.clock.clone()),
         alerts: test.alerts.clone(),
         features: Arc::new(Vec::new),
+        removes_computers: false,
     };
     let handle = test.cores.open(test.config(&file), outside);
     while !test.cant_open() {

@@ -41,6 +41,7 @@ import io.cortexkit.alfonso.bridge.NeedsRow
 import io.cortexkit.alfonso.bridge.Older
 import io.cortexkit.alfonso.bridge.OnTheWay
 import io.cortexkit.alfonso.bridge.OwnAgreement
+import io.cortexkit.alfonso.bridge.PauseWords
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.Quiet
 import io.cortexkit.alfonso.bridge.Reach
@@ -53,6 +54,7 @@ import io.cortexkit.alfonso.bridge.RoomNews
 import io.cortexkit.alfonso.bridge.RoomPageFacts
 import io.cortexkit.alfonso.bridge.RoomPageRow
 import io.cortexkit.alfonso.bridge.RoomPart
+import io.cortexkit.alfonso.bridge.RoomPost
 import io.cortexkit.alfonso.bridge.RowPart
 import io.cortexkit.alfonso.bridge.ShareFonso
 import io.cortexkit.alfonso.bridge.ShareRoom
@@ -101,6 +103,7 @@ import io.cortexkit.alfonso.bridge.flat.HomeRow as FlatHomeRow
 import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAsker as FlatInApprovalGlanceAsker
 import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceLine as FlatInApprovalGlanceLine
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsGlanceWords as FlatInApprovalwordsGlanceWords
+import io.cortexkit.alfonso.bridge.flat.InCausesMessageStanding as FlatInCausesMessageStanding
 import io.cortexkit.alfonso.bridge.flat.InDetailsCard as FlatInDetailsCard
 import io.cortexkit.alfonso.bridge.flat.InDetailsClosedAsk as FlatInDetailsClosedAsk
 import io.cortexkit.alfonso.bridge.flat.InDetailsEvent as FlatInDetailsEvent
@@ -108,7 +111,6 @@ import io.cortexkit.alfonso.bridge.flat.InDetailsKindChoice as FlatInDetailsKind
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey as FlatInDetailsWorkKey
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind as FlatInDetailsWorkKind
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkRow as FlatInDetailsWorkRow
-import io.cortexkit.alfonso.bridge.flat.InOutboxMessage as FlatInOutboxMessage
 import io.cortexkit.alfonso.bridge.flat.InProgramsProgram as FlatInProgramsProgram
 import io.cortexkit.alfonso.bridge.flat.InRoomsAnswers as FlatInRoomsAnswers
 import io.cortexkit.alfonso.bridge.flat.InRoomsListedRoom as FlatInRoomsListedRoom
@@ -116,6 +118,7 @@ import io.cortexkit.alfonso.bridge.flat.InRoomsMaking as FlatInRoomsMaking
 import io.cortexkit.alfonso.bridge.flat.InRoomsRow as FlatInRoomsRow
 import io.cortexkit.alfonso.bridge.flat.InRoomsRowKey as FlatInRoomsRowKey
 import io.cortexkit.alfonso.bridge.flat.InRoomsWay as FlatInRoomsWay
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.InWordsStyledText as FlatInWordsStyledText
 import io.cortexkit.alfonso.bridge.flat.InWordsWritten as FlatInWordsWritten
 import io.cortexkit.alfonso.bridge.flat.Lane as FlatLane
@@ -132,6 +135,7 @@ import io.cortexkit.alfonso.bridge.flat.NeedsRow as FlatNeedsRow
 import io.cortexkit.alfonso.bridge.flat.NeedsRowRows as FlatNeedsRowRows
 import io.cortexkit.alfonso.bridge.flat.NeedsRowStep as FlatNeedsRowStep
 import io.cortexkit.alfonso.bridge.flat.OnTheWay as FlatOnTheWay
+import io.cortexkit.alfonso.bridge.flat.PauseWords as FlatPauseWords
 import io.cortexkit.alfonso.bridge.flat.Reach as FlatReach
 import io.cortexkit.alfonso.bridge.flat.ReachVariant as FlatReachVariant
 import io.cortexkit.alfonso.bridge.flat.RoomEntry as FlatRoomEntry
@@ -144,6 +148,7 @@ import io.cortexkit.alfonso.bridge.flat.RoomPageRow as FlatRoomPageRow
 import io.cortexkit.alfonso.bridge.flat.RoomPageRowRows as FlatRoomPageRowRows
 import io.cortexkit.alfonso.bridge.flat.RoomPageRowStep as FlatRoomPageRowStep
 import io.cortexkit.alfonso.bridge.flat.RoomPageRowVariant as FlatRoomPageRowVariant
+import io.cortexkit.alfonso.bridge.flat.RoomPost as FlatRoomPost
 import io.cortexkit.alfonso.bridge.flat.Running as FlatRunning
 import io.cortexkit.alfonso.bridge.flat.ShareFonso as FlatShareFonso
 import io.cortexkit.alfonso.bridge.flat.ShareRoom as FlatShareRoom
@@ -162,6 +167,7 @@ import io.cortexkit.alfonso.bridge.flat.WorkFacts as FlatWorkFacts
 import io.cortexkit.alfonso.bridge.flat.WorkLine as FlatWorkLine
 import io.cortexkit.alfonso.bridge.flat.WorkLineRows as FlatWorkLineRows
 import io.cortexkit.alfonso.bridge.flat.WorkLineStep as FlatWorkLineStep
+import io.cortexkit.alfonso.bridge.outbox.MessageId as MessageIdOfOutbox
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
@@ -222,6 +228,7 @@ internal class ViewsReader(private val all: DownReader) {
     private val needsRowFonso = FlatAsker()
     private val needsRowKey = FlatNeedsKey()
     private val needsRowReach = FlatReach()
+    private val needsRowReviewNews = FlatInSentencesSentence()
     private val needsRowRowsAfter = FlatNeedsKey()
     private val needsRowRowsKey = FlatNeedsKey()
     private val needsRowRowsRow = FlatNeedsRow()
@@ -246,8 +253,9 @@ internal class ViewsReader(private val all: DownReader) {
     private val roomPageRowThereRow = FlatInRoomsRow()
     private val roomPageRowWaitsAnswers = FlatInRoomsAnswers()
     private val roomPageRowWaitsPlace = FlatInRoomsRowKey()
-    private val roomPageRowWaitsPost = FlatInOutboxMessage()
+    private val roomPageRowWaitsPost = FlatRoomPost()
     private val roomPageRowWaitsWritten = FlatInWordsWritten()
+    private val roomPostStanding = FlatInCausesMessageStanding()
     private val shareFonsoComputer = FlatComputerName()
     private val shareFonsoFace = FlatFace()
     private val shareRoomComputer = FlatComputerName()
@@ -255,6 +263,7 @@ internal class ViewsReader(private val all: DownReader) {
     private val speechWordsStyledText = FlatInWordsStyledText()
     private val standingHeldCard = FlatApprovalKey()
     private val standingMovingToComputer = FlatComputerName()
+    private val standingPausedWords = FlatPauseWords()
     private val standingSwitchStuckProgram = FlatInProgramsProgram()
     private val standingSwitchingToProgram = FlatInProgramsProgram()
     private val unreadableComputerName = FlatComputerName()
@@ -367,11 +376,13 @@ internal class ViewsReader(private val all: DownReader) {
         FlatStandingVariant.Unreadable -> Standing.Unreadable
         FlatStandingVariant.MovedAway -> Standing.MovedAway(at = from.at())
         FlatStandingVariant.NotRunning -> Standing.NotRunning(endedAt = if (from.hasEndedAt()) from.endedAt() else null)
+        FlatStandingVariant.Admission -> Standing.Admission(temporary = from.temporary())
         FlatStandingVariant.Held -> Standing.Held(
             why = heldBack(from.why()),
             says = from.says(),
             card = from.card(standingHeldCard)?.let { all.merge.approvalKey(it) },
         )
+        FlatStandingVariant.Paused -> Standing.Paused(words = pauseWords(from.words(standingPausedWords)))
         FlatStandingVariant.Working -> Standing.Working
         FlatStandingVariant.Blocked -> Standing.Blocked
         FlatStandingVariant.Failed -> Standing.Failed(at = from.at())
@@ -380,6 +391,11 @@ internal class ViewsReader(private val all: DownReader) {
     }
 
     fun heldBack(number: Int): HeldBack = HeldBack.entries[number]
+
+    fun pauseWords(from: FlatPauseWords): PauseWords = PauseWords(
+        line = from.line(),
+        sentence = from.sentence(),
+    )
 
     fun speech(from: FlatSpeech): Speech = when (val variant = from.variant()) {
         FlatSpeechVariant.Words -> Speech.Words(
@@ -435,6 +451,7 @@ internal class ViewsReader(private val all: DownReader) {
         byWorker = from.byWorker(),
         words = words(from.words(needsRowWords)),
         approvalWords = from.approvalWords(needsRowApprovalWords)?.let { all.approvalwords.inApprovalwordsGlanceWords(it) },
+        reviewNews = from.reviewNews(needsRowReviewNews)?.let { all.sentences.inSentencesSentence(it) },
         stops = from.stops(),
         hardToUndo = from.hardToUndo(),
         draft = from.draft(),
@@ -591,9 +608,10 @@ internal class ViewsReader(private val all: DownReader) {
         list = listFacts(from.list(workFactsList)),
         kinds = list(from.kindsLength()) { all.details.inDetailsKindChoice(from.kinds(workFactsKinds, it)) },
         chosen = from.chosen(workFactsChosen)?.let { all.details.inDetailsWorkKind(it) },
-        runs = if (from.hasRuns()) from.runs() else null,
+        active = if (from.hasActive()) from.active() else null,
         runningCount = if (from.hasRunningCount()) from.runningCount() else null,
         pausedCount = if (from.hasPausedCount()) from.pausedCount() else null,
+        waitingCount = if (from.hasWaitingCount()) from.waitingCount() else null,
     )
 
     fun listFacts(from: FlatListFacts): ListFacts = ListFacts(
@@ -622,6 +640,15 @@ internal class ViewsReader(private val all: DownReader) {
         mayCome = from.mayCome(),
     )
 
+    fun roomPost(from: FlatRoomPost): RoomPost = RoomPost(
+        id = MessageIdOfOutbox(from.id()),
+        room = RoomId(from.room()),
+        text = from.text(),
+        written = from.written(),
+        standing = all.causes.inCausesMessageStanding(from.standing(roomPostStanding)),
+        helpOn = from.helpOn()?.let { ComputerKey(it) },
+    )
+
     fun roomNews(from: FlatRoomNews): RoomNews = RoomNews(
         rows = roomPageRowRows(from.rows(roomNewsRows)),
         facts = roomPageFacts(from.facts(roomNewsFacts)),
@@ -634,7 +661,7 @@ internal class ViewsReader(private val all: DownReader) {
         )
         FlatRoomPageRowVariant.Waits -> RoomPageRow.Waits(
             place = all.rooms.inRoomsRowKey(from.place(roomPageRowWaitsPlace)),
-            post = all.outbox.inOutboxMessage(from.post(roomPageRowWaitsPost)),
+            post = roomPost(from.post(roomPageRowWaitsPost)),
             written = all.words.inWordsWritten(from.written(roomPageRowWaitsWritten)),
             answers = from.answers(roomPageRowWaitsAnswers)?.let { all.rooms.inRoomsAnswers(it) },
         )

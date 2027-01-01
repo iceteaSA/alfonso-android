@@ -286,7 +286,7 @@ fn each_refusal_has_its_code() {
     ] {
         let mut phone = phone_with(&[flow("a")]);
         let call = phone.taps(0, "a", Action::Pause).unwrap();
-        phone.ends(&call, End::Refused(code));
+        phone.ends(&call, End::Refused(code, None));
         let card = phone.card(0, "a");
         assert_eq!(
             card.tapped,

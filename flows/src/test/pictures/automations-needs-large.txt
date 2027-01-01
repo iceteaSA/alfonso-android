@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Automations”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Automations
+field “Search, ”  16,92 328x48
+    16,92 200x37 
+    60,96 86.3x40.3 Search
+button “Filter”  18,142 44x44
+heading “NEEDS YOU”  22,214 158.3x35.3
+    22,214 158.3x35.3 NEEDS YOU
+button “GitHub activity, 4 wait for your approval”, Needs you  16,257.3 328x124.3
+    76,266.3 185x37 GitHub activity
+    76,303.3 227x69.3 in 2 lines 4 wait for your approval
+button “Tide table, An update is waiting for approval.”, Needs you  16,381.7 328x124.3
+    76,390.7 124.7x37 Tide table
+    76,427.7 227x69.3 in 2 lines An update is waiting for approval.
+button “Weather report, Waiting for key access”, Needs you  16,506 328x124.3
+    76,515 189x37 Weather report
+    76,552 227x69.3 in 2 lines Waiting for key access
+button “Processor watches, 5 of 24 failed”, Needs you  16,630.3 328x126.7
+    76,639.3 227x74 in 2 lines Processor watches
+    76,713.3 145.7x34.7 5 of 24 failed
+button “Nightly backup check, Failed at 2:00 AM. The server didn’t answer.”, Needs you  16,757 328x63
+    76,766 227x74 in 2 lines Nightly backup check

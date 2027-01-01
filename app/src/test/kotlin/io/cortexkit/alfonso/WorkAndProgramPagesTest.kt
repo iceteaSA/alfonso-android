@@ -15,11 +15,10 @@ import io.cortexkit.alfonso.bridge.chat.Says
 import io.cortexkit.alfonso.bridge.features.OnPrograms
 import io.cortexkit.alfonso.bridge.features.Open
 import io.cortexkit.alfonso.bridge.features.RefusedMessage
-import io.cortexkit.alfonso.bridge.outbox.Address
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.Offers
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.causes.MessageStanding
+import io.cortexkit.alfonso.bridge.chat.ProgramCard
 import io.cortexkit.alfonso.bridge.programs.CardId
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Shown
@@ -150,18 +149,19 @@ class WorkAndProgramPagesTest {
 
     @Test
     fun `only program refusals with a known refusing chat become install cards`() {
-        val cedar = Address(ComputerKey("cedar"), "opencode2", "harbour")
-        fun message(id: String, why: Why, address: Address?) = Row(id, "en", null, Above.Apart, null, false, Says.Own(Own(
-            id = MessageId(id), text = "Please check the map.", quote = null, files = emptyList(), state = State.Stopped(why, "runner_refused", 1),
-            takingBack = null, showsState = true, accountWait = null, offers = Offers(false, true, true, true, false), offersModels = false, time = "14:05", refusedBy = address,
+        val cedar = ComputerKey("cedar")
+        fun message(id: String, card: ProgramCard?) = Row(id, "en", null, Above.Apart, null, false, Says.Own(Own(
+            id = MessageId(id), text = "Please check the map.", quote = null, files = emptyList(), standing = MessageStanding(MessageLook.Stopped, null, emptyList(), "runner_refused"),
+            helpOn = cedar, programCard = card, takingBack = null, showsState = true, accountWait = null, showsWaitStrip = false, showsWaitSummary = false,
+            takeBackFirst = false, finishEdit = false, editFirst = false, warnTwoCopies = false, offersModels = false, time = "14:05",
         )))
         val rows = listOf(
-            message("m1", Why.NoProgram(null, false), cedar),
-            message("m2", Why.NoProgram(Program.ClaudeCode, true), cedar),
-            message("m3", Why.NoProgram(Program.ClaudeCode, false), null),
-            message("m4", Why.ProgramSwitchedOff(Program.ClaudeCode), cedar),
+            message("m1", ProgramCard(cedar, null, "opencode2", false, 1)),
+            message("m2", ProgramCard(cedar, Program.ClaudeCode, "opencode2", true, 1)),
+            message("m3", null),
+            message("m4", null),
         )
-        assertEquals(listOf(RefusedMessage(CardId("m1"), cedar.computer, null, "opencode2", false), RefusedMessage(CardId("m2"), cedar.computer, Program.ClaudeCode, "opencode2", true)),
+        assertEquals(listOf(RefusedMessage(CardId("m1"), cedar, null, "opencode2", false), RefusedMessage(CardId("m2"), cedar, Program.ClaudeCode, "opencode2", true)),
             rows.programRefusals().map { it.message })
     }
 

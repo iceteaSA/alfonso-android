@@ -39,6 +39,15 @@ public final class WritingField extends Table {
   public io.cortexkit.alfonso.bridge.flat.InNotesDocument document(io.cortexkit.alfonso.bridge.flat.InNotesDocument obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InNotesField noteField() { return noteField(new io.cortexkit.alfonso.bridge.flat.InNotesField()); }
   public io.cortexkit.alfonso.bridge.flat.InNotesField noteField(io.cortexkit.alfonso.bridge.flat.InNotesField obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String feature() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer featureAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer featureInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public String form() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer formAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer formInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public String name() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
 
   public static int createWritingField(FlatBufferBuilder builder,
       int variant,
@@ -46,8 +55,14 @@ public final class WritingField extends Table {
       int questionOffset,
       int questionFieldOffset,
       int documentOffset,
-      int noteFieldOffset) {
-    builder.startTable(6);
+      int noteFieldOffset,
+      int featureOffset,
+      int formOffset,
+      int nameOffset) {
+    builder.startTable(9);
+    WritingField.addName(builder, nameOffset);
+    WritingField.addForm(builder, formOffset);
+    WritingField.addFeature(builder, featureOffset);
     WritingField.addNoteField(builder, noteFieldOffset);
     WritingField.addDocument(builder, documentOffset);
     WritingField.addQuestionField(builder, questionFieldOffset);
@@ -57,13 +72,16 @@ public final class WritingField extends Table {
     return WritingField.endWritingField(builder);
   }
 
-  public static void startWritingField(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startWritingField(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addField(FlatBufferBuilder builder, int fieldOffset) { builder.addOffset(1, fieldOffset, 0); }
   public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(2, questionOffset, 0); }
   public static void addQuestionField(FlatBufferBuilder builder, int questionFieldOffset) { builder.addOffset(3, questionFieldOffset, 0); }
   public static void addDocument(FlatBufferBuilder builder, int documentOffset) { builder.addOffset(4, documentOffset, 0); }
   public static void addNoteField(FlatBufferBuilder builder, int noteFieldOffset) { builder.addOffset(5, noteFieldOffset, 0); }
+  public static void addFeature(FlatBufferBuilder builder, int featureOffset) { builder.addOffset(6, featureOffset, 0); }
+  public static void addForm(FlatBufferBuilder builder, int formOffset) { builder.addOffset(7, formOffset, 0); }
+  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(8, nameOffset, 0); }
   public static int endWritingField(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

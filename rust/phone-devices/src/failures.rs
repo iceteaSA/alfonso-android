@@ -44,6 +44,16 @@ pub(crate) fn read(error: &ApprovalError) -> Failure {
         ApprovalError::AppTooOld => Line::AppTooOld,
         // Nobody can tap a yes to one. Nothing was sent.
         ApprovalError::LinkCanOnlyBeStopped => Line::Refused,
+        // These belong to a removal flow, not to answering approvals or registering a key.
+        // Keep the generic failure if one is ever returned here.
+        ApprovalError::InvalidRemovalTarget // The row does not name a valid account or device key.
+        | ApprovalError::UnsupportedRemovalTarget // Direct removal cannot target another phone.
+        | ApprovalError::RemovalIsSelf // This target needs the own-removal flow.
+        | ApprovalError::PreparedRemovalMismatch // The client or key changed after preparation.
+        | ApprovalError::OtherRemovalRetryMismatch // The retry needs the original client and registration.
+        | ApprovalError::OtherRemovalRetryExpired // The removal may have counted, but its retry window has expired.
+        | ApprovalError::RemovalReviewRequired // The last-approver warning must be reviewed before signing.
+        => Line::Unreachable,
         _ => Line::Unreachable,
     })
 }

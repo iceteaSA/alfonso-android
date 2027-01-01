@@ -189,6 +189,8 @@ class PhoneAlerts(
 
     /** The person comes back from Android's question or from its settings, or Google has said something. */
     private fun tellWhatIsNew() {
+        // No alert ever comes to a demo, so neither Android nor Google is asked about them. The next core of the real app looks by itself.
+        if (core?.isDemo?.value == true) return
         val now = try {
             howTheyStand()
         } catch (e: RuntimeException) {

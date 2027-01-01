@@ -167,6 +167,7 @@ fn a_start_closes_the_connection_of_an_old_call() {
         call: CALL,
         computer: MAC,
         fonso: FONSO.to_owned(),
+        language: None,
     };
     assert_eq!(calls.handle(again, now), []);
 }
@@ -190,6 +191,7 @@ fn the_answer_to_the_end_can_say_why() {
         call: CallNumber(2),
         computer: MAC,
         fonso: FONSO.to_owned(),
+        language: None,
     });
     phone.answers(END, with_failure);
     assert_eq!(phone.page().state, State::Connecting);
@@ -253,6 +255,7 @@ fn a_microphone_that_cannot_be_used_ends_it() {
         call: CallNumber(2),
         computer: MAC,
         fonso: FONSO.to_owned(),
+        language: None,
     });
     assert_eq!(phone.page().state, State::Connecting);
     // A late word about the first call.
@@ -284,7 +287,9 @@ fn two_calls_right_after_each_other() {
         call: next,
         computer: MAC,
         fonso: FONSO.to_owned(),
+        language: None,
     });
+    phone.answers("route.select", crate::support::selected());
     let actions = phone.does(Event::Ready(next));
     let lanes: Vec<_> = (actions.iter())
         .filter_map(|action| match action {

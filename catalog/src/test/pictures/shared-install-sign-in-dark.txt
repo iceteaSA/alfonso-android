@@ -1,0 +1,31 @@
+sheet “Review installation”  0,64 360x756
+heading “Review installation”  22,90 316x25
+    22,90 316x25 Review installation
+tab “Overview”, not chosen  16,127 164x44
+    69,141 58.3x16.3 Overview
+tab “Details”, chosen  180,127 164x44
+    240.3,141 43.7x16.3 Details
+text “Service connection, Linear, The server supplies the tool list.”  16,181 328x51
+    32,181 45.3x21 Linear
+    32,202 183x18 The server supplies the tool list.
+text “URL, https://Mcp.example.com/Team-A/mcp”  16,232 328x62
+    64,243 84x20 URL
+    156,243 172x40 in 2 lines https://Mcp.example.com/Team-A/mcp
+text “Sign-in, https://Mcp.example.com/Team-A/mcp”  16,294 328x62
+    64,305 84x20 Sign-in
+    156,305 172x40 in 2 lines https://Mcp.example.com/Team-A/mcp
+heading “Connect what it needs, CONNECT WHAT IT NEEDS”  22,384 180.7x18
+    22,384 180.7x18 CONNECT WHAT IT NEEDS
+text “https://Mcp.example.com/Team-A/mcp, @cortexkit/plugin-server-listed · 2.3.4”  16,410 328x84
+    66,422 262x42 in 2 lines https://Mcp.example.com/Team-A/mcp
+    66,464 216x18 @cortexkit/plugin-server-listed · 2.3.4
+text “You can approve before connecting. Each one starts working once it’s connected.”  24,506 312x36
+    24,506 312x36 in 2 lines You can approve before connecting. Each one starts working once it’s connected.
+text “Expires in 10 min”  24,556 98.7x18
+    24,556 98.7x18 Expires in 10 min
+button “Install”  16,600 328x52
+    157.7,615.7 44.7x21 Install
+button “Check again”  16,662 328x52
+    135.7,677.7 88.7x21 Check again
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

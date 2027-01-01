@@ -89,12 +89,15 @@ pub(crate) fn write(end: &End) -> Vec<u8> {
         End::Restoring => Line::Restoring,
         End::MaybeArrived { looked, word } => Line::MaybeArrived { looked, word },
         // The answer to a reading has no line.
-        End::Refused(_) | End::Draft(_) | End::Staged(_) | End::RecordPiece(_) | End::Shared(_) => {
-            Line::MaybeArrived {
-                looked: false,
-                word: None,
-            }
-        }
+        End::Refused(_)
+        | End::Draft(_)
+        | End::Staged(_)
+        | End::RecordPiece(_)
+        | End::Shared(_)
+        | End::ContentReported(_) => Line::MaybeArrived {
+            looked: false,
+            word: None,
+        },
     };
     serde_json::to_vec(&line).expect("it has only texts and yes or no")
 }

@@ -89,6 +89,8 @@ pub enum Target {
     Bell,
     /// The page of the account.
     Account,
+    /// The computers that other devices have added: the card if there's one, otherwise the bell.
+    Additions,
 }
 
 impl Target {
@@ -216,6 +218,7 @@ impl Target {
             Self::Notices => vec!["notices".into()],
             Self::Bell => vec!["bell".into()],
             Self::Account => vec!["account".into()],
+            Self::Additions => vec!["additions".into()],
         };
         serde_json::Value::from(parts).to_string()
     }
@@ -275,6 +278,7 @@ impl Target {
             ["notices"] => Self::Notices,
             ["bell"] => Self::Bell,
             ["account"] => Self::Account,
+            ["additions"] => Self::Additions,
             _ => return None,
         })
     }

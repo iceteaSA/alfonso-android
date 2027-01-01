@@ -1,0 +1,821 @@
+the list
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      Last checked 09:41
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+the list, and the computer that looks doesn't answer
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Birch isn’t answering, and Alfonso looks from there.
+    - repairs@example.com >
+      All new mail
+      ! Birch isn’t answering, and Alfonso looks from there.
+    [Assign an address…]
+
+nothing assigned
+    Mail
+    No addresses assigned
+    [Assign an address…]
+
+the list is read for the first time
+    Mail
+    Reading addresses…
+    (Assign an address…)
+
+no computer could say it
+    Mail
+    The addresses couldn’t be read right now.
+    [Try again]
+    (Assign an address…)
+
+no computer answers
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    Not checked since 14:06
+    - billing@example.com
+      From ada@example.org, “Invoice” in the subject
+    - repairs@example.com
+      All new mail
+    (Assign an address…)
+
+a problem: not known
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! This address can’t be checked right now.
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: nobody has looked yet
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Checks haven’t started yet.
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: Mail is closed
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      Last checked 09:41
+    - repairs@example.com >
+      All new mail
+      ! Mail is closed on Birch. Open it there and let it fetch new mail.
+    [Assign an address…]
+
+a problem: sign in again
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      !! Google wants you to sign in again on Birch.
+      [Sign in…]
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: sign in again on another computer
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      !! Google wants you to sign in again on Oak.
+      [Sign in…]
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: Gmail is gone
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      !! Gmail isn’t connected any more.
+      [Connect Gmail again…]
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: Mail lost the account
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      Last checked 09:41
+    - repairs@example.com >
+      All new mail
+      !! Mail on Birch no longer offers this address. Check the account in Mail.
+    [Assign an address…]
+
+a problem: the limit for today
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Google’s limit for today is reached.
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: the limit, until this evening
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Google’s limit for today is reached. Alfonso looks again today at 19:41.
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: the limit, until tomorrow
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Google’s limit for today is reached. Alfonso looks again tomorrow at 09:41.
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: the limit, until another day
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Google’s limit for today is reached. Alfonso looks again on 1 Jan, 09:41.
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: the source can't reach its computer
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Alfonso can’t reach Birch to check mail.
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: Mira works elsewhere now
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Mira works on Oak now. This mail is only in Gmail on Birch.
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: Mira works elsewhere now, and it's Apple Mail
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      Last checked 09:41
+    - repairs@example.com >
+      All new mail
+      ! Mira works on Oak now. This mail is only in Mail on Birch.
+    [Assign an address…]
+
+a problem: macOS doesn't allow it
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      Last checked 09:41
+    - repairs@example.com >
+      All new mail
+      !! macOS on Birch hasn’t allowed its mail to be read yet. Turn it on in Alfonso there.
+    [Assign an address…]
+
+a problem: too old
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Update CortexKit on Birch to get mail to this address.
+    - repairs@example.com >
+      All new mail
+      Last checked 09:41
+    [Assign an address…]
+
+a problem: the clock
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      Last checked 09:41
+    - repairs@example.com >
+      All new mail
+      ! The clock on Birch is wrong. Set it right to get this mail.
+    [Assign an address…]
+
+mail may have been missed
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - billing@example.com >
+      From ada@example.org, “Invoice” in the subject
+      ! Checks may have missed mail.
+      [Open Gmail]
+      [I’ve checked]
+    - repairs@example.com >
+      All new mail
+      ! Checks may have missed mail.
+      [I’ve checked]
+    [Assign an address…]
+
+the limit waits for a computer that is off
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    ! Alfonso can’t reach Oak. Until it confirms the limit, Mira could still read whole mailboxes there.
+    - billing@example.com >
+      All new mail
+      ! Pending. Turn on Oak to finish.
+    [Assign an address…]
+
+the limit waits for two updates
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    ! CortexKit on Oak and studio needs an update. Until they confirm the limit, Mira could still read whole mailboxes there.
+    - billing@example.com >
+      All new mail
+      ! Pending. Update CortexKit on Oak and studio to finish.
+    [Assign an address…]
+
+the limit waits for a moment
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    ! Oak hasn’t confirmed the limit yet. Until it confirms the limit, Mira could still read whole mailboxes there.
+    - billing@example.com >
+      All new mail
+      ! Pending. Oak confirms it in a moment.
+    [Assign an address…]
+
+the limit waits for a computer that this phone doesn't know
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    ! Another computer hasn’t confirmed the limit yet. Until it confirms the limit, Mira could still read whole mailboxes there.
+    - billing@example.com >
+      All new mail
+      ! Pending. Another computer confirms it in a moment.
+    [Assign an address…]
+
+no more addresses fit
+    Mail
+    Mira is told about new mail to these addresses and can read it.
+    - a0@example.com >
+      All new mail
+      Last checked 09:41
+    - a1@example.com >
+      All new mail
+      Last checked 09:41
+    - a2@example.com >
+      All new mail
+      Last checked 09:41
+    - a3@example.com >
+      All new mail
+      Last checked 09:41
+    - a4@example.com >
+      All new mail
+      Last checked 09:41
+    - a5@example.com >
+      All new mail
+      Last checked 09:41
+    - a6@example.com >
+      All new mail
+      Last checked 09:41
+    - a7@example.com >
+      All new mail
+      Last checked 09:41
+    - a8@example.com >
+      All new mail
+      Last checked 09:41
+    - a9@example.com >
+      All new mail
+      Last checked 09:41
+    - a10@example.com >
+      All new mail
+      Last checked 09:41
+    - a11@example.com >
+      All new mail
+      Last checked 09:41
+    - a12@example.com >
+      All new mail
+      Last checked 09:41
+    - a13@example.com >
+      All new mail
+      Last checked 09:41
+    - a14@example.com >
+      All new mail
+      Last checked 09:41
+    - a15@example.com >
+      All new mail
+      Last checked 09:41
+    - a16@example.com >
+      All new mail
+      Last checked 09:41
+    - a17@example.com >
+      All new mail
+      Last checked 09:41
+    - a18@example.com >
+      All new mail
+      Last checked 09:41
+    - a19@example.com >
+      All new mail
+      Last checked 09:41
+    - a20@example.com >
+      All new mail
+      Last checked 09:41
+    - a21@example.com >
+      All new mail
+      Last checked 09:41
+    - a22@example.com >
+      All new mail
+      Last checked 09:41
+    - a23@example.com >
+      All new mail
+      Last checked 09:41
+    - a24@example.com >
+      All new mail
+      Last checked 09:41
+    - a25@example.com >
+      All new mail
+      Last checked 09:41
+    - a26@example.com >
+      All new mail
+      Last checked 09:41
+    - a27@example.com >
+      All new mail
+      Last checked 09:41
+    - a28@example.com >
+      All new mail
+      Last checked 09:41
+    - a29@example.com >
+      All new mail
+      Last checked 09:41
+    - a30@example.com >
+      All new mail
+      Last checked 09:41
+    - a31@example.com >
+      All new mail
+      Last checked 09:41
+    At most 32 addresses.
+    (Assign an address…)
+
+the list to pick from
+    Assign an address
+    search: Search addresses
+    - billing@example.com >
+    - billing@example.com
+      Use the one on Birch
+    - billing@example.com
+      Use the one from Gmail
+    - garden@example.net
+      Mira works on Birch. This mail is only in Mail on Oak.
+    - office@example.net
+      Twice in Mail on Birch
+    - office@example.net
+      Twice in Mail on Birch
+    - only@example.com
+      Mira works on Birch. This mail is only in Gmail on Oak.
+    - reason0@example.com
+      Mail is closed on Birch
+    - reason1@example.com
+      Can’t read this address
+    - reason2@example.com
+      Can’t reach Birch
+    - reason3@example.com
+      Update CortexKit on Birch
+    - reason4@example.com
+      Comes with a later version
+    - reason5@example.com
+      Can’t check this address
+    - repairs@example.com
+      Mira has it
+    - shared@example.net >
+      Office · Birch
+    - shared@example.net >
+      Orders · Birch
+    - studio@example.com >
+      Cedar gets its mail now
+    Mail on Birch has two accounts named “Office” with this address. Give one of them another name in Mail, then pick it here.
+    [Connect a mail account…]
+    For Apple Mail, add the account in Mail on Birch.
+
+the list to pick from, and a computer doesn't answer
+    Assign an address
+    search: Search addresses
+    - billing@example.com
+      Mira has it
+    - repairs@example.com
+      Mira has it
+    Oak isn’t answering, so its addresses aren’t listed.
+    [Connect a mail account…]
+    For Apple Mail, add the account in Mail on Birch.
+
+the list to pick from is being read
+    Assign an address
+    search: Search addresses
+    - billing@example.com >
+    Reading addresses…
+    [Connect a mail account…]
+    For Apple Mail, add the account in Mail on Birch.
+
+the list to pick from: closed, not allowed, not readable
+    Assign an address
+    search: Search addresses
+    - billing@example.com >
+    Mail is closed on Birch, so its addresses aren’t listed. Open it there.
+    macOS on Oak hasn’t allowed its mail to be read yet. Turn it on in Alfonso there.
+    Alfonso couldn’t check addresses on studio.
+    [Connect a mail account…]
+    For Apple Mail, add the account in Mail on Birch.
+
+nothing matches
+    Assign an address
+    search: nobody
+    No address matches
+    [Connect a mail account…]
+    For Apple Mail, add the account in Mail on Birch.
+
+nobody knows where Mira works
+    Assign an address
+    search: Search addresses
+    - billing@example.com
+      Birch
+    - garden@example.net
+      Oak
+    - repairs@example.com
+      Birch
+    Alfonso doesn’t know which computer Mira works on, so no address can be assigned right now.
+    (Connect a mail account…)
+
+a new address, before the first review
+    Assign to Mira
+    billing@example.com
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    [Assign]
+
+a new address
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    (Limit access and assign ✓)
+
+a new address with a rule, its end seen
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    Subject contains: Invoice
+    When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    [Limit access and assign ✓]
+
+a new address of Apple Mail, and the access is limited already
+    Assign to Mira
+    repairs@example.com
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    Alfonso looks only while Mail is open on Birch, so it can miss some.
+    [Assign ✓]
+
+a new address that another Fonso has
+    Assign to Mira
+    studio@example.com
+    | Cedar gets this mail today. When you move the address, Cedar no longer gets or opens it. What’s already in Cedar’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    [Move to Mira ✓]
+
+a new address that another Fonso has, and the access gets limited
+    Assign to Mira
+    billing@example.com
+    | Cedar gets this mail today. When you move the address, Cedar no longer gets or opens it. What’s already in Cedar’s chats stays there.
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    [Move to Mira ✓]
+
+what was typed isn't an address
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    From: Ada at example
+      ! Enter one email address, up to 100 characters.
+    Subject contains: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      ! At most 256 characters.
+    When Alfonso finds new mail to this address with “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    (Limit access and assign ✓)
+
+a yes of this phone doesn't count yet
+    Assign to Mira
+    billing@example.com
+    ! Confirm this on Birch
+    ! Birch hasn’t allowed approvals from this phone yet, so a yes from here doesn’t count.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+
+a yes of this phone doesn't count
+    Assign to Mira
+    billing@example.com
+    ! Confirm this on Birch
+    ! Birch doesn’t accept approvals from this phone, so a yes from here doesn’t count.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+
+the change is under way
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    (Limit access and assign ✓ …)
+
+the change is under way, and its page is closed
+    Mail
+    Waiting for the change…
+    No addresses assigned
+    (Assign an address…)
+
+the answer got lost
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    This change may not have been made. Alfonso is checking.
+    (Limit access and assign ✓)
+
+nobody could say what became of it
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    Alfonso doesn’t know whether this change was made.
+    [Check again]
+    (Limit access and assign ✓)
+
+refused: taken
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    Cedar has this address now.
+    [Limit access and assign ✓]
+
+refused: changed
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    Something changed. Check it before trying again.
+    [Limit access and assign ✓]
+
+refused: over
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    That took too long, so nothing changed. Check it and try again.
+    [Limit access and assign ✓]
+
+refused: not verified
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    You weren’t verified. Nothing changed.
+    [Limit access and assign ✓]
+
+refused: too many
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    At most 32 addresses.
+    [Limit access and assign ✓]
+
+refused: too old
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    Update CortexKit on Oak to make this change. If you no longer have it, remove it under Computers.
+    [Limit access and assign ✓]
+
+refused for an unknown reason
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    The change couldn’t be made.
+    [Limit access and assign ✓]
+
+the computer can't reach the others
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    Subject contains: Invoice
+    When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    Birch can’t reach your other computers right now, so nothing was changed. Try again later.
+    [Limit access and assign ✓]
+
+another computer can't be reached
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    Subject contains: Invoice
+    When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    Alfonso can’t reach Oak.
+    [Limit access and assign ✓]
+
+a sender wasn't accepted
+    Assign to Mira
+    billing@example.com
+    | *This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.*
+    | It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+      ! From has an address that wasn’t accepted.
+    Subject contains: Invoice
+    When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    [Limit access and assign ✓]
+
+an assigned address
+    Mail
+    billing@example.com
+    Last checked 09:41
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    Subject contains: Invoice
+    When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    [Unassign…]
+
+an assigned address where a lot of mail arrives
+    Mail
+    billing@example.com
+    Last checked 09:41
+    Alfonso looks less often when this inbox gets a lot of mail.
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    Subject contains: Invoice
+    When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    [Unassign…]
+
+an assigned address with a problem
+    Mail
+    repairs@example.com
+    ! Mail is closed on Birch. Open it there and let it fetch new mail.
+    Last checked 09:41
+    Receiving [What counts?]
+    [Add a rule: From / Subject contains]
+    When Alfonso finds new mail to this address, Mira is told and can read it. Attachments aren’t included.
+    [Unassign…]
+
+an assigned address whose computer doesn't answer
+    Mail
+    billing@example.com
+    ! Birch isn’t answering, and Alfonso looks from there.
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    Subject contains: Invoice
+    When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    [Unassign…]
+
+a narrower rule
+    Mail
+    repairs@example.com
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    Subject contains: Invoice
+    When Alfonso finds new mail from ada@example.org with “Invoice” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    [Save]
+
+a wider rule, after the first press
+    Mail
+    billing@example.com
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    [Add a rule: Subject contains]
+    When Alfonso finds new mail from ada@example.org, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    The wider rule counts for mail that arrives after you save.
+    [Save ✓]
+
+the address changed meanwhile
+    Mail
+    billing@example.com
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    Subject contains: Receipt
+    When Alfonso finds new mail from ada@example.org with “Receipt” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    This assignment changed while you were editing.
+    [Save]
+
+the address was taken away meanwhile
+    Mail
+    billing@example.com
+    Receiving [What counts?]
+    From: (ada@example.org x) Add an address
+    Subject contains: Receipt
+    When Alfonso finds new mail from ada@example.org with “Receipt” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+    This assignment ended while you were editing.
+    (Save)
+
+unassign
+    Unassign billing@example.com?
+    Mira no longer gets or opens mail to it. What’s already in Mira’s chats stays. Access to the whole mailbox doesn’t come back by itself.
+    [Unassign]
+    [Cancel]
+
+unassign while the computer that looks doesn't answer
+    Unassign billing@example.com?
+    Mira no longer gets or opens mail to it. What’s already in Mira’s chats stays. Access to the whole mailbox doesn’t come back by itself.
+    Birch hears of it when it’s back.
+    [Unassign]
+    [Cancel]
+
+what counts
+    This address has to be in To or Cc.
+    From is what the email says. It doesn’t prove who wrote it.
+    Alfonso looks at the subject, not at the text.
+    An email can quote older ones. Mira sees those quotes, too.
+    An email moved into the inbox can count as new. One that’s moved away before Alfonso looks can be missed.
+    Google doesn’t make every email available.
+    These rules cover Alfonso’s own mail tools, not a browser, files, commands or servers that you added yourself.
+

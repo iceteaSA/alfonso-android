@@ -7,13 +7,14 @@ publish.workspace = true
 
 [dependencies]
 phone-causes = { path = "../phone-causes" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For the genome of a new creature.
 phone-pictures = { path = "../phone-pictures" }
 # For its list of characters that nobody can see.
 phone-signed.workspace = true
 # For the types that a screen shows on more than one page.
 phone-views = { path = "../phone-views" }
+phone-voice = { path = "../phone-voice" }
 phone-wire = { path = "../phone-wire" }
 phone-programs = { path = "../phone-programs" }
 phone-words = { path = "../phone-words" }

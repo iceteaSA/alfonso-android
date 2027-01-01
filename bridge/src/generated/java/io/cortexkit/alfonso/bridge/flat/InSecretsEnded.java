@@ -30,24 +30,29 @@ public final class InSecretsEnded extends Table {
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsWhy why() { return why(new io.cortexkit.alfonso.bridge.flat.InSecretsWhy()); }
   public io.cortexkit.alfonso.bridge.flat.InSecretsWhy why(io.cortexkit.alfonso.bridge.flat.InSecretsWhy obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sentence() { return sentence(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sentence(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsKeepEnd end() { return end(new io.cortexkit.alfonso.bridge.flat.InSecretsKeepEnd()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsKeepEnd end(io.cortexkit.alfonso.bridge.flat.InSecretsKeepEnd obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsKeepEnd end(io.cortexkit.alfonso.bridge.flat.InSecretsKeepEnd obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInSecretsEnded(FlatBufferBuilder builder,
       int variant,
       int whyOffset,
+      int sentenceOffset,
       int endOffset) {
-    builder.startTable(3);
+    builder.startTable(4);
     InSecretsEnded.addEnd(builder, endOffset);
+    InSecretsEnded.addSentence(builder, sentenceOffset);
     InSecretsEnded.addWhy(builder, whyOffset);
     InSecretsEnded.addVariant(builder, variant);
     return InSecretsEnded.endInSecretsEnded(builder);
   }
 
-  public static void startInSecretsEnded(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInSecretsEnded(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(1, whyOffset, 0); }
-  public static void addEnd(FlatBufferBuilder builder, int endOffset) { builder.addOffset(2, endOffset, 0); }
+  public static void addSentence(FlatBufferBuilder builder, int sentenceOffset) { builder.addOffset(2, sentenceOffset, 0); }
+  public static void addEnd(FlatBufferBuilder builder, int endOffset) { builder.addOffset(3, endOffset, 0); }
   public static int endInSecretsEnded(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -1,17 +1,17 @@
-sheet “Mute notices like this”  0,258.7 360x561.3
-heading “Mute notices like this”  22,284.7 307.7x42.3
-    22,284.7 307.7x42.3 Mute notices like this
-one of several “Some notices from Moss”, chosen  6,343 348x98
-    54,355 284x74 in 2 lines Some notices from Moss
-one of several “All notices from Moss”, not chosen  6,441 348x61
-    54,453 276.7x37 All notices from Moss
-one of several “For a day”, chosen  16,512 136.7x50.7
-    29,519 110.7x36.7 For a day
-one of several “For a week”, not chosen  159.7,512 156.3x50.7
-    172.7,519 130.3x36.7 For a week
-one of several “Until I turn notices back on”, not chosen  16,562.7 328x85.3
-    29,569.7 302x71.3 in 2 lines Until I turn notices back on
-button “Mute”  16,662 328x52
-    147.7,669.7 64.7x37 Mute
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+sheet “Mute notices like this”  0,228.7 360x591.3
+heading “Mute notices like this”  22,254.7 307.7x42.3
+    22,254.7 307.7x42.3 Mute notices like this
+one of several “Some notices from Moss”, chosen  6,313 348x98
+    54,325 284x74 in 2 lines Some notices from Moss
+one of several “All notices from Moss”, not chosen  6,411 348x61
+    54,423 276.7x37 All notices from Moss
+one of several “For a day”, chosen  16,482 136.7x50.7
+    29,489 110.7x36.7 For a day
+one of several “For a week”, not chosen  159.7,482 156.3x50.7
+    172.7,489 130.3x36.7 For a week
+one of several “Until I turn notices back on”, not chosen  16,532.7 328x85.3
+    29,539.7 302x71.3 in 2 lines Until I turn notices back on
+button “Mute”  16,632 328x67
+    147.7,647 64.7x37 Mute
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

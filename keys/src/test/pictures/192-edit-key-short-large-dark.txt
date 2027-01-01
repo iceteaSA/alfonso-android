@@ -1,0 +1,15 @@
+sheet “New key for deploy-key”  0,113.7 360x706.3
+heading “New key for deploy-key”  22,139.7 316x84.7
+    22,139.7 316x84.7 in 2 lines New key for deploy-key
+text “It takes the place of the old one on all your computers.”  22,231.3 316x119
+    22,231.3 316x119 in 3 lines It takes the place of the old one on all your computers.
+field “New key, This key is too short., •••••••••••••••••••”, wrong: This key is too short.  16,366.3 328x101.7
+    16,366.3 200x37 •••••••••••••••••••
+    22,433.3 231x34.7 This key is too short.
+button “Show”  310,387 20x20
+text “3 permissions and 1 automation stay and use the new key.”  32,494 296x112
+    32,494 296x112 in 3 lines 3 permissions and 1 automation stay and use the new key.
+button “Replace key”, can't be pressed  16,632 328x67
+    104.3,647 151.3x37 Replace key
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

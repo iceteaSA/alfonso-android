@@ -5,16 +5,20 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InHiringNotYet {
   private InHiringNotYet() { }
-  public static final int NameMissing = 0;
-  public static final int NameTooLong = 1;
-  public static final int PurposeMissing = 2;
-  public static final int ModelMissing = 3;
-  public static final int PictureMissing = 4;
-  public static final int ProposalMissing = 5;
-  public static final int Checking = 6;
-  public static final int Hiring = 7;
+  public static final int PlaceMissing = 0;
+  public static final int WorkspaceMissing = 1;
+  public static final int ProjectName = 2;
+  public static final int NameMissing = 3;
+  public static final int NameTooLong = 4;
+  public static final int PurposeMissing = 5;
+  public static final int ModelMissing = 6;
+  public static final int PictureMissing = 7;
+  public static final int ProposalMissing = 8;
+  public static final int Checking = 9;
+  public static final int Hiring = 10;
+  public static final int PurposeTooLong = 11;
 
-  public static final String[] names = { "NameMissing", "NameTooLong", "PurposeMissing", "ModelMissing", "PictureMissing", "ProposalMissing", "Checking", "Hiring", };
+  public static final String[] names = { "PlaceMissing", "WorkspaceMissing", "ProjectName", "NameMissing", "NameTooLong", "PurposeMissing", "ModelMissing", "PictureMissing", "ProposalMissing", "Checking", "Hiring", "PurposeTooLong", };
 
   public static String name(int e) { return names[e]; }
 }

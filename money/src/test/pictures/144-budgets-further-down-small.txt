@@ -1,43 +1,37 @@
 button “Back”  14,30 44x44
+button “How limits work”  262,30 44x44
 heading “Budgets”  128,42 63.7x19.7
     128,42 63.7x19.7 Budgets
-heading “Fonsos, FONSOS”  22,100 57.7x18
-    22,100 57.7x18 FONSOS
-text “Juniper, At its limit, Uses the limit for every Fonso”  16,126 288x66
-    82,139.7 55x21 Juniper
-    154,141 60.3x18 At its limit
-    82,162 171.3x18 Uses the limit for every Fonso
-text “Today”  32,192 34.7x18
-    32,192 34.7x18 Today
-text “$5.00”  32,214 42x21
-    32,214 42x21 $5.00
-text “of $5.00”  82,215.7 48x18
-    82,215.7 48x18 of $5.00
-text “This month”  170,192 65x18
-    170,192 65x18 This month
-text “$71.90”  170,214 51.3x21
-    170,214 51.3x21 $71.90
-text “no limit”  229.3,215.7 42.7x18
-    229.3,215.7 42.7x18 no limit
-text “Wren, Its own limits”  16,255 288x63
-    82,267 37.7x21 Wren
-    82,288 77x18 Its own limits
-text “Today”  32,318 34.7x18
-    32,318 34.7x18 Today
-text “$8.20”  32,340 42x21
-    32,340 42x21 $8.20
-text “of $10.00”  82,341.7 55.3x18
-    82,341.7 55.3x18 of $10.00
-text “This month”  170,318 65x18
-    170,318 65x18 This month
-text “$60.00”  170,340 51.3x21
-    170,340 51.3x21 $60.00
-text “of $150.00”  170,361 62.7x18
-    170,361 62.7x18 of $150.00
-button “14 more haven’t spent this month”, folded  16,399 288x66
-    32,411 231x42 in 2 lines 14 more haven’t spent this month
-heading “Limits reached, LIMITS REACHED”  22,493 117.7x18
-    22,493 117.7x18 LIMITS REACHED
-button “Juniper reached its daily limit of $5.00., Today 2:02 PM · Waiting for your answer, Open the card”  16,519 288x73
-    66,531 123.3x63 in 3 lines Juniper reached its daily limit of $5.00.
-    201.3,580 86.7x19 Open the card
+text “Today $14.20, This month $180.39, Harbour walk, Town, $14.20, $180.39”  16,84 288x101.3
+    80,94 96.3x21 Harbour walk
+    80,115 31.7x18 Town
+    80,141 34.7x18 Today
+    80,159 44x16.3 $14.20
+    188,141 65x18 This month
+    188,159 52x16.3 $180.39
+heading “Paid per use, PAID PER USE”  22,213.3 95x18
+    22,213.3 95x18 PAID PER USE
+text “Today, Month”  146,213.3 152x18
+    179,213.3 35x18 Today
+    249.7,213.3 38.3x18 Month
+text “Today $14.20, This month $150.12, OpenAI, $14.20, $150.12, API key · studio”  16,239.3 288x78
+    80,257.7 53x21 OpenAI
+    170,260 44x16.3 $14.20
+    236,260 52x16.3 $150.12
+    80,289.3 89.3x18 API key · studio
+text “Today $0.00, This month $62.28, OpenRouter, API key, $0.00, $62.28”  16,317.3 288x101.3
+    80,327.3 86x21 OpenRouter
+    80,348.3 43.3x18 API key
+    80,374.3 34.7x18 Today
+    80,392.3 36x16.3 $0.00
+    188,374.3 65x18 This month
+    188,392.3 44x16.3 $62.28
+button “Subscriptions are on Quotas”  16,418.7 288x50
+    32,433.3 204.7x21 Subscriptions are on Quotas
+heading “Generated media, GENERATED MEDIA”  22,496.7 133x18
+    22,496.7 133x18 GENERATED MEDIA
+text “1 rule can’t be shown on this phone.”  24,522.7 207.3x18
+    24,522.7 207.3x18 1 rule can’t be shown on this phone.
+text “Juniper · Images, $10.00 a month · $6.40 left”  16,554.7 288x37.3
+    82,566.7 121x21 Juniper · Images
+    82,587.7 156x18 $10.00 a month · $6.40 left

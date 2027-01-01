@@ -3,10 +3,12 @@
 The app without its screens: one process is one phone, and a script is its person. The work loop, the driver and the store are the app's own, unchanged. The program does what Kotlin does around them.
 
 ```
-phone-probe [--log <file>]
+phone-probe [--log <file>] [--root <file> --keys <file>]
 ```
 
 `scripts/build-probe.sh` builds it on a build server, as one file for Ubuntu 24.04 (x64). It leaves `target/probe/phone-probe` and `target/probe/phone-probe.sha256` there; the job has to name both in its option `return_paths`, or they stay on the server.
+
+At `rdv.cortexkit.io` the program always uses CortexKit's built-in root and signed list to prove the account's signing key. An alternate service needs both `--root`, a JSON file with `key_id` and `public_key` (64 lowercase hexadecimal characters), and `--keys`, that root's signed key list. Supply both again when reopening the phone's folder. The newest list accepted under a root stays in the folder.
 
 ## The lines
 
@@ -49,7 +51,7 @@ The folder holds keys. Nothing but this program may use it, and only one process
 - When a request waits already, also from an earlier run, it's the same request, and the new token isn't used.
 - After a run that was killed in the middle, a `join` with a new token gets the lost answer. It's the same phone with the same key.
 
-Errors: `already_joined`; `no_connection`; `bad_token` (the token isn't one that names an account); `refused` (also when the token is for another account than `account_id`), `declined`, `in_another_account` (this phone's key still belongs to another account, or waits there), `account_not_active` and the other refusals of the account; `expired`.
+Errors: `already_joined`; `no_connection`; `account_key_trust_required` (an alternate service needs its own trust files); `account_key_unproven` (the reply couldn't prove the account's key); `bad_token` (the token isn't one that names an account); `refused` (also when the token is for another account than `account_id`), `declined`, `in_another_account` (this phone's key still belongs to another account, or waits there), `account_not_active` and the other refusals of the account; `expired`.
 
 ### `pair` and `pair_confirm`
 

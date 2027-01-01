@@ -22,6 +22,8 @@ pub struct OfAFeature {
     pub order: Order,
     /// So long the computer waits for its owner, when it asks them before it answers. Never more than five minutes.
     pub check: Option<Millis>,
+    /// The feature needs a new tap for every attempt, even if this one never reaches the computer.
+    pub once: bool,
 }
 
 impl OfAFeature {

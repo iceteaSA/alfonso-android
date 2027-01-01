@@ -14,8 +14,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use chat_files::File;
 use chat_outbox::{Answer, Event, FileId, Letter, Message, MessageId, State, To, WaitsFor, Why};
-use phone_files::File;
 use phone_store::{Error, Field, KeptShare, SentFile};
 use phone_views::{ComputerKey, ComputerName, Millis, Now};
 
@@ -384,11 +384,21 @@ impl Doing {
     }
 
     /// What became of the share that the sheet shows.
-    pub fn sent_share(&self, now: Now) -> Option<SentShare> {
+    pub fn sent_share(
+        &self,
+        now: Now,
+        words: &phone_feature::causes::outbox::Words,
+        room_title: impl Fn(&phone_views::RoomId) -> Option<Arc<str>>,
+    ) -> Option<SentShare> {
         let sheet = self.shares.sheet.as_ref()?;
         let targets = sheet.targets.iter().map(|target| {
             let became = match self.message_from(&target.message) {
-                Some(message) => self.became(message, now.steady < sheet.sending_until),
+                Some(message) => self.became(
+                    message,
+                    now.steady < sheet.sending_until,
+                    words,
+                    &room_title,
+                ),
                 None if target.was_there && !target.was_ended => Became::Sent,
                 None => Became::Gone,
             };
@@ -400,14 +410,34 @@ impl Doing {
         })
     }
 
-    fn became(&self, message: &Message, is_new: bool) -> Became {
+    fn became(
+        &self,
+        message: &Message,
+        is_new: bool,
+        words: &phone_feature::causes::outbox::Words,
+        room_title: impl FnOnce(&phone_views::RoomId) -> Option<Arc<str>>,
+    ) -> Became {
         match &message.state {
             State::Taken { .. } => Became::Sent,
             State::Stopped {
                 why: Why::MayHaveArrived,
                 ..
             } => Became::MayHaveArrived,
-            State::Stopped { why, .. } => Became::Refused(why.clone()),
+            State::Stopped { why, .. } => {
+                let title = match &message.to {
+                    To::Room { room, .. } => {
+                        room_title(&phone_views::RoomId::from(room.room.as_str()))
+                    }
+                    _ => None,
+                };
+                Became::Refused {
+                    why: words
+                        .show(message, title.as_deref())
+                        .says
+                        .map(|says| says.text.unwrap_or(says.title)),
+                    room_has_ended: *why == Why::RoomEnded,
+                }
+            }
             State::OnItsWay | State::Waiting { .. } if is_new => Became::Sending,
             State::OnItsWay | State::Waiting { .. } => Became::Later {
                 computer: self.computer_of(message),

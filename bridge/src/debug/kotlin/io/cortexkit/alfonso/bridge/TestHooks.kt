@@ -75,7 +75,16 @@ internal object TestHooks {
     external fun exampleText(): ByteArray
 
     /** The page of a recorded card, read at this moment on a phone that may sign, as bytes. Empty when it isn't a card. */
-    external fun card(card: ByteArray, vault: ByteArray, real: Long, steady: Long, picks: ByteArray): ByteArray
+    external fun card(card: ByteArray, vault: ByteArray, real: Long, steady: Long, picks: ByteArray, language: ByteArray): ByteArray
+
+    /** A Catalog or project page prepared by the Rust features from recorded replies. */
+    external fun packagePage(which: ByteArray, plugins: ByteArray, noPackages: ByteArray, notes: ByteArray): ByteArray
+
+    /** The page that a test has made, as JSON, with the words that the app has for it. See `PagesInWords.kt`. */
+    external fun worded(page: ByteArray): ByteArray
+
+    /** One view of the shared lost-computer removal example, in the requested language. */
+    external fun removal(which: ByteArray, language: ByteArray): ByteArray
 
     /** Reads what Kotlin has written, as the app does, and gives it as Rust writes it. Empty when it can't be read. */
     external fun again(which: Int, written: ByteArray): ByteArray

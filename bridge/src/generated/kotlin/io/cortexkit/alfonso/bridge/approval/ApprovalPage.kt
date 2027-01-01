@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from alfonso-rules/crates/phone-approval/src/page.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approval
 
+import io.cortexkit.alfonso.bridge.approvalstanding.Note
 import io.cortexkit.alfonso.bridge.signed.PermissionLine
 
 /**
@@ -50,11 +51,11 @@ data class Page(
      */
     val version: Version,
     /**
-     * Names what is chosen in the [Page.sections] and what stands below them in [Page.ticksAllow]. It goes up with
-     * every change of either.
+     * Names what is chosen in the [Page.sections] and what stands below them in [Page.ticksAllow], and which
+     * [folder][Page.folderChoice] is chosen.
      */
     val choices: ChoicesVersion,
-    /** How the request stands. Only in [State.Open] can anything be tapped. */
+    /** How the request stands. Only in [State.Open] can an answer be tapped. */
     val state: State,
     /** Where it counts. It's always there and always has to be shown. */
     val place: Place,
@@ -63,11 +64,6 @@ data class Page(
      * names somebody. For a change of settings it's the computer itself, and for access to the vault the facts say it.
      */
     val who: Who?,
-    /**
-     * “The request calls itself ‹name›.” The card's own label, when it differs from the device's name for the same
-     * Fonso. Nobody signed this label. Show it as a separate warning, never instead of the known name.
-     */
-    val requestCallsItself: CardText?,
     /**
      * “From Browser and Computer Use.” The part of CortexKit that has filed the request, when [Page.who] is a Fonso, a
      * worker or a quick session and so doesn't say it. `null` on a command, which only one part files, and on a card
@@ -106,6 +102,11 @@ data class Page(
      * For a card whose yes is a signature that's only the no. The yes is in [Page.signed].
      */
     val options: List<Offer>,
+    /**
+     * The folder group and its current selection, if the host draws it. The confirmation still uses an entry in
+     * `options`.
+     */
+    val folderChoice: FolderChoice?,
     /** Why this version offers no yes, if it doesn't. For a card whose yes is a signature see [Signed.noYes]. */
     val onlyDecline: OnlyDecline?,
     /**
@@ -115,6 +116,16 @@ data class Page(
      * something else than what is.
      */
     val signed: Signed?,
+    /**
+     * What the person has to know about this phone before they answer, on a card of changed settings. It stands above
+     * the buttons and is there only while they are.
+     *
+     * With [Note.Waits][io.cortexkit.alfonso.bridge.approvalstanding.Note.Waits] the buttons are as ever. With
+     * [Note.NotListed][io.cortexkit.alfonso.bridge.approvalstanding.Note.NotListed] no answer from this phone counts on
+     * that computer. Then the page offers none, neither here nor in [Page.signed], and the app draws "Close" and the
+     * way to the computer's page.
+     */
+    val keyNote: Note?,
     /** What just happened. */
     val line: Line?,
 )
@@ -245,6 +256,12 @@ enum class Without {
 
     /** This version can't even decline it. "Answer this on another device." */
     Elsewhere,
+
+    /**
+     * The computer takes no answer from this phone to a change of its settings. [Page.keyNote] says so, and the app
+     * draws only "Close".
+     */
+    KeyNotListed,
 }
 
 /** Why a request isn't here any more. */
@@ -270,7 +287,10 @@ data class Settled(
      * says: an older app can have answered with the same option for its own computer alone.
      */
     val lasting: List<PermissionLine>,
-    /** What became of the thing that was allowed. `null` as long as the computer hasn't said it. */
+    /**
+     * What became of the thing that was allowed. `null` if the computer says nothing about it, and for many requests
+     * nothing ever comes.
+     */
     val outcome: Outcome?,
     /**
      * Another card that has taken the place of this one and waits on the same computer. The page offers to open it, and
@@ -284,6 +304,9 @@ data class Settled(
 sealed interface Ending {
     /** It was allowed, with this option. */
     data class Allowed(val text: CardText?) : Ending
+
+    /** The giving computer recorded this device's signed recovery approval. This does not attest delivery. */
+    data object ApprovalRecorded : Ending
 
     /** It was declined, with this option if the card names one. */
     data class Declined(val text: CardText?) : Ending
@@ -302,6 +325,9 @@ sealed interface Ending {
 
     /** The one who asked has taken it back, because somebody has signed in at the service and it has what it needs. */
     data object AccessAdded : Ending
+
+    /** It was taken back, because the person has stopped the Fonso that asked. */
+    data object PersonStopped : Ending
 }
 
 /** Who has ended a request. */
@@ -324,6 +350,9 @@ enum class By {
 
 /** What became of something that was allowed. */
 sealed interface Outcome {
+    /** The one who asked can still say it. This ends by itself after a while, because the report can be lost. */
+    data object Awaited : Outcome
+
     /** It was done. */
     data object Done : Outcome
 
@@ -567,6 +596,12 @@ sealed interface Line {
     /** "This phone can't answer approvals on studio", with the way to its proof. */
     data object PhoneNotAccepted : Line
 
+    /**
+     * "This phone isn't set up to approve on studio yet. You can still decline.", with the way to its proof. The
+     * computer has refused a yes.
+     */
+    data object YesNotAccepted : Line
+
     /** "The request wasn't answered. Try again." */
     data object NotAnswered : Line
 
@@ -625,7 +660,7 @@ data class What(
     val target: Target?,
     /** The command that would run outside the sandbox. All of it has to be shown, in letters of one width. */
     val command: Command?,
-    /** What a tool wants to do. The facts name it, too. */
+    /** What a tool wants to do, as filed. The words of the page decide which of it needs to be drawn separately. */
     val tool: Tool?,
     /** What a Fonso has written to a request that it passed on. The facts can have it, too. */
     val note: CardText?,
@@ -740,6 +775,9 @@ sealed interface Kind {
     /** A program wants into the Credential Vault, with a signature. */
     data object VaultAccess : Kind
 
+    /** The giving vault asks whether to give its recovery key to another computer. */
+    data object RecoveryTransfer : Kind
+
     /**
      * A file that brings the Credential Vault of a computer back is to be made with a passkey. It has a [page of its
      * own][State.HasItsOwnPage].
@@ -758,6 +796,10 @@ data class Target(
     val label: CardText,
     /** What finds its picture: the name of the package in the catalog. Only a plugin's service has one. */
     val id: String?,
+    /**
+     * The headline asks about it by its whole name, as in "Let Cedar use Editor?". Then don't draw it once more below.
+     */
+    val isNamed: Boolean,
 )
 
 /** A command that would run outside the sandbox. */
@@ -800,6 +842,14 @@ data class Tool(
     val paths: List<CardText>,
     /** The pattern of what a lasting yes covers. */
     val covers: CardText?,
+    /** The filed operation, such as `read` or `write`. */
+    val operation: String?,
+    /** The home folder on the computer that asks, as filed. */
+    val home: String?,
+    /** What the suggested folder is, if the card says. */
+    val suggestedIs: String?,
+    /** The card includes a lasting yes for this pattern. */
+    val hasLastingYes: Boolean,
 )
 
 /** One fact. */

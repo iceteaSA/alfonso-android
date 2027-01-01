@@ -24,6 +24,7 @@
 //! | the pairings (`pairing`, `confirming`) | 1 | one pairing after the other, whichever way it began, and asking again about one without an answer | with the desk's list of orders for it: at once, or after the computer is saved when the person has said yes |
 //! | a call about new devices (`approving`) | 1 for each | the lists, the renewal of the token, a registration or an answer, one report | with its report, or at once when the rules drop it |
 //! | Google's address of this app (`routes`) | 1 for each | one to three calls to the account's service, one report | with its report |
+//! | the departures (`departing`) | 1, and none while they're switched off | tells computers that were removed that the phone has left, one attempt after the other | with the runtime, after the attempt under way |
 //! | the links (`links`) | 1 for each computer | link, session, list of operations, check, goodbye | with the runtime |
 //! | the watches (`watches`) | 1 for each computer, and 1 for each open watch | opening and closing in order; handing on notices | the first with the runtime, the others with the watch or the session |
 //! | the offers (`offers`) | 1 for each session | listens for what the computer offers, one offer after the other | with the session, or when the computer has nothing to offer. An offer with the person's yes outlives its session until the library has ended it |
@@ -53,6 +54,9 @@
 //! one. Only `leaving`, with which the phone takes itself off the account, has a way of its own. `signatures` has the one form in
 //! which any signature leaves the phone. `notices` holds each notice of the account until the rules have said a word about it, on
 //! the task of the account.
+//!
+//! **While somebody pairs, joins the account or leaves it, no departure runs.** Each of them ends one that does and waits for it, see
+//! `departing`. A new link to its computer waits, too.
 //!
 //! `meanings` has the tables that translate the library's words. `record` has the lines for the app's record.
 //!
@@ -85,12 +89,15 @@
 //! With the feature `fakes` there is a computer and an account service on this machine, see `fakes`.
 
 mod account;
+pub mod adding;
 mod approving;
 mod changes;
 mod chats;
 mod computer;
 mod confirming;
+mod content_reporting;
 mod deleting;
+mod departing;
 mod driver;
 mod enrolling;
 mod leaving;
@@ -106,11 +113,13 @@ mod proofs;
 mod proxy;
 mod readings;
 mod record;
+mod removing;
 mod requests;
 mod roster;
 mod routes;
 mod secrets;
 mod signatures;
+mod signing_keys;
 mod tasks;
 mod watches;
 mod web;
@@ -120,6 +129,7 @@ mod words;
 pub mod fakes;
 
 pub use driver::{MoreAddresses, NetDriver, Numbered, Parts, maker};
+pub use signing_keys::SigningKeys;
 #[cfg(feature = "traffic")]
 mod traffic;
 #[cfg(feature = "traffic")]

@@ -1,5 +1,9 @@
 //! What the screens show: codes and values, always whole. The sentences are Kotlin's.
 
+use std::fmt;
+
+use sentences::Sentence;
+
 use crate::events::Millis;
 use crate::private::Digits;
 
@@ -70,6 +74,29 @@ pub enum Row {
         /// Its id, if at least that could be read.
         id: Option<String>,
     },
+    /// A computer that another device of the account has added. [`Devices`](crate::Devices) knows nothing of it: whoever shows the section
+    /// puts it in.
+    Addition(AdditionRow),
+}
+
+/// A row about a computer that another device has added. Its words come from the shared rules.
+#[derive(Clone, PartialEq, Eq)]
+pub struct AdditionRow {
+    /// Opens its card.
+    pub life: u64,
+    /// What has happened.
+    pub title: Sentence,
+    /// The new computer, and on which device somebody has said yes.
+    pub text: Sentence,
+    /// Only the new computer's name, for a screen on which the sentence doesn't fit into one line.
+    pub name: Sentence,
+}
+
+/// Without the name that somebody has given the computer.
+impl fmt::Debug for AdditionRow {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("AdditionRow(..)")
+    }
 }
 
 /// The deletion of the account that somebody has asked for, on this device or on another one. The row in the bell and the page have the

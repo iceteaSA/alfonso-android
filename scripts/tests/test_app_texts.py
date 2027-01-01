@@ -121,6 +121,13 @@ class Small(unittest.TestCase):
         self.assertNotIn("both", made)
         self.compiles("values-fr")
 
+    def test_a_name_as_the_iphone_writes_it(self):
+        self.run_it("export", self.folder)
+        shared = {"en": "Move %(fonso)@ to %(computer)@ & don't wait\nHere", "is": "%(computer)@: %(fonso)@"}
+        self.translate("de", iphone_garden={"move": shared})
+        self.run_it("import", self.folder, "de")
+        self.assertIn('<string name="move">%2$s: %1$s</string>', self.result("values-de"))
+
     def compiles(self, folder):
         if "ANDROID_HOME" not in os.environ:
             self.skipTest("Android's compiler needs scripts/android-env.sh")

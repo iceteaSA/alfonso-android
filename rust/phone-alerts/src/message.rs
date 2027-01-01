@@ -12,11 +12,23 @@ pub struct Message {
     pub(crate) kind: Option<String>,
     pub(crate) id: Option<String>,
     pub(crate) sealed: Option<String>,
-    pub(crate) is_server_notice: bool,
+    pub(crate) server_notice: Option<ServerNotice>,
+}
+
+/// What the push service itself has to say about the account. A stranger can write this as well, so it only chooses a fixed text and a place.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ServerNotice {
+    /// Another device has added a computer.
+    ComputerAdded,
+    /// Everything else, also what only a later version of the app knows.
+    Other,
 }
 
 /// The tag of a notification whose message has no usable id. No sealed id looks like it, so it's never shown for one.
 const NO_ID: &str = "alert";
+
+/// The service's word for an addition.
+const COMPUTER_ADDED: &str = "computer-added-v1";
 
 impl Message {
     /// Takes the names and values of the message's data.
@@ -28,7 +40,12 @@ impl Message {
                 "kind" => message.kind = Some(value.into()),
                 "id" => message.id = Some(value.into()).filter(|id| is_id(id)),
                 "cks" => message.sealed = Some(value.into()),
-                "server_notice" => message.is_server_notice = true,
+                "server_notice" => {
+                    message.server_notice = Some(match value.into().as_str() {
+                        COMPUTER_ADDED => ServerNotice::ComputerAdded,
+                        _ => ServerNotice::Other,
+                    });
+                }
                 _ => {}
             }
         }

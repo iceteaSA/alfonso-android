@@ -17,10 +17,10 @@ text “The history on studio was deleted.”  32,259.3 221.3x43
     32,271.3 221.3x19 The history on studio was deleted.
 button “Done, The history on studio was deleted., Done”  269.3,264 58.7x34
     282.3,273 32.7x16.3 Done
-text “This phone can’t check that it’s you right now., This phone has no screen lock, so it can’t verify it’s you. Set one up in Android’s settings.”  32,318 225.3x116
-    32,330 225.3x38 in 2 lines This phone can’t check that it’s you right now.
-    32,368 225.3x54 in 3 lines This phone has no screen lock, so it can’t verify it’s you. Set one up in Android’s settings.
-button “Done, This phone can’t check that it’s you right now., Done”  269.3,359 58.7x34
+text “This phone can’t check that it’s you right now. Nothing was deleted., This phone doesn’t have a screen lock, so it can’t verify it’s you. Set one up in Android’s settings.”  32,318 225.3x116
+    32,330 225.3x38 in 2 lines This phone can’t check that it’s you right now. Nothing was deleted.
+    32,368 225.3x54 in 3 lines This phone doesn’t have a screen lock, so it can’t verify it’s you. Set one up in Android’s settings.
+button “Done, This phone can’t check that it’s you right now. Nothing was deleted., Done”  269.3,359 58.7x34
     282.3,368 32.7x16.3 Done
 text “It isn’t known whether studio has deleted it. Check when it’s back.”  32,446 225.3x62
     32,458 225.3x38 in 2 lines It isn’t known whether studio has deleted it. Check when it’s back.

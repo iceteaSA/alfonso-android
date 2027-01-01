@@ -3,10 +3,14 @@ package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.devices.Button as ButtonOfDevices
 import io.cortexkit.alfonso.bridge.devices.CardId as CardIdOfDevices
+import io.cortexkit.alfonso.bridge.devices.DisplayedActions as DisplayedActionsOfDevices
 import io.cortexkit.alfonso.bridge.devices.Kind as KindOfDevices
+import io.cortexkit.alfonso.bridge.devices.Sheet as SheetOfDevices
 import io.cortexkit.alfonso.bridge.devices.Tap as TapOfDevices
 import io.cortexkit.alfonso.bridge.devices.Version as VersionOfDevices
 import io.cortexkit.alfonso.bridge.flat.InDevicesCardId as FlatInDevicesCardId
+import io.cortexkit.alfonso.bridge.flat.InDevicesDisplayedActions as FlatInDevicesDisplayedActions
+import io.cortexkit.alfonso.bridge.flat.InDevicesSheet as FlatInDevicesSheet
 import io.cortexkit.alfonso.bridge.flat.InDevicesTap as FlatInDevicesTap
 
 /**
@@ -14,6 +18,17 @@ import io.cortexkit.alfonso.bridge.flat.InDevicesTap as FlatInDevicesTap
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class DevicesUpReader(private val all: UpReader) {
+    private val inDevicesDisplayedActionsSheet = FlatInDevicesSheet()
+
+    fun inDevicesDisplayedActions(from: FlatInDevicesDisplayedActions): DisplayedActionsOfDevices = DisplayedActionsOfDevices(
+        sheet = inDevicesSheet(from.sheet(inDevicesDisplayedActionsSheet)),
+        revision = from.revision(),
+    )
+
+    fun inDevicesSheet(from: FlatInDevicesSheet): SheetOfDevices = SheetOfDevices(
+        account = from.account(),
+        id = from.id(),
+    )
 
     fun inDevicesCardId(from: FlatInDevicesCardId): CardIdOfDevices = CardIdOfDevices(
         kind = inDevicesKind(from.kind()),

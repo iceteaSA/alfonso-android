@@ -1,0 +1,4 @@
+Sur un nouvel ordinateur, configurez Alfonso s’il n’est pas encore installé. Pendant la configuration, l’ordinateur affiche un code à scanner et le même code sous forme de 12 chiffres. Sur un ordinateur où Alfonso est déjà installé, ouvrez la page « Ordinateurs » dans Alfonso, puis appuyez sur « Ajouter un téléphone ».
+Ordinateurs
+Ajouter un téléphone
+Scanner ou saisir le code

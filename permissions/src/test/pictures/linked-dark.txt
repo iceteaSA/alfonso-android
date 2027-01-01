@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+text “Harbour bot in harbour/website, Read, change, send, cancel and repeat test runs, studio”  64,106 179.3x100
+    64,106 179.3x42 in 2 lines Harbour bot in harbour/website
+    64,148 179.3x40 in 2 lines Read, change, send, cancel and repeat test runs
+    64,188 36.3x18 studio
+button “Revoke, Harbour bot in harbour/website, Revoke”  255.3,113 72.7x34
+    268.3,122 46.7x16.3 Revoke
+heading “These end with the bot’s access to the repository.”  64,216 264x36
+    64,216 264x36 in 2 lines These end with the bot’s access to the repository.
+text “Start test runs and releases”  64,258 179.3x44
+    64,258 179.3x44 in 2 lines Start test runs and releases
+button “Revoke, Start test runs and releases, Revoke”  255.3,263 72.7x34
+    268.3,272 46.7x16.3 Revoke
+text “Delete harmful comments from strangers”  64,314 179.3x44
+    64,314 179.3x44 in 2 lines Delete harmful comments from strangers
+button “Revoke, Delete harmful comments from strangers, Revoke”  255.3,319 72.7x34
+    268.3,328 46.7x16.3 Revoke
+text “Set labels on other people’s issues”  64,370 179.3x44
+    64,370 179.3x44 in 2 lines Set labels on other people’s issues
+button “Revoke, Set labels on other people’s issues, Revoke”  255.3,375 72.7x34
+    268.3,384 46.7x16.3 Revoke
+text “Harbour bot in harbour/library, Read, change, send, cancel and repeat test runs, studio”  32,460 211.3x100
+    32,460 211.3x42 in 2 lines Harbour bot in harbour/library
+    32,502 211.3x40 in 2 lines Read, change, send, cancel and repeat test runs
+    32,542 36.3x18 studio
+button “Revoke, Harbour bot in harbour/library, Revoke”  255.3,493 72.7x34
+    268.3,502 46.7x16.3 Revoke
+text “The key for the printer’s website, Use it to order prints, home-pc, studio”  32,600 211.3x80
+    32,600 211.3x42 in 2 lines The key for the printer’s website
+    32,642 126x20 Use it to order prints
+    32,662 95.7x18 home-pc, studio
+button “Revoke, The key for the printer’s website, Revoke”  255.3,623 72.7x34
+    268.3,632 46.7x16.3 Revoke

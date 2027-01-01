@@ -34,12 +34,12 @@ data class Home(val rows: List<HomeRow>, val facts: HomeFacts)
 
 /** What is known of the one in the middle, as [FonsoPage] has it. It can come a moment after the dock. */
 @Immutable
-data class Board(val of: FonsoId, val needs: List<NeedsRow>, val lanes: List<LaneRow>, val facts: BoardFacts)
+data class Board(val of: FonsoId, val needs: List<NeedsRow>, val lanes: List<LaneRow>, val facts: BoardFacts, val row: HomeRow? = null)
 
 fun HomePage.shown() = Home(rows, facts)
 
 /** Null when the page isn't that of a Fonso, which the core never says. */
-fun FonsoPage.shown(): Board? = (view as? View.Fonso)?.let { Board(it.fonso, needs, lanes, facts.board) }
+fun FonsoPage.shown(): Board? = (view as? View.Fonso)?.let { Board(it.fonso, needs, lanes, facts.board, facts.row) }
 
 /** The tab beside the board, for whom the core has made it: it comes a moment after the dock, as the board does. */
 @Immutable
@@ -118,10 +118,12 @@ enum class Way(internal val words: Int, internal val sign: Sign, internal val pa
  * @property ways the entries that lead somewhere. The menu has no others: nothing grey, and nothing that is still to come.
  */
 @Immutable
-data class Around(val ways: Set<Way>)
+data class Around(val ways: Set<Way>, val hasVaultHold: Boolean = false)
 
 /** The entries of the menu for what the paired computers offer. */
-fun Around.shown(offers: Offers): List<Way> = Way.entries.filter { it in ways && (it.part == null || offers.has(it.part)) }
+fun Around.shown(offers: Offers): List<Way> = Way.entries.filter {
+    it in ways && (it.part == null || offers.has(it.part) || it == Way.SignIns && hasVaultHold)
+}
 
 /**
  * What the details get of the home page. Bar, color and dock stand around them already, as around the board, and the same dock turns both.
@@ -130,7 +132,10 @@ fun Around.shown(offers: Offers): List<Way> = Way.entries.filter { it in ways &&
  * @property head the creature, how it stands, and where. To be the first piece of that list, so that it's scrolled away with the rest.
  */
 @Immutable
-class InFrame(val fonso: FonsoId, val room: RoomInFrame, val head: @Composable () -> Unit)
+class InFrame(val fonso: FonsoId, val room: RoomInFrame, private val showHead: @Composable (HomeRow?) -> Unit) {
+    @Composable
+    fun Head(row: HomeRow? = null) = showHead(row)
+}
 
 /**
  * The two pages at the sides of the board. They are made only when they are needed, because a chat costs more than all of the rest, and none of them

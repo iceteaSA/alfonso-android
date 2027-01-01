@@ -15,6 +15,8 @@ import io.cortexkit.alfonso.bridge.details.Outcome as OutcomeOfDetails
 import io.cortexkit.alfonso.bridge.details.Score as ScoreOfDetails
 import io.cortexkit.alfonso.bridge.details.Session as SessionOfDetails
 import io.cortexkit.alfonso.bridge.details.Transcript as TranscriptOfDetails
+import io.cortexkit.alfonso.bridge.details.WaitRetry as WaitRetryOfDetails
+import io.cortexkit.alfonso.bridge.details.WaitingForLaunch as WaitingForLaunchOfDetails
 import io.cortexkit.alfonso.bridge.details.WholeRequest as WholeRequestOfDetails
 import io.cortexkit.alfonso.bridge.details.WorkKey as WorkKeyOfDetails
 import io.cortexkit.alfonso.bridge.details.WorkKind as WorkKindOfDetails
@@ -38,6 +40,8 @@ import io.cortexkit.alfonso.bridge.flat.InDetailsOutcomeVariant as FlatInDetails
 import io.cortexkit.alfonso.bridge.flat.InDetailsScore as FlatInDetailsScore
 import io.cortexkit.alfonso.bridge.flat.InDetailsSession as FlatInDetailsSession
 import io.cortexkit.alfonso.bridge.flat.InDetailsTranscript as FlatInDetailsTranscript
+import io.cortexkit.alfonso.bridge.flat.InDetailsWaitRetry as FlatInDetailsWaitRetry
+import io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch as FlatInDetailsWaitingForLaunch
 import io.cortexkit.alfonso.bridge.flat.InDetailsWholeRequest as FlatInDetailsWholeRequest
 import io.cortexkit.alfonso.bridge.flat.InDetailsWholeRequestVariant as FlatInDetailsWholeRequestVariant
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey as FlatInDetailsWorkKey
@@ -54,16 +58,19 @@ internal class DetailsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         val title = from.title?.let { text(it.text) } ?: 0
         val doing = inDetailsDoing(from.doing)
         val failure = from.failure?.let { text(it.text) } ?: 0
+        val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val time = inDetailsWorkTime(from.time)
         val model = from.model?.let { inDetailsModelName(it) } ?: 0
         val score = from.score?.let { inDetailsScore(it) } ?: 0
         val of = from.of?.let { text(it.text) } ?: 0
         val transcript = from.transcript?.let { inDetailsTranscript(it) } ?: 0
+        val launchWait = from.launchWait?.let { inDetailsWaitingForLaunch(it) } ?: 0
         FlatInDetailsWorkRow.startInDetailsWorkRow(to)
         FlatInDetailsWorkRow.addKey(to, key)
         FlatInDetailsWorkRow.addTitle(to, title)
         FlatInDetailsWorkRow.addDoing(to, doing)
         FlatInDetailsWorkRow.addFailure(to, failure)
+        FlatInDetailsWorkRow.addTrouble(to, trouble)
         FlatInDetailsWorkRow.addTime(to, time)
         FlatInDetailsWorkRow.addModel(to, model)
         FlatInDetailsWorkRow.addScore(to, score)
@@ -72,6 +79,7 @@ internal class DetailsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInDetailsWorkRow.addTranscript(to, transcript)
         FlatInDetailsWorkRow.addCanOpen(to, from.canOpen)
         from.day?.let { present { FlatInDetailsWorkRow.addDay(to, it) } }
+        FlatInDetailsWorkRow.addLaunchWait(to, launchWait)
         return FlatInDetailsWorkRow.endInDetailsWorkRow(to)
     }
 
@@ -249,6 +257,23 @@ internal class DetailsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         return FlatInDetailsTranscript.endInDetailsTranscript(to)
     }
 
+    fun inDetailsWaitingForLaunch(from: WaitingForLaunchOfDetails): Int {
+        val reasons = places(from.reasons) { all.sentences.inSentencesSentence(it) }
+        val nextTry = from.nextTry?.let { inDetailsWaitRetry(it) } ?: 0
+        FlatInDetailsWaitingForLaunch.startInDetailsWaitingForLaunch(to)
+        FlatInDetailsWaitingForLaunch.addReasons(to, reasons)
+        FlatInDetailsWaitingForLaunch.addNextTry(to, nextTry)
+        return FlatInDetailsWaitingForLaunch.endInDetailsWaitingForLaunch(to)
+    }
+
+    fun inDetailsWaitRetry(from: WaitRetryOfDetails): Int {
+        val words = all.sentences.inSentencesSentence(from.words)
+        FlatInDetailsWaitRetry.startInDetailsWaitRetry(to)
+        FlatInDetailsWaitRetry.addAt(to, from.at)
+        FlatInDetailsWaitRetry.addWords(to, words)
+        return FlatInDetailsWaitRetry.endInDetailsWaitRetry(to)
+    }
+
     fun inDetailsClosedAsk(from: ClosedAskOfDetails): Int {
         val id = text(from.id.text)
         val question = text(from.question.text)
@@ -391,7 +416,7 @@ internal class DetailsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         val kind = inDetailsWorkKind(from.kind)
         FlatInDetailsKindChoice.startInDetailsKindChoice(to)
         FlatInDetailsKindChoice.addKind(to, kind)
-        from.running?.let { present { FlatInDetailsKindChoice.addRunning(to, it) } }
+        from.active?.let { present { FlatInDetailsKindChoice.addActive(to, it) } }
         return FlatInDetailsKindChoice.endInDetailsKindChoice(to)
     }
 

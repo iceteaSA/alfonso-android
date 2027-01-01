@@ -1,0 +1,46 @@
+button “Back”  14,30 44x44
+heading “CortexKit”  563.7,42 72.3x19.7
+    563.7,42 72.3x19.7 CortexKit
+text “CortexKit, on Oak server, 0.25.76”  316,84 568x63
+    332,96 68x21 CortexKit
+    332,117 80x18 on Oak server
+    820.7,106 47.3x19 0.25.76
+heading “Older than on another computer, OLDER THAN ON ANOTHER COMPUTER”  322,175 270x18
+    322,175 270x18 OLDER THAN ON ANOTHER COMPUTER
+text “Agent Coordination, Birch has 0.1.21, 0.1.20”  316,201 568x63
+    332,213 139.7x21 Agent Coordination
+    332,234 92.3x18 Birch has 0.1.21
+    828.7,223 39.3x19 0.1.20
+text “Agent Foundational Toolkit, Birch has 0.88.0, 0.87.0”  316,264 568x63
+    332,276 193.7x21 Agent Foundational Toolkit
+    332,297 92.3x18 Birch has 0.88.0
+    828.7,286 39.3x19 0.87.0
+heading “Other parts, OTHER PARTS”  322,355 95.7x18
+    322,355 95.7x18 OTHER PARTS
+text “AI Model Routing, 0.1.11”  316,381 568x50
+    332,395.7 124.3x21 AI Model Routing
+    828.7,396.7 39.3x19 0.1.11
+text “Approvals, 0.102.0”  316,431 568x50
+    332,445.7 72.3x21 Approvals
+    820.7,446.7 47.3x19 0.102.0
+text “Automations, 0.1.7”  316,481 568x50
+    332,495.7 92.7x21 Automations
+    836.7,496.7 31.3x19 0.1.7
+text “Backup and Restore, 0.1.8”  316,531 568x50
+    332,545.7 144.7x21 Backup and Restore
+    836.7,546.7 31.3x19 0.1.8
+text “Chat Views, 0.1.7”  316,581 568x50
+    332,595.7 80.7x21 Chat Views
+    836.7,596.7 31.3x19 0.1.7
+text “Connected Devices, 0.1.20”  316,631 568x50
+    332,645.7 138x21 Connected Devices
+    828.7,646.7 39.3x19 0.1.20
+text “Credential Vault, 0.14.0”  316,681 568x50
+    332,695.7 115.7x21 Credential Vault
+    828.7,696.7 39.3x19 0.14.0
+text “MCP Gateway, With Service Connections”  316,731 568x50
+    332,745.7 100.7x21 MCP Gateway
+    710,746.7 158x19 With Service Connections
+text “Model Runner, 0.4.305”  316,781 568x19
+    332,795.7 101x21 Model Runner
+    820.7,796.7 47.3x19 0.4.305

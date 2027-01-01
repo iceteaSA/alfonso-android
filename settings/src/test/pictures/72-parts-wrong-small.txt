@@ -1,0 +1,32 @@
+button “Back”  14,30 44x44
+heading “CortexKit”  123.7,42 72.3x19.7
+    123.7,42 72.3x19.7 CortexKit
+text “CortexKit, on Birch, 0.25.79”  16,84 288x63
+    32,96 68x21 CortexKit
+    32,117 47x18 on Birch
+    240.7,106 47.3x19 0.25.79
+heading “Needs attention, NEEDS ATTENTION”  22,175 129.3x18
+    22,175 129.3x18 NEEDS ATTENTION
+text “Backup and Restore, It isn’t running., There isn’t enough room on Birch to make the backup., 0.1.8”  16,201 288x99
+    32,213 144.7x21 Backup and Restore
+    32,234 85.7x18 It isn’t running.
+    32,252 212.7x36 in 2 lines There isn’t enough room on Birch to make the backup.
+    256.7,241 31.3x19 0.1.8
+text “Model Runner, It isn’t running., “No health report for 40 seconds.”, 0.4.305”  16,300 288x81
+    32,312 101x21 Model Runner
+    32,333 85.7x18 It isn’t running.
+    32,351 195.3x18 “No health report for 40 seconds.”
+    240.7,331 47.3x19 0.4.305
+text “Chat Views, Oak server has 0.1.7, “Replies are slow right now.”, 0.1.6”  16,381 288x81
+    32,393 80.7x21 Chat Views
+    32,414 118x18 Oak server has 0.1.7
+    32,432 161.7x18 “Replies are slow right now.”
+    256.7,412 31.3x19 0.1.6
+heading “Other parts, OTHER PARTS”  22,490 95.7x18
+    22,490 95.7x18 OTHER PARTS
+text “AI Model Routing, 0.1.11”  16,516 288x50
+    32,530.7 124.3x21 AI Model Routing
+    248.7,531.7 39.3x19 0.1.11
+text “Approvals, 0.102.0”  16,566 288x26
+    32,580.7 72.3x21 Approvals
+    240.7,581.7 47.3x19 0.102.0

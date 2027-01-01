@@ -23,6 +23,7 @@ import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.Press
 import io.cortexkit.alfonso.ui.Sheet
 import io.cortexkit.alfonso.ui.TwoButtons
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
@@ -88,7 +89,7 @@ internal fun WorkerNotice(page: WorkerPage, fonso: String?) {
         val clipboard = LocalClipboard.current
         val scope = rememberCoroutineScope()
         MainButton(say(R.string.worker_copy_details), {
-            scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, notice.code))) }
+            if (WaysOut.leads()) scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, notice.code))) }
         }, look = ButtonLook.Plain)
     }
 }

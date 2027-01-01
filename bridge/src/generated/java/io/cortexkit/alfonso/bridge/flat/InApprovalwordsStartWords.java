@@ -31,11 +31,11 @@ public final class InApprovalwordsStartWords extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence note() { return note(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence note(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfListNamed529InOrderAndListNamed529InOrder programs(int j) { return programs(new io.cortexkit.alfonso.bridge.flat.PairOfListNamed529InOrderAndListNamed529InOrder(), j); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfListNamed529InOrderAndListNamed529InOrder programs(io.cortexkit.alfonso.bridge.flat.PairOfListNamed529InOrderAndListNamed529InOrder obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfListNamed582InOrderAndListNamed582InOrder programs(int j) { return programs(new io.cortexkit.alfonso.bridge.flat.PairOfListNamed582InOrderAndListNamed582InOrder(), j); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfListNamed582InOrderAndListNamed582InOrder programs(io.cortexkit.alfonso.bridge.flat.PairOfListNamed582InOrderAndListNamed582InOrder obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int programsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfListNamed529InOrderAndListNamed529InOrder.Vector programsVector() { return programsVector(new io.cortexkit.alfonso.bridge.flat.PairOfListNamed529InOrderAndListNamed529InOrder.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfListNamed529InOrderAndListNamed529InOrder.Vector programsVector(io.cortexkit.alfonso.bridge.flat.PairOfListNamed529InOrderAndListNamed529InOrder.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfListNamed582InOrderAndListNamed582InOrder.Vector programsVector() { return programsVector(new io.cortexkit.alfonso.bridge.flat.PairOfListNamed582InOrderAndListNamed582InOrder.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfListNamed582InOrderAndListNamed582InOrder.Vector programsVector(io.cortexkit.alfonso.bridge.flat.PairOfListNamed582InOrderAndListNamed582InOrder.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInApprovalwordsStartWords(FlatBufferBuilder builder,
       int titleOffset,

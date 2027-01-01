@@ -8,8 +8,9 @@ public final class InChatWhoVariant {
   public static final int Fonso = 0;
   public static final int Worker = 1;
   public static final int Other = 2;
+  public static final int Mail = 3;
 
-  public static final String[] names = { "Fonso", "Worker", "Other", };
+  public static final String[] names = { "Fonso", "Worker", "Other", "Mail", };
 
   public static String name(int e) { return names[e]; }
 }

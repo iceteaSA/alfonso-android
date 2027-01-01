@@ -7,9 +7,8 @@ public final class InOutboxTakingBack {
   private InOutboxTakingBack() { }
   public static final int Edit = 0;
   public static final int Delete = 1;
-  public static final int SendAgain = 2;
 
-  public static final String[] names = { "Edit", "Delete", "SendAgain", };
+  public static final String[] names = { "Edit", "Delete", };
 
   public static String name(int e) { return names[e]; }
 }

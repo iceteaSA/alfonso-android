@@ -1,0 +1,30 @@
+sheet “Report this”  0,64 360x756
+button “Cancel”  16,92 81.7x44
+    34,104 45.7x20 Cancel
+button “Send”  274,92 70x44
+    292,104 34x20 Send
+heading “Report this”  110.7,101.3 94x25
+    110.7,101.3 94x25 Report this
+text “It’s level apart from one short ramp, and it stays dry at every tide.”  30,162 314x44
+    30,162 314x44 in 2 lines It’s level apart from one short ramp, and it stays dry at every tide.
+heading “What’s wrong with it?”  22,224 152x21
+    22,224 152x21 What’s wrong with it?
+one of several “Sexual content”, not chosen  16,254 328x50
+    64,267.7 105.7x23 Sexual content
+one of several “Hate or harassment”, chosen  16,304 328x50
+    64,317.7 140.7x23 Hate or harassment
+one of several “Violence or self-harm”, not chosen  16,354 328x50
+    64,367.7 151x23 Violence or self-harm
+one of several “Help with something illegal or dangerous”, not chosen  16,404 328x70
+    64,416 264x46 in 2 lines Help with something illegal or dangerous
+one of several “Deceives people”, not chosen  16,474 328x50
+    64,487.7 115.7x23 Deceives people
+one of several “Something else”, not chosen  16,524 328x50
+    64,537.7 110x23 Something else
+field “Say more (optional), ”  16,586 328x48
+    16,586 113.3x21 
+    30,598.7 139.7x23 Say more (optional)
+text “Sent to CortexKit: the words above, what you choose and write here, and this app’s version. Nothing else of the chat goes along, and your name and address don’t either. It’s deleted after 90 days.”  22,646 316x72
+    22,646 316x72 in 4 lines Sent to CortexKit: the words above, what you choose and write here, and this app’s version. Nothing else of the chat goes along, and your name and address don’t either. It’s deleted after 90 days.
+text “Couldn’t send it. Try again later.”, is said when it changes  22,740 207.7x22
+    22,740 207.7x22 Couldn’t send it. Try again later.

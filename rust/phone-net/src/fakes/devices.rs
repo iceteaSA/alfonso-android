@@ -321,6 +321,10 @@ impl State {
             ClientMessage::DeviceRemovalAck(ack) => (&ack.notice_id, &ack.state_version),
             ClientMessage::DeviceMergeAck(ack) => (&ack.notice_id, &ack.state_version),
             ClientMessage::AccountDeletionAck(ack) => (&ack.notice_id, &ack.state_version),
+            // It has no versions: an end is a notice of its own.
+            ClientMessage::ComputerAddedAck(ack) => {
+                return Some(ServiceSeen::Receipt(ack.notice_id.clone(), 0));
+            }
             _ => return None,
         };
         let version = version.parse().ok()?;
@@ -351,6 +355,11 @@ impl Approvals {
 
     pub fn capabilities(&self, phone: &str) -> Vec<String> {
         self.capabilities.get(phone).cloned().unwrap_or_default()
+    }
+
+    /// What a phone can do as it has said at its enrollment.
+    pub fn joins_with(&mut self, phone: String, capabilities: Vec<String>) {
+        self.capabilities.insert(phone, capabilities);
     }
 
     pub fn stores_notices(&self, phone: &str) -> bool {
@@ -844,7 +853,7 @@ fn line_for_device(
     approval.build(action).ok()
 }
 
-fn line_for_removal(
+pub(super) fn line_for_removal(
     view: &RemovalView,
     action: &str,
     phone: &PhoneRegistration,

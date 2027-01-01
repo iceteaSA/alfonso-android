@@ -13,6 +13,8 @@ import io.cortexkit.alfonso.bridge.flat.InInstallArchive as FlatInInstallArchive
 import io.cortexkit.alfonso.bridge.flat.InInstallAsked as FlatInInstallAsked
 import io.cortexkit.alfonso.bridge.flat.InInstallChanged as FlatInInstallChanged
 import io.cortexkit.alfonso.bridge.flat.InInstallChangedVariant as FlatInInstallChangedVariant
+import io.cortexkit.alfonso.bridge.flat.InInstallChangelog as FlatInInstallChangelog
+import io.cortexkit.alfonso.bridge.flat.InInstallChangelogEntry as FlatInInstallChangelogEntry
 import io.cortexkit.alfonso.bridge.flat.InInstallChanges as FlatInInstallChanges
 import io.cortexkit.alfonso.bridge.flat.InInstallChoice as FlatInInstallChoice
 import io.cortexkit.alfonso.bridge.flat.InInstallChoiceKind as FlatInInstallChoiceKind
@@ -106,6 +108,8 @@ import io.cortexkit.alfonso.bridge.install.Archive as ArchiveOfInstall
 import io.cortexkit.alfonso.bridge.install.Asked as AskedOfInstall
 import io.cortexkit.alfonso.bridge.install.Aspect as AspectOfInstall
 import io.cortexkit.alfonso.bridge.install.Changed as ChangedOfInstall
+import io.cortexkit.alfonso.bridge.install.Changelog as ChangelogOfInstall
+import io.cortexkit.alfonso.bridge.install.ChangelogEntry as ChangelogEntryOfInstall
 import io.cortexkit.alfonso.bridge.install.Changes as ChangesOfInstall
 import io.cortexkit.alfonso.bridge.install.Choice as ChoiceOfInstall
 import io.cortexkit.alfonso.bridge.install.ChoiceKind as ChoiceKindOfInstall
@@ -186,6 +190,8 @@ internal class InstallReader(private val all: DownReader) {
     private val inInstallAccessOperationText = FlatInInstallProse()
     private val inInstallAskedKind = FlatInInstallPackageKind()
     private val inInstallAskedWhat = FlatInInstallWhat()
+    private val inInstallChangelogEntries = FlatInInstallChangelogEntry()
+    private val inInstallChangelogEntryChanges = FlatInInstallProse()
     private val inInstallChangesBefore = FlatInInstallReview()
     private val inInstallChangesPackages = FlatInInstallDifference()
     private val inInstallChoicesKind = FlatInInstallChoiceKind()
@@ -227,6 +233,7 @@ internal class InstallReader(private val all: DownReader) {
     private val inInstallMoreOperationMutatesOperation = FlatInInstallAccessOperation()
     private val inInstallMoreOperationSpendsOperation = FlatInInstallAccessOperation()
     private val inInstallNoYesCannotSignPale = FlatInApprovalPale()
+    private val inInstallPackageChangelog = FlatInInstallChangelog()
     private val inInstallPackageFrom = FlatInInstallFrom()
     private val inInstallPackageKind = FlatInInstallPackageKind()
     private val inInstallPackageStatus = FlatInInstallStatus()
@@ -297,6 +304,10 @@ internal class InstallReader(private val all: DownReader) {
     private val inInstallUsedByUsers = FlatInInstallUser()
     private val pairOfInInstallComputerAndInInstallHereFirst = FlatInInstallComputer()
     private val pairOfInInstallComputerAndInInstallHereSecond = FlatInInstallHere()
+
+    fun inInstallProse(from: FlatInInstallProse): ProseOfInstall = ProseOfInstall(
+        paragraphs = list(from.paragraphsLength()) { all.approval.inApprovalParagraph(from.paragraphs(inInstallProseParagraphs, it)) },
+    )
 
     fun inInstallAsked(from: FlatInInstallAsked): AskedOfInstall = AskedOfInstall(
         computer = from.computer(),
@@ -473,10 +484,6 @@ internal class InstallReader(private val all: DownReader) {
         summary = inInstallProse(from.summary(inInstallSubjectSummary)),
     )
 
-    fun inInstallProse(from: FlatInInstallProse): ProseOfInstall = ProseOfInstall(
-        paragraphs = list(from.paragraphsLength()) { all.approval.inApprovalParagraph(from.paragraphs(inInstallProseParagraphs, it)) },
-    )
-
     fun inInstallProposal(from: FlatInInstallProposal): ProposalOfInstall = ProposalOfInstall(
         askedBy = from.askedBy(),
         hires = from.hires(),
@@ -492,6 +499,7 @@ internal class InstallReader(private val all: DownReader) {
         summary = inInstallProse(from.summary(inInstallPackageSummary)),
         skills = list(from.skillsLength()) { from.skills(it) },
         needsApprovalHere = from.needsApprovalHere(),
+        changelog = from.changelog(inInstallPackageChangelog)?.let { inInstallChangelog(it) },
     )
 
     fun inInstallStatus(from: FlatInInstallStatus): StatusOfInstall = when (val variant = from.variant()) {
@@ -512,6 +520,16 @@ internal class InstallReader(private val all: DownReader) {
         FlatInInstallFromVariant.GitHub -> FromOfInstall.GitHub(content = from.content())
         else -> throw BadBytes("FromOfInstall $variant")
     }
+
+    fun inInstallChangelog(from: FlatInInstallChangelog): ChangelogOfInstall = ChangelogOfInstall(
+        entries = list(from.entriesLength()) { inInstallChangelogEntry(from.entries(inInstallChangelogEntries, it)) },
+        earlierAreMissing = from.earlierAreMissing(),
+    )
+
+    fun inInstallChangelogEntry(from: FlatInInstallChangelogEntry): ChangelogEntryOfInstall = ChangelogEntryOfInstall(
+        version = from.version(),
+        changes = list(from.changesLength()) { inInstallProse(from.changes(inInstallChangelogEntryChanges, it)) },
+    )
 
     fun inInstallSection(from: FlatInInstallSection): SectionOfInstall = SectionOfInstall(
         module = from.module(),
@@ -748,6 +766,7 @@ internal class InstallReader(private val all: DownReader) {
 
     fun inInstallSignIn(from: FlatInInstallSignIn): SignInOfInstall = SignInOfInstall(
         need = inInstallNeed(from.need(inInstallSignInNeed)),
+        reference = from.reference(),
         neededBy = list(from.neededByLength()) { inInstallNeededBy(from.neededBy(inInstallSignInNeededBy, it)) },
     )
 
@@ -785,6 +804,7 @@ internal class InstallReader(private val all: DownReader) {
     fun inInstallUpdate(from: FlatInInstallUpdate): UpdateOfInstall = UpdateOfInstall(
         files = list(from.filesLength()) { inInstallFiles(from.files(inInstallUpdateFiles, it)) },
         usedBy = from.usedBy(inInstallUpdateUsedBy)?.let { inInstallUsedBy(it) },
+        addsNoAccess = from.addsNoAccess(),
     )
 
     fun inInstallFiles(from: FlatInInstallFiles): FilesOfInstall = FilesOfInstall(

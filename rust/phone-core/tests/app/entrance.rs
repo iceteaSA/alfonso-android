@@ -13,7 +13,10 @@ use phone_core::phone_join::{
     Account, Action, Answer as Page, CodeDigest, CodeRead, Event, JoinFailure, PairedAlready,
     PairingId, PairingResult, Pending, Progress, Refusal, Request, Route, Secret,
 };
-use phone_core::{Leaving, LinkId, Membership, Millis, Order, ProofAnswer, ProofNumber, Report};
+use phone_core::{
+    LeavePreparationFailure, Leaving, LinkId, Membership, Millis, Order, ProofAnswer, ProofNumber,
+    Report,
+};
 use phone_store::{KeyState, LibraryStore, OpenKey, Opening, Standing, computer_key, public_key};
 use serde_json::{Value, json};
 
@@ -26,8 +29,8 @@ use crate::world::{Happening, World, paired};
 pub const MAILED: &str = "04711234";
 /// What the browser and the passkey bring back.
 const CODE: &str = "code-Cc2code-Cc2code-Cc2code-Cc2code-Cc2cod";
-/// A token for "an account", as far as anybody here looks at it.
-const TOKEN: &str = "eyJhbGciOiJFZERTQSJ9.eyJhY2NvdW50X2lkIjoiYW4gYWNjb3VudCJ9.signature";
+/// A token for "an-account", as far as anybody here looks at it.
+const TOKEN: &str = "eyJhbGciOiJFZERTQSJ9.eyJhY2NvdW50X2lkIjoiYW4tYWNjb3VudCJ9.signature";
 /// The library waits so long for a new key at a pairing.
 const KEY: Millis = 15 * SECOND;
 /// And so long for a signature in a new session.
@@ -52,6 +55,9 @@ pub struct Entrance {
     removed_while_joining: bool,
     /// What the service says when the phone wants to leave.
     pub leaves: Leaving,
+    /// `None` lets the test deliver the preparation reply itself.
+    pub leave_preparation: Option<Result<bool, LeavePreparationFailure>>,
+    leave_review: Option<u64>,
     /// The phone's request to join, by its time of day. The library keeps it across an end of the app.
     waits_since: Option<Millis>,
     handles: u32,
@@ -100,6 +106,8 @@ impl Default for Entrance {
             approval_unusable: false,
             removed_while_joining: false,
             leaves: Leaving::Gone,
+            leave_preparation: Some(Ok(false)),
+            leave_review: None,
             waits_since: None,
             handles: 0,
             codes: 0,
@@ -171,7 +179,11 @@ pub fn joined() -> Report {
 }
 
 fn at_of(code: &str) -> Option<At> {
-    code.strip_prefix("toy:")?.split(':').next()?.parse().ok()
+    code.strip_prefix("ckpair:toy:")?
+        .split(':')
+        .next()?
+        .parse()
+        .ok()
 }
 
 fn digest_of(code: &str) -> CodeDigest {
@@ -214,7 +226,7 @@ impl World {
     /// The text of a code that this computer shows now. Each is another one.
     pub fn shows_code(&mut self, at: At) -> String {
         self.entrance.codes += 1;
-        format!("toy:{at}:{}", self.entrance.codes)
+        format!("ckpair:toy:{at}:{}", self.entrance.codes)
     }
 
     /// The person types these words on the computer.
@@ -263,6 +275,7 @@ impl World {
     pub fn entrance_closes(&mut self) {
         self.entrance.pairing = None;
         self.entrance.signing.clear();
+        self.entrance.leave_review = None;
     }
 
     pub fn entrance_starts_over(&mut self) {
@@ -286,20 +299,42 @@ impl World {
         match order {
             Order::Joining(action) => self.does_action(action),
             Order::Proof { proof, answer } => self.has_proof(proof, answer),
-            Order::Leave => {
-                let end = self.entrance.leaves.clone();
+            Order::PrepareLeave(review) => {
+                let result = self.entrance.leave_preparation.clone();
+                self.entrance.leave_review =
+                    result.as_ref().is_none_or(Result::is_ok).then_some(review);
+                if let Some(result) = result {
+                    self.tell(Report::LeavePrepared(review, result));
+                }
+            }
+            Order::ForgetLeave(review) => {
+                self.entrance
+                    .leave_review
+                    .take_if(|number| *number == review);
+            }
+            Order::ConfirmLeave(review) => {
+                let ready = self
+                    .entrance
+                    .leave_review
+                    .take_if(|number| *number == review)
+                    .is_some();
+                let end = if ready {
+                    self.entrance.leaves.clone()
+                } else {
+                    Leaving::Stale
+                };
                 if end == Leaving::Gone && self.entrance.waits_since.is_some() {
                     // This is the service's state. The saved request stays until the phone hears the answer or asks again.
                     self.entrance.removed_while_joining = true;
                 }
                 self.put(
                     self.now() + 2 * self.delay,
-                    Happening::AtPhoneAnyway(Report::Left(end)),
+                    Happening::AtPhoneAnyway(Report::Left(review, end)),
                 );
             }
             Order::MembersChanged => self.reads_the_members(),
             // Whoever asks for the signature looks at the orders, and so does whoever changes the name.
-            Order::SignLeaving(_) | Order::Named(_) => {}
+            Order::SignLeaving(..) | Order::Named(_) => {}
             other => unreachable!("{other:?}"),
         }
     }
@@ -347,7 +382,7 @@ impl World {
             Action::Join {
                 join, account_id, ..
             } => {
-                assert_eq!(account_id, "an account");
+                assert_eq!(account_id, "an-account");
                 if self.entrance.is_away {
                     let failure = JoinFailure::NoConnection;
                     return self.tell_soon(Event::NotJoined(join, failure));
@@ -457,6 +492,7 @@ impl World {
         library.pretend(&membership).expect("it can be written");
         self.is_called(&library);
         self.reports_the_members(&library);
+        self.tells_of_old_keys(&library);
     }
 
     fn asks_to_join(&mut self, join: phone_core::phone_join::JoinId, errors: u32) {

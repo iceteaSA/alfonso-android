@@ -1,20 +1,18 @@
 button “Back”  14,38 44x44
-heading “Automations”  120.3,47.7 119.3x24.3
-    120.3,47.7 119.3x24.3 Automations
-tab “Automations”, not chosen  16,92.7 170.3x46.3
-    19,100.7 150.3x30.3 Automations
-tab “Templates”, chosen  186.3,92.7 157.7x46.3
-    203.7,100.7 123.3x30.3 Templates
-field “Search templates, ”  16,140 328x48
-    16,140 200x37 
-    60,144 218x40.3 Search templates
-button “Reminders, 12 made, Wakes one Fonso once, at a time it picks, with words it chooses., Every Fonso with the Alfonso persona may make one”  16,198 328x290.3
-    61,211 161.3x37 Reminders
-    234.3,213 95.7x35.3 12 made
-    30,253.3 300x112 in 3 lines Wakes one Fonso once, at a time it picks, with words it chooses.
-    30,371.3 300x104 in 3 lines Every Fonso with the Alfonso persona may make one
-button “GitHub watches, 5 made, Wakes one Fonso when a pull request, an issue or a run changes., Every Fonso with the Alfonso persona may make one”  16,498.3 328x321.7
-    61,511.3 170.3x74 in 2 lines GitHub watches
-    243.3,513.3 86.7x35.3 5 made
-    30,590.3 300x112 in 3 lines Wakes one Fonso when a pull request, an issue or a run changes.
-    30,708.3 300x104 in 3 lines Every Fonso with the Alfonso persona may make one
+heading “What Fonsos can set up”  69.3,47.7 221x24.3
+    69.3,47.7 221x24.3 What Fonsos can set up
+field “Search, ”  16,92 328x48
+    16,92 200x37 
+    60,96 86.3x40.3 Search
+button “Reminders, 12 made, Wakes one Fonso once, at a time it picks, with words it chooses., Every Fonso with the Alfonso persona may make one”  16,150 328x290.3
+    61,163 161.3x37 Reminders
+    234.3,165 95.7x35.3 12 made
+    30,205.3 300x112 in 3 lines Wakes one Fonso once, at a time it picks, with words it chooses.
+    30,323.3 300x104 in 3 lines Every Fonso with the Alfonso persona may make one
+button “GitHub watches, 5 made, Wakes one Fonso when a pull request, an issue or a run changes., Every Fonso with the Alfonso persona may make one”  16,450.3 328x327
+    61,463.3 170.3x74 in 2 lines GitHub watches
+    243.3,465.3 86.7x35.3 5 made
+    30,542.3 300x112 in 3 lines Wakes one Fonso when a pull request, an issue or a run changes.
+    30,660.3 300x104 in 3 lines Every Fonso with the Alfonso persona may make one
+button “Git watches, None made, Wakes one Fonso when a branch or a tag moves in a repository on this computer., Every Fonso with the Alfonso persona may make one”  16,787.3 328x32.7
+    61,800.3 269x37 Git watches

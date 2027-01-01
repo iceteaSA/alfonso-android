@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.features
 
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.journey.Stamp
 
 /** Opens what the tab "Setup" has about a move to another computer. The screen opens it beside that page. */
@@ -47,4 +48,6 @@ data class JourneyPage(
     val name: String?,
     /** The row, the sheet and the card. */
     val its: io.cortexkit.alfonso.bridge.journey.Page,
+    /** A known cause in place of the general sentence about the part that stopped the move. */
+    val stoppedExplanation: Trouble?,
 )

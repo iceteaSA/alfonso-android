@@ -47,6 +47,7 @@ import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.SmallChoice
 import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.ProgramModelLine
@@ -89,21 +90,24 @@ internal val CreaturePage.isList get() = model?.its?.list?.isOpen == true
 /**
  * The panel that the creature's button opens over the bar: the model, a plan that waits, how full the context is, and the ways to add something.
  *
- * @param ways of these there's room in the message. None when it's full.
+ * @param ways of these there's room in the message. None when it's full. Null where nothing can be added at all.
  * @param most so many files one message takes.
  */
 @Composable
-fun CreaturePanel(page: CreaturePage, ways: List<Way>, most: Long, to: To.AFonso, adds: (Way) -> Unit, does: (OnCreature) -> Unit) =
+fun CreaturePanel(page: CreaturePage, ways: List<Way>?, most: Long, to: To.AFonso, adds: (Way) -> Unit, does: (OnCreature) -> Unit) {
     FootPanel(if (page.isList) say(R.string.model_label) else say(fonsoName(to.name))) {
         val model = page.model
         if (model != null && page.isList) Models(model.its.list, model.on, model.trouble, { does(OnCreature.WithModel(it)) }) { computer, program -> does(OnCreature.OpensProgram(computer, program)) }
         else FootPanelPage {
             Head(model, to, does)
             page.plan?.let { PanelRow(Sign.Timer, say(R.string.setup_new_plan), say(SetupWords.planRow(it))) { does(OnCreature.GoesToPlan) } }
-            page.context?.let { Filled(it) { does(OnCreature.GoesToContext) } }
-            Ways(ways, most, adds)
+            // The demo has no numbers for how full the context is, so this row would only lead to a page that says that there are none.
+            if (WaysOut.areOpen) page.context?.let { Filled(it) { does(OnCreature.GoesToContext) } }
+            if (ways != null) Ways(ways, most, adds)
         }
     }
+    page.model?.its?.sheet?.let { ModelChangeSheet(it) { action -> does(OnCreature.WithModel(action)) } }
+}
 
 @Composable
 private fun Head(page: PanelPage?, to: To.AFonso, does: (OnCreature) -> Unit) {
@@ -119,7 +123,9 @@ private fun Head(page: PanelPage?, to: To.AFonso, does: (OnCreature) -> Unit) {
     ) {
         page?.its?.standsIn?.let { PanelNote(say(PanelWords.standsIn(it)), Tone.Amber) }
         val below = page?.its?.below ?: Below.Room
-        if (below != Below.Nothing) PanelNote(PanelWords.below(below, page?.name ?: to.name, page?.on ?: to.computer)?.let { say(it) }, below.tone)
+        val change = page?.its?.change
+        if (change != null) PendingModelChange(change) { does(OnCreature.WithModel(it)) }
+        else if (below != Below.Nothing) PanelNote(PanelWords.below(below, page?.name ?: to.name, page?.on ?: to.computer)?.let { say(it) }, below.tone)
     }
 }
 

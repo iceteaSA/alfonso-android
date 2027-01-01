@@ -2,7 +2,7 @@ heading “Pairing with home-pc”  22,68 316x90
     22,68 316x90 in 2 lines Pairing with home-pc
 text “home-pc says it accepted this phone. Did it accept the words you typed there?”  22,172 316x161.3
     22,172 316x161.3 in 4 lines home-pc says it accepted this phone. Did it accept the words you typed there?
-button “Yes, it accepted them”  16,632 328x86
-    36,638 263x74 in 2 lines Yes, it accepted them
-button “No, it didn’t”  16,728 328x52
-    109,735.7 142x37 No, it didn’t
+button “Yes, it accepted them”  16,599 328x104
+    61,614 238x74 in 2 lines Yes, it accepted them
+button “No, it didn’t”  16,713 328x67
+    109,728 142x37 No, it didn’t

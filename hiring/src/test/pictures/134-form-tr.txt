@@ -1,0 +1,33 @@
+button “Kapat”  14,38 44x44
+heading “Yeni Fonso”  137.3,50 85x19.7
+    137.3,50 85x19.7 Yeni Fonso
+button “Görünümü değiştir”  31,103 46x46
+field “Ad, Harbour-letters”  90,102 130.7x48
+    90,102 113.3x21 Harbour-letters
+button “Başka görünüm”  230.7,116 99.3x20
+    230.7,116 99.3x20 Başka görünüm
+button “Proje, Harbour walk”  16,172 328x50
+    32,186.7 38.3x21 Proje
+    220.3,187.7 82.7x19 Harbour walk
+button “Çalışma alanı, Harbour”  16,222 328x50
+    32,236.7 97.7x21 Çalışma alanı
+    252.3,237.7 50.7x19 Harbour
+text “Bilgisayar, studio”  16,272 328x50
+    32,286.7 72x21 Bilgisayar
+    289,287.7 39x19 studio
+text “Çalışacağı yer: studio bilgisayarında ~/harbour-walk.”  24,334 301.3x18
+    24,334 301.3x18 Çalışacağı yer: studio bilgisayarında ~/harbour-walk.
+field “Hangi işlerden sorumlu?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,366 328x110
+    16,366 300x63 in 3 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,366 142x18 Hangi işlerden sorumlu?
+button “Tür, SWE head”  16,488 328x50
+    32,502.7 24.7x21 Tür
+    240.3,503.7 62.7x19 SWE head
+button “Model, Claude Opus 5.6”  16,538 328x50
+    32,552.7 45x21 Model
+    201,553.7 102x19 Claude Opus 5.6
+text “Bağlı olduğu, Juniper”  16,588 328x50
+    32,602.7 90x21 Bağlı olduğu
+    281.7,603.7 46.3x19 Juniper
+button “İşe al: Harbour-letters”  16,728 328x52
+    100.3,743.7 159.3x21 İşe al: Harbour-letters

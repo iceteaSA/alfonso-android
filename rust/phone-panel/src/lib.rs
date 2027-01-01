@@ -8,12 +8,12 @@
 //!
 //! 1. **The panel is there at once,** with what was known last. The last details of 32 Fonsos and the last eight lists stay in memory
 //!    for as long as the app lives.
-//! 2. **The line never says a model that the computer hasn't said.** Only the check and the filled chips in the list go to the new
-//!    choice at once, because the person has to see their tap. When the change has failed they go back.
+//! 2. **The line never says a model that the computer hasn't said.** The check and the filled chips in the list go to the new choice
+//!    when it's sent. When the change has failed they go back.
 //! 3. **A change whose answer was lost never goes out a second time by itself.** It's read what the Fonso runs with, and the page says
 //!    what comes of that.
 //!
-//! The crate has no connection, clock, thread, storage or sentence. There's one [`Panel`] for the whole life of the app. It takes an
+//! The crate has no connection, clock, thread or storage. There's one [`Panel`] for the whole life of the app. It takes an
 //! [`Event`] with the time and gives [`Order`]s; what the screen shows is its [`Page`].
 //!
 //! ```
@@ -21,7 +21,7 @@
 //!
 //! let mut panel = Panel::new();
 //! let (moss, studio) = (FonsoId::from("agent_moss"), ComputerKey::from("the key of studio"));
-//! let there = Stands { computer: Some(studio), session: Some(1), details: Offered::Yes, models: Offered::Yes };
+//! let there = Stands { computer: Some(studio), session: Some(1), details: Offered::Yes, models: Offered::Yes, costs: Offered::No };
 //! panel.handle(Event::Opens(moss.clone()), 0);
 //! let orders = panel.handle(Event::Stands(moss, there), 0);
 //! let [Order::ReadDetails { id, .. }] = orders[..] else { panic!("{orders:?}") };
@@ -66,6 +66,7 @@
 
 mod answers;
 mod choice;
+mod choosing;
 mod details;
 mod events;
 mod held;
@@ -78,16 +79,17 @@ mod rows;
 mod search;
 
 pub use answers::NotChanged;
-pub use choice::{Choice, details_of, set_model};
+pub use choice::{Choice, change_model, details_of, set_model};
 pub use details::{Details, read_details};
 pub use events::{
-    AskId, ChangeId, End, Event, Name, NextModel, Offered, OnPanel, Order, StandIn, Stands,
+    AskId, ChangeFacts, ChangeId, CostRead, End, Event, Name, NextModel, Offered, OnPanel, Order,
+    StandIn, Stands,
 };
 pub use json::Unexpected;
 pub use models::{Empty, Listed, Models, ModelsWhy, read_models};
 pub use page::{
-    Apart, Below, EffortChip, Line, List, ListIs, Page, Provider, Row, Shown, Speed, SpeedChip,
-    StandsIn,
+    Apart, Below, ChangeButton, ChangeLine, ChangeLineKind, ChangeRow, ChangeSheet, DecisionId,
+    EffortChip, Line, List, ListIs, Page, Provider, Row, Shown, Speed, SpeedChip, StandsIn,
 };
 pub use panel::Panel;
 

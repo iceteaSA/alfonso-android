@@ -769,7 +769,8 @@ fn call_end(end: ChangeEnd) -> CallEnd {
             | NotRun::Updating
             | NotRun::Restoring
             | NotRun::NotReady
-            | NotRun::NotReadable,
+            | NotRun::NotReadable
+            | NotRun::NotDispatched,
         ) => CallEnd::DidNotRun,
         ChangeEnd::Unknown(_) => CallEnd::Unknown,
     }

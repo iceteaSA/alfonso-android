@@ -170,6 +170,10 @@ pub(crate) const FIRST_REST: Millis = 5 * SECOND;
 /// **Rule.** See [`FIRST_REST`].
 pub(crate) const LONGEST_REST: Millis = 5 * MINUTE;
 
+/// **Rule.** So many notices are read one after the other at a computer that doesn't know the moment up to which all are read. It's as
+/// many as the longest page of a computer has.
+pub(crate) const NOTICES_ONE_BY_ONE: usize = 200;
+
 /// **Rule.** An owed thing that is older than this isn't sent any more.
 pub(crate) const OWED_LIFE: Millis = 7 * DAY;
 

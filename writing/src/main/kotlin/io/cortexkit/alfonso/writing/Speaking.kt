@@ -40,6 +40,12 @@ interface ForSpeaking {
 
     /** The phone makes a short tick. */
     fun ticks()
+
+    /**
+     * Where the cursor is, in UTF-16 units, for a field of a question or a note. The core has to have every letter that stands there when this
+     * returns. Null for the end of the words, and for a message, whose draft says it.
+     */
+    fun cursor(): Long? = null
 }
 
 /**
@@ -161,9 +167,9 @@ class Speaking internal constructor(
         levels.clear()
         notSpoken = null
         screen?.ticks()
-        // The words go where the cursor is, and the core knows that from the last draft.
+        // The words go where the cursor is. For a message the core knows that from the last draft, and every other field says it here.
         saves()
-        core.give(Kind.Voice(OnVoice.Begin(new, field, cursor = null)), null) { end ->
+        core.give(Kind.Voice(OnVoice.Begin(new, field, screen?.cursor())), null) { end ->
             if (end == End.Done || recording != new) return@give
             hold.ended()
             does(null)

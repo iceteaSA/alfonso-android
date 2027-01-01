@@ -228,7 +228,7 @@ impl World {
             return self.change_ends(number, late, time);
         }
         self.library.sealing.insert(at, number);
-        self.change_begins(number, at, (call, None), time);
+        self.change_begins(number, at, (call, None), time, None);
     }
 
     /// This change has ended. If it was a page, the next one has its turn.
@@ -242,7 +242,7 @@ impl World {
         if let Some(place) = behind.position(|its| its.1 == at) {
             let (number, at, call, until) = self.library.behind.remove(place);
             self.library.sealing.insert(at, number);
-            self.change_begins(number, at, (call, None), until - self.now());
+            self.change_begins(number, at, (call, None), until - self.now(), None);
         }
     }
 

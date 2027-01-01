@@ -1,0 +1,16 @@
+button “Back”  14,38 44x44
+heading “studio”  151,47.7 58x24.3
+    151,47.7 58x24.3 studio
+text “Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8, Connected”  66,88 262x109.7
+    66,46 262x105 in 3 lines Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8
+    66,151 120x34.7 Connected
+button “Unpair, Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8, Unpair”  66,198.3 102.7x46.3
+    79,206.3 76.7x30.3 Unpair
+text “Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7 isn’t paired with Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8”  32,257.7 296x269
+    32,269.7 296x245 in 7 lines Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7 isn’t paired with Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8
+button “Pair them, Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7 isn’t paired with Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8, Pair them”  32,527.3 139.3x46.3
+    45,535.3 113.3x30.3 Pair them
+text “What each device may do is set on the computer.”  24,586.7 312x69.3
+    24,586.7 312x69.3 in 2 lines What each device may do is set on the computer.
+button “Remove from this phone”  16,670 328x98
+    66,682 262x74 in 2 lines Remove from this phone

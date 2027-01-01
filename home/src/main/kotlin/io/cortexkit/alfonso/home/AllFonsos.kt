@@ -164,12 +164,14 @@ private fun GridChips(place: AllFonsosPlace, counts: Map<GridFilter, Int>) {
 
 @Composable
 private fun FonsoTile(row: HomeRow, pick: () -> Unit) {
-    val stands = timed { HomeWords.standing(row, it) }
+    val pause = (row.standing as? Standing.Paused)?.words
+    val stands = if (pause == null) timed { HomeWords.standing(row, it) }
+        else say(HomeWords.pauseLine(pause)).saidAs(say(HomeWords.pauseSentence(pause)))
     val summary = (row.standing as? Standing.Held)?.says?.let { Line.Own(it) } ?: HomeWords.speech(row.speech)
     val waiting = HomeWords.badge(row.badge)?.takeIf { row.badge.waiting > 0L }?.let {
         say(HomeWords.deskWaiting(row.badge.waiting)).saidAs(say(it))
     }
-    DeskTile(say(fonsoName(row.name)), row.face.shown(), stands, row.standing.dot, say(summary), waiting, pick)
+    DeskTile(say(fonsoName(row.name)), row.face.shown(), stands, row.standing.dot.takeIf { pause == null }, say(summary), waiting, wrapState = pause != null, opens = pick)
 }
 
 @Composable

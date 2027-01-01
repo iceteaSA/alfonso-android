@@ -10,9 +10,9 @@ one of several “home-pc, Not connected · Last heard from 3h ago”, chosen  1
 one of several “workshop, Can’t read its memory yet”, not chosen, Can’t read its memory yet, can't be pressed  16,416.7 328x130.3
     64,428.7 123.7x37 workshop
     64,465.7 264x69.3 in 2 lines Can’t read its memory yet
-text “Juniper stops on studio and carries on on home-pc. Its chats, memory, notes and settings move with it. It moves only while it’s idle.”  22,559 316x103
+text “Juniper stops on studio and carries on on home-pc. Its chats, memory, notes and settings move with it. It moves only while it’s idle.”  22,559 316x73
     22,559 316x186.7 in 5 lines Juniper stops on studio and carries on on home-pc. Its chats, memory, notes and settings move with it. It moves only while it’s idle.
-button “Scroll down to move”  16,662 328x52
-    43,669.7 256x37 Scroll down to move
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+button “Scroll down to move”  16,632 328x67
+    43,647 256x37 Scroll down to move
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

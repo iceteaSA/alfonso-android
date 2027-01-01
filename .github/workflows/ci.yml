@@ -109,7 +109,7 @@ jobs:
         include:
           - { part: parts and words, modules: ui ui:checks ui:things words design navigation }
           - { part: pairing and settings, modules: pairing settings }
-          - { part: a Fonso and the home page, modules: fonso home hiring }
+          - { part: a Fonso and the home page, modules: fonso home hiring mail }
           - { part: keys and permissions, modules: keys permissions money }
           - { part: chat, modules: chat writing written step }
           - { part: lists and documents, modules: catalog flows rooms documents }
@@ -163,12 +163,12 @@ jobs:
       - uses: ./.github/actions/android
       - run: rustup toolchain install && rustup target add x86_64-linux-android
         working-directory: rust
-      - name: Tests of the bridge, the diagrams and the app, and a debug app for one processor
+      - name: Test the app, build the debug version and compile the release sources
         env:
           GRADLE_OPTS: -Dorg.gradle.workers.max=2
         run: |
           source scripts/android-env.sh
-          ./gradlew --continue -Palfonso.processor=x86_64 :bridge:testDebugUnitTest :diagram:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug
+          ./gradlew --continue -Palfonso.processor=x86_64 :bridge:testDebugUnitTest :diagram:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:compileReleaseKotlin
 
   phones:
     name: Simulated phone, Android ${{ matrix.android }}

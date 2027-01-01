@@ -181,9 +181,13 @@ final class Examples {
         }
     }
 
-    /** TODO: nobody has written words for these yet. Whoever does takes the page out of here and gives it a function in one of the Takers. */
+    /**
+     * The sentences of Mail, and those about the versions of all computers, come finished from the core, so the app has no words for them.
+     *
+     * <p>TODO: nobody has written words for the others yet. Whoever does takes the page out of here and gives it a function in one of the Takers.
+     */
     static boolean hasNoWordsYet(Page page) {
-        return page instanceof Page.Notices || page instanceof Page.Panel
+        return page instanceof Page.Mail || page instanceof Page.AllComputers || page instanceof Page.Notices || page instanceof Page.Panel
                 || page instanceof Page.Threads || page instanceof Page.Artifacts || page instanceof Page.Members || page instanceof Page.Restore;
     }
 
@@ -217,7 +221,7 @@ final class Examples {
         } else if (page instanceof Page.Connections connections) {
             taker.connections(connections.getConnectionsPage());
         } else if (!(page instanceof Page.Budgets || page instanceof Page.SignIns || page instanceof Page.Secrets
-                || page instanceof Page.Verify || page instanceof Page.History || page instanceof Page.Automations
+                || page instanceof Page.Verify || page instanceof Page.History || page instanceof Page.Automations || page instanceof Page.ComputerDevices
                 || page instanceof Page.Quotas || page instanceof Page.Journey || page instanceof Page.MakeupPreview || page instanceof Page.Worker || hasNoWordsYet(page))) {
             // Those that are named above have their examples in FeatureExamples.
             throw new AssertionError("a page that nobody has asked for words for: " + page.getClass());

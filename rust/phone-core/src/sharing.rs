@@ -14,8 +14,8 @@ use std::collections::BTreeSet;
 use std::fmt;
 use std::sync::Arc;
 
-use chat_outbox::{FileId, FileTrouble, Why};
-use phone_files::{File, Limits};
+use chat_files::{File, Limits};
+use chat_outbox::{FileId, FileTrouble};
 use phone_store::Field;
 use phone_views::{
     ComputerKey, ComputerName, Face, FonsoId, RoomId, ShareFonso, ShareRoom, ShareTargets,
@@ -289,7 +289,12 @@ pub enum Became {
     /// The computer has taken it.
     Sent,
     /// It was refused, or it can't go. It stands in the chat with its reason and its files, and never goes again by itself.
-    Refused(Why),
+    Refused {
+        /// The reason only: the person can act on it in the chat or room, not in this sheet.
+        why: Option<sentences::Sentence>,
+        /// A room that has ended can't take the post again.
+        room_has_ended: bool,
+    },
     /// Nobody can find out whether it has arrived.
     MayHaveArrived,
     /// It isn't on the phone any more: it has arrived long ago, or the person has thrown it away in the chat. Only for a share
@@ -388,7 +393,9 @@ impl Work {
             let facts = ShareFacts {
                 fonsos,
                 rooms,
-                sent: doing.sent_share(self.ran.now()),
+                sent: doing.sent_share(self.ran.now(), &self.outbox_words, |room| {
+                    meeting.room_title(room)
+                }),
             };
             let page = (self.view.clone(), facts);
             if self.sharing.page.as_ref() != Some(&page) && self.shared.has_room(&self.view) {

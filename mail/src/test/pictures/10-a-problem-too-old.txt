@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Mail”  163.3,50 33.3x19.7
+    163.3,50 33.3x19.7 Mail
+text “Mira is told about new mail to these addresses and can read it.”  24,92 312x36
+    24,92 312x36 in 2 lines Mira is told about new mail to these addresses and can read it.
+button “billing@example.com, From ada@example.org, “Invoice” in the subject, Update CortexKit on Birch to get mail to this address.”  16,142 328x117
+    82,154 156x21 billing@example.com
+    82,175 221x36 in 2 lines From ada@example.org, “Invoice” in the subject
+    82,211 221x36 in 2 lines Update CortexKit on Birch to get mail to this address.
+button “repairs@example.com, All new mail, Last checked 09:41”  16,259 328x81
+    82,271 162.7x21 repairs@example.com
+    82,292 69.3x18 All new mail
+    82,310 112.3x18 Last checked 09:41
+button “Assign an address…”  16,352 328x52
+    107.3,367.7 145.3x21 Assign an address…

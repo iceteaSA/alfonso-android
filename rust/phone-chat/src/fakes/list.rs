@@ -465,6 +465,7 @@ impl Chat {
                 content["length"] = its.text.len().into();
             }
             if its.state == "unsent" {
+                content["state"] = "unsent".into();
                 content["reason"] = "runner_unavailable".into();
                 content["endedAtMs"] = (BEGAN + 1_000).into();
             }

@@ -73,8 +73,8 @@ internal fun what(kind: Kind = Kind.Consent, title: String? = null, prompt: Stri
 )
 
 internal fun page(who: Who?, computer: String, what: What?, options: List<Offer> = emptyList(), state: State = State.Open(null), signed: Signed? = null) = Page(
-    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, null, filedBy = null, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
-    false, options, null, signed, null,
+    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, filedBy = null, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
+    false, options, folderChoice = null, onlyDecline = null, signed = signed, keyNote = null, line = null,
 )
 
 private fun sampleParagraph(text: String) = Paragraph(listOf(Part.Words(text)))
@@ -127,7 +127,7 @@ internal fun mail(how: TextIs): Page {
     val yes = offer("send", "Send it", check = true).copy(isReady = isRead)
     return page(
         fonso("Juniper"), "home-pc",
-        what(title = "Send this email?", prompt = "Juniper wants to send it from your account mila@example.com.", target = Target("service", CardText("Mail, through Service Connections", CardAt.Piece), null)),
+        what(title = "Send this email?", prompt = "Juniper wants to send it from your account mila@example.com.", target = Target("service", CardText("Mail, through Service Connections", CardAt.Piece), null, isNamed = false)),
         listOfNotNull(yes.takeIf { !isGone }, offer("no", "Don’t send", allows = false)),
     ).copy(text = ToRead(CardText("Email", CardAt.Piece), how))
 }
@@ -184,8 +184,18 @@ private fun lasting(id: String, line: String, check: Boolean) =
     offer(id, "", check = check).copy(signs = Signs(forGood(line, mailTo), null))
 
 internal val site = page(
-    fonso("Juniper"), "home-pc", what(title = "Open a page on tides.example?", prompt = "Juniper wants to read the tide table for the handout.", target = Target("site", CardText("tides.example/harbour/october", CardAt.Piece), null)),
+    fonso("Juniper"), "home-pc", what(title = "Open a page on tides.example?", prompt = "Juniper wants to read the tide table for the handout.", target = Target("site", CardText("tides.example/harbour/october", CardAt.Piece), null, isNamed = false)),
     listOf(offer("once", "Open it once"), lasting("always", "Juniper may read pages on tides.example.", check = false), offer("no", "Not now", allows = false)),
+)
+
+/** The headline asks about the app by its whole name. */
+internal val editor = page(
+    fonso("Juniper"), "home-pc",
+    what(
+        title = "Let Juniper use Editor?", prompt = "It can read this app and act in it.", target = Target("app", CardText("Editor", CardAt.Piece), null, isNamed = true),
+        facts = listOf(Fact(CardText("Publisher", CardAt.Piece), CardText("Example Publisher", CardAt.Piece))),
+    ),
+    listOf(offer("allow_30m", "Allow for 30 minutes"), offer("allow_always", "Always allow"), offer("deny", "Don’t allow", allows = false)),
 )
 
 internal val mailForGood = page(
@@ -279,6 +289,19 @@ internal fun sudo(state: State = State.Open(null), command: String = "apt-get in
     return page(
         fonso("Tally"), "home-pc", what(Kind.SecretUse), if (isOpen) signedNo else emptyList(), state,
         signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, false, null, null)), listOf(lengths[0]), "once", if (isOpen) Yes(lengths[0], listOf("r1"), false) else null),
+    )
+}
+
+internal fun programRequest(arguments: List<String>): Page {
+    val run = Wants.Program(
+        "Garden backup", "1", "restic", "/opt/homebrew/bin/restic", "/opt/homebrew/Cellar/restic/0.20.0/bin/restic",
+        arguments, "/Users/mila", "Back up the garden notebook.", "A new snapshot.", Undoable.Unknown,
+    )
+    val request = Request("r1", Use(run, false, asks("Juniper"), false, Vault(VAULT, "studio"), null, listOf(Lasts.Once), STEADY), null)
+    val once = lengths.first()
+    return page(
+        fonso("Juniper"), "studio", what(Kind.SecretUse), signedNo,
+        signed = signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, false, null, null)), listOf(once), "once", Yes(once, listOf("r1"), false)),
     )
 }
 

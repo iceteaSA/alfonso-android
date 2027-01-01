@@ -1,14 +1,11 @@
 # The core of the app: what is true, and what has changed. The screens are Kotlin.
 #
-# phone-files   the way of each file from the app's folder to its computer, piece by piece, without connection, clock,
-#               thread or file
-# phone-pieces  what every upload in pieces has in common: how large a piece is, how much is there, and when it's tried again
 # phone-voice   voice messages, from the held button to the words in the field, without connection, clock, thread,
 #               microphone or file
 # phone-wire    turns the answers of the computers into Rust types
-# phone-merge   one list of Fonsos from several computers, without connection, clock or files
 # phone-link    decides what is watched, read and connected, without connection, clock, thread or file
 # phone-join    signing in, joining the account and pairing a computer, without connection, clock or files
+# phone-add     adding a computer by its code, without connection, clock or files
 # phone-changes taps, owed small things and one queue for each computer, without connection, clock, thread or file
 # phone-views   finished rows for the screens, and only what has changed in them
 # phone-board   the meaning of a Fonso's board: finished rows, without connection, clock, thread or file
@@ -35,8 +32,6 @@
 #               connection, clock, thread or file
 # phone-recovery  the vault's recovery file: making one on this phone when a computer asks, and opening one to see the 24 words,
 #               without connection, clock, thread or file
-# phone-permissions  what the Fonsos and programs may do without asking, and ending it, without connection, clock, thread or
-#               file
 # phone-makeup  what a Fonso is made of: reading its tools, skills, plugins and abilities, changing them and saving that,
 #               without connection, clock, thread or storage
 # phone-signins  the sign-ins and keys of all computers as one list, one page for each, and ten changes to them, without
@@ -47,14 +42,10 @@
 #               name, without connection, clock, thread or storage
 # phone-secrets  the saved secrets: seeing them, taking a permission back, adding and deleting one, keeping one on one computer
 #               only, without connection, clock, thread or file
-# phone-catalog the packages that there are and what is installed on which computer: the list, one package's page and the switch
-#               for automatic updates, without connection, clock, thread or file
 # phone-automations  what runs in a person's name on all their computers, and pausing, resuming and removing it, without
 #               connection, clock, thread or file
 # phone-quotas  how much of the subscriptions is left over all computers, and using a saved reset, without connection, clock,
 #               thread or file
-# phone-history  who allowed what, when and from where: the answers of all computers in one list, one answer, and deleting them,
-#               without connection, clock, thread or file
 # phone-notices  the small notices that Fonsos, automations and computers send: one list over all computers, one notice, and the mutes,
 #               without connection, clock, thread or file
 # phone-deletion  asking for the deletion of the account on this phone: the sign-in for it, the hold and what comes of the request, without
@@ -63,8 +54,6 @@
 #               thread or file
 # phone-programs  the programs that some models only work through: which one is missing on which computer, and installing it
 #               after a press, without connection, clock, thread or file
-# phone-project  a project's page: its folders, its Fonsos, its kind and its memory pack, and changing the last two, without
-#               connection, clock, thread or file
 # phone-pictures  which picture of a Fonso is fetched and drawn next, and which one a row may name, without connection,
 #               clock, thread or file
 # phone-words   what a text in Markdown says: finished blocks for a screen, also while it is being written, without connection,
@@ -82,7 +71,6 @@
 #               clock, thread or file
 # phone-profile what every Fonso knows about the person, one profile for all computers, and changing it, without connection, clock,
 #               thread or file
-# phone-folders which folders of a computer Fonsos may work in, and approving one, without connection, clock, thread or file
 # phone-artifacts  the files that a person and a Fonso have notes on, and what the Fonso has made, as one list, without connection,
 #               clock, thread or file
 # phone-journey  moving a Fonso to another computer: which one can take it, the start, the steps, the stop and the end, without
@@ -97,6 +85,8 @@
 # phone-alerts  turns a sealed alert into what the person sees, while the rest of the app isn't running
 # phone-feature  what a page of its own is to the core: one trait, its events and orders, and a toy world for its tests
 # phone-all     the list of these pages, and one file for each that joins its crate of rules to the trait
+# phone-computers  which version of each part of CortexKit runs on which computer, what is wrong there, and which updates there are,
+#               without connection, clock, thread or file
 # phone-small   a small crate of rules, the example for whoever writes the next one. No part of the app
 # phone-core    the one work loop that joins them, the thread that draws the pictures, and the five functions that Android
 #               calls, without Java
@@ -112,17 +102,38 @@
 #
 # From the repository alfonso-rules, for all three apps:
 # alfonso-chat   the list, rows and words of a chat, without a connection or a screen
+# all-computers  the parts of CortexKit on all computers side by side, what lags behind, and what an update brings, with its words
 # phone-worker   pausing, resuming and stopping a worker, without connection, clock, thread or file
 # approval-words  the app's words for a page of approval, a bell row and the system prompt
 # chat-outbox   messages and posts that must arrive, and only once, without connection, clock, thread or file
+# chat-own      how the outbox and an open chat agree on the person's messages
+# chat-files    the way of each file from the app's folder to its computer, piece by piece, without connection, clock,
+#               thread or file
+# upload-pieces what every upload in pieces has in common: how large a piece is, how much is there, and when it's tried again
 # phone-signed  approvals that the phone answers with a signature: what they say, the bytes to sign and the answer, without
 #               state, connection, clock, thread or file
 # phone-signed-fakes  only for tests: a computer that prepares permissions and takes the signed ones, and the recorded cards
 # phone-approval  the page of one approval and what a tap on it sends, without connection, clock, thread or file
 # phone-approval-fakes  only for tests: a pretend phone with a clock, and invented cards
+# phone-folders which folders of a computer Fonsos may work in, and approving one, without connection, clock, thread or file
+# phone-history  who allowed what, when and from where: the answers of all computers in one list, one answer, and deleting them,
+#               without connection, clock, thread or file
+# phone-merge   one list of Fonsos from several computers, without connection, clock or files
+# phone-permissions  what the Fonsos and programs may do without asking, and how to end those permissions, without connection,
+#               clock, thread or file
+# phone-catalog  the packages and where they are installed, and the switch for automatic updates
+# phone-install  reviewing, installing and updating packages
+# phone-project  a project's folders, Fonsos, kind and memory pack
+# package-words  the app's words for the Catalog, installation reviews and project pages
 # service-answers  what the answers of several services have in common
 # tick-list     what a tap does in a list of things to tick. The page of an approval has its types, so they cross with it
 # signed-answers  brings signed approvals and records from the storage to their computers, without connection, clock, thread or file
+# phone-restore  the restore of a computer and what is left to do after it, without connection, clock, thread or file
+# restore-words  the app's words for that
+# key-edit      changing the websites of a saved key, or the key itself: the draft, what is sent, how it ends and the words, without
+#               connection, clock, thread or file, and without the key
+# new-fonso     what stands in the lists in which a person picks the project and the workspace of a new Fonso, with the search, without
+#               connection or state
 # link-words    whether a link's words name another site than the web page its address leads to, without state, connection or file
 #
 # All but phone-jni are ordinary Rust. They build and are tested on any computer, without Android.
@@ -137,13 +148,15 @@ publish = false
 
 [workspace.dependencies]
 cortexkit-agent-identity = "0.2.0"
-cortexkit-fed-client = "0.24.3"
-cortexkit-fed-core = "0.18.3"
+cortexkit-add-computer = "=0.1.1"
+cortexkit-fed-client = "=0.26.1"
+cortexkit-fed-core = "=0.20.1"
+cortexkit-trust = "=0.1.6"
 # Lays Markdown out for all three apps.
-cortexkit-occipital-blocks = "0.1.0"
+cortexkit-occipital-blocks = "0.1.1"
 # Checks the tags of a reply, and the cards of the tools. The shared chat rules pin the same versions: all of the app draws one
 # catalog.
-cortexkit-occipital-lang = "=0.2.0"
+cortexkit-occipital-lang = "=0.2.3"
 cortexkit-occipital-registry = "=0.2.0"
 # The list of a chat and what the page of a tool shows whose maker has drawn none.
 cortexkit-occipital-chat-list = "=0.1.0"
@@ -157,22 +170,52 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
-alfonso-chat = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-card-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-cause-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-chat-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-phone-worker = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-sentences = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
-tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "7eae0f761c7faa316c96d34be380adc9abd89795" }
+add-computer-page = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+all-computers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+alfonso-chat = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+approval-standing = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+automation-review = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+automations-page = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+card-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+cause-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+chat-files = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+chat-files-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+chat-own = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+chat-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+computer-devices = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+devices-page = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+key-edit = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+mail-page = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+model-change = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+new-fonso = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+outbox-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+package-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+permission-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-catalog = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-folders = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-history = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-install = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-merge = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-permissions = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-project = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-restore = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+phone-worker = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+remove-computer = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+restore-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+review-news = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+sentences = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+speech-hints = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
+upload-pieces = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e" }
 # Reads code in 80 languages. It's no crate on crates.io. The commit is the one that the diagrams are drawn with, too
 # (diagram/rust/Cargo.toml), so that nobody has to look after two.
 rune-highlights = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4" }
@@ -263,6 +306,8 @@ opt-level = 2
 # server, because each feature hears of it.
 #
 # Pages of a feature. Each is open only while somebody looks at it.
+[profile.release.package.all-computers]
+opt-level = "z"
 [profile.release.package.phone-artifacts]
 opt-level = "z"
 [profile.release.package.phone-automations]
@@ -270,6 +315,8 @@ opt-level = "z"
 [profile.release.package.phone-budgets]
 opt-level = "z"
 [profile.release.package.phone-catalog]
+opt-level = "z"
+[profile.release.package.phone-computers]
 opt-level = "z"
 [profile.release.package.phone-connections]
 opt-level = "z"
@@ -443,6 +490,8 @@ opt-level = 3
 
 # The same for the library that draws, and for what it draws with: the tests make thousands of pictures.
 [profile.dev.package.cortexkit-avatar]
+opt-level = 3
+[profile.dev.package.cortexkit-avatar-abstract]
 opt-level = 3
 [profile.dev.package.cortexkit-avatar-drawn-heads]
 opt-level = 3

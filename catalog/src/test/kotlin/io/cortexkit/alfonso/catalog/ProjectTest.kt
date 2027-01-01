@@ -10,10 +10,16 @@ import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.features.OnProject
 import io.cortexkit.alfonso.bridge.features.ProjectPage
+import io.cortexkit.alfonso.bridge.features.ProjectWords
+import io.cortexkit.alfonso.bridge.packagewords.ChoiceSays
+import io.cortexkit.alfonso.bridge.packagewords.KindSays
+import io.cortexkit.alfonso.bridge.packagewords.Line
+import io.cortexkit.alfonso.bridge.packagewords.ListSays
+import io.cortexkit.alfonso.bridge.packagewords.PackSays
+import io.cortexkit.alfonso.bridge.packagewords.ProjectSays
+import io.cortexkit.alfonso.bridge.packagewords.SheetSays
 import io.cortexkit.alfonso.bridge.project.Choice
 import io.cortexkit.alfonso.bridge.project.DefaultPack
-import io.cortexkit.alfonso.bridge.project.Ending
-import io.cortexkit.alfonso.bridge.project.FactOfDefaultPack
 import io.cortexkit.alfonso.bridge.project.FactOfFolders
 import io.cortexkit.alfonso.bridge.project.FactOfListOfMember
 import io.cortexkit.alfonso.bridge.project.FactOfMaybeKind
@@ -32,10 +38,8 @@ import io.cortexkit.alfonso.bridge.project.PackStatus
 import io.cortexkit.alfonso.bridge.project.Page
 import io.cortexkit.alfonso.bridge.project.Question
 import io.cortexkit.alfonso.bridge.project.QuestionId
-import io.cortexkit.alfonso.bridge.project.Refusal
 import io.cortexkit.alfonso.bridge.project.Step
 import io.cortexkit.alfonso.bridge.project.Subject
-import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.words.Means
 import org.junit.Assert.assertEquals
@@ -60,41 +64,22 @@ class ProjectTest : ScreenTest() {
     private val question = Question(id, Subject.Pack(general), Meaning.Uses(general, Origin.Chosen, Outside.Memories(214)))
 
     private fun screen(page: Page?, heard: MutableList<Any> = ArrayList()): @Composable () -> Unit =
-        { ProjectScreen(page?.let { ProjectPage(it, null, emptyList()) }, Means.Fingerprint, { heard += it }, { heard += it }) { heard += "back" } }
+        { ProjectScreen(page?.let { ProjectPage(it, null, emptyList(), words(it)) }, Means.Fingerprint, { heard += it }, { heard += it }) { heard += "back" } }
 
-    @Test fun project() = looks("157-project", Display.all, content = screen(harbour))
-    @Test fun question() = looks("158-pack", Display.all, content = screen(harbour.copy(step = Step.Ask(question))))
+    private fun words(page: Page) = ProjectWords(
+        ProjectSays(
+            Line.Own("Harbour walk"), null, KindSays(label("Kind"), Line.Own("Software"), null),
+            PackSays(label("Memory pack"), Line.Own("Software engineering"), null, emptyList()),
+            label("Change"), null, null, null, label("Folders") to null, label("Fonsos") to null,
+        ), null, ListSays(label("Packs"), label("Choose a pack"), listOf("Default", "Software engineering", "General memory").map {
+            ChoiceSays(Line.Own(it), null, null, null, emptyList())
+        }, label("Cancel")), page.step?.let {
+            SheetSays(label("Use a pack?"), null, null, emptyList(), null, false, label("Use it"), null, label("Cancel"))
+        }, emptyList(),
+    )
 
-    @Test
-    fun `how a project stands`() {
-        looks("157-reading", content = screen(harbour.copy(name = null, folders = FactOfFolders.Reading, members = FactOfListOfMember.Reading, kind = FactOfMaybeKind.Reading, pack = FactOfPackNow.Reading, kinds = null, packs = null)))
-        looks("157-gone", content = screen(harbour.copy(isGone = true)))
-        looks(
-            "157-cant-read",
-            content = screen(harbour.copy(folders = FactOfFolders.CantRead(null), members = FactOfListOfMember.CantRead(null), kind = FactOfMaybeKind.CantRead(null), pack = FactOfPackNow.CantRead(null), kinds = null, packs = null)),
-        )
-        looks(
-            "157-default",
-            content = screen(harbour.copy(pack = FactOfPackNow.Is(PackNow.Default(FactOfDefaultPack.Is(DefaultPack.Pack(general, Origin.KindDefault)))), kinds = null, packs = null, onlyAtTheComputer = true)),
-        )
-        looks("157-back", content = screen(harbour.copy(back = Subject.Pack(general), step = Step.Ended(Subject.Pack(engineering), Ending.Saved))))
-    }
 
-    @Test
-    fun `how a change stands`() {
-        looks("158-checking", content = screen(harbour.copy(step = Step.Checking(Subject.Pack(general)))))
-        looks("158-cant-check", content = screen(harbour.copy(step = Step.CantCheck(Subject.Pack(general)))))
-        looks("158-sending", content = screen(harbour.copy(step = Step.Sending(question))))
-        looks("158-not-known", content = screen(harbour.copy(step = Step.NotKnown(question, false))))
-        looks("158-refused", content = screen(harbour.copy(step = Step.Ended(Subject.Pack(general), Ending.Refused(Refusal.PublisherNotTrusted, "x")))))
-        looks("158-stops", content = screen(harbour.copy(step = Step.Ask(question.copy(subject = Subject.Kind(null), meaning = Meaning.StopsSaving(12))))))
-    }
 
-    @Test
-    fun `the packs to choose from`() = looks("157-packs", before = {
-        onNodeWithText("Memory pack", substring = true).performTouchInput { click() }
-        waitForIdle()
-    }, content = screen(harbour))
 
     @Test
     fun `what a tap does`() {
@@ -110,7 +95,7 @@ class ProjectTest : ScreenTest() {
         heard.clear()
         screen(screen(harbour.copy(step = Step.Ask(question)), heard)) {
             mainClock.advanceTimeBy(1_000)
-            onNodeWithText("Use it with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Use it").performTouchInput { click() }
             onNodeWithText("Cancel").performTouchInput { click() }
             assertEquals(listOf<Any>(OnProject.Confirm(id), OnProject.Dismiss), heard)
         }

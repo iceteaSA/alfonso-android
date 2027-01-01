@@ -46,6 +46,8 @@ public final class InApprovalGlanceLine extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSignedWho who() { return who(new io.cortexkit.alfonso.bridge.flat.InSignedWho()); }
   public io.cortexkit.alfonso.bridge.flat.InSignedWho who(io.cortexkit.alfonso.bridge.flat.InSignedWho obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean newPlugin() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSignedTransferNames transferNames() { return transferNames(new io.cortexkit.alfonso.bridge.flat.InSignedTransferNames()); }
+  public io.cortexkit.alfonso.bridge.flat.InSignedTransferNames transferNames(io.cortexkit.alfonso.bridge.flat.InSignedTransferNames obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalGlanceLine(FlatBufferBuilder builder,
       int variant,
@@ -59,11 +61,13 @@ public final class InApprovalGlanceLine extends Table {
       int secretOffset,
       int flowOffset,
       int whoOffset,
-      boolean newPlugin) {
-    builder.startTable(12);
+      boolean newPlugin,
+      int transferNamesOffset) {
+    builder.startTable(13);
     InApprovalGlanceLine.addCount(builder, count);
     InApprovalGlanceLine.addReservationNanos(builder, reservationNanos);
     InApprovalGlanceLine.addEstimateNanos(builder, estimateNanos);
+    InApprovalGlanceLine.addTransferNames(builder, transferNamesOffset);
     InApprovalGlanceLine.addWho(builder, whoOffset);
     InApprovalGlanceLine.addFlow(builder, flowOffset);
     InApprovalGlanceLine.addSecret(builder, secretOffset);
@@ -76,7 +80,7 @@ public final class InApprovalGlanceLine extends Table {
     return InApprovalGlanceLine.endInApprovalGlanceLine(builder);
   }
 
-  public static void startInApprovalGlanceLine(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInApprovalGlanceLine(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(1, questionOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, int kind) { builder.addByte(2, (byte) kind, (byte) 0); }
@@ -89,6 +93,7 @@ public final class InApprovalGlanceLine extends Table {
   public static void addFlow(FlatBufferBuilder builder, int flowOffset) { builder.addOffset(9, flowOffset, 0); }
   public static void addWho(FlatBufferBuilder builder, int whoOffset) { builder.addOffset(10, whoOffset, 0); }
   public static void addNewPlugin(FlatBufferBuilder builder, boolean newPlugin) { builder.addBoolean(11, newPlugin, false); }
+  public static void addTransferNames(FlatBufferBuilder builder, int transferNamesOffset) { builder.addOffset(12, transferNamesOffset, 0); }
   public static int endInApprovalGlanceLine(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

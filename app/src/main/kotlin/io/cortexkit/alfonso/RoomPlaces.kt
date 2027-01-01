@@ -58,12 +58,10 @@ import io.cortexkit.alfonso.bridge.members.Page as MembersAt
 
 // Where the pages of rooms/ meet the core, the navigator and the message bar.
 
-private val offered = Offered(answers = true)
-
 @Composable
-internal fun OpenRooms(core: Core, navigator: Navigator, open: OpenPages, facts: AppFacts?, home: HomePage?, makes: Boolean) {
+internal fun OpenRooms(core: Core, navigator: Navigator, open: OpenPages, makes: Boolean) {
     val page by core.pages.rooms.collectAsStateWithLifecycle()
-    RoomsScreen(remember(page) { page?.shown() }, known(facts, home), { core.does(it) }) { to ->
+    RoomsScreen(remember(page) { page?.shown() }, { core.does(it) }, rememberOutboxActions(navigator)) { to ->
         when (to) {
             ToRooms.Back -> navigator.back()
             is ToRooms.Room -> navigator.open(Destination.Room(to.room))
@@ -94,6 +92,8 @@ internal fun OpenRoom(core: Core, navigator: Navigator, open: OpenPages, place: 
     var isCopied by remember { mutableStateOf(false) }
     if (isCopied) Said(say(R.string.copied)) { isCopied = false }
     val its = page?.facts
+    val reports = sendsReport(core)
+    val offered = Offered(answers = true, reports = reports != null)
     val written = Written(
         Field.Room(room), its?.computer, To.ARoom(its?.title, its?.computerName, canPost = its?.canPost != false),
         room = InRoom(its?.names.orEmpty(), its?.offersAll == true, its?.answers),
@@ -102,6 +102,7 @@ internal fun OpenRoom(core: Core, navigator: Navigator, open: OpenPages, place: 
         ToRoom.Back -> { navigator.back(); Unit }
         is ToRoom.Answer -> writing.answer(to.seq)
         is ToRoom.Copy -> isCopied = activity.copies(to.text)
+        is ToRoom.Report -> if (reports != null) app.reports.begins(to.words, reports) else Unit
         is ToRoom.Question -> navigator.open(Destination.Question(to.question, null))
         is ToRoom.Link -> {
             when (val opens = to.opens) {
@@ -145,7 +146,8 @@ internal fun OpenRoom(core: Core, navigator: Navigator, open: OpenPages, place: 
             Unit
         }
     }
-    val goes = remember(core, room, activity) { { to: ToRoom -> leads(to) } }
+    val goes = remember(core, room, activity, reports) { { to: ToRoom -> leads(to) } }
+    val outboxActions = rememberOutboxActions(navigator)
     val post = place.post
     if (post != null && isTop && page != null && open.isTold(place)) {
         val way = remember(room, post) { WayToPost(post) }
@@ -161,9 +163,9 @@ internal fun OpenRoom(core: Core, navigator: Navigator, open: OpenPages, place: 
         val changes = remember(send) { { did: Did -> send(Input.Members(did)) } }
         WithMessageBar(
             core, app.screens.writings, app.exchange, written,
-            goes = { to -> if (to is ToWriting.Approval) its?.computer?.let { navigator.open(Destination.Approval(it, ApprovalId(to.id))) } },
+            goes = { to -> if (to is ToWriting.Approval) (to.computer ?: its?.computer)?.let { navigator.open(Destination.Approval(it, ApprovalId(to.id))) } },
             troubleActions = rememberCauseActions(navigator),
-        ) { covered -> RoomScreen(room, remember(page) { page?.shown() }, known(facts, home), offered, remark, covered, members?.page, hears, changes, goes, looksFor = post) }
+        ) { covered -> RoomScreen(room, remember(page) { page?.shown() }, known(facts, home), offered, remark, covered, members?.page, hears, changes, goes, looksFor = post, outboxActions = outboxActions) }
         if (isTop) members?.page?.let { MembersSheet(it, changes) }
     }
 }
@@ -227,6 +229,5 @@ private fun Core.does(what: OnPost, says: (Sentence?) -> Unit = {}) {
 private fun known(facts: AppFacts?, home: HomePage?): Known {
     val faces = remember(home?.rows) { home?.rows.orEmpty().associate { it.fonso to it.face.shown() } }
     val computers = remember(facts?.computers) { facts?.computers.orEmpty().associate { it.key to it.name } }
-    val isOffline = home?.facts?.offline == true
-    return remember(faces, computers, isOffline) { Known(isOffline, computers::get, faces::get) }
+    return remember(faces, computers) { Known(computers::get, faces::get) }
 }

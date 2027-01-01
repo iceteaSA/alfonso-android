@@ -10,8 +10,8 @@ text “Approval”, Done  32,268.3 296x37
     62,268.3 112x37 Approval
 text “Sealing the file on studio”, Done  32,317.3 296x74
     62,317.3 266x74 in 2 lines Sealing the file on studio
-text “An unfinished copy may be left, The app was closed while it saved cortexkit-recovery-3f9ca1d2-8e07b51c.ckrec. That copy doesn’t open anything. Delete it, then save the file again.”  16,417.3 328x308.7
+text “An unfinished copy may be left, The app was closed while it saved cortexkit-recovery-3f9ca1d2-8e07b51c.ckrec. That copy doesn’t open anything. Delete it, then save the file again.”  16,417.3 328x293.7
     66,429.3 262x74 in 2 lines An unfinished copy may be left
     66,503.3 262x242.7 in 7 lines The app was closed while it saved cortexkit-recovery-3f9ca1d2-8e07b51c.ckrec. That copy doesn’t open anything. Delete it, then save the file again.
-button “Save the file”  16,728 328x52
-    102.7,735.7 154.7x37 Save the file
+button “Save the file”  16,713 328x67
+    102.7,728 154.7x37 Save the file

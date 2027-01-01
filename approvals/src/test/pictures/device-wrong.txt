@@ -11,7 +11,7 @@ text “Joins on Friday at 2:06 PM unless cancelled”  58,357 272x46
     58,357 272x46 in 2 lines Joins on Friday at 2:06 PM unless cancelled
 button “Cancel request”  16,638 328x52
     126,653.7 108.3x21 Cancel request
-button “Approve with your fingerprint”, can't be pressed  16,700 328x52
-    89,715.7 210x21 Approve with your fingerprint
+button “Approve, with your fingerprint, Approve”, can't be pressed  16,700 328x52
+    164.3,715.7 59.7x21 Approve
 text “Type the code shown on “Mila’s laptop”.”  24,758 228.3x18
     24,758 228.3x18 Type the code shown on “Mila’s laptop”.

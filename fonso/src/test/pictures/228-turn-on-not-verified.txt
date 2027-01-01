@@ -9,7 +9,7 @@ text “On studio and home-pc”  32,532 296x28
     59,536 269x20 On studio and home-pc
 text “Nothing was changed. Verifying it’s you didn’t complete.”  30,598 300x40
     30,598 300x40 in 2 lines Nothing was changed. Verifying it’s you didn’t complete.
-button “Allow with your fingerprint”  16,662 328x52
-    99,677.7 190.3x21 Allow with your fingerprint
+button “Allow, with your fingerprint, Allow”  16,662 328x52
+    174,677.7 40x21 Allow
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

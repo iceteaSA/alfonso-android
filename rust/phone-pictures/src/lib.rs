@@ -28,7 +28,7 @@
 //!     kinds: vec![Kind { name: "creature.classic".into(), versions: vec![1, 2] }],
 //!     sizes: Sizes {
 //!         dock: 132, sheet: 76, list: 80,
-//!         call: 500,
+//!         call: 500, look: 296,
 //!     },
 //!     in_front: true,
 //! };
@@ -101,7 +101,7 @@
 //! - In the back nothing is begun. What is on its way still comes in.
 //!
 //! **What is kept:** 256 genomes, the longest unused go first. Files go when the app leaves the front: those that nobody has
-//! needed for 14 days, and beyond 24 MB the oldest. Unneeded pictures in [`Use::Call`]'s size go there first of all, without
+//! needed for 14 days, and beyond 24 MB the oldest. Unneeded pictures in the size of [`Use::Call`] or [`Use::Look`] go there first of all, without
 //! waiting for the 14 days or the 24 MB. A row with [`Effort::IfThere`] doesn't hold its file, but it's told before the file
 //! goes.
 //!
@@ -152,7 +152,7 @@ mod reply;
 mod sizes;
 mod turn;
 
-pub use creature::Creature;
+pub use creature::{Creature, Offered};
 pub use events::{
     Action, Body, Call, Color, Drawing, Drawn, Effort, Event, FileName, Fingerprint, Genome, Kind,
     LookId, Want,

@@ -9,11 +9,11 @@ text “Sign-in, GitHub”  16,337.7 328x62
 text “Asked, Yesterday at 2:06 PM”  16,399.7 328x98
     32,412.3 72x37.3 Asked
     116,411.7 212x74 in 2 lines Yesterday at 2:06 PM
-button “Cancel deletion”  16,509.7 328x52
-    83,517.3 194.3x37 Cancel deletion
-heading “Set up your computer”  22,587.7 316x90
-    22,587.7 316x90 in 2 lines Set up your computer
-text “Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.”  22,691.7 316x34.3
-    22,691.7 316x322.7 in 8 lines Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.
-button “Sign out”  16,728 328x52
-    128,735.7 104.3x37 Sign out
+button “Cancel deletion”  16,509.7 328x67
+    83,524.7 194.3x37 Cancel deletion
+heading “Set up your computer”  22,602.7 316x90
+    22,602.7 316x90 in 2 lines Set up your computer
+text “Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.”  22,706.7 316x4.3
+    22,706.7 316x322.7 in 8 lines Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.
+button “Sign out”  16,713 328x67
+    128,728 104.3x37 Sign out

@@ -12,9 +12,9 @@ text “Model, Claude Opus 5.6 · high”  16,312.7 328x96.3
     32,361.7 258.3x35.3 Claude Opus 5.6 · high
 text “What Juniper asked for”  22,421 257.7x34.7
     22,421 257.7x34.7 What Juniper asked for
-text “Walk the lower loop on the map again and measure it. Take the way behind the boathouse, which is open since Monday, and note where the path gets steeper than six percent.”  22,465.7 316x196.3
+text “Walk the lower loop on the map again and measure it. Take the way behind the boathouse, which is open since Monday, and note where the path gets steeper than six percent.”  22,465.7 316x166.3
     22,465.7 316x261.3 in 7 lines Walk the lower loop on the map again and measure it. Take the way behind the boathouse, which is open since Monday, and note where the path gets steeper than six percent.
-button “Live transcript”  16,662 328x52
-    90,669.7 180.3x37 Live transcript
-button “Done”  16,724 328x52
-    147.7,731.7 65x37 Done
+button “Live transcript”  16,632 328x67
+    90,647 180.3x37 Live transcript
+button “Done”  16,709 328x67
+    147.7,724 65x37 Done

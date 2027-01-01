@@ -187,7 +187,7 @@ pub(crate) struct Lane {
     pub unreadable: u32,
     /// How the vault calls itself.
     own_vault: Option<Arc<str>>,
-    pub checked_at: Option<Millis>,
+    pub checked_at: Option<ReadAt>,
     pub trouble: Option<Trouble>,
     /// The newest reading of the list that has ended.
     heard: u64,
@@ -196,6 +196,12 @@ pub(crate) struct Lane {
     pub book: Book,
     /// It asks on this phone who is there, and waits for that.
     pub asks_person: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct ReadAt {
+    pub steady: Millis,
+    pub real: Millis,
 }
 
 /// A reading of prices that is under way.
@@ -390,10 +396,15 @@ impl SignIns {
         }
     }
 
-    /// How a reading has ended. `now` is the time of day, in Unix milliseconds.
+    /// How a reading has ended when the caller uses one clock for both elapsed time and dates.
     pub fn heard(&mut self, id: AskId, came: Came<'_>, now: Millis) -> Heard {
+        self.heard_at(id, came, now, now)
+    }
+
+    /// How a reading has ended. Freshness uses the steady clock; calendar dates use Unix milliseconds.
+    pub fn heard_at(&mut self, id: AskId, came: Came<'_>, steady: Millis, real: Millis) -> Heard {
         if let Some(index) = self.lanes.iter().position(|lane| lane.open.contains(&id)) {
-            return self.heard_list(index, id, came, now);
+            return self.heard_list(index, id, came, ReadAt { steady, real });
         }
         let Some(at) = self.price_asks.iter().position(|ask| ask.id == id) else {
             return Heard::default();
@@ -402,7 +413,7 @@ impl SignIns {
         self.heard_prices(&ask, came)
     }
 
-    fn heard_list(&mut self, index: usize, id: AskId, came: Came<'_>, now: Millis) -> Heard {
+    fn heard_list(&mut self, index: usize, id: AskId, came: Came<'_>, now: ReadAt) -> Heard {
         let mut heard = Heard::default();
         let lane = &mut self.lanes[index];
         lane.open.retain(|open| *open != id);

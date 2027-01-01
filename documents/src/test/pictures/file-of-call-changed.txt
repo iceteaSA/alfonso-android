@@ -1,0 +1,42 @@
+button “Back”  14,40 44x44
+heading “gauge.rs, crates/harbor/src · 214 lines”  66,43.3 163.7x37.7
+    66,43.3 67.3x19.7 gauge.rs
+    66,63 163.7x18 crates/harbor/src · 214 lines
+text “This file has changed since.”  30,108 171.3x20
+    30,108 171.3x20 This file has changed since.
+text “Line 76, // 76”  0,152 360x19
+text “Line 77, // 77”  0,171 360x19
+text “Line 78, // 78”  0,190 360x19
+text “Line 79, // 79”  0,209 360x19
+text “Line 80, }”  0,228 360x19
+text “Line 81”  0,247 360x19
+text “Line 82, /// The newest reading of a station, or”  0,266 360x19
+text “Line 83, /// nothing when its gauge is silent.”  0,285 360x19
+text “Line 84, pub fn newest(at: Station) -> Option<Reading> {”  0,304 360x19
+text “Line 85, GAUGES.get(&at)?.last()”  0,323 360x19
+text “Line 86, }”  0,342 360x19
+text “Line 87”  0,361 360x19
+text “Line 88, impl Gauge {”  0,380 360x19
+text “Line 89, pub fn last(&self) -> Option<Reading> {”  0,399 360x19
+text “Line 90, self.readings.back().copied()”  0,418 360x19
+text “Line 91, }”  0,437 360x19
+text “Line 92”  0,456 360x19
+text “Line 93, /// How many readings are kept”  0,475 360x19
+text “Line 94, pub fn kept(&self) -> usize {”  0,494 360x19
+text “Line 95, self.readings.len()”  0,513 360x19
+text “Line 96, }”  0,532 360x19
+text “Line 97, }”  0,551 360x19
+text “Line 98”  0,570 360x19
+text “Line 99, impl Default for Gauge {”  0,589 360x19
+text “Line 100, fn default() -> Self {”  0,608 360x19
+text “Line 101, Self::with_room_for(1440)”  0,627 360x19
+text “Line 102, }”  0,646 360x19
+text “Line 103, }”  0,665 360x19
+text “Line 104, // 104”  0,684 360x19
+text “Line 105, // 105”  0,703 360x19
+text “Line 106, // 106”  0,722 360x19
+text “Line 107, // 107”  0,741 360x19
+text “Line 108, // 108”  0,760 360x19
+text “Line 109, // 109”  0,779 360x19
+text “Line 110, // 110”  0,798 360x19
+text “Line 111, // 111”  0,817 360x3

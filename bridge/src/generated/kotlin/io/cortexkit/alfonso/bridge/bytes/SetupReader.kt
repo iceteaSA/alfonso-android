@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy as FlatInProgramsModelsWhy
 import io.cortexkit.alfonso.bridge.flat.InProgramsProgram as FlatInProgramsProgram
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.InSetupAlso as FlatInSetupAlso
 import io.cortexkit.alfonso.bridge.flat.InSetupBegins as FlatInSetupBegins
 import io.cortexkit.alfonso.bridge.flat.InSetupBeginsVariant as FlatInSetupBeginsVariant
@@ -18,6 +19,7 @@ import io.cortexkit.alfonso.bridge.flat.InSetupModel as FlatInSetupModel
 import io.cortexkit.alfonso.bridge.flat.InSetupModelList as FlatInSetupModelList
 import io.cortexkit.alfonso.bridge.flat.InSetupModelListVariant as FlatInSetupModelListVariant
 import io.cortexkit.alfonso.bridge.flat.InSetupMoveCard as FlatInSetupMoveCard
+import io.cortexkit.alfonso.bridge.flat.InSetupMoveExplanation as FlatInSetupMoveExplanation
 import io.cortexkit.alfonso.bridge.flat.InSetupMoveQuestion as FlatInSetupMoveQuestion
 import io.cortexkit.alfonso.bridge.flat.InSetupMoveSheet as FlatInSetupMoveSheet
 import io.cortexkit.alfonso.bridge.flat.InSetupMoveSheetVariant as FlatInSetupMoveSheetVariant
@@ -78,6 +80,7 @@ import io.cortexkit.alfonso.bridge.setup.Member as MemberOfSetup
 import io.cortexkit.alfonso.bridge.setup.Model as ModelOfSetup
 import io.cortexkit.alfonso.bridge.setup.ModelList as ModelListOfSetup
 import io.cortexkit.alfonso.bridge.setup.MoveCard as MoveCardOfSetup
+import io.cortexkit.alfonso.bridge.setup.MoveExplanation as MoveExplanationOfSetup
 import io.cortexkit.alfonso.bridge.setup.MoveQuestion as MoveQuestionOfSetup
 import io.cortexkit.alfonso.bridge.setup.MoveSheet as MoveSheetOfSetup
 import io.cortexkit.alfonso.bridge.setup.MoveState as MoveStateOfSetup
@@ -133,6 +136,8 @@ internal class SetupReader(private val all: DownReader) {
     private val inSetupMoveCardSteps = FlatInSetupStep()
     private val inSetupMoveCardStopNews = FlatInSetupStopNews()
     private val inSetupMoveCardTo = FlatInSetupHarness()
+    private val inSetupMoveExplanationHelp = FlatInSentencesSentence()
+    private val inSetupMoveExplanationSays = FlatInSentencesSentence()
     private val inSetupMoveQuestionHistory = FlatInSetupHistory()
     private val inSetupMoveQuestionModel = FlatInSetupModel()
     private val inSetupMoveQuestionTo = FlatInSetupHarness()
@@ -520,6 +525,11 @@ internal class SetupReader(private val all: DownReader) {
     )
 
     fun inSetupRefused(number: Int): RefusedOfSetup = RefusedOfSetup.entries[number]
+
+    fun inSetupMoveExplanation(from: FlatInSetupMoveExplanation): MoveExplanationOfSetup = MoveExplanationOfSetup(
+        says = all.sentences.inSentencesSentence(from.says(inSetupMoveExplanationSays)),
+        help = from.help(inSetupMoveExplanationHelp)?.let { all.sentences.inSentencesSentence(it) },
+    )
 
     fun inSetupZone(from: FlatInSetupZone): ZoneOfSetup = ZoneOfSetup(
         offset = from.offset(),

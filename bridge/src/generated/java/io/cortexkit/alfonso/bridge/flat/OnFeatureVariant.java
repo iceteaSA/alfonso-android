@@ -10,8 +10,9 @@ public final class OnFeatureVariant {
   public static final int Input = 2;
   public static final int Close = 3;
   public static final int OnTop = 4;
+  public static final int Restored = 5;
 
-  public static final String[] names = { "Open", "Waits", "Input", "Close", "OnTop", };
+  public static final String[] names = { "Open", "Waits", "Input", "Close", "OnTop", "Restored", };
 
   public static String name(int e) { return names[e]; }
 }

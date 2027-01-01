@@ -5,8 +5,8 @@ tab “Allowed now”, chosen  16,86 144x44
     48,100 80.3x16.3 Allowed now
 tab “History”, not chosen  160,86 144x44
     209.3,100 45.7x16.3 History
-text “What your Fonsos may do without asking you. Checked just now.”  24,138 272x36
-    24,138 272x36 in 2 lines What your Fonsos may do without asking you. Checked just now.
+text “What your Fonsos may do without asking you. / Checked just now”  24,138 264.7x36
+    24,138 264.7x36 in 2 lines What your Fonsos may do without asking you. / Checked just now
 field “printer”  16,188 288x48
     16,188 113.3x21 printer
 button “Clear”  271,203 18x18

@@ -1,5 +1,5 @@
 //! The person writes to Fonsos, with photos and files, and changes their mind about it. The computers take what they get by
-//! the rules of the real service, which `phone_files` has for tests.
+//! the rules of the real service, which `chat_files` has for tests.
 //!
 //! **Every line that is ever written to a Fonso is written to it only once, and so is every file.** So in the end each of them can be found:
 //! in a chat, on the phone, or among what the person has thrown away.
@@ -8,10 +8,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::time::{Duration, UNIX_EPOCH};
 
+use chat_files_fakes::{Chat, ChatViews, InChat, OPERATIONS, Takes, digest};
+use phone_core::chat_files::File;
 use phone_core::chat_outbox::{Address, ComputerId, FileId, MessageId, Outcome, State};
 use phone_core::phone_changes::Answer;
-use phone_core::phone_files::File;
-use phone_core::phone_files::fakes::{Chat, ChatViews, InChat, OPERATIONS, Takes, digest};
 use phone_core::{
     Answer as Said, Call, CommandId, End, Field, InField, Kind, Millis, OnMessage, Refused,
     SmallerPhoto, ToFonso, Unarrived,

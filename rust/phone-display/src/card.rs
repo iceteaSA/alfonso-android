@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use phone_merge::Millis;
 
-use crate::opens::Opens;
+use crate::opens::{Opens, Spot};
 
 /// The row of a call.
 #[derive(Clone, Debug, PartialEq)]
@@ -734,6 +734,8 @@ pub struct NumberedLine {
     pub text: String,
     /// What of it's marked, from one place to another, in UTF-16 units.
     pub marks: Vec<(u32, u32)>,
+    /// A tap opens the file of its [group](MatchGroup::opens) here. `None` when a tap does nothing.
+    pub spot: Option<Spot>,
 }
 
 /// What a search has found.
@@ -752,14 +754,25 @@ pub struct Matches {
 /// What was found in one place.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MatchGroup {
-    /// The place: a file, a memory, a message.
+    /// The place: a file, a memory, a message. For a [file](Self::file) it's the last part of its path.
     pub title: String,
     /// The line below it. Empty if there is none.
     pub detail: String,
-    /// What a tap opens.
+    /// What a tap opens. For a file it's the first of its lines.
     pub opens: Option<Opens>,
+    /// What else is known of the place if it's a file, whether or not it can be opened.
+    pub file: Option<InFile>,
     /// The lines.
     pub lines: Vec<NumberedLine>,
+}
+
+/// What was found in a file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InFile {
+    /// The folder of the file as the call names it. Empty for one right in the folder of the project.
+    pub folder: String,
+    /// So many lines were found in it, also when not all of them are here.
+    pub lines: u32,
 }
 
 /// What a command has printed.
@@ -840,4 +853,6 @@ pub struct StateRow {
     pub state: Option<State>,
     /// What a tap opens.
     pub opens: Option<Opens>,
+    /// It's a file: the label is its name, and the detail its folder.
+    pub is_file: bool,
 }

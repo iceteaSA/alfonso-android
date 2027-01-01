@@ -40,6 +40,7 @@ internal class MakeupUpReader(private val all: UpReader) {
         )
         FlatInMakeupTapVariant.Plugin -> TapOfMakeup.Plugin(`package` = from.packageIt(), on = from.on())
         FlatInMakeupTapVariant.Ability -> TapOfMakeup.Ability(id = from.id(), on = from.on())
+        FlatInMakeupTapVariant.AbilityChanges -> TapOfMakeup.AbilityChanges(id = from.id(), on = from.on())
         FlatInMakeupTapVariant.Pick -> TapOfMakeup.Pick(ability = from.ability(), section = from.section(), id = from.id())
         else -> throw BadBytes("TapOfMakeup $variant")
     }

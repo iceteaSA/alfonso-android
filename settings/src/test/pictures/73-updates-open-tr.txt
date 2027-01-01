@@ -1,0 +1,40 @@
+button “Geri”  14,38 44x44
+heading “Güncellemeler”  123.7,50 112.3x19.7
+    123.7,50 112.3x19.7 Güncellemeler
+heading “Bilgisayarlarınız, BİLGİSAYARLARINIZ”  22,108 138.7x18
+    22,108 138.7x18 BİLGİSAYARLARINIZ
+text “Birch, 2 güncelleme”  16,134 328x50
+    52,148.7 38x21 Birch
+    245,149.7 83x19 2 güncelleme
+text “Oak server, 4 güncelleme”  16,184 328x50
+    52,198.7 78.3x21 Oak server
+    245,199.7 83x19 4 güncelleme
+text “Willow, Yanıt vermiyor · son görülme: 21 sa. önce, 9 güncelleme”  16,234 328x81
+    52,246 47.7x21 Willow
+    52,267 181x36 in 2 lines Yanıt vermiyor · son görülme: 21 sa. önce
+    245,265 83x19 9 güncelleme
+heading “Yenilikler, YENİLİKLER”  22,343 81.3x18
+    22,343 81.3x18 YENİLİKLER
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,369 328x50
+    32,383.7 68x21 CortexKit
+    187.7,384.7 115.3x19 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, unfolded  16,419 328x50
+    32,433.7 139.7x21 Agent Coordination
+    203.7,434.7 99.3x19 0.1.18 → 0.1.22
+text “0.1.22”  32,469 40x16.3
+    32,469 40x16.3 0.1.22
+text “madde işareti, A question that you answered on the phone goes on at once. / madde işareti, Rooms keep their place when a Fonso writes.”  32,487.3 296x84
+text “0.1.21”  32,583.3 40x16.3
+    32,583.3 40x16.3 0.1.21
+text “madde işareti, A plan can be edited before it begins.”  32,601.7 296x20
+text “Birch bilgisayarında sürüm 0.1.21, Oak server bilgisayarında 0.1.20, Willow bilgisayarında 0.1.18.”  32,633.7 296x36
+    32,633.7 296x36 in 2 lines Birch bilgisayarında sürüm 0.1.21, Oak server bilgisayarında 0.1.20, Willow bilgisayarında 0.1.18.
+button “Agent Foundational Toolkit, 0.86.0 → 0.88.0”, folded  16,681.7 328x66
+    32,693.7 159.7x42 in 2 lines Agent Foundational Toolkit
+    203.7,705 99.3x19 0.86.0 → 0.88.0
+button “Model Runner, 0.4.304 → 0.4.306”, folded  16,747.7 328x50
+    32,762.3 101x21 Model Runner
+    187.7,763.3 115.3x19 0.4.304 → 0.4.306
+text “Local MCP Servers, CortexKit ile birlikte gelir., 1.0.0 → 2.0.0”  16,797.7 328x22.3
+    32,809.7 137.7x21 Local MCP Servers
+    244.7,819.7 83.3x19 1.0.0 → 2.0.0

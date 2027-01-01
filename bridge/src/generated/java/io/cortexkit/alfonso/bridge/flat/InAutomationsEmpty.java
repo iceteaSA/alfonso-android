@@ -2,16 +2,57 @@
 
 package io.cortexkit.alfonso.bridge.flat;
 
+import com.google.flatbuffers.BaseVector;
+import com.google.flatbuffers.BooleanVector;
+import com.google.flatbuffers.ByteVector;
+import com.google.flatbuffers.Constants;
+import com.google.flatbuffers.DoubleVector;
+import com.google.flatbuffers.FlatBufferBuilder;
+import com.google.flatbuffers.FloatVector;
+import com.google.flatbuffers.IntVector;
+import com.google.flatbuffers.LongVector;
+import com.google.flatbuffers.ShortVector;
+import com.google.flatbuffers.StringVector;
+import com.google.flatbuffers.Struct;
+import com.google.flatbuffers.Table;
+import com.google.flatbuffers.UnionVector;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+
 @SuppressWarnings("unused")
-public final class InAutomationsEmpty {
-  private InAutomationsEmpty() { }
-  public static final int Reading = 0;
-  public static final int Nothing = 1;
-  public static final int NoHits = 2;
-  public static final int NotKnown = 3;
+public final class InAutomationsEmpty extends Table {
+  public static void ValidateVersion() { Constants.FLATBUFFERS_25_2_10(); }
+  public static InAutomationsEmpty getRootAsInAutomationsEmpty(ByteBuffer _bb) { return getRootAsInAutomationsEmpty(_bb, new InAutomationsEmpty()); }
+  public static InAutomationsEmpty getRootAsInAutomationsEmpty(ByteBuffer _bb, InAutomationsEmpty obj) { _bb.order(ByteOrder.LITTLE_ENDIAN); return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb)); }
+  public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
+  public InAutomationsEmpty __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public static final String[] names = { "Reading", "Nothing", "NoHits", "NotKnown", };
+  public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sentence() { return sentence(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sentence(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
-  public static String name(int e) { return names[e]; }
+  public static int createInAutomationsEmpty(FlatBufferBuilder builder,
+      int variant,
+      int sentenceOffset) {
+    builder.startTable(2);
+    InAutomationsEmpty.addSentence(builder, sentenceOffset);
+    InAutomationsEmpty.addVariant(builder, variant);
+    return InAutomationsEmpty.endInAutomationsEmpty(builder);
+  }
+
+  public static void startInAutomationsEmpty(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
+  public static void addSentence(FlatBufferBuilder builder, int sentenceOffset) { builder.addOffset(1, sentenceOffset, 0); }
+  public static int endInAutomationsEmpty(FlatBufferBuilder builder) {
+    int o = builder.endTable();
+    return o;
+  }
+
+  public static final class Vector extends BaseVector {
+    public Vector __assign(int _vector, int _element_size, ByteBuffer _bb) { __reset(_vector, _element_size, _bb); return this; }
+
+    public InAutomationsEmpty get(int j) { return get(new InAutomationsEmpty(), j); }
+    public InAutomationsEmpty get(InAutomationsEmpty obj, int j) {  return obj.__assign(__indirect(__element(j), bb), bb); }
+  }
 }
 

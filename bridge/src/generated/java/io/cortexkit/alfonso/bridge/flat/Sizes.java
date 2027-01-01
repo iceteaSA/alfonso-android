@@ -31,13 +31,16 @@ public final class Sizes extends Table {
   public long sheet() { int o = __offset(6); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public long list() { int o = __offset(8); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public long call() { int o = __offset(10); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public long look() { int o = __offset(12); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createSizes(FlatBufferBuilder builder,
       long dock,
       long sheet,
       long list,
-      long call) {
-    builder.startTable(4);
+      long call,
+      long look) {
+    builder.startTable(5);
+    Sizes.addLook(builder, look);
     Sizes.addCall(builder, call);
     Sizes.addList(builder, list);
     Sizes.addSheet(builder, sheet);
@@ -45,11 +48,12 @@ public final class Sizes extends Table {
     return Sizes.endSizes(builder);
   }
 
-  public static void startSizes(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startSizes(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addDock(FlatBufferBuilder builder, long dock) { builder.addInt(0, (int) dock, (int) 0L); }
   public static void addSheet(FlatBufferBuilder builder, long sheet) { builder.addInt(1, (int) sheet, (int) 0L); }
   public static void addList(FlatBufferBuilder builder, long list) { builder.addInt(2, (int) list, (int) 0L); }
   public static void addCall(FlatBufferBuilder builder, long call) { builder.addInt(3, (int) call, (int) 0L); }
+  public static void addLook(FlatBufferBuilder builder, long look) { builder.addInt(4, (int) look, (int) 0L); }
   public static int endSizes(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

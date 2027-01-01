@@ -4,9 +4,9 @@ text “Alfonso connects directly to your computer when both are on the same net
     22,172 316x201.7 in 5 lines Alfonso connects directly to your computer when both are on the same network. Android asks for your permission next.
 text “Without it, you can still pair. The connection then goes over the internet.”  22,389.7 316x121
     22,389.7 316x121 in 3 lines Without it, you can still pair. The connection then goes over the internet.
-button “Continue”  16,582.7 328x52
-    123.7,590.3 113x37 Continue
-button “Not now”  16,644.7 328x52
-    128,652.3 104.3x37 Not now
+button “Continue”  16,552.7 328x67
+    123.7,567.7 113x37 Continue
+button “Not now”  16,629.7 328x67
+    128,644.7 104.3x37 Not now
 text “You can allow it later in Android’s settings.”  24,706.7 312x69.3
     24,706.7 312x69.3 in 2 lines You can allow it later in Android’s settings.

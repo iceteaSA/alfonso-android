@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+heading “Mail”  160,47.7 39.7x24.3
+    160,47.7 39.7x24.3 Mail
+text “Mira is told about new mail to these addresses and can read it.”  24,92 312x104
+    24,92 312x104 in 3 lines Mira is told about new mail to these addresses and can read it.
+button “billing@example.com, From ada@example.org, “Invoice” in the subject, Checks may have missed mail.”  16,210 328x306
+    82,222 221x74 in 2 lines billing@example.com
+    82,296 221x138.7 in 4 lines From ada@example.org, “Invoice” in the subject
+    82,434.7 221x69.3 in 2 lines Checks may have missed mail.
+button “Open Gmail, billing@example.com, Open Gmail”  82,516.7 162x46.3
+    95,524.7 136x30.3 Open Gmail
+button “I’ve checked, billing@example.com, I’ve checked”  82,564.7 171.3x46.3
+    95,572.7 145.3x30.3 I’ve checked
+button “repairs@example.com, All new mail, Checks may have missed mail.”  16,620 328x200
+    82,632 221x74 in 2 lines repairs@example.com
+    82,706 134.3x34.7 All new mail
+    82,740.7 221x69.3 in 2 lines Checks may have missed mail.

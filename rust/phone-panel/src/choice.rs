@@ -27,6 +27,15 @@ pub struct Choice {
 }
 
 impl Choice {
+    pub(crate) fn selection(&self) -> model_change::Selection {
+        model_change::Selection {
+            provider: self.provider.to_string(),
+            model: self.model.to_string(),
+            variant: self.variant.as_deref().map(str::to_owned),
+            service_tier: self.service_tier.as_deref().map(str::to_owned),
+        }
+    }
+
     /// The word for its speed.
     pub(crate) fn speed(&self) -> &str {
         self.service_tier.as_deref().unwrap_or(STANDARD)
@@ -49,6 +58,17 @@ impl Choice {
         self.is_model(&said.provider, &said.model)
             && (self.variant.is_none() || self.variant == said.variant)
             && self.speed() == said.speed()
+    }
+}
+
+impl From<model_change::Selection> for Choice {
+    fn from(its: model_change::Selection) -> Self {
+        Self {
+            provider: its.provider.into(),
+            model: its.model.into(),
+            variant: its.variant.map(Into::into),
+            service_tier: its.service_tier.map(Into::into),
+        }
     }
 }
 
@@ -91,6 +111,31 @@ pub(crate) fn taken(
 /// What `runner_head.set_model` takes.
 pub fn set_model(fonso: &FonsoId, choice: &Choice) -> String {
     json!({ "agent_id": fonso.as_str(), "model": choice }).to_string()
+}
+
+/// What `runner_head.set_model` takes when the choosing rules also name the moment or basis.
+pub fn change_model(
+    fonso: &FonsoId,
+    choice: &Choice,
+    model_from: Option<model_change::ModelFrom>,
+    model_basis: Option<&str>,
+) -> String {
+    #[derive(Serialize)]
+    struct Params<'a> {
+        agent_id: &'a str,
+        model: &'a Choice,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        model_from: Option<model_change::ModelFrom>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        model_basis: Option<&'a str>,
+    }
+    json!(Params {
+        agent_id: fonso.as_str(),
+        model: choice,
+        model_from,
+        model_basis
+    })
+    .to_string()
 }
 
 /// What `agent.details` takes.

@@ -40,4 +40,4 @@ button “Always email anna@harbour-print.example, Juniper, Removed · this phon
     76,752 43.7x18 Juniper
     76,770 125.3x18 Removed · this phone
     276,689 52x19 9:15 AM
-text “Reading older ones…”  0,812 360x8
+text “Reading older answers…”  0,812 360x8

@@ -52,6 +52,12 @@ sealed interface OnFeature {
     data class OnTop(val page: Long?) : OnFeature {
         override fun toString() = "OnTop(..)"
     }
+
+    /**
+     * Android has reopened all the forms it brought back. A later activity in the same core doesn't start a new
+     * restoration.
+     */
+    data object Restored : OnFeature
 }
 
 /** What is in a box of the core. It goes beside what the core gives. */
@@ -63,7 +69,7 @@ internal sealed interface OfFeature {
          * `null` when nothing is left out.
          */
         val follows: Long?,
-        /** The page. */
+        /** The page. Both are large and of different size, so each stands by itself. */
         val page: io.cortexkit.alfonso.bridge.features.Page,
     ) : OfFeature
 

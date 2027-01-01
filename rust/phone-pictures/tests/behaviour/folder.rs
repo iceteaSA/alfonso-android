@@ -230,22 +230,26 @@ fn an_unneeded_large_call_picture_is_the_first_to_go_on_tidying() {
 }
 
 #[test]
-fn clearing_leaves_a_large_call_picture_only_while_it_is_needed() {
-    let mut world = World::good(1, 2);
-    world.want();
-    world.up(0);
-    world.all_ends();
-    world.page = vec![(1, Use::Call)];
-    world.want();
-    world.all_ends();
-    let call_file = name(world.look(1), Mood::Neutral, Use::Call, &world.sizes);
-    assert!(world.folder.contains_key(&call_file));
+fn clearing_leaves_a_large_picture_only_while_its_page_needs_it() {
+    for place in [Use::Call, Use::Look] {
+        let mut world = World::good(1, 2);
+        world.want();
+        world.up(0);
+        world.all_ends();
+        world.page = vec![(1, place)];
+        world.want();
+        world.all_ends();
+        let file = name(world.look(1), Mood::Neutral, place, &world.sizes);
+        assert!(world.folder.contains_key(&file));
 
-    world.clear();
-    assert!(world.folder.contains_key(&call_file));
+        world.clear();
+        assert!(world.folder.contains_key(&file));
 
-    world.page.clear();
-    world.want();
-    world.clear();
-    assert!(!world.folder.contains_key(&call_file));
+        // Leaving the page is enough: it goes long before the smaller ones would.
+        world.page.clear();
+        world.want();
+        assert!(world.folder.contains_key(&file));
+        world.back();
+        assert!(!world.folder.contains_key(&file), "{place:?}");
+    }
 }

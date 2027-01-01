@@ -8,8 +8,8 @@ text “One.”, You · 14:05  297.3,88 32.7x2
 text “Sending…”  0,100 360x22
     283,104 57x18 Sending…
 text “Two.”, You · 14:05  295.3,146 34.7x23
-text “The runner is restarting. Your message will start when it’s ready.”  0,179 360x38
-    46,183 294x34 in 2 lines The runner is restarting. Your message will start when it’s ready.
+text “The Fonso’s program is restarting. Your message waits for it.”  0,179 360x38
+    46,183 294x34 in 2 lines The Fonso’s program is restarting. Your message waits for it.
 text “Three.”, You · 14:05  285.3,241 44.7x23
 text “Four.”, You · 14:05  294.7,298 35.3x23
 text “Taking it back…”  0,331 360x22

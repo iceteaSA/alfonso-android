@@ -25,6 +25,7 @@ pub fn page_call(input: Value) -> PageCall {
             fonsos: ["agent_1".to_owned()].into(),
             shells: ["bash-1".to_owned()].into(),
             works: Works::new(Arc::new(["wi_1".to_owned(), "wi_7".to_owned()].into())),
+            files: Default::default(),
         }),
         words: None,
         rest: Rest::Nothing,

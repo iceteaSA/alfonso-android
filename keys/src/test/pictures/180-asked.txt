@@ -16,8 +16,8 @@ text “Asked today at 2:06 PM”  32,337 296x28
     59,341 269x20 Asked today at 2:06 PM
 text “The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.”  24,391 312x36
     24,391 312x36 in 2 lines The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.
-button “Make it with your fingerprint”  16,622 328x52
-    92,637.7 204x21 Make it with your fingerprint
+button “Make it, with your fingerprint, Make it”  16,622 328x52
+    167.3,637.7 53.7x21 Make it
 button “Decline”  16,684 328x52
     153.3,699.7 53.7x21 Decline
 text “Android asks more than once: for the passkey, and to approve.”  24,746 312x36

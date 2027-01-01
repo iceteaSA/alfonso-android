@@ -2,9 +2,11 @@
 
 use std::{collections::HashSet, sync::Arc};
 
+use phone_causes::{Trouble as Explanation, View};
 use phone_merge::FonsoId;
 
 use crate::{
+    TheirWords,
     audit::Use,
     changes::{Change, Wish},
     connections::{Connections, Held, Lane, Open, Trouble, lives_on, stamp},
@@ -19,7 +21,7 @@ use crate::{
 
 impl Connections {
     /// The list of all connections.
-    pub fn list(&self) -> ListPage {
+    pub fn list(&self, language: phone_causes::Language) -> ListPage {
         let mut rows = Vec::new();
         let mut notes = Vec::new();
         for lane in &self.lanes {
@@ -43,6 +45,17 @@ impl Connections {
                 continue;
             };
             rows.extend(self.rows_of(lane));
+            notes.extend(overview.github_ended.iter().filter_map(|ended| {
+                let explanation = phone_causes::github_ended(
+                    language,
+                    ended.account.as_str(),
+                    ended.reason.as_deref(),
+                )?;
+                Some(Note::GithubEnded {
+                    computer: (self.lanes.len() > 1).then(computer),
+                    explanation,
+                })
+            }));
             if overview.is_partial {
                 notes.push(Note::CantRead {
                     computer: computer(),
@@ -55,6 +68,7 @@ impl Connections {
         };
         ListPage {
             nothing: rows.is_empty()
+                && notes.is_empty()
                 && !self.lanes.is_empty()
                 && self.lanes.iter().all(is_complete),
             reading: self.lanes.iter().any(Lane::is_reading),
@@ -145,7 +159,7 @@ impl Connections {
             names_computer: self.lanes.len() > 1,
             facts: self.facts(open),
             can_change: self.can_change(),
-            change: self.change().map(shown),
+            change: self.change().and_then(shown),
             policies: part(&open.policies, |list| self.policies(open, list)),
             sandbox: self.sandbox(open),
             uses: shown_uses.map(|one| self.use_row(one)).collect(),
@@ -154,15 +168,7 @@ impl Connections {
     }
 
     fn facts(&self, open: &Open) -> Option<Facts> {
-        if open.is_over() {
-            return None;
-        }
-        // While it's being read, the row of the list that was tapped can say the name already.
-        let listed = || {
-            let found = self.lane(&open.key.computer)?.connection(&open.key.id)?;
-            (Some(&found.identity) == open.identity.as_ref()).then_some(found)
-        };
-        let found = open.facts.as_ref().or_else(listed)?;
+        let found = self.connection_facts(open)?;
         // What can be switched there is only said when the computer has just said it.
         let is_here = open.standing == Standing::Here;
         Some(Facts {
@@ -178,6 +184,38 @@ impl Connections {
             lacks_access: found.lacks_access.clone().filter(|_| is_here),
             enabled_for: found.enabled_for.filter(|_| is_here),
         })
+    }
+
+    fn connection_facts<'a>(&'a self, open: &'a Open) -> Option<&'a Connection> {
+        if open.is_over() {
+            return None;
+        }
+        // While it's being read, the row of the list that was tapped can say the name already.
+        let listed = || {
+            let found = self.lane(&open.key.computer)?.connection(&open.key.id)?;
+            (Some(&found.identity) == open.identity.as_ref()).then_some(found)
+        };
+        open.facts.as_ref().or_else(listed)
+    }
+
+    /// What is in the way of the open connection, when the problem has a translated explanation.
+    pub fn problem_explanation(&self, view: &View<'_>) -> Option<Explanation> {
+        let found = self.connection_facts(self.open.as_ref()?)?;
+        found
+            .problem_reasons
+            .as_ref()?
+            .show_explanation(view, found.problem.as_ref().map(TheirWords::as_str))
+    }
+
+    /// Why the last change was refused, for the page or for the draft, respectively.
+    pub fn change_explanation(&self, view: &View<'_>, for_draft: bool) -> Option<Explanation> {
+        let change = if for_draft {
+            self.draft_change()?
+        } else {
+            self.change()?
+        };
+        let (reasons, message) = change.explanation.as_ref()?;
+        reasons.show_explanation(view, message.as_ref().map(TheirWords::as_str))
     }
 
     /// The same as in the list.
@@ -312,7 +350,7 @@ impl Connections {
         Some(ToolsPage {
             tools: part(&open.tools, |list| self.tool_list(open, list)),
             can_change: self.can_change(),
-            change: self.change().map(shown),
+            change: self.change().and_then(shown),
         })
     }
 
@@ -422,7 +460,7 @@ impl Connections {
         Some(DraftPage {
             stamp: rule
                 .as_ref()
-                .map_or(Stamp(0), |rule| stamp(&(draft.id, rule))),
+                .map_or(Stamp(0), |rule| open.stamp_of(draft, rule)),
             title: (self.facts(open)).map_or_else(Title::default, |facts| facts.title),
             effect: draft.effect,
             who: draft.who.as_ref().map(|who| self.for_whom(who)),
@@ -537,11 +575,11 @@ fn part<T, S>(held: &Held<T>, show: impl FnOnce(&T) -> S) -> Part<S> {
     }
 }
 
-fn shown(change: &Change) -> ChangeShown {
-    ChangeShown {
+fn shown(change: &Change) -> Option<ChangeShown> {
+    Some(ChangeShown {
         kind: change.wish.kind(),
-        state: change.state(),
-    }
+        state: change.state()?,
+    })
 }
 
 fn reach(target: &Target) -> Reach {

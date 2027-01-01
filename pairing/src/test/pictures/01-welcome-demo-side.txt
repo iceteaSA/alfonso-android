@@ -1,0 +1,6 @@
+heading “Alfonso”  147.7,60 84x30
+    147.7,60 84x30 Alfonso
+button “Get started”  141.7,243 568x52
+    385.3,258.7 81x21 Get started
+button “Look around first”  141.7,305 568x48
+    369,318.7 113.7x21 Look around first

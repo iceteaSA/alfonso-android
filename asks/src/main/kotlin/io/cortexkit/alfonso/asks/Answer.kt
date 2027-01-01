@@ -51,6 +51,7 @@ import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Typed
 import io.cortexkit.alfonso.ui.Wash
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.WritingCard
 import io.cortexkit.alfonso.ui.own
@@ -108,11 +109,31 @@ private fun armedOption(page: Page): Leaves? =
     if (page.armed == Armed.Answer) (page.answering as? Answering.Plain)?.options?.firstNotNullOfOrNull { it.leaves } else null
 
 @Composable
-internal fun pressToSend(on: OnQuestionPage, what: What, of: PhotosOf): Press = whenReady(on, of, pressOf(what, on.page))
+internal fun pressToSend(on: OnQuestionPage, what: What, of: PhotosOf): Press = whenReady(on, of, if (what == What.Answer) unlessSpoken(on, pressOf(what, on.page)) else pressOf(what, on.page))
 
 /** For the button beside the text, which says nothing about an option that is chosen. */
 @Composable
 private fun pressToSendWords(on: OnQuestionPage): Press = whenReady(on, PhotosOf.Answer, pressOf(What.Answer, on.page, QuestionWords.cantSendWords(on.page)))
+
+/** What was said for the answer and isn't text yet would never come into it once the answer is recorded. So the person decides about that first. */
+@Composable
+private fun unlessSpoken(on: OnQuestionPage, press: Press): Press = if (press == Press.Yes && on.waitsForSpoken()) Press.Not(say(R.string.voice_finish_last)) else press
+
+private fun OnQuestionPage.waitsForSpoken(): Boolean {
+    val speaks = speaks ?: return false
+    return when (val answering = page.answering) {
+        is Answering.Plain -> speaks.waits(Field.Words)
+        is Answering.Form -> answering.questions.any { row ->
+            when (val field = row.field) {
+                is FormField.Text -> speaks.waits(Field.Question(row.id))
+                // Words beside the options that aren't wanted any more don't go with the answer.
+                is FormField.Options -> field.ownIsOn && speaks.waits(Field.Own(row.id))
+                is FormField.Number, is FormField.Recommended -> false
+            }
+        }
+        is Answering.Proposal, is Answering.Cannot, null -> false
+    }
+}
 
 private fun whenReady(on: OnQuestionPage, of: PhotosOf, press: Press): Press {
     // A photo that is still being made ready would stay behind.
@@ -133,7 +154,7 @@ private fun PageScope.plain(on: OnQuestionPage, plain: Answering.Plain) {
         WritingCard(
             say(if (hasOptions) R.string.ask_own_words else R.string.ask_your_answer), plain.words.shown(on.opening), { text, number -> on.does(OnQuestion.Typed(Field.Words, number, text)) },
             say(R.string.ask_type_answer), say(sendWords(page, isForm = false)), { on.does(OnQuestion.SendWords(page.number)) }, pressToSendWords(on), isLocked = plain.words.locked,
-            start = photos?.let { { AddPhotos(on, PhotosOf.Answer, it) } }, over = beside(on, PhotosOf.Answer, photos),
+            start = photos?.takeIf { WaysOut.areOpen }?.let { { AddPhotos(on, PhotosOf.Answer, it) } }, over = beside(on, PhotosOf.Answer, photos), speaks = on.speaks?.into(Field.Words),
         )
     }
 }
@@ -146,7 +167,7 @@ private fun ChoosesOption(on: OnQuestionPage, option: OptionRow) {
         option, option.isChosen,
         // Choosing one is the first of the two taps that send it, and the second one is on the same place.
         { on.does(if (isArmed) OnQuestion.Send(page.number) else OnQuestion.Chose(null, option.label)) },
-        if (page.sending != null || page.state == State.Unsure) Press.UnderWay else Press.Yes,
+        if (page.sending != null || page.state == State.Unsure) Press.UnderWay else if (isArmed) unlessSpoken(on, Press.Yes) else Press.Yes,
         if (isArmed) say(QuestionWords.armed(option.leaves)) else null,
         // The field is below the options. The words change with its first letter, and it must not move away from whoever writes there.
         if (isArmed) say(QuestionWords.armed(Leaves(text = true, option.leaves?.notes ?: Count(0, 0, 0)))) else null,
@@ -233,13 +254,13 @@ private fun Asks(on: OnQuestionPage, row: FormRow) {
                 Options(on, row.id, field, press)
                 if (field.ownIsOn) FieldPart(
                     say(R.string.ask_write_own), field.own.shown(on.opening), { text, number -> on.does(OnQuestion.Typed(Field.Own(row.id), number, text)) }, wrong = problem, isLong = true,
-                    press = if (field.own.locked) Press.UnderWay else Press.Yes,
+                    press = if (field.own.locked) Press.UnderWay else Press.Yes, speaks = on.speaks?.into(Field.Own(row.id)),
                 )
                 else if (problem != null) Wrong(problem)
             }
             is FormField.Text -> FieldPart(
                 title, field.field.shown(on.opening), { text, number -> on.does(OnQuestion.Typed(Field.Question(row.id), number, text)) }, subtitle, problem,
-                isLong = field.limit > ONE_LINE, press = if (field.field.locked) Press.UnderWay else Press.Yes,
+                isLong = field.limit > ONE_LINE, press = if (field.field.locked) Press.UnderWay else Press.Yes, speaks = on.speaks?.into(Field.Question(row.id)),
             )
             is FormField.Number -> Row(Modifier.padding(end = 12.dp), Arrangement.spacedBy(0.dp), Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
@@ -306,6 +327,8 @@ private val Problem.isSaid get() = this != Problem.ChooseOne
 
 @Composable
 internal fun AddPhotos(on: OnQuestionPage, of: PhotosOf, photos: Photos) {
+    // Android's picker shows them, and in the demo nothing of Android's opens.
+    if (!WaysOut.areOpen) return
     val most = (photos.canAdd as? CanAdd.More)?.let { more -> more.count - on.coming.count { it.of == of && it.why == null } } ?: 0
     val press = when {
         most > 0 -> Press.Yes

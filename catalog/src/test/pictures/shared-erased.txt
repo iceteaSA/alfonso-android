@@ -1,0 +1,33 @@
+sheet “Review update”  0,64 360x756
+heading “Review update”  22,90 316x25
+    22,90 316x25 Review update
+tab “Changes”, chosen  16,127 164x44
+    70,141 56x16.3 Changes
+tab “Details”, not chosen  180,127 164x44
+    240.3,141 43.7x16.3 Details
+text “Verified first-party version, Software Head, CortexKit, @cortexkit/persona-swe-head”  22,185 316x58
+    54,185 106.7x21 Software Head
+    74,206 53.3x18 CortexKit
+    54,224 198x19 @cortexkit/persona-swe-head
+text “Board reminders, Automation, Already installed”  16,255 328x63
+    32,267 121x21 Board reminders
+    32,288 67.7x18 Automation
+    225.3,277 102.7x19 Already installed
+text “@cortexkit/flow-board-tidy, Version 9.0.4”  16,318 328x63
+    32,330 195.7x21 @cortexkit/flow-board-tidy
+    32,351 76x18 Version 9.0.4
+text “CortexKit”  16,381 328x50
+    32,395.7 68x21 CortexKit
+text “Keep this Fonso's forgotten work and dependencies visible without changing its board.”  16,431 328x87
+    32,443 296x63 in 3 lines Keep this Fonso's forgotten work and dependencies visible without changing its board.
+text “Can read, How busy this Fonso is: its status, model and chat, and counts of its work, questions and messages. It can't see what they say., What's on this Fonso's board”  16,518 328x36
+    64,529 84x20 Can read
+    156,529 172x100 in 5 lines How busy this Fonso is: its status, model and chat, and counts of its work, questions and messages. It can't see what they say.
+button “Update”, can't be pressed  16,554 328x52
+    154.3,569.7 51.3x21 Update
+text “This update deletes what the automation has saved. Approve it in Alfonso on a computer.”  24,612 312x36
+    24,612 312x36 in 2 lines This update deletes what the automation has saved. Approve it in Alfonso on a computer.
+button “Check again”  16,662 328x52
+    135.7,677.7 88.7x21 Check again
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

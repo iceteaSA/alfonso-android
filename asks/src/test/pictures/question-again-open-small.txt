@@ -1,0 +1,29 @@
+heading “A Fonso asks, home-pc”  16,32.7 242x39
+    16,32.7 96.7x21 A Fonso asks
+    35,53.7 50.3x18 home-pc
+button “Close”  260,30 44x44
+text “Which name should we ship?”  30,96 260x58
+text “12m”  267,159 23x18
+    267,159 23x18 12m
+text “You opened this question again · 5m”  53,213 210.3x18
+    53,213 210.3x18 You opened this question again · 5m
+text “I tapped the wrong option.”  30,236 151.7x18
+    30,236 151.7x18 I tapped the wrong option.
+text “Your earlier answer”  30,259 110.7x18
+    30,259 110.7x18 Your earlier answer
+text “Settings”  30,282 59x23
+    30,282 59x23 Settings
+heading “Your answer, YOUR ANSWER”  22,345 103x18
+    22,345 103x18 YOUR ANSWER
+field “Your answer, Type an answer, ”  16,371 288x48
+    16,371 113.3x21 
+    32,384 111.7x23 Type an answer
+button “Send answer”, can't be pressed  184.3,426 107.7x34
+    197.3,435 81.7x16.3 Send answer
+text “Type an answer first.”  168,473 120x18
+    168,473 120x18 Type an answer first.
+heading “Ask the Fonso a question, ASK THE FONSO A QUESTION”  22,533 203.3x18
+    22,533 203.3x18 ASK THE FONSO A QUESTION
+field “Ask the Fonso a question, Ask for clarification, ”  16,559 288x33
+    16,559 113.3x21 
+    32,572 138.3x23 Ask for clarification

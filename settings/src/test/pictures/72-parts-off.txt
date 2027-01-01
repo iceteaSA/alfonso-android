@@ -1,0 +1,37 @@
+button “Back”  14,38 44x44
+heading “CortexKit”  143.7,50 72.3x19.7
+    143.7,50 72.3x19.7 CortexKit
+text “CortexKit, on Willow, Off, as of Tue 5:06 PM, 0.25.73”  16,92 328x81
+    32,104 68x21 CortexKit
+    32,125 55.7x18 on Willow
+    32,143 129.7x18 Off, as of Tue 5:06 PM
+    280.7,123 47.3x19 0.25.73
+heading “Other parts, OTHER PARTS”  22,201 95.7x18
+    22,201 95.7x18 OTHER PARTS
+text “AI Model Routing, 0.1.11”  16,227 328x50
+    32,241.7 124.3x21 AI Model Routing
+    288.7,242.7 39.3x19 0.1.11
+text “Approvals, 0.102.0”  16,277 328x50
+    32,291.7 72.3x21 Approvals
+    280.7,292.7 47.3x19 0.102.0
+text “Automations, 0.1.7”  16,327 328x50
+    32,341.7 92.7x21 Automations
+    296.7,342.7 31.3x19 0.1.7
+text “Backup and Restore, 0.1.8”  16,377 328x50
+    32,391.7 144.7x21 Backup and Restore
+    296.7,392.7 31.3x19 0.1.8
+text “Chat Views, 0.1.7”  16,427 328x50
+    32,441.7 80.7x21 Chat Views
+    296.7,442.7 31.3x19 0.1.7
+text “Connected Devices, 0.1.20”  16,477 328x50
+    32,491.7 138x21 Connected Devices
+    288.7,492.7 39.3x19 0.1.20
+text “Credential Vault, 0.14.0”  16,527 328x50
+    32,541.7 115.7x21 Credential Vault
+    288.7,542.7 39.3x19 0.14.0
+text “MCP Gateway, With Service Connections”  16,577 328x50
+    32,591.7 100.7x21 MCP Gateway
+    170,592.7 158x19 With Service Connections
+text “Model Runner, 0.4.305”  16,627 328x50
+    32,641.7 101x21 Model Runner
+    280.7,642.7 47.3x19 0.4.305

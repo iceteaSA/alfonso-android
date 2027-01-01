@@ -1,0 +1,9 @@
+button “Back”  14,38 44x44
+heading “Removed”  143.7,50 72.3x19.7
+    143.7,50 72.3x19.7 Removed
+heading “home-pc, 1”  20,98 320x21
+    20,98 64.3x21 home-pc
+    335,100.7 5x16 1
+button “One-time reminder, This reminder came due while a restored copy of the data was in use. It may already have been sent, so it was not sent again.”  16,127 328x111
+    76,136 137x21 One-time reminder
+    76,157 227x72 in 4 lines This reminder came due while a restored copy of the data was in use. It may already have been sent, so it was not sent again.

@@ -1,28 +1,28 @@
-sheet “Add a rule”  0,77 360x743
-heading “Add a rule”  22,103 86.7x25
-    22,103 86.7x25 Add a rule
-button “Who, Juniper”  16,144 328x63
-    32,156 26x18 Who
-    32,174 55x21 Juniper
-button “What, Open pages”  16,207 328x63
-    32,219 30x18 What
-    32,237 85.3x21 Open pages
-button “To, This domain and its subdomains”  16,270 328x63
-    32,282 14.7x18 To
-    32,300 235x21 This domain and its subdomains
-field “Site, A rule that says no covers this, so it would never count., harbour-tickets.example”, wrong: A rule that says no covers this, so it would never count.  16,345 328x113
-    16,345 171.3x21 harbour-tickets.example
-    22,345 22.7x18 Site
-    22,422 316x36 in 2 lines A rule that says no covers this, so it would never count.
-one of several “Allow”, chosen  16,477 164x34
-    80.7,486 35x16.3 Allow
-one of several “Don’t allow”, not chosen  180,477 164x34
-    227.7,486 69x16.3 Don’t allow
-text “Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.”  22,530 316x40
-    22,530 316x40 in 2 lines Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.
-text ““No Fonso may open pages on harbour-tickets.example” always wins.”  30,596 300x40
-    30,596 300x40 in 2 lines “No Fonso may open pages on harbour-tickets.example” always wins.
-button “Add the rule with your fingerprint”  16,660 328x54
-    64,666 235x42 in 2 lines Add the rule with your fingerprint
+sheet “Add a rule”  0,79 360x741
+heading “Add a rule”  22,105 86.7x25
+    22,105 86.7x25 Add a rule
+button “Who, Juniper”  16,146 328x63
+    32,158 26x18 Who
+    32,176 55x21 Juniper
+button “What, Open pages”  16,209 328x63
+    32,221 30x18 What
+    32,239 85.3x21 Open pages
+button “To, This domain and its subdomains”  16,272 328x63
+    32,284 14.7x18 To
+    32,302 235x21 This domain and its subdomains
+field “Site, A rule that says no covers this, so it would never count., harbour-tickets.example”, wrong: A rule that says no covers this, so it would never count.  16,347 328x113
+    16,347 171.3x21 harbour-tickets.example
+    22,347 22.7x18 Site
+    22,424 316x36 in 2 lines A rule that says no covers this, so it would never count.
+one of several “Allow”, chosen  16,479 164x34
+    80.7,488 35x16.3 Allow
+one of several “Don’t allow”, not chosen  180,479 164x34
+    227.7,488 69x16.3 Don’t allow
+text “Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.”  22,532 316x40
+    22,532 316x40 in 2 lines Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.
+text ““No Fonso may open pages on harbour-tickets.example” always wins.”  30,598 300x40
+    30,598 300x40 in 2 lines “No Fonso may open pages on harbour-tickets.example” always wins.
+button “Add the rule, with your fingerprint, Add the rule”  16,662 328x52
+    150.3,677.7 87.7x21 Add the rule
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

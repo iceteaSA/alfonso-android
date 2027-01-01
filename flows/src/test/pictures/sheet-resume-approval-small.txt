@@ -1,0 +1,25 @@
+sheet “harbour-walk #14”  0,64 320x576
+heading “harbour-walk #14”  22,100 230x25
+    22,100 230x25 harbour-walk #14
+button “Close”  262,92 44x44
+text “Last 20 runs, 1 failed”  16,138 288x23
+    32,126.7 77.3x20 Last 20 runs
+    234,125.3 54x21 1 failed
+text “Last failure, Today at 12:06 PM”  16,161 288x50
+    32,176.7 69.7x20 Last failure
+    152.7,175.3 135.3x21 Today at 12:06 PM
+button “All runs”  16,211 288x50
+    32,225.7 55.7x21 All runs
+text “This automation needs your approval. / Review the approval request.”  58,285 232x64
+    58,285 232x40 in 2 lines This automation needs your approval.
+    58,329 178x20 Review the approval request.
+button “Open approval”  58,368 91.3x20
+    58,368 91.3x20 Open approval
+button “Resume”  16,428 139x44
+    58.3,440 54.7x20 Resume
+button “Remove…”  165,428 139x44
+    201.7,440 65.7x20 Remove…
+text “After Resume, it goes on from its next time.”  24,482 272x18
+    24,482 272x18 After Resume, it goes on from its next time.
+button “Details”  24,526 43.7x20
+    24,526 43.7x20 Details

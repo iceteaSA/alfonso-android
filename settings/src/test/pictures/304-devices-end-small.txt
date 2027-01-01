@@ -1,0 +1,30 @@
+button “Back”  14,30 44x44
+heading “studio”  136,42 48x19.7
+    136,42 48x19.7 studio
+text “Phone · f607f615, Not connected”  66,80 112.7x34
+    66,65 112.7x19 Phone · f607f615
+    66,84 85.3x18 Not connected
+button “Unpair, Phone · f607f615, Unpair”  220.3,80 67.7x20.3
+    233.3,75.3 41.7x16.3 Unpair
+text “Device without a name · 7f343b4e, Simulator · Not connected”  66,114 142.3x98
+    66,126 142.3x38 in 2 lines Device without a name · 7f343b4e
+    66,164 142.3x36 in 2 lines Simulator · Not connected
+button “Unpair, Device without a name · 7f343b4e, Unpair”  220.3,146 67.7x34
+    233.3,155 41.7x16.3 Unpair
+text “Glasses, Connected, studio can’t do this right now.”  66,212 142.3x97
+    66,224 50.7x19 Glasses
+    66,243 62.7x18 Connected
+    66,261 142.3x36 in 2 lines studio can’t do this right now.
+button “Unpair, Glasses, Unpair”, studio can’t do this right now., can't be pressed  220.3,243.3 67.7x34
+    233.3,252.3 41.7x16.3 Unpair
+text “Pocket phone, This phone”  16,309 288x61
+    66,321 88.3x19 Pocket phone
+    66,340 63.7x18 This phone
+text “Laptop isn’t paired with Attic · 42bb44f0”  32,382 157x62
+    32,394 157x38 in 2 lines Laptop isn’t paired with Attic · 42bb44f0
+button “Pair them, Laptop isn’t paired with Attic · 42bb44f0, Pair them”  201,396 87x34
+    214,405 61x16.3 Pair them
+text “What each device may do is set on the computer.”  24,456 272x36
+    24,456 272x36 in 2 lines What each device may do is set on the computer.
+button “Remove from this phone”  16,506 288x50
+    66,520.7 176.7x21 Remove from this phone

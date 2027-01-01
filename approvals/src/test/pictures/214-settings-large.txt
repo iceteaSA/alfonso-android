@@ -1,0 +1,21 @@
+heading “Approval needed, On studio”  16,36 282x50.7
+    16,36 150.7x26.7 Approval needed
+    35,62.7 72.3x24 On studio
+button “Close”  300,39.3 44x44
+heading “3 settings were changed in CortexKit’s files”  30,106.7 300x127
+    30,106.7 300x127 in 3 lines 3 settings were changed in CortexKit’s files
+text “They don’t count until you approve them.”  30,238.7 300x74.7
+    30,238.7 300x74.7 in 2 lines They don’t count until you approve them.
+heading “Code Tools, CODE TOOLS”  22,353.3 179.7x35.3
+    22,353.3 179.7x35.3 CODE TOOLS
+text “Keep edits inside project”  32,408.7 296x74
+    32,408.7 296x74 in 2 lines Keep edits inside project
+text “Before: On. After: Off.”  32,492.7 296x50.7
+    44,500.7 78x35.3 Before
+    44,536 35x37 On
+text “Scroll to the end to see what you allow.”  24,545.3 312x82.7
+    51,549.3 285x74.7 in 2 lines Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,636 328x67
+    46,651 253x37 Scroll down to allow
+button “Undo the changes”  16,713 328x67
+    67,728 226x37 Undo the changes

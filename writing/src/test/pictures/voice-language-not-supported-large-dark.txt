@@ -3,5 +3,5 @@ text “The speech model doesn’t know Standard Moroccan Tamazight.”, is said
     80,592.7 252x149.3 in 4 lines The speech model doesn’t know Standard Moroccan Tamazight.
 button “Discard”  99.3,747.3 107.7x37.3
     109.3,747.3 87.7x37.3 Discard
-button “Try again”  207,744.7 135x42.3
+button “Try again”  207,742.7 135x46.3
     220,750.7 109x30.3 Try again

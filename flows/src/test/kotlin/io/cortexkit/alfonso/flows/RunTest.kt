@@ -107,7 +107,10 @@ class RunTest : ScreenTest() {
     fun `what else can be said about it`() {
         val run = Runs["consult"]
         looks("run-cut") { Run(runPage(run.like { copy(isCut = true, ofAll = 1_240) })) }
-        looks("run-failed") { Run(runPage(run.like { copy(state = State.Failed, time = WorkTime.Took(5 * MINUTE, began = 0, ended = 5 * MINUTE)) }, color = null)) }
+        // Nothing runs any more in a run that has failed: its last step has failed, too.
+        val steps = run.picture.cards.map { if (it.state == State.Running) it.copy(state = State.Failed, time = WorkTime.Took(3 * MINUTE, began = 2 * MINUTE, ended = 5 * MINUTE)) else it }
+        val failed = run.like { copy(state = State.Failed, time = WorkTime.Took(5 * MINUTE, began = 0, ended = 5 * MINUTE)) }
+        looks("run-failed") { Run(runPage(failed.copy(picture = run.picture.copy(cards = steps, whatsRunning = emptyList())))) }
         looks("run-not-paired") { Run(runPage(run, isPaired = false)) }
         looks("run-no-title") { Run(runPage(run.copy(title = OwnWords("")))) }
     }

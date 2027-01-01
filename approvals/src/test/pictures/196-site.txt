@@ -10,11 +10,11 @@ text “Expires in 9 min”  30,179 300x28
     57,183 273x20 Expires in 9 min
 text “tides.example/harbour/october”  32,241 296x28
     59,245 269x20 tides.example/harbour/october
-button “Open it once”  16,573 328x52
-    135,588.7 90.3x21 Open it once
-button “Always allow, Juniper may read pages on tides.example., On studio and home-pc”  16,635 328x83
-    130,646 93.7x21 Always allow
-    54.7,669 244.3x18 Juniper may read pages on tides.example.
-    109.7,689 134.3x18 On studio and home-pc
+button “Open it once”  16,555 328x52
+    135,570.7 90.3x21 Open it once
+button “Always allow, Juniper may read pages on tides.example., On studio and home-pc”  16,617 328x101
+    133.3,628 93.7x21 Always allow
+    61,651 238x36 in 2 lines Juniper may read pages on tides.example.
+    113,689 134.3x18 On studio and home-pc
 button “Not now”  16,728 328x52
     150.3,743.7 59.3x21 Not now

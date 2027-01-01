@@ -147,6 +147,7 @@ fn one_turn(features: fn() -> Vec<phone_feature::Boxed>) -> Duration {
         recorder: phone_core::recorder(&config.cache_folder, clock.clone()),
         record: Arc::new(|_| {}),
         features: Arc::new(features),
+        removes_computers: false,
     };
     let mut core = Stepped::open(config, outside, Arc::new(phone_core::Library));
     let mut screens = Screens::default();
@@ -241,7 +242,11 @@ fn how_long_one_notice_among_a_thousand_fonsos_takes() {
             some.map(|ids| call(json!({ "agentIds": ids }).to_string()))
                 .collect()
         } else if part == Part::Approvals {
-            let features = phone_core::phone_approval::CLIENT_FEATURES;
+            let features = [
+                phone_core::phone_approval::CLIENT_FEATURES.as_slice(),
+                &["folder-choice"],
+            ]
+            .concat();
             vec![call(json!({ "clientFeatures": features }).to_string())]
         } else if part == Part::Questions {
             let reads = json!({ "clientFeatures": ["hire-change-titles"] });

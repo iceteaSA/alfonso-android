@@ -36,14 +36,14 @@ class OffersTest : ScreenTest() {
 
     @Test
     fun `the way to the folders`() = assertEquals(
-        onlyWhereOffered, isThere("Projects and workspaces", AppPart.Folders, AppPart.Personalization) { ComputerScreen(studio, BesideComputer(emptyList(), null, null), {}, {}) },
+        onlyWhereOffered, isThere("Folder approvals", AppPart.Folders, AppPart.Personalization) { ComputerScreen(studio, BesideComputer(emptyList(), null, null), {}, {}) },
     )
 
     @Test
     fun `the page of one computer asks only that one`() {
         val another = Offers(listOf(studioKey, homeKey), listOf(Lacks(homeKey, listOf(AppPart.Folders))))
         screen({ CompositionLocalProvider(LocalOffers provides another) { ComputerScreen(studio, BesideComputer(emptyList(), null, null), {}, {}) } }, Display.Long) {
-            onNodeWithText("Projects and workspaces").assertExists()
+            onNodeWithText("Folder approvals").assertExists()
         }
     }
 

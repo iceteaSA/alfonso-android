@@ -13,6 +13,47 @@ use crate::chatting::SeenComputer;
 use crate::driver::SessionId;
 
 impl Meeting {
+    pub fn admission(
+        &self,
+        fonso: &FonsoId,
+        facts: &phone_feature::Facts,
+        language: phone_feature::causes::Language,
+    ) -> Option<phone_chat::Admission> {
+        use phone_chat::AdmissionPage;
+        use phone_feature::causes::{KnownNames, Reasons};
+        let (computer, reason, temporary) = self.views.admission(fonso)?;
+        if !matches!(
+            (reason, temporary),
+            (
+                "folder_not_approved"
+                    | "residence_pending"
+                    | "replacement_summary_pending"
+                    | "restored_chat_pending",
+                true
+            ) | ("computer_replaced" | "restored_chat_missing", false)
+        ) {
+            return Some(phone_chat::Admission::Status { temporary });
+        }
+        let names = KnownNames::new(facts, computer);
+        let mut view = names.view("prefrontal");
+        view.language = language;
+        let reasons = Reasons::in_list(&serde_json::json!([{
+            "code":"fonso_admission_wait", "group":"other", "values":{"reason":reason}
+        }]))?;
+        let words = reasons.show_explanation(&view, None)?;
+        Some(phone_chat::Admission::Explained {
+            says: words.says,
+            help: words.help?,
+            opens: match reason {
+                "folder_not_approved" => Some(AdmissionPage::Folders {
+                    computer: computer.as_str().to_owned(),
+                }),
+                "computer_replaced" => Some(AdmissionPage::Computers),
+                _ => None,
+            },
+        })
+    }
+
     pub fn approval_glances(&self, computer: ComputerId) -> phone_chat::ApprovalGlances {
         self.computers
             .iter()
@@ -51,15 +92,33 @@ impl Meeting {
     /// The same for the calls, whose ends are among what waits.
     pub fn computers_for_calls(&self) -> Vec<SeenComputer> {
         let reaches = self.views.computers();
-        let computers = self.computers.iter().map(|its| SeenComputer {
-            id: its.id,
-            key: its.key.clone(),
-            session: (its.session).filter(|_| !self.apart.held.contains(&its.id.0)),
-            answers: (reaches.iter())
-                .any(|(key, _, reach)| *key == its.key && *reach == Reach::Answering),
-            refuses_phone: its.refuses_phone,
+        let computers = self.computers.iter().map(|its| {
+            let listed = reaches.iter().find(|(key, ..)| *key == its.key);
+            SeenComputer {
+                id: its.id,
+                key: its.key.clone(),
+                name: listed.map(|(_, name, _)| name.name.clone()),
+                session: (its.session).filter(|_| !self.apart.held.contains(&its.id.0)),
+                answers: listed.is_some_and(|(.., reach)| *reach == Reach::Answering),
+                refuses_phone: its.refuses_phone,
+                retry_offered: false,
+                files: phone_chat::phone_display::FileReader {
+                    computer: its.machine.as_deref().map(str::to_owned),
+                    answers: false,
+                    offers: false,
+                },
+            }
         });
         computers.collect()
+    }
+
+    /// A route supplied by one session must not be used by a replacement session or a computer being removed.
+    pub fn keeps_call_session(&self, on: u32, session: SessionId) -> bool {
+        !self.apart.held.contains(&on)
+            && self
+                .computers
+                .iter()
+                .any(|its| its.id.0 == on && its.session == Some(session))
     }
 
     /// What these Fonsos are called now. The second one is what they were called when somebody last asked; only those come back

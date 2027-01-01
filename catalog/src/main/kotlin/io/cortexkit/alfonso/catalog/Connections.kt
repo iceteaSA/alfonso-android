@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.connections.ConnectionPage
 import io.cortexkit.alfonso.bridge.connections.ListRow
+import io.cortexkit.alfonso.bridge.connections.Note
 import io.cortexkit.alfonso.bridge.connections.Reach
 import io.cortexkit.alfonso.bridge.connections.Standing
 import io.cortexkit.alfonso.bridge.connections.State
@@ -59,7 +60,7 @@ fun ConnectionsScreen(page: ConnectionsPage?, does: (OnConnections) -> Unit, goe
         ConnectionWords.empty(list)?.let { item("nothing") { Empty(say(it), Sign.Link) } }
         if (list.rows.isEmpty() && list.reading) item("reading") { Waiting(say(R.string.conn_reading)) }
         for (note in list.notes) note(say(ConnectionWords.note(note)))
-        if (list.notes.isNotEmpty()) item("again") { Box(Modifier.padding(horizontal = 24.dp)) { TextLink(say(ConnectionWords.tryAgain()), { does(OnConnections.Pull) }) } }
+        if (list.notes.any { it !is Note.GithubEnded }) item("again") { Box(Modifier.padding(horizontal = 24.dp)) { TextLink(say(ConnectionWords.tryAgain()), { does(OnConnections.Pull) }) } }
     }
 }
 

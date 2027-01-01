@@ -378,6 +378,12 @@ pub struct AbilityRow {
     pub acts: bool,
     /// Its check box, with what is changed and not saved. `None` if this app doesn't understand how it stands.
     pub checked: Option<bool>,
+    /// What is saved, even when the draft says otherwise.
+    pub saved_changes: bool,
+    /// The second check box, only while the ability is checked and the computer offers it.
+    pub changes: Option<bool>,
+    /// The second check box can be changed once its choices are ready.
+    pub can_edit_changes: bool,
     /// The check box can be changed.
     pub can_change: bool,
     /// It's changed and not saved.
@@ -410,6 +416,10 @@ pub enum AbilityNote {
     NotRead(Trouble),
     /// What it may reach has changed, and the choice has to be made again.
     ChooseAgain,
+    /// The access was saved, but permission to make changes wasn't.
+    ChangesStillOff,
+    /// The computer couldn't confirm whether it saved the choice.
+    SaveUnconfirmed,
     /// Nobody knows whether it was saved.
     NotKnown,
 }

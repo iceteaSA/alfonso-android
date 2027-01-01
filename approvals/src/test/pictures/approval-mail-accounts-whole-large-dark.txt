@@ -17,9 +17,9 @@ button “iCloud, ada@example.com”  16,526 276x95.7
     32,538 80.3x37 iCloud
     32,575 214.3x34.7 ada@example.com
 box “iCloud”, on  292,550 48x48
-box “Inbox”, on  32,621.7 312x42.3
+box “Inbox”, on  32,621.7 312x12.3
     48,633.7 70x37 Inbox
-button “Allow”  16,666 328x52
-    145,673.7 70.3x37 Allow
-button “Don't allow”  16,728 328x52
-    112,735.7 136.3x37 Don't allow
+button “Allow”  16,636 328x67
+    145,651 70.3x37 Allow
+button “Don't allow”  16,713 328x67
+    112,728 136.3x37 Don't allow

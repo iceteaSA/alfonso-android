@@ -1,0 +1,343 @@
+{
+ "schema": "ck.computer/v1",
+ "read_at_ms": 1798737500000,
+ "cortexkit": {
+  "version": "0.25.73",
+  "system": "windows-x86_64",
+  "started_at_ms": 1798733000000,
+  "resources": {},
+  "cpu_last_hour": {}
+ },
+ "parts": [
+  {
+   "module_id": "prefrontal",
+   "name": "Agent Coordination",
+   "version": "0.1.18",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "aft",
+   "name": "Agent Foundational Toolkit",
+   "version": "0.86.0",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "striatum",
+   "name": "AI Model Routing",
+   "version": "0.1.10",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "basal",
+   "name": "Automations",
+   "version": "0.1.7",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "engram",
+   "name": "Backup and Restore",
+   "version": "0.1.8",
+   "state": "stopped",
+   "enabled": true,
+   "live": false,
+   "health": "unknown",
+   "health_line": "No health report",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "cerebellum",
+   "name": "Browser and Computer Use",
+   "version": "0.4.0",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "callosum",
+   "name": "Connected Devices",
+   "version": "0.1.18",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "claustrum",
+   "name": "Credential Vault",
+   "version": "0.13.0",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "magic-context",
+   "name": "Magic Context",
+   "version": "1.0.0-alpha.9",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "broca",
+   "name": "Model Runner",
+   "version": "0.4.304",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "plexus",
+   "name": "Service Connections",
+   "version": "0.1.5",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   }
+  },
+  {
+   "module_id": "mcp-stdio-adapter",
+   "name": "MCP Gateway",
+   "state": "running",
+   "enabled": true,
+   "live": true,
+   "health": "ok",
+   "health_line": "Running normally",
+   "causes": [],
+   "resources": {
+    "status": "measured",
+    "memory_bytes": 41943040
+   },
+   "cpu_last_hour": {
+    "cpu_ms": 1200,
+    "covered_ms": 3600000
+   },
+   "comes_with": [
+    "plexus"
+   ]
+  }
+ ],
+ "updates": {
+  "report": {
+   "schema": "ck.upgrade.check/v1",
+   "checked_at_ms": 1798736900000,
+   "index": {
+    "state": "ok",
+    "signed_at_ms": 1798736600000,
+    "reason": null
+   },
+   "plan_digest": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+   "updates": [
+    {
+     "id": "core",
+     "name": "CortexKit",
+     "from": "0.25.73",
+     "to": "0.25.79",
+     "finish": "service_restart",
+     "notes_url": null
+    },
+    {
+     "id": "alfonso-desktop",
+     "name": "Alfonso",
+     "from": "0.5.99",
+     "to": "0.5.101",
+     "finish": "app_restart",
+     "notes_url": null
+    },
+    {
+     "id": "prefrontal",
+     "name": "Agent Coordination",
+     "from": "0.1.18",
+     "to": "0.1.21",
+     "finish": "module_restart",
+     "notes_url": null
+    },
+    {
+     "id": "aft",
+     "name": "Agent Foundational Toolkit",
+     "from": "0.86.0",
+     "to": "0.88.0",
+     "finish": "module_restart",
+     "notes_url": null
+    },
+    {
+     "id": "striatum",
+     "name": "AI Model Routing",
+     "from": "0.1.10",
+     "to": "0.1.11",
+     "finish": "module_restart",
+     "notes_url": null
+    },
+    {
+     "id": "callosum",
+     "name": "Connected Devices",
+     "from": "0.1.18",
+     "to": "0.1.20",
+     "finish": "module_restart",
+     "notes_url": null
+    },
+    {
+     "id": "claustrum",
+     "name": "Credential Vault",
+     "from": "0.13.0",
+     "to": "0.14.0",
+     "finish": "module_restart",
+     "notes_url": null
+    },
+    {
+     "id": "magic-context",
+     "name": "Magic Context",
+     "from": "1.0.0-alpha.9",
+     "to": "1.0.0",
+     "finish": "module_restart",
+     "notes_url": null
+    },
+    {
+     "id": "broca",
+     "name": "Model Runner",
+     "from": "0.4.304",
+     "to": "0.4.305",
+     "finish": "module_restart",
+     "notes_url": null
+    }
+   ],
+   "held": [],
+   "app": {
+    "installed": "0.5.99",
+    "staged": null,
+    "restart_needed": false
+   },
+   "unmanaged": []
+  },
+  "refreshing": false,
+  "apply": null,
+  "app_placement": null,
+  "undo": null
+ },
+ "update_from_here": {
+  "possible": true
+ }
+}

@@ -19,6 +19,10 @@
     <string name="page_share">Share</string>
     <!-- In the menu behind the three dots: keeps the web page as a file on the phone. A command. -->
     <string name="page_save">Save</string>
+    <!-- Line above the web page for as long as the app shows its demo. The app itself has the same line (demo_notice): write it in the same words. -->
+    <string name="page_demo">This is a demo. Nothing leaves this phone.</string>
+    <!-- Button at the end of that line: ends the demo. The same word as in the app (demo_leave). A command. -->
+    <string name="page_demo_leave">Leave</string>
 
     <!-- Below a turning wheel, before the web page opens: the computer collects its files. -->
     <string name="page_preparing">Preparing the page on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>

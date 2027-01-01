@@ -1,0 +1,15 @@
+button “Back”  14,30 44x44
+heading “Paused”  131.3,42 57.3x19.7
+    131.3,42 57.3x19.7 Paused
+button “Order the paper for the new signs, Paused by Moss”  16,84 288x78
+    76,93 187x42 in 2 lines Order the paper for the new signs
+    76,135 95.7x18 Paused by Moss
+button “Tide table every morning, Turned off for Juniper”  16,162 288x57
+    76,171 179.7x21 Tide table every morning
+    76,192 127.3x18 Turned off for Juniper
+button “Prices for Saturday’s cake, Compares three bakeries every evening”  16,219 288x78
+    76,228 187x42 in 2 lines Prices for Saturday’s cake
+    76,270 187x18 Compares three bakeries every evening
+button “Nightly backup check, Checks every night whether the backup of the photos is whole.”  16,297 288x57
+    76,306 155x21 Nightly backup check
+    76,327 187x18 Checks every night whether the backup of the photos is whole.

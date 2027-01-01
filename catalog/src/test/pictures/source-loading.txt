@@ -1,9 +1,0 @@
-sheet “Source code”  0,64 360x756
-heading “Source code”  22,100 270x25
-    22,100 270x25 Source code
-button “Close”  302,92 44x44
-text “@cortexkit/flow-board-tidy”  22,142 190.7x19
-    22,142 190.7x19 @cortexkit/flow-board-tidy
-text “Loading source code…, 40 KB of 96 KB”  16,173 328x63
-    62,185 162x21 Loading source code…
-    62,206 86.7x18 40 KB of 96 KB

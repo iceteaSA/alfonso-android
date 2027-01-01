@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Juniper”  124.3,44 111x32
+    164.3,48 71x24.3 Juniper
+text “Run “magick identify”, In the folder harbour-walk, studio, studio: Die Berechtigung wird noch widerrufen. Bis dahin ist der Zugriff vielleicht noch erlaubt., Die Regel gilt noch auf studio, bis die Änderung dort bestätigt ist.”  32,106 296x352.3
+    32,106 272.7x37 Run “magick identify”
+    32,143 294x37.3 In the folder harbour-walk
+    32,180.3 73.7x35.3 studio
+    32,215.7 296x138.7 in 4 lines studio: Die Berechtigung wird noch widerrufen. Bis dahin ist der Zugriff vielleicht noch erlaubt.
+    32,354.3 296x104 in 3 lines Die Regel gilt noch auf studio, bis die Änderung dort bestätigt ist.
+text “The key for the printer’s website, Use it to order prints, Wurde auf home-pc widerrufen. Auf anderen Computern läuft der Widerruf…, home-pc: Wurde widerrufen, attic: Nicht bestätigt, Die Regel gilt noch auf attic, bis die Änderung dort bestätigt ist.”  32,498.3 296x321.7
+    32,498.3 296x74 in 2 lines The key for the printer’s website
+    32,572.3 233.7x37.3 Use it to order prints
+    32,609.7 296x138.7 in 4 lines Wurde auf home-pc widerrufen. Auf anderen Computern läuft der Widerruf…
+    32,748.3 296x69.3 in 2 lines home-pc: Wurde widerrufen
+    32,817.7 226x34.7 attic: Nicht bestätigt

@@ -2,11 +2,46 @@
 
 use phone_question::{
     Answer, AnswerError, Command, DecimalMark, Event, Field, FormField, Given, NotYet, Notice,
-    Opening, Page, Problem, TapEnd, What, Why,
+    Opening, Page, Problem, SpokenInto, TapEnd, What, Why,
 };
 use serde_json::json;
 
 use crate::support::{Phone, STUDIO, chosen, form, listed, of, opening, own_of, row, sample, with};
+
+#[test]
+fn spelling_fragments_belong_to_the_exact_field_and_round() {
+    let mut record = form(1, 2);
+    record["context"] = json!("Review the deployment.");
+    record["rounds"][0]["questions"][0]["subtitle"] = json!("Pick a region.");
+    record["rounds"][0]["questions"][0]["options"][1]["detail"] = json!("A backup region.");
+    record["thread"] = json!([{"who": "user", "text": "Claude", "atMs": 5}]);
+    let mut phone = Phone::at(&record);
+    phone.types(of("codeName"), "CortexKit");
+    let fragments = |field, round| {
+        phone
+            .question
+            .spelling_fragments(&SpokenInto { field, round })
+    };
+    assert_eq!(
+        fragments(Field::Own("the_route".into()), 2).unwrap(),
+        [
+            "Plan the release",
+            "Review the deployment.",
+            "Route",
+            "Pick a region.",
+            "A",
+            "B",
+            "A backup region."
+        ]
+    );
+    assert_eq!(
+        fragments(of("codeName"), 2).unwrap(),
+        ["Plan the release", "Review the deployment.", "Name"]
+    );
+    assert!(fragments(Field::Own("the_route".into()), 1).is_none());
+    assert!(fragments(of("the_route"), 2).is_none());
+    assert!(fragments(Field::Note, 0).is_none());
+}
 
 fn problem(page: &Page, id: &str) -> Option<Problem> {
     row(page, id).problem.clone()

@@ -99,6 +99,8 @@ object ApprovalWords {
                 null -> null
                 Without.OnlyInforms -> Heading(say(R.string.approval_informs))
                 Without.Elsewhere -> Heading(say(R.string.approval_elsewhere))
+                // The old words have none for it. Its note has them.
+                Without.KeyNotListed -> null
             }
             is State.Checking, is State.Signing -> Heading(say(R.string.approval_verifying))
             is State.AtTheVault -> atTheVault(state.step, page)
@@ -145,8 +147,10 @@ object ApprovalWords {
             ?: say(whoDid(settled.by, R.string.approval_you_declined, R.string.approval_other_device_declined, R.string.approval_fonso_declined, R.string.approval_declined))
         is Ending.Unclear -> answered(how.text, settled.by) ?: say(R.string.approval_unclear)
         Ending.Expired -> say(R.string.approval_expired_unanswered)
-        Ending.Withdrawn -> say(R.string.approval_withdrawn)
+        // No invented page has ended with a Stop. The recorded ones bring the shared words.
+        Ending.Withdrawn, Ending.PersonStopped -> say(R.string.approval_withdrawn)
         Ending.AccessAdded -> say(R.string.approval_access_added)
+        Ending.ApprovalRecorded -> say(R.string.approval_recorded)
     }
 
     private fun answered(choice: CardText?, by: By): Sentence? = quoted(choice?.text)?.let {
@@ -164,10 +168,12 @@ object ApprovalWords {
     private fun outcome(settled: Settled): Sentence? {
         when (settled.how) {
             is Ending.Allowed -> {}
-            is Ending.Declined, is Ending.Unclear, Ending.Expired, Ending.Withdrawn, Ending.AccessAdded -> return null
+            is Ending.Declined, is Ending.Unclear, Ending.Expired, Ending.Withdrawn, Ending.AccessAdded,
+            Ending.PersonStopped, Ending.ApprovalRecorded -> return null
         }
         return when (val outcome = settled.outcome) {
-            null -> say(R.string.outcome_waiting)
+            null -> null
+            Outcome.Awaited -> say(R.string.outcome_waiting)
             Outcome.Done -> say(R.string.outcome_done)
             is Outcome.NotDone -> notDone(outcome.reason)
             Outcome.NotKnown -> say(R.string.outcome_unknown)
@@ -266,6 +272,7 @@ object ApprovalWords {
         is CardLine.NoCheck -> noCheck(line.why)
         CardLine.NotOffered -> say(R.string.line_not_offered)
         CardLine.PhoneNotAccepted -> say(R.string.line_phone_not_accepted, inside(computerOf(page.place)))
+        CardLine.YesNotAccepted -> say(R.string.line_yes_not_accepted, inside(computerOf(page.place)))
         CardLine.NotAnswered -> say(R.string.line_not_answered)
         CardLine.NotSent -> if (page.what?.field?.cleared == true) say(R.string.approval_sealed_not_sent)
             else say(R.string.line_not_sent, first(computerOf(page.place)))
@@ -283,8 +290,6 @@ object ApprovalWords {
     }
 
     fun isRunOnce(page: Page, offer: Offer) = page.what?.kind == Kind.SandboxEscape && offer.id == "run_once" && offer.allows
-
-    fun requestName(page: Page): Sentence? = quoted(page.requestCallsItself?.text)?.let { say(R.string.request_calls_itself, it) }
 
     /** Why Android can't check that it's the person. */
     internal fun noCheck(why: NoCheck): Sentence = when (why) {
@@ -339,7 +344,7 @@ object ApprovalWords {
         Kind.SandboxEscape -> say(R.string.escape_title)
         Kind.Consent, Kind.ToolPermission, Kind.MacosPermission, Kind.Install, Kind.FlowDecision, is Kind.Other -> null
         // These are signed, and SignedWords makes the question of what is signed.
-        Kind.Permission, Kind.Settings, Kind.SecretUse, Kind.VaultAccess -> null
+        Kind.Permission, Kind.Settings, Kind.SecretUse, Kind.VaultAccess, Kind.RecoveryTransfer -> null
         // It has a page of its own.
         Kind.RecoveryFile -> null
     }
@@ -348,7 +353,7 @@ object ApprovalWords {
     fun warning(kind: Kind): Sentence? = when (kind) {
         Kind.SandboxEscape -> say(R.string.escape_warning)
         Kind.Consent, Kind.ToolPermission, Kind.MacosPermission, Kind.Install, Kind.FlowDecision, Kind.Permission, Kind.Settings, Kind.SecretUse, Kind.VaultAccess,
-        Kind.RecoveryFile, is Kind.Other -> null
+        Kind.RecoveryFile, Kind.RecoveryTransfer, is Kind.Other -> null
     }
 
     fun keepsRunning(command: Command): Sentence? = if (command.keepsRunning) say(R.string.escape_keeps_running) else null
@@ -422,13 +427,6 @@ object ApprovalWords {
     }
 
     private fun cardTitle(check: Check): Line = check.question.text.ifBlank { null }?.let(Line::Own) ?: Line.Ours(say(R.string.check_title))
-
-    /** What stands on the main button when it has no words of the card. It names what this phone has. */
-    fun allowWith(means: Means): Sentence = when (means) {
-        Means.Fingerprint -> say(R.string.check_allow_fingerprint)
-        Means.Face -> say(R.string.check_allow_face)
-        Means.ScreenLock -> say(R.string.check_allow_screen_lock)
-    }
 
     private fun nameIn(who: Who?): Filling? = when (who) {
         is Who.Fonso -> aFonso(who.fonso.name)

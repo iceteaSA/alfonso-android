@@ -19,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -88,6 +90,9 @@ private fun InLook(moments: Moments, faces: Faces, overlays: Overlays, isOnPaper
     val configuration = LocalConfiguration.current
     val look = remember(context, configuration) { Look(context) }
     moments.Runs()
+    val real = LocalClipboard.current
+    val areWaysOpen = WaysOut.areOpen
+    val clipboard = remember(real, areWaysOpen) { WaysOut.clipboard(real) }
     CompositionLocalProvider(
         LocalLook provides look,
         LocalMoments provides moments,
@@ -97,20 +102,24 @@ private fun InLook(moments: Moments, faces: Faces, overlays: Overlays, isOnPaper
         LocalTextSelectionColors provides look.selection,
         // Nobody else may ask for the direction of the phone, which can speak another language than the app.
         LocalLayoutDirection provides look.direction,
+        LocalClipboard provides clipboard,
     ) {
         val taken = remember { TakenAbove() }
         Column(Modifier.fillMaxSize().then(if (isOnPaper) Modifier.background(look.colors.paper) else Modifier)) {
             Box(Modifier.onSizeChanged { taken.height = it.height }) { above() }
-            Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(taken)) {
-                overlays.Page(content)
-                overlays.Over()
+            CompositionLocalProvider(LocalTakenAbove provides taken) {
+                Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(taken).then(with(WaysOut) { Modifier.keepsWordsInside() })) {
+                    overlays.Page(content)
+                    overlays.Over()
+                }
             }
         }
     }
 }
 
 /** What stands above the page has kept clear of Android's status bar already, so the page doesn't do it a second time. */
-private class TakenAbove : WindowInsets {
+@Stable
+internal class TakenAbove : WindowInsets {
     var height by mutableIntStateOf(0)
 
     override fun getTop(density: Density) = height
@@ -199,6 +208,9 @@ object Typefaces {
 
 /** For the few words that stand out among others in the phone's typeface. */
 internal val strong get() = FontWeight(Face.PHONE.weightFor(600))
+
+/** What stands above the page, for the few that ask Android for the height of its bars themselves instead of keeping clear of what is left of them. */
+internal val LocalTakenAbove = staticCompositionLocalOf { TakenAbove() }
 
 internal val LocalLook = staticCompositionLocalOf<Look> { error("A part stands outside of AlfonsoLook") }
 internal val LocalFaces = staticCompositionLocalOf<Faces> { error("A part stands outside of AlfonsoLook") }

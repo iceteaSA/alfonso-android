@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.BudgetsPage
 import io.cortexkit.alfonso.bridge.features.CatalogPage
+import io.cortexkit.alfonso.bridge.features.ComputerDevicesPage
 import io.cortexkit.alfonso.bridge.features.ConnectionsPage
 import io.cortexkit.alfonso.bridge.features.ContextPage
 import io.cortexkit.alfonso.bridge.features.FoldersPage
@@ -30,6 +31,7 @@ import io.cortexkit.alfonso.bridge.features.SignInsPage
 import io.cortexkit.alfonso.bridge.features.ThreadsPage
 import io.cortexkit.alfonso.bridge.features.VerifyPage
 import io.cortexkit.alfonso.bridge.features.WorkerPage
+import io.cortexkit.alfonso.bridge.mail.MailContent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -113,7 +115,10 @@ class FonsoPage internal constructor(
  */
 class DetailsPage internal constructor(
     made: Made,
-    /** The work that the Fonso has given to others: what runs, then what is paused, then everything else. */
+    /**
+     * The work that the Fonso has given to others: what runs, what waits to start, what is paused, then everything
+     * else.
+     */
     val work: Rows<WorkLine>,
     /** The open questions, and what else waits for the person at this Fonso, in the order of the bell. */
     val open: Rows<NeedsRow>,
@@ -482,7 +487,7 @@ class Pages internal constructor() {
 
     private val foldersNow = MutableStateFlow<FeaturePage<FoldersPage>?>(null)
 
-    /** The page "Projects and workspaces" of one computer. */
+    /** The page "Folder approvals" of one computer. */
     val folders: StateFlow<FeaturePage<FoldersPage>?> get() = foldersNow
 
     private val historyNow = MutableStateFlow<FeaturePage<HistoryPage>?>(null)
@@ -594,6 +599,21 @@ class Pages internal constructor() {
 
     /** The restore card and the result of a tap, for one open computer page. */
     val restore: StateFlow<FeaturePage<RestorePage>?> get() = restoreNow
+
+    private val computerDevicesNow = MutableStateFlow<FeaturePage<ComputerDevicesPage>?>(null)
+
+    /** The Devices section on the paired computer's page. */
+    val computerDevices: StateFlow<FeaturePage<ComputerDevicesPage>?> get() = computerDevicesNow
+
+    private val mailNow = MutableStateFlow<FeaturePage<MailContent>?>(null)
+
+    /** The latest row or page of Mail, always with its finished words. */
+    val mail: StateFlow<FeaturePage<MailContent>?> get() = mailNow
+
+    private val allComputersNow = MutableStateFlow<FeaturePage<io.cortexkit.alfonso.bridge.computers.Page>?>(null)
+
+    /** The four pages. They share one answer of each computer, so they're told together. */
+    val allComputers: StateFlow<FeaturePage<io.cortexkit.alfonso.bridge.computers.Page>?> get() = allComputersNow
 
     /** Only for the thread that reads from the core. It throws when a step doesn't fit, and then the page stays as it was. */
     internal fun take(core: Int, batch: Batch) {
@@ -800,6 +820,9 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Members -> membersNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Members?)?.membersPage)
             is io.cortexkit.alfonso.bridge.features.Open.Worker -> workerNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Worker?)?.workerPage)
             is io.cortexkit.alfonso.bridge.features.Open.Restore -> restoreNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Restore?)?.restorePage)
+            is io.cortexkit.alfonso.bridge.features.Open.ComputerDevices -> computerDevicesNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.ComputerDevices?)?.computerDevicesPage)
+            is io.cortexkit.alfonso.bridge.features.Open.Mail -> mailNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Mail?)?.mailPage)
+            io.cortexkit.alfonso.bridge.features.Open.AllComputers -> allComputersNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.AllComputers?)?.page)
         }
     }
 
@@ -836,6 +859,9 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Members -> membersNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.Worker -> workerNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.Restore -> restoreNow.value = null
+            is io.cortexkit.alfonso.bridge.features.Open.ComputerDevices -> computerDevicesNow.value = null
+            is io.cortexkit.alfonso.bridge.features.Open.Mail -> mailNow.value = null
+            io.cortexkit.alfonso.bridge.features.Open.AllComputers -> allComputersNow.value = null
         }
     }
 
@@ -896,5 +922,8 @@ class Pages internal constructor() {
         membersNow.value = null
         workerNow.value = null
         restoreNow.value = null
+        computerDevicesNow.value = null
+        mailNow.value = null
+        allComputersNow.value = null
     }
 }

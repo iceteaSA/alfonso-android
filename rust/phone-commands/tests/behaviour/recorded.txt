@@ -149,74 +149,191 @@ card: Summarize history
   can't run: Some("not_managed")
   run: HowPressed { is_held: true, is_checked: false }, on: false
 
-== mc-user-commands-samples-v8/agent-memory-delete-preview.json
+== mc-user-commands-samples-v13/agent-memory-delete-preview.json
 card: Delete agent memories
   value Memory ids, comma-separated: Text("1")
   preview: IsThere
   effect: Deletes 1 agent memory for good, with their history, embeddings and search entries.
-  Memories: 1 memories
+  Memories: 1 memory
   History entries: 0 entries
   run: HowPressed { is_held: true, is_checked: true }, on: true
 
-== mc-user-commands-samples-v8/agent-memory-delete-run.json
+== mc-user-commands-samples-v13/agent-memory-delete-run.json
 end: Applied of Delete agent memories
-  Memories deleted: 1 memories
+  Memories deleted: 1 memory
 
-== mc-user-commands-samples-v8/describe.json
+== mc-user-commands-samples-v13/describe.json
 list: Flush context [magic-context/flush]
 list: Summarize history [magic-context/wrapup]
 
-== mc-user-commands-samples-v8/docs-proposal-dismiss-preview.json
+== mc-user-commands-samples-v13/docs-proposal-dismiss-preview.json
 card: Dismiss docs proposal
   value Docs proposal id: Number("1")
   preview: IsThere
   effect: Sets docs proposal 1 aside (1 change to ARCHITECTURE.md); the documents stay as they are.
   Proposal: 1
-  Changes: 1 changes
+  Changes: 1 change
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/docs-proposal-dismiss-run.json
+== mc-user-commands-samples-v13/docs-proposal-dismiss-run.json
 end: Applied of Dismiss docs proposal
-  Proposals dismissed: 1 proposals
+  Proposals dismissed: 1 proposal
 
-== mc-user-commands-samples-v8/dreamer-run-now-preview-locked.json
+== mc-user-commands-samples-v13/dreamer-run-now-preview-locked.json
 card: Run dreamer task now
-  value Task: Choice(Some("classify-memories") of Classify memories, Shorten memory cues, Tidy memories, Maintain project documents, Map memories to files, Learn from corrections, Refresh primers, Check recent memories, Check all memories)
+  value Task: Choice(Some("classify-memories") of Classify memories, Shorten memory cues, Tidy memories, Memory keeper, Maintain project documents, Map memories to files, Learn from corrections, Refresh primers, Check recent memories, Check all memories)
   preview: IsThere
   can't run: Some("locked")
   run: HowPressed { is_held: false, is_checked: false }, on: false
 
-== mc-user-commands-samples-v8/dreamer-run-now-preview.json
+== mc-user-commands-samples-v13/dreamer-run-now-preview.json
 card: Run dreamer task now
-  value Task: Choice(Some("classify-memories") of Classify memories, Shorten memory cues, Tidy memories, Maintain project documents, Map memories to files, Learn from corrections, Refresh primers, Check recent memories, Check all memories)
+  value Task: Choice(Some("classify-memories") of Classify memories, Shorten memory cues, Tidy memories, Memory keeper, Maintain project documents, Map memories to files, Learn from corrections, Refresh primers, Check recent memories, Check all memories)
   preview: IsThere
   effect: Runs the task "Classify memories" for this project now; it counts as the task's scheduled run.
   Failures in a row: 0
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/dreamer-run-now-run.json
+== mc-user-commands-samples-v13/dreamer-run-now-run.json
 end: Started of Run dreamer task now
   Dreamer run: 2
 
-== mc-user-commands-samples-v8/dreamer-undo-run-preview.json
+== mc-user-commands-samples-v13/dreamer-undo-run-preview.json
 card: Undo dreamer run
   value Dreamer run id: Number("1")
   preview: IsThere
   effect: Reverts 1 memory change of dreamer run 1 as one undo; 1 changed since stays as it is.
-  Memories restored: 1 memories
-  Left alone: 1 memories
+  Memories restored: 1 memory
+  Left alone: 1 memory
   table: Undo
     Memory 9: Ready (Success)
     Memory 10 changed after the run: Out of date (Warning)
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/dreamer-undo-run-run.json
+== mc-user-commands-samples-v13/dreamer-undo-run-run.json
 end: Applied of Undo dreamer run
-  Memories restored: 1 memories
-  Left alone: 1 memories
+  Memories restored: 1 memory
+  Left alone: 1 memory
   Memory 10 changed after the run: Out of date (Warning)
 
-== mc-user-commands-samples-v8/global-memory-edit-preview.json
+== mc-user-commands-samples-v13/flush-preview-available.json
+card: Flush context
+  preview: IsThere
+  effect: Lands queued drops in one rebuild
+  Queued drops: 1 part
+  Drops remove: about 1.2k tokens
+  Rewrites once: about 1.2k tokens
+  figure: Context after: 9%, was Some("10%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/flush-preview-first-head-and-drops.json
+card: Flush context
+  preview: IsThere
+  effect: Shows this chat its project's memories and documents, and lands queued drops in one rebuild
+  Memory changes: 2 memories
+  Queued drops: 1 part
+  Drops remove: about 1.2k tokens
+  Rewrites once: about 1.2k tokens
+  figure: Context after: 9%, was Some("10%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/flush-preview-first-head.json
+card: Flush context
+  preview: IsThere
+  effect: Shows this chat its project's memories and documents in one rebuild
+  Memory changes: 2 memories
+  Rewrites once: about 1.2k tokens
+  figure: Context after: 10%, was Some("10%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/flush-preview-memory-changes-and-drops.json
+card: Flush context
+  preview: IsThere
+  effect: Shows the changed memories and lands queued drops in one rebuild
+  Memory changes: 1 memory
+  Queued drops: 1 part
+  Drops remove: about 1.2k tokens
+  Rewrites once: about 1.2k tokens
+  figure: Context after: 9%, was Some("10%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/flush-preview-memory-changes.json
+card: Flush context
+  preview: IsThere
+  effect: Shows the changed memories in one rebuild
+  Memory changes: 1 memory
+  Rewrites once: about 1.2k tokens
+  figure: Context after: 10%, was Some("10%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/flush-preview-new-summaries-and-memory.json
+card: Flush context
+  preview: IsThere
+  effect: Replaces the summarized messages with their summaries and shows the changed memories in one rebuild
+  Memory changes: 1 memory
+  Summaries replace: about 200 tokens
+  Rewrites once: about 421 tokens
+  figure: Context after: 0%, was Some("<1%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/flush-preview-new-summaries-memory-and-drops.json
+card: Flush context
+  preview: IsThere
+  effect: Replaces the summarized messages with their summaries, shows the changed memories and lands queued drops in one rebuild
+  Memory changes: 1 memory
+  Summaries replace: about 200 tokens
+  Queued drops: 1 part
+  Drops remove: about 94 tokens
+  Rewrites once: about 421 tokens
+  figure: Context after: 0%, was Some("<1%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/flush-preview-new-summaries.json
+card: Flush context
+  preview: IsThere
+  effect: Replaces the summarized messages with their summaries in one rebuild
+  Summaries replace: about 200 tokens
+  Rewrites once: about 421 tokens
+  figure: Context after: 0%, was Some("<1%")
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/flush-preview-not-managed.json
+card: Flush context
+  preview: IsThere
+  can't run: Some("not_managed")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== mc-user-commands-samples-v13/flush-preview-nothing-to-land.json
+card: Flush context
+  preview: IsThere
+  can't run: Some("nothing_to_land")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== mc-user-commands-samples-v13/flush-preview-queued-in-recent-tail.json
+card: Flush context
+  preview: IsThere
+  can't run: Some("queued_in_recent_tail")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== mc-user-commands-samples-v13/flush-preview-summary-running.json
+card: Flush context
+  preview: IsThere
+  can't run: Some("summary_running")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== mc-user-commands-samples-v13/flush-preview-thinking-hold.json
+card: Flush context
+  preview: IsThere
+  can't run: Some("thinking_hold")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== mc-user-commands-samples-v13/flush-run.json
+end: Scheduled of Flush context
+  Parts dropped: 1 part
+  Tokens removed: about 1.2k tokens
+  Prompt after: about 8.8k tokens
+
+== mc-user-commands-samples-v13/global-memory-edit-preview.json
 card: Edit global memory
   value Memory id: Number("1")
   value New text (empty keeps it): Text("")
@@ -224,102 +341,126 @@ card: Edit global memory
   value Importance 0-100 (-1 keeps it): Number("-1")
   preview: IsThere
   effect: Changes this global memory's category. History keeps the old row; undo restores it.
-  Memories: 1 memories
+  Memories: 1 memory
   table: Now | After
     Text length: 22 characters | 22 characters
     Importance: 50 | 50
     Revision: 1 | 2
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/global-memory-edit-run.json
+== mc-user-commands-samples-v13/global-memory-edit-run.json
 end: Applied of Edit global memory
-  Memories changed: 1 memories
+  Memories changed: 1 memory
   Revision: 2
 
-== mc-user-commands-samples-v8/not-in-subject.json
+== mc-user-commands-samples-v13/memory-delete-approval_busy.json
+end: NothingRan(Said("approval_busy")) of Delete project memories
+
+== mc-user-commands-samples-v13/memory-delete-approval_declined.json
+end: NothingRan(Said("approval_declined")) of Delete project memories
+
+== mc-user-commands-samples-v13/memory-delete-approval_expired.json
+end: NothingRan(Said("approval_expired")) of Delete project memories
+
+== mc-user-commands-samples-v13/memory-delete-approval_unavailable.json
+end: NothingRan(Said("approval_unavailable")) of Delete project memories
+
+== mc-user-commands-samples-v13/not-in-subject.json
 card: Archive workspace memories
   value Memory ids, comma-separated: Text("1"), not taken
   preview: NeedsValues
   run: HowPressed { is_held: false, is_checked: false }, on: false
 
-== mc-user-commands-samples-v8/note-delete-preview.json
+== mc-user-commands-samples-v13/note-delete-approval_busy.json
+end: NothingRan(Said("approval_busy")) of Delete notes
+
+== mc-user-commands-samples-v13/note-delete-approval_declined.json
+end: NothingRan(Said("approval_declined")) of Delete notes
+
+== mc-user-commands-samples-v13/note-delete-approval_expired.json
+end: NothingRan(Said("approval_expired")) of Delete notes
+
+== mc-user-commands-samples-v13/note-delete-approval_unavailable.json
+end: NothingRan(Said("approval_unavailable")) of Delete notes
+
+== mc-user-commands-samples-v13/note-delete-preview.json
 card: Delete notes
   value Note ids, comma-separated: Text("1")
   preview: IsThere
   effect: Deletes 1 note of this project for good.
-  Notes: 1 notes
+  Notes: 1 note
   run: HowPressed { is_held: true, is_checked: true }, on: true
 
-== mc-user-commands-samples-v8/note-delete-run.json
+== mc-user-commands-samples-v13/note-delete-run.json
 end: Applied of Delete notes
-  Notes deleted: 1 notes
+  Notes deleted: 1 note
 
-== mc-user-commands-samples-v8/note-dismiss-preview.json
+== mc-user-commands-samples-v13/note-dismiss-preview.json
 card: Dismiss notes
   value Note ids, comma-separated: Text("1")
   preview: IsThere
   effect: Dismisses 1 note of this project; agents stop seeing it.
-  Notes: 1 notes
+  Notes: 1 note
   Already dismissed: 0 notes
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/note-dismiss-run.json
+== mc-user-commands-samples-v13/note-dismiss-run.json
 end: Applied of Dismiss notes
-  Notes dismissed: 1 notes
+  Notes dismissed: 1 note
 
-== mc-user-commands-samples-v8/note-edit-preview.json
+== mc-user-commands-samples-v13/note-edit-preview.json
 card: Edit note
   value Note id: Number("1")
   value New text: Text("1")
   preview: IsThere
   effect: Replaces this note's text; agents see the new text.
-  Notes: 1 notes
+  Notes: 1 note
   table: Now | After
     Text length: 15 characters | 21 characters
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/note-edit-run.json
+== mc-user-commands-samples-v13/note-edit-run.json
 end: Applied of Edit note
-  Notes changed: 1 notes
+  Notes changed: 1 note
 
-== mc-user-commands-samples-v8/observation-dismiss-preview.json
+== mc-user-commands-samples-v13/observation-dismiss-preview.json
 card: Dismiss observations
   value Observation ids, comma-separated: Text("1")
   preview: IsThere
   effect: Takes 1 observation out of review; no memory is written.
-  Observations: 1 observations
+  Observations: 1 observation
   Already reviewed: 0 observations
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/observation-dismiss-run.json
+== mc-user-commands-samples-v13/observation-dismiss-run.json
 end: Applied of Dismiss observations
-  Observations dismissed: 1 observations
+  Observations dismissed: 1 observation
 
-== mc-user-commands-samples-v8/observation-promote-preview.json
+== mc-user-commands-samples-v13/observation-promote-preview.json
 card: Save observation as memory
   value Observation id: Number("1")
   value Category: Choice(Some("base:communication") of Communication, Preferences, Boundaries, Working style, Identity, Engineering practice, Dev environment)
   preview: IsThere
   effect: Saves this observation as a global memory under Preferences; the review task skips it.
-  Memories: 1 memories
+  Memories: 1 memory
   Text length: 20 characters
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/observation-promote-run.json
+== mc-user-commands-samples-v13/observation-promote-run.json
 end: Applied of Save observation as memory
-  Memories saved: 1 memories
+  Memories saved: 1 memory
   Memory id: 11
 
-== mc-user-commands-samples-v8/preview-stale.json
+== mc-user-commands-samples-v13/preview-stale.json
 card: Archive workspace memories
   value Memory ids, comma-separated: Text("1")
   preview: Reads
   run: HowPressed { is_held: false, is_checked: false }, on: false
   notice: NothingRan(Stale)
 
-== mc-user-commands-samples-v8/project-memory-archive-capped-run.json
+== mc-user-commands-samples-v13/project-memory-archive-capped-run.json
 end: Applied of Archive project memories
-  Memories archived: 1 memories
+  Memories archived: 1 memory
   Memory 5: already archived: Off
   Memory 6: already archived: Off
   Memory 7: already archived: Off
@@ -336,39 +477,39 @@ end: Applied of Archive project memories
   Memory 18: already archived: Off
   More unchanged: 4 memories
 
-== mc-user-commands-samples-v8/project-memory-archive-mixed-run.json
+== mc-user-commands-samples-v13/project-memory-archive-mixed-run.json
 end: Applied of Archive project memories
-  Memories archived: 1 memories
+  Memories archived: 1 memory
   Memory 2: already archived: Off
   Memory 3: history can't record: Unavailable
 
-== mc-user-commands-samples-v8/project-memory-archive-preview.json
+== mc-user-commands-samples-v13/project-memory-archive-preview.json
 card: Archive project memories
   value Memory ids, comma-separated: Text("1")
   preview: IsThere
   effect: Archives 1 project memory; agents stop seeing them. Restore brings them back.
-  Memories: 1 memories
+  Memories: 1 memory
   Already archived: 0 memories
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/project-memory-archive-run.json
+== mc-user-commands-samples-v13/project-memory-archive-run.json
 end: Applied of Archive project memories
-  Memories archived: 1 memories
+  Memories archived: 1 memory
 
-== mc-user-commands-samples-v8/project-memory-delete-preview.json
+== mc-user-commands-samples-v13/project-memory-delete-preview.json
 card: Delete project memories
   value Memory ids, comma-separated: Text("1")
   preview: IsThere
   effect: Deletes 1 project memory for good, with their history, embeddings and search entries.
-  Memories: 1 memories
+  Memories: 1 memory
   History entries: 0 entries
   run: HowPressed { is_held: true, is_checked: true }, on: true
 
-== mc-user-commands-samples-v8/project-memory-delete-run.json
+== mc-user-commands-samples-v13/project-memory-delete-run.json
 end: Applied of Delete project memories
-  Memories deleted: 1 memories
+  Memories deleted: 1 memory
 
-== mc-user-commands-samples-v8/project-memory-edit-preview.json
+== mc-user-commands-samples-v13/project-memory-edit-preview.json
 card: Edit project memory
   value Memory id: Number("1")
   value New text (empty keeps it): Text("")
@@ -376,75 +517,86 @@ card: Edit project memory
   value Importance 0-100 (-1 keeps it): Number("-1")
   preview: IsThere
   effect: Changes this project memory's text and importance. History keeps the old row; undo restores it.
-  Memories: 1 memories
+  Memories: 1 memory
   table: Now | After
     Text length: 33 characters | 45 characters
     Importance: 50 | 80
     Revision: 1 | 2
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/project-memory-edit-run.json
+== mc-user-commands-samples-v13/project-memory-edit-run.json
 end: Applied of Edit project memory
-  Memories changed: 1 memories
+  Memories changed: 1 memory
   Revision: 2
 
-== mc-user-commands-samples-v8/project-memory-restore-preview.json
+== mc-user-commands-samples-v13/project-memory-restore-preview.json
 card: Restore project memories
   value Memory ids, comma-separated: Text("1")
   preview: IsThere
   effect: Restores 1 archived project memory; agents see them again.
-  Memories: 1 memories
+  Memories: 1 memory
   Not archived: 0 memories
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/project-memory-restore-run.json
+== mc-user-commands-samples-v13/project-memory-restore-run.json
 end: Applied of Restore project memories
-  Memories restored: 1 memories
+  Memories restored: 1 memory
 
-== mc-user-commands-samples-v8/project-memory-undo-preview.json
+== mc-user-commands-samples-v13/project-memory-undo-preview.json
 card: Undo a project memory change
   value Memory id: Number("1")
   value Revision to undo: Number("1")
   preview: IsThere
   effect: Restores this project memory as it was before revision 2. Undo can take that back too.
-  Memories: 1 memories
+  Memories: 1 memory
   table: Now | After
     Text length: 44 characters | 36 characters
     Importance: 50 | 50
     Revision: 2 | 3
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/project-memory-undo-run.json
+== mc-user-commands-samples-v13/project-memory-undo-run.json
 end: Applied of Undo a project memory change
-  Memories changed: 1 memories
+  Memories changed: 1 memory
   Revision: 3
 
-== mc-user-commands-samples-v8/status-unknown-command.json
+== mc-user-commands-samples-v13/status-unknown-command.json
 card: Archive workspace memories
   value Memory ids, comma-separated: Text("1")
   preview: Failed
   run: HowPressed { is_held: false, is_checked: false }, on: false
 
-== mc-user-commands-samples-v8/unknown-subject.json
+== mc-user-commands-samples-v13/unknown-subject.json
 card: Archive workspace memories
   value Memory ids, comma-separated: Text("1")
   preview: Failed
   run: HowPressed { is_held: false, is_checked: false }, on: false
 
-== mc-user-commands-samples-v8/workspace-memory-archive-preview.json
+== mc-user-commands-samples-v13/workspace-memory-archive-preview.json
 card: Archive workspace memories
   value Memory ids, comma-separated: Text("1")
   preview: IsThere
   effect: Archives 1 workspace memory; agents stop seeing them. Restore brings them back.
-  Memories: 1 memories
+  Memories: 1 memory
   Already archived: 0 memories
   run: HowPressed { is_held: false, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/workspace-memory-archive-run.json
+== mc-user-commands-samples-v13/workspace-memory-archive-run.json
 end: Applied of Archive workspace memories
-  Memories archived: 1 memories
+  Memories archived: 1 memory
 
-== mc-user-commands-samples-v8/wrapup-preview-building.json
+== mc-user-commands-samples-v13/wrapup-preview-available.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: IsThere
+  effect: Older messages become summaries over one or more model runs; they leave the prompt at the next rebuild or with flush.
+  To summarize: 4 messages
+  Raw history: about 400 tokens
+  Stay raw: 20 messages
+  Summarizer: Ready (Success)
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/wrapup-preview-building.json
 card: Summarize history
   value Keep the newest N messages: Number("20")
   preview: IsThere
@@ -455,7 +607,7 @@ card: Summarize history
   Summarizer: Building (Info)
   run: HowPressed { is_held: true, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/wrapup-preview-paused-account-wait.json
+== mc-user-commands-samples-v13/wrapup-preview-paused-account-wait.json
 card: Summarize history
   value Keep the newest N messages: Number("20")
   preview: IsThere
@@ -467,7 +619,7 @@ card: Summarize history
   Waits for: 1m 0s
   run: HowPressed { is_held: true, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/wrapup-preview-paused-failed-run.json
+== mc-user-commands-samples-v13/wrapup-preview-paused-failed-run.json
 card: Summarize history
   value Keep the newest N messages: Number("20")
   preview: IsThere
@@ -478,12 +630,40 @@ card: Summarize history
   Summarizer: Paused (Warning)
   run: HowPressed { is_held: true, is_checked: false }, on: true
 
-== mc-user-commands-samples-v8/wrapup-run-not-ready.json
+== mc-user-commands-samples-v13/wrapup-preview-personal.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: IsThere
+  effect: Older messages become summaries over one or more model runs; they replace messages in the prompt once, when it's done.
+  To summarize: 4 messages
+  Raw history: about 400 tokens
+  Stay raw: 20 messages
+  Summarizer: Ready (Success)
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== mc-user-commands-samples-v13/wrapup-preview-unavailable.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: IsThere
+  can't run: Some("within_keep")
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== mc-user-commands-samples-v13/wrapup-run-no-safe-boundary.json
+end: NothingRan(Said("no_safe_boundary")) of Summarize history
+
+== mc-user-commands-samples-v13/wrapup-run-not-ready.json
 card: Summarize history
   value Keep the newest N messages: Number("20")
   preview: Reads
   run: HowPressed { is_held: true, is_checked: false }, on: false
   notice: NothingRan(NotReady)
+
+== mc-user-commands-samples-v13/wrapup-run.json
+card: Summarize history
+  value Keep the newest N messages: Number("20")
+  preview: IsThere
+  no run
+  doing: Summarizes(None)
 
 == mc-app-read-samples-v42/summarizer-idle-counts-unknown.json
 behind the chat: nothing

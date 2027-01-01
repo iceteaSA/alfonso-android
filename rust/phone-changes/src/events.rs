@@ -16,7 +16,7 @@ use crate::{Card, Records, RecordsLine, RecordsState, VaultState, VaultYes};
 
 pub use signed_answers::{Answer, Call, ChangeId, ComputerId, Millis, StorageTrouble};
 
-/// How a send has ended, as the client library says it.
+/// How a send ended, including a change stopped before it reached the client library.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outcome {
     /// The service has answered.
@@ -33,6 +33,8 @@ pub enum Outcome {
 /// What is known about the reason when a send surely didn't run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WhyNot {
+    /// The feature withdrew permission to dispatch this call. Waiting for a connection cannot make it valid.
+    NotDispatched,
     /// There was no way to the computer, or the service isn't there for a reason that has no word of its own.
     NotReady,
     /// The service, or the whole computer, is being updated and will be there again in a moment.

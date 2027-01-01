@@ -11,8 +11,8 @@ use phone_approval::phone_signed::{Pairing, PublicKey, Session};
 use phone_approval::{Part, Signer};
 use phone_feature::world::{Dice, Said, Toy, computer, run};
 use phone_feature::{
-    Call, ComputerKey, Event, Facts, Failure, Feature, Found, Key, Millis, Now, Offers, Order,
-    Random, SignEnd, SigningHere, Told,
+    Call, ComputerKey, Event, Facts, Failure, Feature, Found, Key, Millis, Now, Number, Offers,
+    Order, Random, SignEnd, SigningHere, Told,
 };
 use phone_verify::{Asks, Sheet, Stage, Touch};
 use serde_json::{Value, json};
@@ -47,7 +47,7 @@ fn pairing(computer: &ComputerKey) -> String {
 }
 
 /// The person's key works at each computer.
-fn signing(computer: &ComputerKey) -> SigningHere {
+pub(super) fn signing(computer: &ComputerKey) -> SigningHere {
     let device = Pairing::new(DEVICE).expect("a fingerprint");
     SigningHere::Ready(Box::new(Signer {
         key: public(),
@@ -56,7 +56,7 @@ fn signing(computer: &ComputerKey) -> SigningHere {
     }))
 }
 
-fn sign(bytes: &[u8]) -> Vec<u8> {
+pub(super) fn sign(bytes: &[u8]) -> Vec<u8> {
     let signature: Signature = key().sign(bytes);
     signature.to_der().as_bytes().to_vec()
 }
@@ -418,6 +418,180 @@ fn the_page_that_somebody_closes_without_an_answer_opens_again() {
     assert!(phone.hears(Event::Wakes).contains(&calls));
 }
 
+fn expected_question(earlier_call_lost: bool) -> (Phone, Number, Value, Orders) {
+    const QUESTIONS: phone_feature::ExpectedQuestions =
+        &[("callosum", "allow_alfonso_to_answer_approvals")];
+    let mut phone = Phone::new();
+    let key = phone.facts.computers[0].key.clone();
+    phone.hears(Event::Facts);
+    if earlier_call_lost {
+        phone.hears(Event::Expects(key.clone(), 5, 1, QUESTIONS));
+        phone.hears(Event::ExpectsNoMore(key.clone(), 5, 1, false));
+    }
+    let watch = phone
+        .hears(Event::Found(Key::passing("closed"), Found::Nothing))
+        .into_iter()
+        .find_map(|order| match order {
+            Order::Watch { number, .. } => Some(number),
+            _ => None,
+        })
+        .expect("watches presence");
+    phone.hears(Event::WatchStands(watch));
+    phone.hears(Event::Expects(key.clone(), 5, 2, QUESTIONS));
+    let cases: Value = serde_json::from_str(include_str!(
+        "../../../phone-verify/fixtures/presence-words-v1/cases.json"
+    ))
+    .unwrap();
+    let mut notice = cases["words_watch"]["notices"][0].clone();
+    notice["computer"] = key.as_str().into();
+    notice["pairing_id"] = pairing(&key).into();
+    notice["expires_at_ms"] = (phone.now.real + LASTS).into();
+    let orders = phone.hears(Event::Frame(watch, notice.to_string().into_bytes()));
+    (phone, watch, notice, orders)
+}
+
+#[test]
+fn the_expected_prompt_is_ordered_only_after_its_sheet() {
+    let (mut phone, _, _, orders) = expected_question(false);
+    assert!(orders.contains(&Order::Calls(OpenVerify::ByItself)));
+    assert!(
+        !orders
+            .iter()
+            .any(|order| matches!(order, Order::Sign { .. }))
+    );
+    let orders = phone.hears(Event::Opened(1, OpenVerify::ByItself));
+    assert!(
+        matches!(orders.as_slice(), [Order::ApprovalKeyFront(1, _), Order::Shows(1, page), Order::Sign { .. }]
+        if page.sheet.as_ref().is_some_and(|sheet| sheet.stage == Stage::Checking)),
+        "{orders:?}"
+    );
+}
+
+#[test]
+fn a_call_lost_before_the_store_read_blocks_later_automatic_checks() {
+    let (mut phone, _, _, orders) = expected_question(true);
+    assert!(orders.contains(&Order::Calls(OpenVerify::ByItself)));
+    let orders = phone.hears(Event::Opened(1, OpenVerify::ByItself));
+    assert!(
+        matches!(orders.as_slice(), [Order::ApprovalKeyFront(1, _), Order::Shows(1, page)]
+        if page.sheet.as_ref().is_some_and(|sheet| sheet.approve == phone_verify::Approve::Works)),
+        "{orders:?}"
+    );
+}
+
+#[test]
+fn a_question_that_ends_before_its_page_opens_does_not_order_a_prompt() {
+    let (mut phone, watch, notice, _) = expected_question(false);
+    let end = json!({"request_id": notice["request_id"], "ended": "withdrawn"});
+    phone.hears(Event::Frame(watch, end.to_string().into_bytes()));
+    let orders = phone.hears(Event::Opened(1, OpenVerify::ByItself));
+    assert!(
+        !orders
+            .iter()
+            .any(|order| matches!(order, Order::Sign { .. }))
+    );
+}
+
+#[test]
+fn the_page_waits_for_a_press_if_the_call_ends_or_overlaps_before_it_opens() {
+    for overlaps in [false, true] {
+        let (mut phone, _, _, _) = expected_question(false);
+        let key = phone.facts.computers[0].key.clone();
+        if overlaps {
+            phone.hears(Event::Expects(
+                key.clone(),
+                5,
+                3,
+                &[("callosum", "allow_alfonso_to_answer_approvals")],
+            ));
+            // Even when the other call has answered, this question is no longer unambiguous.
+            phone.hears(Event::ExpectsNoMore(key, 5, 3, true));
+        } else {
+            phone.hears(Event::ExpectsNoMore(key, 5, 2, true));
+        }
+        let orders = phone.hears(Event::Opened(1, OpenVerify::ByItself));
+        assert!(
+            matches!(orders.as_slice(), [Order::ApprovalKeyFront(1, _), Order::Shows(1, page)]
+            if page.sheet.as_ref().is_some_and(|sheet| sheet.approve == phone_verify::Approve::Works && sheet.failure.is_none())),
+            "{orders:?}"
+        );
+    }
+}
+
+#[test]
+fn the_end_of_the_call_does_not_cancel_an_ordered_prompt() {
+    let (mut phone, _, _, _) = expected_question(false);
+    let orders = phone.hears(Event::Opened(1, OpenVerify::ByItself));
+    let (number, signature) = orders
+        .into_iter()
+        .find_map(|order| match order {
+            Order::Sign { number, bytes, .. } => Some((number, SignEnd::Signature(sign(&bytes)))),
+            _ => None,
+        })
+        .expect("an open sheet has its check");
+    let key = phone.facts.computers[0].key.clone();
+    assert!(
+        !phone
+            .hears(Event::ExpectsNoMore(key, 5, 2, true))
+            .contains(&Order::Forget(number))
+    );
+    assert!(
+        phone
+            .hears(Event::Signed(number, signature))
+            .iter()
+            .any(|order| matches!(order, Order::Ask { .. }))
+    );
+}
+
+#[test]
+fn a_check_that_opens_elsewhere_before_the_page_takes_precedence() {
+    let (mut phone, _, _, _) = expected_question(false);
+    Arc::make_mut(&mut phone.facts).is_presence_check_busy = true;
+    phone.hears(Event::Facts);
+    let orders = phone.hears(Event::Opened(1, OpenVerify::ByItself));
+    assert!(
+        matches!(orders.as_slice(), [Order::ApprovalKeyFront(1, _), Order::Shows(1, page)]
+        if page.sheet.as_ref().is_some_and(|sheet| sheet.approve == phone_verify::Approve::Works)),
+        "{orders:?}"
+    );
+}
+
+#[test]
+fn a_late_automatic_signature_is_discarded_after_close_or_replacement() {
+    for close in [true, false] {
+        let (mut phone, watch, mut notice, _) = expected_question(false);
+        let orders = phone.hears(Event::Opened(1, OpenVerify::ByItself));
+        let (number, signature) = orders
+            .into_iter()
+            .find_map(|order| match order {
+                Order::Sign { number, bytes, .. } => {
+                    Some((number, SignEnd::Signature(sign(&bytes))))
+                }
+                _ => None,
+            })
+            .expect("an open sheet has its check");
+        let orders = if close {
+            phone.hears(Event::Closed(1))
+        } else {
+            notice["summary"] = "A different question".into();
+            notice["summary_sha256"] = format!("sha256:{}", hex(b"A different question")).into();
+            phone.hears(Event::Frame(watch, notice.to_string().into_bytes()))
+        };
+        assert!(orders.contains(&Order::Forget(number)), "{orders:?}");
+        assert!(
+            !orders
+                .iter()
+                .any(|order| matches!(order, Order::Sign { .. }))
+        );
+        let orders = phone.hears(Event::Signed(number, signature));
+        assert!(
+            !orders
+                .iter()
+                .any(|order| matches!(order, Order::Ask { .. }))
+        );
+    }
+}
+
 /// What the watches are opened with, in their order.
 fn watches(orders: &Orders) -> Vec<Value> {
     let its = orders.iter().filter_map(|order| match order {
@@ -493,7 +667,7 @@ fn with_marks_the_time_left_is_known_at_once() {
     phone.hears(Event::Frame(watch, notice.to_string().into()));
     phone.hears(Event::Frame(watch, br#"{"replayed":true}"#.to_vec()));
     let orders = phone.hears(Event::Opened(1, OpenVerify::ByItself));
-    let [Order::Shows(1, page)] = &orders[..] else {
+    let [Order::ApprovalKeyFront(1, _), Order::Shows(1, page)] = &orders[..] else {
         panic!("{orders:?}");
     };
     let sheet = page.sheet.as_ref().expect("a sheet");
@@ -591,7 +765,7 @@ impl Phone {
         self.told = told;
         assert_eq!(orders, [Order::Calls(OpenVerify::ByItself)]);
         let orders = self.hears(Event::Opened(1, OpenVerify::ByItself));
-        let [Order::Shows(1, page)] = &orders[..] else {
+        let [Order::ApprovalKeyFront(1, _), Order::Shows(1, page)] = &orders[..] else {
             panic!("{orders:?}");
         };
         page.sheet.clone().expect("a sheet")

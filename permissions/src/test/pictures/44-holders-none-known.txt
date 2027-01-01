@@ -12,5 +12,5 @@ field “Search permissions, ”  16,178 328x48
     60,190.7 140.7x23 Search permissions
 text “home-pc isn’t answering, so its permissions aren’t listed here.”  16,236 328x66
     66,248 262x42 in 2 lines home-pc isn’t answering, so its permissions aren’t listed here.
-text “This phone isn’t allowed to see permissions on studio.”  16,302 328x66
-    66,314 262x42 in 2 lines This phone isn’t allowed to see permissions on studio.
+text “This phone isn’t allowed to view permissions on studio.”  16,302 328x66
+    66,314 262x42 in 2 lines This phone isn’t allowed to view permissions on studio.

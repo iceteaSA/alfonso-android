@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Juniper”  124.3,44 111x32
+    164.3,48 71x24.3 Juniper
+text “The key for the printer’s website, Use it to order prints, home-pc, studio, home-pc: Couldn’t revoke this. It’s still allowed., studio can’t do that right now, so nothing was changed. Try again later.”  32,106 172x565
+    32,106 172x111 in 3 lines The key for the printer’s website
+    32,217 172x74.7 in 2 lines Use it to order prints
+    32,291.7 172x67.3 in 2 lines home-pc, studio
+    32,359 172x138.7 in 4 lines home-pc: Couldn’t revoke this. It’s still allowed.
+    32,497.7 172x173.3 in 5 lines studio can’t do that right now, so nothing was changed. Try again later.
+button “Revoke, The key for the printer’s website, Revoke”  216,365 112x46.3
+    229,373 86x30.3 Revoke
+text “home-pc:”  32,677 103.3x34.7
+    32,677 103.3x34.7 home-pc:
+text “The disk is full, so Credential Vault can’t save anything. / Free up some space, then try again.”  32,711.7 296x108.3
+    32,711.7 296x112 in 3 lines The disk is full, so Credential Vault can’t save anything.

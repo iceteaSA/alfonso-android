@@ -6,6 +6,8 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+approval-standing.workspace = true
+approval-words.workspace = true
 base64 = "0.22"
 card-words.workspace = true
 # Its canonical JSON (RFC 8785) is what everything else that this phone signs is written with.

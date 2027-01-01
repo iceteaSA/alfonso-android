@@ -628,6 +628,8 @@ pub struct Ability {
     pub acts: bool,
     /// Whether it's on for the Fonso.
     pub access: Access,
+    /// What is saved for making changes. No member means the computer cannot offer it.
+    pub changes: Option<bool>,
     /// The code why it can't be used.
     pub unavailable: Option<Arc<str>>,
     /// It's off, and what was begun before may still end.

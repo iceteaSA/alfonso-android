@@ -1,0 +1,26 @@
+button “Back”  14,38 44x44
+heading “Assign to Maximiliane Konstantinopel”  68,40.3 272x39.3
+    68,40.3 272x39.3 in 2 lines Assign to Maximiliane Konstantinopel
+heading “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.receivable.and.ev…orthern-branch.example.com”  22,92 316x50
+    72,92 266x50 in 2 lines accounts.receivable.and.ev…orthern-branch.example.com
+text “This limits Maximiliane Konstantinopel’s Gmail and Apple Mail tools to assigned mail, in every account.”  30,164 300x63
+    30,164 300x63 in 3 lines This limits Maximiliane Konstantinopel’s Gmail and Apple Mail tools to assigned mail, in every account.
+text “It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Maximiliane Konstantinopel’s chats stays there.”  30,232 300x54
+    30,232 300x54 in 3 lines It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Maximiliane Konstantinopel’s chats stays there.
+heading “Receiving”  22,323.3 70.7x21
+    22,323.3 70.7x21 Receiving
+button “What counts?”  251.7,324 86.3x20
+    251.7,324 86.3x20 What counts?
+button “Remove this rule, From”  296,363 48x40
+text “the.person.who.sends.all.of.the.invoices@correspondence.example.org”  44,417 250x32.7
+    44,417 250x32.7 in 2 lines the.person.who.sends.all.of.the.i…oices@correspondence.example.org
+button “Remove the.person.who.sends.all.of.the.invoices@correspondence.example.org”  294,409.3 34x48
+field “From, ”  32,463.7 296x48
+    32,463.7 113.3x21 
+button “Remove this rule, Subject contains”  296,515.7 48x40
+field “Subject contains, Invoice for the lamps in the upper hall and the two on the stairs”  32,555.7 296x36
+    32,555.7 454x21 Invoice for the lamps in the upper hall and the two on the stairs
+text “When Alfonso finds new mail from the.person.who.sends.all.of.the.invoices@correspondence.example.org with “Invoice for the lamps in the upper hall and the two on the stairs” in the subject, Maximiliane Konstantinopel is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.”  24,607.7 312x118.3
+    24,607.7 312x126 in 7 lines When Alfonso finds new mail from the.person.who.sends.all.of.the.invoices@correspondence.example.org with “Invoice for the lamps in the upper hall and the two on the stairs” in the subject, Maximiliane Konstantinopel is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+button “Limit access and assign, with your fingerprint, Limit access and assign”  16,728 328x52
+    107.3,743.7 173.7x21 Limit access and assign

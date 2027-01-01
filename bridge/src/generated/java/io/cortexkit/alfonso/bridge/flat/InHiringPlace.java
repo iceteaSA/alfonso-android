@@ -32,32 +32,42 @@ public final class InHiringPlace extends Table {
   public String name() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public String folders(int j) { int o = __offset(8); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int foldersLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InHiringInWorkspace workspace() { return workspace(new io.cortexkit.alfonso.bridge.flat.InHiringInWorkspace()); }
+  public io.cortexkit.alfonso.bridge.flat.InHiringInWorkspace workspace(io.cortexkit.alfonso.bridge.flat.InHiringInWorkspace obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String folders(int j) { int o = __offset(10); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int foldersLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
   public StringVector foldersVector() { return foldersVector(new StringVector()); }
-  public StringVector foldersVector(StringVector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public StringVector foldersVector(StringVector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean hasOwnFolder() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInHiringPlace(FlatBufferBuilder builder,
       int kindOffset,
       int nameOffset,
-      int foldersOffset) {
-    builder.startTable(3);
+      int workspaceOffset,
+      int foldersOffset,
+      boolean hasOwnFolder) {
+    builder.startTable(5);
     InHiringPlace.addFolders(builder, foldersOffset);
+    InHiringPlace.addWorkspace(builder, workspaceOffset);
     InHiringPlace.addName(builder, nameOffset);
     InHiringPlace.addKind(builder, kindOffset);
+    InHiringPlace.addHasOwnFolder(builder, hasOwnFolder);
     return InHiringPlace.endInHiringPlace(builder);
   }
 
-  public static void startInHiringPlace(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInHiringPlace(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(0, kindOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
-  public static void addFolders(FlatBufferBuilder builder, int foldersOffset) { builder.addOffset(2, foldersOffset, 0); }
+  public static void addWorkspace(FlatBufferBuilder builder, int workspaceOffset) { builder.addOffset(2, workspaceOffset, 0); }
+  public static void addFolders(FlatBufferBuilder builder, int foldersOffset) { builder.addOffset(3, foldersOffset, 0); }
   public static int createFoldersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFoldersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addHasOwnFolder(FlatBufferBuilder builder, boolean hasOwnFolder) { builder.addBoolean(4, hasOwnFolder, false); }
   public static int endInHiringPlace(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // kind
     builder.required(o, 6);  // name
+    builder.required(o, 8);  // workspace
     return o;
   }
 

@@ -1,5 +1,6 @@
 //! Off the account, from wherever the phone is.
 
+use phone_net::fakes::Instead;
 use serde_json::json;
 
 use crate::script::{Folder, Script};
@@ -18,13 +19,14 @@ fn leaves(world: &World, script: &mut Script) {
 
 #[test]
 fn somebody_else_takes_the_phone_off_while_the_service_doesnt_answer() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     world.service.is_away(true);
     let id = script.asks("leave", json!({}));
-    world.service.is_away(false);
+    // Removed first: between the two, a quick phone could already ask for its own removal.
     world.service.removes_the_phone();
+    world.service.is_away(false);
     script.end(id).expect("it's off the list");
     script.ends();
 }
@@ -39,7 +41,7 @@ fn a_new_phone_is_on_no_list() {
 
 #[test]
 fn after_a_join_without_a_connection_it_tries_again_until_it_knows() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     world.service.is_away(true);
     let (code, _) = script.fails("join", world.sign_in());
@@ -56,7 +58,7 @@ fn after_a_join_without_a_connection_it_tries_again_until_it_knows() {
 
 #[test]
 fn a_request_that_waits_is_withdrawn_also_in_the_next_run() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.service.wants_approval(true);
     let (mut script, _) = Script::opens(&folder);
     for is_next_run in [false, true] {
@@ -81,7 +83,7 @@ fn a_request_that_waits_is_withdrawn_also_in_the_next_run() {
 
 #[test]
 fn after_a_failed_pairing_and_in_the_middle_of_one() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     script.fails("pair", json!({"code": "no code"}));
@@ -97,7 +99,7 @@ fn after_a_failed_pairing_and_in_the_middle_of_one() {
 
 #[test]
 fn without_a_connection_nothing_is_lost_and_the_next_run_can_leave() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     world.pairs(&mut script);
@@ -120,11 +122,62 @@ fn without_a_connection_nothing_is_lost_and_the_next_run_can_leave() {
 
 #[test]
 fn in_the_back_too() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     script.does("back", json!({}));
     leaves(&world, &mut script);
     script.does("front", json!({}));
+    script.ends();
+}
+
+const REVIEW: &str = "device/removals/self/challenge";
+const REMOVE: &str = "device/removals/self";
+
+#[test]
+fn the_probe_does_not_press_a_warned_review() {
+    let (world, folder) = Folder::with_world(World::new());
+    let (mut script, _) = Script::opens(&folder);
+    script.does("join", world.sign_in());
+    world.service.instead(
+        REVIEW,
+        Instead::WithHeaders(vec![("ck-last-approver".into(), "true".into())]),
+    );
+    let (code, _) = script.fails("leave", json!({}));
+    assert_eq!(code, "last_approver");
+    assert_eq!(world.service.own_removal_requests(), (1, vec![]));
+    script.ends();
+}
+
+#[test]
+fn after_a_spent_review_the_probe_leaves_the_next_review_unpressed() {
+    let (world, folder) = Folder::with_world(World::new());
+    let (mut script, _) = Script::opens(&folder);
+    script.does("join", world.sign_in());
+    world
+        .service
+        .instead(REMOVE, Instead::refuses(409, "challenge_expired"));
+    let (code, why) = script.fails("leave", json!({}));
+    assert_eq!(code, "not_confirmed");
+    assert_eq!(why["reason"], "review_changed");
+    assert_eq!(world.service.own_removal_requests().1.len(), 1);
+    assert!(!world.service.has_left(world.service.enrollments()[0].0));
+    script.ends();
+}
+
+#[test]
+fn after_a_lost_answer_the_probe_does_not_press_again() {
+    let (world, folder) = Folder::with_world(World::new());
+    let (mut script, _) = Script::opens(&folder);
+    script.does("join", world.sign_in());
+    world.service.instead(REMOVE, Instead::NeverArrives);
+    world.service.instead(REMOVE, Instead::NeverArrives);
+    let (code, _) = script.fails("leave", json!({"timeout_ms": 30_000}));
+    assert_eq!(code, "not_confirmed");
+    let (challenges, bodies) = world.service.own_removal_requests();
+    assert_eq!(challenges, 2);
+    assert_eq!(bodies.len(), 2);
+    assert_eq!(bodies[0], bodies[1], "only the SDK repeated the request");
+    assert!(!world.service.has_left(world.service.enrollments()[0].0));
     script.ends();
 }

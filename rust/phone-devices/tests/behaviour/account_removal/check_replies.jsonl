@@ -1,0 +1,4 @@
+{"case":"taken","reply":{"check_id":"0123456789abcdef0123456789abcdef","expires_at_ms":1798600000000}}
+{"case":"not_paired","reply":{"check_id":null,"reason":"not_paired"}}
+{"case":"no_list","reply":{"check_id":null,"reason":"no_list"}}
+{"case":"unknown","reply":{"check_id":null,"reason":"unknown"}}

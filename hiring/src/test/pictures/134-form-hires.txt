@@ -1,0 +1,37 @@
+button “Close”  14,38 44x44
+heading “New Fonso”  137.3,50 85x19.7
+    137.3,50 85x19.7 New Fonso
+button “Hiring Harbour-letters”  16,92 328x50
+    32,106.7 160x21 Hiring Harbour-letters
+button “Tide-tables”  16,142 328x50
+    32,156.7 82.7x21 Tide-tables
+button “Change the look”  31,215 46x46
+field “Name, Harbour-letters”  90,214 149x48
+    90,214 113.3x21 Harbour-letters
+button “Another look”  249,228 81x20
+    249,228 81x20 Another look
+button “Project, Harbour walk”  16,284 328x50
+    32,298.7 52x21 Project
+    220.3,299.7 82.7x19 Harbour walk
+button “Workspace, Harbour”  16,334 328x50
+    32,348.7 80.7x21 Workspace
+    252.3,349.7 50.7x19 Harbour
+text “Computer, studio”  16,384 328x50
+    32,398.7 71.3x21 Computer
+    289,399.7 39x19 studio
+text “It works in ~/harbour-walk on studio.”  24,446 212.7x18
+    24,446 212.7x18 It works in ~/harbour-walk on studio.
+field “What is it in charge of?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,478 328x110
+    16,478 300x63 in 3 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,478 133.3x18 What is it in charge of?
+button “Kind, SWE head”  16,600 328x50
+    32,614.7 32.7x21 Kind
+    240.3,615.7 62.7x19 SWE head
+button “Model, Claude Opus 5.6”  16,650 328x50
+    32,664.7 45x21 Model
+    201,665.7 102x19 Claude Opus 5.6
+text “Reports to, Juniper”  16,700 328x26
+    32,714.7 75.3x21 Reports to
+    281.7,715.7 46.3x19 Juniper
+button “Hire Harbour-letters”  16,728 328x52
+    107,743.7 146.3x21 Hire Harbour-letters

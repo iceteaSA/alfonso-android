@@ -4,16 +4,22 @@ use std::collections::BTreeMap;
 
 use phone_changes::{Answer, LookId};
 use phone_documents::Rank;
+use phone_feature::{Offer, Offers};
 use phone_notes::{CallId, Document, ReviewId, SetNumber};
 use phone_permissions::{Prepare, PrepareId};
 use phone_question::{ReadEnd, ReadingId};
 use phone_views::{ComputerKey, Millis, Now, QuestionId};
+use phone_wire::services::CALLOSUM;
+use phone_wire::{COMPUTER_PAGE_READ, CONSENT_KEY_STATUS};
 
 use super::{Do, Doing, Number};
+use crate::alerts::From;
 use crate::calls::{self, Call};
-use crate::driver::{LookNumber, Order};
+use crate::driver::{LookNumber, Order, SessionId};
+use crate::meeting::{Meeting, PairingPage, StatusSource};
 use crate::pages::PageNumber;
 use crate::signing::Run;
+use crate::storing::Job;
 
 /// Whose a look is.
 enum Whose {
@@ -35,7 +41,8 @@ enum Whose {
     /// The text that has to be read before a yes to the open approval.
     Text(phone_approval::TextId),
     /// Whether a computer has the approval key.
-    Key(Number, Run),
+    Key(Number, Run, Option<StatusSource>),
+    PairingPage(From),
     /// Whether it has the second one.
     SecondKey(Number, Run),
     /// What there is to know of a chat beside its messages.
@@ -80,9 +87,7 @@ impl Doing {
         call: Call,
         time: Millis,
     ) -> LookNumber {
-        self.looks.last += 1;
-        let look = LookNumber(self.looks.last);
-        self.looks.open.insert(look, whose);
+        let look = self.remember_look(whose);
         self.act(Do::Order(Order::Look {
             look,
             computer,
@@ -90,6 +95,17 @@ impl Doing {
             time,
         }));
         look
+    }
+
+    fn remember_look(&mut self, whose: Whose) -> LookNumber {
+        let look = self.next_look();
+        self.looks.open.insert(look, whose);
+        look
+    }
+
+    pub(crate) fn next_look(&mut self) -> LookNumber {
+        self.looks.last += 1;
+        LookNumber(self.looks.last)
     }
 
     pub(super) fn look_for_a_tap(
@@ -157,7 +173,52 @@ impl Doing {
         call: Call,
         time: Millis,
     ) {
-        self.look(Whose::Key(number, run), computer, call, time);
+        self.look(Whose::Key(number, run, None), computer, call, time);
+    }
+
+    pub fn scope_key_look(&mut self, look: LookNumber, meeting: &Meeting) {
+        if let Some(Whose::Key(number, _, from)) = self.looks.open.get_mut(&look) {
+            *from = meeting.status_source(*number);
+        }
+    }
+
+    pub(crate) fn look_for_pairing_pages(
+        &mut self,
+        meeting: &mut Meeting,
+        offers_of: impl Fn(SessionId) -> Offers,
+    ) {
+        let signers = self.signers();
+        let pages = meeting.pairing_pages(signers.own_device(), |number, session| {
+            let offers = offers_of(session);
+            offers.of(CALLOSUM, COMPUTER_PAGE_READ) == Offer::Yes
+                && signers.status_needs_fallback(
+                    number,
+                    offers.of(CALLOSUM, CONSENT_KEY_STATUS) == Offer::No,
+                )
+        });
+        for page in pages {
+            match page {
+                PairingPage::Check(from, pairing) => {
+                    self.act(Do::Job(Job::CheckPairingBinding(from, pairing)))
+                }
+                PairingPage::Look(from) => {
+                    let computer = from.computer.clone();
+                    let session = from.session;
+                    let look = self.remember_look(Whose::PairingPage(from));
+                    self.act(Do::Order(Order::LookInSession {
+                        look,
+                        computer,
+                        session,
+                        call: Call {
+                            service: CALLOSUM,
+                            operation: COMPUTER_PAGE_READ,
+                            params: "{}".to_owned(),
+                        },
+                        time: super::signing::LOOK,
+                    }));
+                }
+            }
+        }
     }
 
     pub(super) fn look_for_the_second_key(
@@ -285,7 +346,13 @@ impl Doing {
     }
 
     /// The answer to a look, or that there is none.
-    pub fn looked(&mut self, look: LookNumber, answer: Option<Answer>, now: Now) {
+    pub fn looked(
+        &mut self,
+        look: LookNumber,
+        answer: Option<Answer>,
+        source: Option<(&mut Meeting, SessionId)>,
+        now: Now,
+    ) {
         // One that was forgotten may cross the order on its way.
         match self.looks.open.remove(&look) {
             None => {}
@@ -320,7 +387,21 @@ impl Doing {
             Some(Whose::Spending(computer, pairing, which)) => {
                 self.spending_names_were_read(computer, pairing, which, look, answer)
             }
-            Some(Whose::Key(number, run)) => self.key_was_looked_for(number, run, answer, now),
+            Some(Whose::Key(number, run, from)) => {
+                let capture = source.zip(from).and_then(|((meeting, session), status)| {
+                    (session == status.from.session).then_some((meeting, status))
+                });
+                self.key_was_looked_for(number, run, answer, capture, now);
+            }
+            Some(Whose::PairingPage(from)) => {
+                if let (Some((meeting, session)), Some(Answer::Body(bytes))) = (source, answer)
+                    && session == from.session
+                    && let Some((pairing, remote_id)) =
+                        meeting.capture_pairing_page(from, &bytes, self.signers().own_device())
+                {
+                    self.act(Do::Job(Job::KeepPairingBinding(pairing, remote_id)));
+                }
+            }
             Some(Whose::SecondKey(number, run)) => {
                 self.second_key_was_looked_for(number, run, answer, now);
             }

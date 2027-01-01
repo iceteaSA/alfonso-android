@@ -54,10 +54,10 @@
     <string name="line_choice_gone">This request changed while you were choosing. “%1$s” is gone; your other choices are kept.</string>
     <string name="line_choices_gone">This request changed while you were choosing. These choices are gone: %1$s. Your other choices are kept.</string>
     <string name="line_choices_more">%1$d more choices are gone.</string>
-    <string name="request_calls_itself">The request calls itself “%1$s”.</string>
     <string name="only_app_not_proven">This device can’t prove that it runs the official Alfonso app, so it can’t approve running this command. You can still decline.</string>
     <string name="line_not_offered">This choice is no longer offered. Open the card again.</string>
     <string name="line_phone_not_accepted">This phone can’t answer approvals on %1$s.</string>
+    <string name="line_yes_not_accepted">This phone isn’t set up to approve on %1$s yet. You can still decline.</string>
     <string name="line_not_sent">Nothing was sent. %1$s couldn’t be reached.</string>
     <string name="approval_sealed_for">Sealed on this phone. Only %1$s on %2$s can open it.</string>
     <string name="approval_sealed_on">Sealed on this phone. Only %1$s can open it.</string>
@@ -81,6 +81,7 @@
     <string name="quick_project">In the project “%1$s”</string>
     <string name="approval_not_built">This version of Alfonso can’t allow this kind of request. You can still decline it.</string>
     <string name="approval_access_added">Access added</string>
+    <string name="approval_recorded">Approval recorded</string>
     <string name="text_shown_here">%1$s · Shown only here</string>
     <string name="text_changed">The text has changed. Read it again.</string>
     <string name="programs_warning">The Fonso can make these programs run any code, through their options or the project’s build files, with your full access.</string>
@@ -254,5 +255,5 @@
     <string name="the_fonso">the Fonso</string>
     <string name="the_fonso_first">The Fonso</string>
     <string name="perm_sheet_and_more">%1$s and %2$d more</string>
-    <string name="amount_other">%1$s “%2$s”</string>
+    <string name="holder_project">Everyone in “%1$s”</string>
 </resources>

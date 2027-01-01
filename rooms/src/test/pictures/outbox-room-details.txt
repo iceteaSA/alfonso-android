@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+button “Members”  302,38 44x44
+heading “Harbour walk”  129,50 102x19.7
+    129,50 102x19.7 Harbour walk
+text “Today”  162.7,109 35x18
+    162.7,109 35x18 Today
+text “Please check the map.”  173.3,156 159.7x23
+text “Couldn’t be sent”  247.7,192 96.3x18
+    247.7,192 96.3x18 Couldn’t be sent
+text “Chat Views is missing a permission.”  136.7,212 207.3x18
+    136.7,212 207.3x18 Chat Views is missing a permission.
+button “Delete”  277.7,239 66.3x34
+    290.7,248 40.3x16.3 Delete
+text “And the estimate.”  207.7,296 125.3x23
+text “Couldn’t be sent”  247.7,332 96.3x18
+    247.7,332 96.3x18 Couldn’t be sent
+text “Chat Views is missing a permission.”  136.7,352 207.3x18
+    136.7,352 207.3x18 Chat Views is missing a permission.
+button “Open Permissions”  228.3,386 115.7x20
+    228.3,386 115.7x20 Open Permissions
+button “Delete”  277.7,429 66.3x34
+    290.7,438 40.3x16.3 Delete
+text “refusal_code”  256,472 88x19
+    256,472 88x19 refusal_code
+button “Copy details”  265.7,507 78.3x20
+    265.7,507 78.3x20 Copy details
+field “Message Harbour walk, ”  24,746.7 312x43
+    24,746.7 113.3x23 

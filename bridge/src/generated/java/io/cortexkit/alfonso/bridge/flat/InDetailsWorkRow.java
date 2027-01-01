@@ -37,27 +37,32 @@ public final class InDetailsWorkRow extends Table {
   public String failure() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer failureAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer failureInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDetailsWorkTime time() { return time(new io.cortexkit.alfonso.bridge.flat.InDetailsWorkTime()); }
-  public io.cortexkit.alfonso.bridge.flat.InDetailsWorkTime time(io.cortexkit.alfonso.bridge.flat.InDetailsWorkTime obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InDetailsWorkTime time(io.cortexkit.alfonso.bridge.flat.InDetailsWorkTime obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDetailsModelName model() { return model(new io.cortexkit.alfonso.bridge.flat.InDetailsModelName()); }
-  public io.cortexkit.alfonso.bridge.flat.InDetailsModelName model(io.cortexkit.alfonso.bridge.flat.InDetailsModelName obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InDetailsModelName model(io.cortexkit.alfonso.bridge.flat.InDetailsModelName obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDetailsScore score() { return score(new io.cortexkit.alfonso.bridge.flat.InDetailsScore()); }
-  public io.cortexkit.alfonso.bridge.flat.InDetailsScore score(io.cortexkit.alfonso.bridge.flat.InDetailsScore obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public long below() { int o = __offset(18); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
-  public String of() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer ofAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer ofInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InDetailsScore score(io.cortexkit.alfonso.bridge.flat.InDetailsScore obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long below() { int o = __offset(20); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public String of() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ofAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer ofInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
   public io.cortexkit.alfonso.bridge.flat.InDetailsTranscript transcript() { return transcript(new io.cortexkit.alfonso.bridge.flat.InDetailsTranscript()); }
-  public io.cortexkit.alfonso.bridge.flat.InDetailsTranscript transcript(io.cortexkit.alfonso.bridge.flat.InDetailsTranscript obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean canOpen() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean hasDay() { return 0 != __offset(26); }
-  public long day() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InDetailsTranscript transcript(io.cortexkit.alfonso.bridge.flat.InDetailsTranscript obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean canOpen() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean hasDay() { return 0 != __offset(28); }
+  public long day() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch launchWait() { return launchWait(new io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch()); }
+  public io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch launchWait(io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInDetailsWorkRow(FlatBufferBuilder builder,
       int keyOffset,
       int titleOffset,
       int doingOffset,
       int failureOffset,
+      int troubleOffset,
       int timeOffset,
       int modelOffset,
       int scoreOffset,
@@ -65,15 +70,18 @@ public final class InDetailsWorkRow extends Table {
       int ofOffset,
       int transcriptOffset,
       boolean canOpen,
-      long day) {
-    builder.startTable(12);
+      long day,
+      int launchWaitOffset) {
+    builder.startTable(14);
     InDetailsWorkRow.addDay(builder, day);
+    InDetailsWorkRow.addLaunchWait(builder, launchWaitOffset);
     InDetailsWorkRow.addTranscript(builder, transcriptOffset);
     InDetailsWorkRow.addOf(builder, ofOffset);
     InDetailsWorkRow.addBelow(builder, below);
     InDetailsWorkRow.addScore(builder, scoreOffset);
     InDetailsWorkRow.addModel(builder, modelOffset);
     InDetailsWorkRow.addTime(builder, timeOffset);
+    InDetailsWorkRow.addTrouble(builder, troubleOffset);
     InDetailsWorkRow.addFailure(builder, failureOffset);
     InDetailsWorkRow.addDoing(builder, doingOffset);
     InDetailsWorkRow.addTitle(builder, titleOffset);
@@ -82,24 +90,26 @@ public final class InDetailsWorkRow extends Table {
     return InDetailsWorkRow.endInDetailsWorkRow(builder);
   }
 
-  public static void startInDetailsWorkRow(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInDetailsWorkRow(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(1, titleOffset, 0); }
   public static void addDoing(FlatBufferBuilder builder, int doingOffset) { builder.addOffset(2, doingOffset, 0); }
   public static void addFailure(FlatBufferBuilder builder, int failureOffset) { builder.addOffset(3, failureOffset, 0); }
-  public static void addTime(FlatBufferBuilder builder, int timeOffset) { builder.addOffset(4, timeOffset, 0); }
-  public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(5, modelOffset, 0); }
-  public static void addScore(FlatBufferBuilder builder, int scoreOffset) { builder.addOffset(6, scoreOffset, 0); }
-  public static void addBelow(FlatBufferBuilder builder, long below) { builder.addInt(7, (int) below, (int) 0L); }
-  public static void addOf(FlatBufferBuilder builder, int ofOffset) { builder.addOffset(8, ofOffset, 0); }
-  public static void addTranscript(FlatBufferBuilder builder, int transcriptOffset) { builder.addOffset(9, transcriptOffset, 0); }
-  public static void addCanOpen(FlatBufferBuilder builder, boolean canOpen) { builder.addBoolean(10, canOpen, false); }
-  public static void addDay(FlatBufferBuilder builder, long day) { builder.addLong(11, day, 0L); }
+  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(4, troubleOffset, 0); }
+  public static void addTime(FlatBufferBuilder builder, int timeOffset) { builder.addOffset(5, timeOffset, 0); }
+  public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(6, modelOffset, 0); }
+  public static void addScore(FlatBufferBuilder builder, int scoreOffset) { builder.addOffset(7, scoreOffset, 0); }
+  public static void addBelow(FlatBufferBuilder builder, long below) { builder.addInt(8, (int) below, (int) 0L); }
+  public static void addOf(FlatBufferBuilder builder, int ofOffset) { builder.addOffset(9, ofOffset, 0); }
+  public static void addTranscript(FlatBufferBuilder builder, int transcriptOffset) { builder.addOffset(10, transcriptOffset, 0); }
+  public static void addCanOpen(FlatBufferBuilder builder, boolean canOpen) { builder.addBoolean(11, canOpen, false); }
+  public static void addDay(FlatBufferBuilder builder, long day) { builder.addLong(12, day, 0L); }
+  public static void addLaunchWait(FlatBufferBuilder builder, int launchWaitOffset) { builder.addOffset(13, launchWaitOffset, 0); }
   public static int endInDetailsWorkRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key
     builder.required(o, 8);  // doing
-    builder.required(o, 12);  // time
+    builder.required(o, 14);  // time
     return o;
   }
 

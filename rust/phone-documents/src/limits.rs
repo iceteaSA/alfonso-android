@@ -144,6 +144,10 @@ pub(crate) const WINDOW_LINES: usize = 200;
 /// A screen gets at most so many bytes at a time.
 pub(crate) const WINDOW_BYTES: usize = 64 * 1024;
 
+/// The words that somebody has found in a line are looked for so many lines above and below it, because a file changes meanwhile. It's the same
+/// on all phones.
+pub(crate) const MOVED: u64 = 200;
+
 /// A longer line is cut.
 pub(crate) const LINE: usize = 2_000;
 

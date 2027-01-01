@@ -9,20 +9,21 @@ public final class AskVariant {
   public static final int WrapKey = 1;
   public static final int Check = 2;
   public static final int CheckFor = 3;
-  public static final int ForAFeature = 4;
-  public static final int CheckToRun = 5;
-  public static final int SignIn = 6;
-  public static final int NewProofKey = 7;
-  public static final int Sign = 8;
-  public static final int DeleteKey = 9;
-  public static final int LookAtApprovalKey = 10;
-  public static final int ApprovalKey = 11;
-  public static final int SignApproval = 12;
-  public static final int TapKey = 13;
-  public static final int SignByTap = 14;
-  public static final int MakeSmaller = 15;
+  public static final int CheckAdding = 4;
+  public static final int ForAFeature = 5;
+  public static final int CheckToRun = 6;
+  public static final int SignIn = 7;
+  public static final int NewProofKey = 8;
+  public static final int Sign = 9;
+  public static final int DeleteKey = 10;
+  public static final int LookAtApprovalKey = 11;
+  public static final int ApprovalKey = 12;
+  public static final int SignApproval = 13;
+  public static final int TapKey = 14;
+  public static final int SignByTap = 15;
+  public static final int MakeSmaller = 16;
 
-  public static final String[] names = { "UnwrapKeys", "WrapKey", "Check", "CheckFor", "ForAFeature", "CheckToRun", "SignIn", "NewProofKey", "Sign", "DeleteKey", "LookAtApprovalKey", "ApprovalKey", "SignApproval", "TapKey", "SignByTap", "MakeSmaller", };
+  public static final String[] names = { "UnwrapKeys", "WrapKey", "Check", "CheckFor", "CheckAdding", "ForAFeature", "CheckToRun", "SignIn", "NewProofKey", "Sign", "DeleteKey", "LookAtApprovalKey", "ApprovalKey", "SignApproval", "TapKey", "SignByTap", "MakeSmaller", };
 
   public static String name(int e) { return names[e]; }
 }

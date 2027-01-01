@@ -1,0 +1,13 @@
+sheet “Review installation”  0,449 360x371
+heading “Review installation”  22,475 161x25
+    22,475 161x25 Review installation
+text “@example/flow-board-tidy, @example, @example/flow-board-tidy”  22,516 316x58
+    54,516 193x21 @example/flow-board-tidy
+    54,537 60.7x18 @example
+    54,555 176x19 @example/flow-board-tidy
+text “We haven’t heard back yet. Check the status before trying again.”  30,598 300x40
+    30,598 300x40 in 2 lines We haven’t heard back yet. Check the status before trying again.
+button “Check status”  16,662 328x52
+    133,677.7 94x21 Check status
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

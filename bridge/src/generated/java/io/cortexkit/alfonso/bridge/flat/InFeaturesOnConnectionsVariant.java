@@ -15,15 +15,17 @@ public final class InFeaturesOnConnectionsVariant {
   public static final int Draft = 7;
   public static final int AddRule = 8;
   public static final int EndRule = 9;
-  public static final int Choose = 10;
-  public static final int Approve = 11;
-  public static final int SwitchTool = 12;
-  public static final int MoreUses = 13;
-  public static final int HistoryAnew = 14;
-  public static final int OpenUse = 15;
-  public static final int CloseUse = 16;
+  public static final int Signs = 10;
+  public static final int ClosesSheet = 11;
+  public static final int Choose = 12;
+  public static final int Approve = 13;
+  public static final int SwitchTool = 14;
+  public static final int MoreUses = 15;
+  public static final int HistoryAnew = 16;
+  public static final int OpenUse = 17;
+  public static final int CloseUse = 18;
 
-  public static final String[] names = { "Goes", "Pull", "Set", "RemoveRule", "AskForAccess", "OpenCard", "StartRule", "Draft", "AddRule", "EndRule", "Choose", "Approve", "SwitchTool", "MoreUses", "HistoryAnew", "OpenUse", "CloseUse", };
+  public static final String[] names = { "Goes", "Pull", "Set", "RemoveRule", "AskForAccess", "OpenCard", "StartRule", "Draft", "AddRule", "EndRule", "Signs", "ClosesSheet", "Choose", "Approve", "SwitchTool", "MoreUses", "HistoryAnew", "OpenUse", "CloseUse", };
 
   public static String name(int e) { return names[e]; }
 }

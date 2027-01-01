@@ -7,6 +7,7 @@ use phone_views::{
     BellOrder, BoardSeen, FilterValue, KeptBoard, KeptRoom, Millis, Part, StoreAction,
 };
 
+use crate::library::SealedAddition;
 use crate::words::Words;
 
 /// Takes apart what one [`Output`](phone_views::Output) wants stored. What the person has chosen goes into `sent.db`, and
@@ -66,9 +67,16 @@ pub struct ForSent {
     pub(crate) filter: Option<BTreeSet<FilterValue>>,
     pub(crate) forget: Vec<ComputerKey>,
     pub(crate) stays: Vec<(Words, ComputerKey)>,
+    pub(crate) addition: Option<SealedAddition>,
 }
 
 impl ForSent {
+    /// The same, and with the end of the pairing, in one step, the wish to take its addition to the account back.
+    pub fn with_addition(mut self, addition: Option<SealedAddition>) -> Self {
+        self.addition = addition;
+        self
+    }
+
     /// Whether there is nothing to write.
     pub fn is_empty(&self) -> bool {
         // Words that stay change nothing by themselves.

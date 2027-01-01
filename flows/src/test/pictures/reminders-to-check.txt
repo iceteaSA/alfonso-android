@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+heading “Reminders to check”  103.3,50 153.3x19.7
+    103.3,50 153.3x19.7 Reminders to check
+text “They were due before studio was brought back. They don’t come again by themselves.”  22,92 316x40
+    22,92 316x40 in 2 lines They were due before studio was brought back. They don’t come again by themselves.
+text “Reminder for Juniper · Tue 6:00 PM, “Ask the printer whether the handout is ready.”, The backup shows no start. The old computer may have sent it later.”  16,146 328x150
+    73,159 257x42 in 2 lines Reminder for Juniper · Tue 6:00 PM
+    73,203 257x40 in 2 lines “Ask the printer whether the handout is ready.”
+    89,249 241x34 in 2 lines The backup shows no start. The old computer may have sent it later.
+text “Reminder for Harbour · 7:30 AM, “Check the wind before the walk.”, The backup shows no start. The old computer may have sent it later.”  16,306 328x109
+    73,319 257x21 Reminder for Harbour · 7:30 AM
+    73,342 205.7x20 “Check the wind before the walk.”
+    89,368 241x34 in 2 lines The backup shows no start. The old computer may have sent it later.
+text “Reminder for Tally · 9:00 AM, “Close the books of December.”, It started, but the backup has no result. You may already have received it.”  16,425 328x109
+    73,438 257x21 Reminder for Tally · 9:00 AM
+    73,461 194.7x20 “Close the books of December.”
+    89,487 241x34 in 2 lines It started, but the backup has no result. You may already have received it.

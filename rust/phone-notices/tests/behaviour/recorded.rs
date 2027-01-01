@@ -3,6 +3,7 @@
 use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
+use std::sync::Arc;
 
 use phone_notices::{LeadsTo, Muted, Who};
 
@@ -156,6 +157,20 @@ fn every_recorded_answer_shows_its_page() {
     assert_eq!(pages.len(), expected.len());
 }
 
+/// The version that reads all notices up to a moment lists them as the one before it.
+#[test]
+fn the_newer_recording_shows_the_same_pages() {
+    let rows = |folder: &str| -> Vec<Vec<Arc<Row>>> {
+        let app = sample(&format!("{folder}/notice-app.json"));
+        let samples = app["samples"].as_array().unwrap().iter();
+        let lists = samples.filter(|one| one["request"]["method"] == "notice.list");
+        lists
+            .map(|one| from_the_list(&one["reply"]).page().rows.to_vec())
+            .collect()
+    };
+    assert_eq!(rows("notice-app-v1"), rows("notice-app-v1-read-through"));
+}
+
 /// The notices that have their facts beside the English, or the same ones without them.
 fn with_words(facts: bool) -> Phone {
     let app = sample("notice-words-v1/app.json");
@@ -173,7 +188,8 @@ fn with_words(facts: bool) -> Phone {
 #[test]
 fn the_recorded_notices_keep_the_english_as_filed() {
     let (with, without) = (with_words(true).page(), with_words(false).page());
-    assert_eq!(with.rows.len(), 30);
+    assert_eq!(with.rows.len(), 53);
+    assert_eq!(with.rows.len(), without.rows.len());
     assert!(with.rows.iter().any(|row| row.read.is_some()));
     for (with, without) in with.rows.iter().zip(without.rows.iter()) {
         assert_eq!(with.key, without.key);

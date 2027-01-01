@@ -139,12 +139,10 @@ fn nothing_in_the_record_or_in_an_order_tells_a_secret_of_joining() {
     let is_a_port = |it: &str| it == port || it == service;
     assert!(!numbers.any(is_a_port), "{port} or {service}: {record}");
     // It does say what has happened.
-    for word in [
-        "login/verify",
-        "PairingBegun",
-        "Declined",
-        "ComputerOffline",
-    ] {
+    for word in ["login/verify", "PairingBegun", "Declined"] {
         assert!(record.contains(word), "{word}: {record}");
     }
+    // On a slow machine the time can run out before the service knows that the computer is gone.
+    let says_why = ["ComputerOffline", "NoAnswer"].map(|word| record.contains(word));
+    assert!(says_why.contains(&true), "{record}");
 }

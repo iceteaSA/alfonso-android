@@ -1,6 +1,6 @@
 sheet “Send to”  0,64 360x756
 button “Cancel”  14,96 44x44
-button “Send”, Nobody is chosen, can't be pressed  268,96 80x44
+button “Send”, Nobody is chosen, can't be pressed  268,93 80x50
     286,105 44x26 Send
 heading “Send to”  144.3,105.7 71x24.3
     144.3,105.7 71x24.3 Send to

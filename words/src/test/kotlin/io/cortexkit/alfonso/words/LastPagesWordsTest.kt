@@ -5,17 +5,17 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.features.CardNow
 import io.cortexkit.alfonso.bridge.features.CardPage
-import io.cortexkit.alfonso.bridge.hiring.AlsoOn
+import io.cortexkit.alfonso.bridge.features.ComputerOfPlaces
 import io.cortexkit.alfonso.bridge.hiring.CannotHire
 import io.cortexkit.alfonso.bridge.hiring.Exists
 import io.cortexkit.alfonso.bridge.hiring.HirePage
+import io.cortexkit.alfonso.bridge.hiring.InWorkspace
 import io.cortexkit.alfonso.bridge.hiring.MadeOf
 import io.cortexkit.alfonso.bridge.hiring.Mark
 import io.cortexkit.alfonso.bridge.hiring.Named
 import io.cortexkit.alfonso.bridge.hiring.NotYet
 import io.cortexkit.alfonso.bridge.hiring.Place
 import io.cortexkit.alfonso.bridge.hiring.PlaceKind
-import io.cortexkit.alfonso.bridge.hiring.PlaceRow
 import io.cortexkit.alfonso.bridge.hiring.Reason
 import io.cortexkit.alfonso.bridge.hiring.Said
 import io.cortexkit.alfonso.bridge.recovery.End
@@ -76,8 +76,8 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
     private fun txt(t: Timed?): String = Finished.text(t).orEmpty()
 
     private val labels = setOf(
-        "hire_runner_label", "model_label", "reports_to_label", "hire_avatar_label", "hire_another", "hire_works_in",
-        "hire_back", "setup_purpose", "setup_reports", "setup_workspace_memory_label", "setup_in_project",
+        "hire_runner_label", "model_label", "reports_to_label", "hire_new_title", "hire_another_look", "hire_change_look", "hire_look",
+        "hire_project_label", "hire_workspace_label", "hire_kind", "hire_back", "setup_purpose", "setup_reports", "setup_workspace_memory_label", "setup_in_project",
         "setup_hire_fonso", "setup_harness", "setup_new_plan", "setup_plan_notices", "setup_stop_move", "recovery_title", "recovery_use_passkey",
     )
 
@@ -179,8 +179,8 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
     fun `short words fit on one line`() {
         val most = mapOf(
             "setup_tab_team" to 8, "setup_tab_setup" to 8, "ask_context" to 10,
-            "hire_runner_label" to 10, "model_label" to 10, "reports_to_label" to 14, "hire_avatar_label" to 12, "hire_another" to 12,
-            "hire_works_in" to 12, "hire_in_charge" to 16, "hire_name" to 10, "hire_persona" to 12, "hire_made_of" to 12, "hire_runs_on" to 12,
+            "hire_runner_label" to 10, "model_label" to 10, "reports_to_label" to 14, "hire_new_title" to 14, "hire_another_look" to 12,
+            "hire_project_label" to 12, "hire_workspace_label" to 12, "hire_kind" to 12, "hire_in_charge" to 16, "hire_name" to 10, "hire_persona" to 12, "hire_made_of" to 12, "hire_runs_on" to 12,
             "setup_harness" to 12, "setup_new_plan" to 12, "quiet_do_not_disturb" to 18, "setup_sleep" to 10, "setup_purpose" to 12,
             "setup_plan_row_internal" to 18, "setup_apply_now" to 14, "setup_apply_reduction" to 32, "setup_apply_message" to 32,
             "setup_stop_move" to 16, "recovery_title" to 32, "recovery_another_manager" to 32, "recovery_make" to 32,
@@ -209,39 +209,43 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
 
     @Test
     fun `what the approved pictures show`() {
-        // The approved hiring picture sheet: places, the form, and what became of a hire.
+        // The approved hiring picture sheets: the form with its place, and what became of a hire.
         val project = LastPageSamples.projectPlaceTemplate()
         val projectKind = project.kind as PlaceKind.Project
         val namedPlace = project.copy(
-            kind = PlaceKind.Project(projectKind.id, projectKind.head.copy(name = "Juniper")),
+            kind = PlaceKind.Project(projectKind.id, checkNotNull(projectKind.head).copy(name = "Juniper")),
             name = "Harbour walk",
         )
-        assertEquals("Into Harbour walk · reports to Juniper", txt(HiringWords.placeTitle(namedPlace)))
-        assertEquals("Into Harbour walk · reports to Juniper", txt(HiringWords.placeSubtitle(namedPlace)))
-        val ws = project.copy(kind = io.cortexkit.alfonso.bridge.hiring.PlaceKind.Workspace("w", emptyList()), name = "Harbour")
-        assertEquals("A workspace head for the Harbour workspace", txt(HiringWords.placeTitle(ws)))
-        assertEquals("On the Harbour workspace", txt(HiringWords.placeSubtitle(ws)))
-
-        val placeRow = PlaceRow(namedPlace, ComputerKey("k"), studio, true, listOf(AlsoOn("attic", true)))
-        assertEquals(listOf("On studio", "Also on attic (away)"), HiringWords.placeRowNote(placeRow).map { txt(it) })
-        val grey = PlaceRow(ws, ComputerKey("k2"), ComputerName("home-pc", null), false, emptyList())
-        assertEquals(listOf("On home-pc", "Set this workspace’s folder on its computer first."), HiringWords.placeRowNote(grey).map { txt(it) })
-
         val baseForm = LastPageSamples.formTemplate()
         val form = baseForm.copy(
-            place = namedPlace,
+            place = namedPlace, computer = studio, folders = listOf("~/harbour-walk"),
             name = baseForm.name.copy(text = io.cortexkit.alfonso.bridge.hiring.Words("Harbour-letters")),
             madeOf = MadeOf(24, 3, 2),
             runners = listOf(io.cortexkit.alfonso.bridge.hiring.RunnerRow(io.cortexkit.alfonso.bridge.hiring.Runner("broca", "Model Runner"), true)),
             model = "Claude Opus 5.6",
         )
-        assertEquals("Hire a Fonso", txt(HiringWords.formTitle(form)))
+        val ws = namedPlace.copy(kind = PlaceKind.Workspace("w", emptyList()), name = "Harbour")
+        assertEquals("Harbour walk", txt(HiringWords.projectNow(form)))
+        assertEquals("All of Harbour", txt(HiringWords.projectNow(form.copy(place = ws))))
+        assertEquals("Pick a project", txt(HiringWords.projectNow(form.copy(place = null))))
+        assertEquals("Pick a workspace", txt(HiringWords.workspaceNow(null)))
+        assertEquals("No workspace", txt(HiringWords.workspaceNow(InWorkspace.Nowhere)))
+        assertEquals("Harbour", txt(HiringWords.workspaceNow(InWorkspace.In("w", "Harbour"))))
+        assertNull(HiringWords.workspaceNow(InWorkspace.Unknown))
+        assertEquals("It works in ~/harbour-walk on studio.", txt(HiringWords.worksIn(form)))
+        assertEquals("It works in ~/harbour-walk and ~/maps on studio.", txt(HiringWords.worksIn(form.copy(folders = listOf("~/harbour-walk", "~/maps")))))
+        val rootless = namedPlace.copy(kind = PlaceKind.Project("p", null), hasOwnFolder = true)
+        assertEquals("It gets a private folder of its own on studio.", txt(HiringWords.worksIn(form.copy(place = rootless, folders = emptyList()))))
+        assertNull(HiringWords.worksIn(form.copy(place = namedPlace.copy(hasOwnFolder = false), folders = emptyList())))
+        assertEquals("Juniper", txt(HiringWords.reportsToNow(form)))
+        assertEquals("You", txt(HiringWords.reportsToNow(form.copy(place = rootless))))
+        assertEquals("What is it in charge of?", txt(HiringWords.field(io.cortexkit.alfonso.bridge.hiring.Field.Purpose)))
+        assertEquals("Nothing matches “boat”.", txt(HiringWords.nothingThere("boat")))
         assertEquals("Built in.", txt(HiringWords.personaFrom(io.cortexkit.alfonso.bridge.hiring.From.BuiltIn)))
         assertEquals("24 capabilities, 3 automations, 2 skills", txt(HiringWords.madeOf(form.madeOf)))
         assertEquals("Model Runner", txt(HiringWords.chosenRunner(form)))
         assertEquals("Claude Opus 5.6", txt(HiringWords.chosenModel(form)))
         assertEquals("Only models Model Runner can run are listed.", txt(HiringWords.runnerNote(form)))
-        assertEquals("The project’s folders. It changes code through workers, as Juniper does.", txt(HiringWords.folderNote(namedPlace)))
         assertEquals("Hire Harbour-letters", formText(form))
         assertEquals("Hire", formText(form.copy(name = form.name.copy(text = io.cortexkit.alfonso.bridge.hiring.Words(" ")))))
 
@@ -384,7 +388,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         )
         val leaveCard = studioCard.copy(now = CardNow.Is(making.copy(page = making.page.copy(asksToLeave = true))))
         assertEquals("Leave without saving? | studio has to ask again.", txt(RecoveryWords.leaveQuestion(leaveCard)))
-        assertEquals("Make it with your fingerprint", txt(RecoveryWords.make(Means.Fingerprint)))
+        assertEquals("Make it", txt(RecoveryWords.button(Touch.Make)))
         assertEquals("Try another password manager", txt(RecoveryWords.button(Touch.AnotherManager)))
         assertEquals("Save the file", txt(RecoveryWords.button(Touch.Save)))
         assertEquals("Done", txt(RecoveryWords.button(Touch.Close)))
@@ -426,6 +430,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
 
         assertEquals("This request expired. Ask again on studio.", txt(RecoveryWords.end(End.Expired, studioCard)))
         assertEquals("studio didn’t answer in time. Ask again there.", txt(RecoveryWords.end(End.NoAnswer, studioCard)))
+        assertEquals("Ask again on studio.", txt(RecoveryWords.askAgainOn(studioCard.name)))
         assertNull(RecoveryWords.end(End.Left, studioCard))
         assertEquals("studio’s vault is kept on home-pc. Ask there.", txt(RecoveryWords.refusal(io.cortexkit.alfonso.bridge.recovery.Refusal(io.cortexkit.alfonso.bridge.recovery.Code.HomeElsewhere, null), ComputerName("home-pc", null), studio)))
         assertEquals("studio’s recovery key has changed. Ask again on studio.", txt(RecoveryWords.refusal(io.cortexkit.alfonso.bridge.recovery.Refusal(io.cortexkit.alfonso.bridge.recovery.Code.KeyChanged, null), null, studio)))
@@ -499,24 +504,24 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         val tForm = LastPageSamples.formTemplate()
         val tPlace = LastPageSamples.projectPlaceTemplate()
         val pKind = tPlace.kind as PlaceKind.Project
-        val place = tPlace.copy(kind = PlaceKind.Project(pKind.id, pKind.head.copy(name = "Juniper")), name = "Harbour walk")
+        val place = tPlace.copy(kind = PlaceKind.Project(pKind.id, checkNotNull(pKind.head).copy(name = "Juniper")), name = "Harbour walk")
         val form = tForm.copy(
-            place = place, madeOf = MadeOf(24, 3, 2), model = "Claude Opus 5.6",
+            place = place, computer = studio, folders = listOf("~/harbour-walk"), madeOf = MadeOf(24, 3, 2), model = "Claude Opus 5.6",
             name = tForm.name.copy(text = io.cortexkit.alfonso.bridge.hiring.Words("Harbour-letters")),
             runners = listOf(io.cortexkit.alfonso.bridge.hiring.RunnerRow(io.cortexkit.alfonso.bridge.hiring.Runner("broca", "Model Runner"), true)),
             persona = io.cortexkit.alfonso.bridge.hiring.PersonaNow("SWE head", io.cortexkit.alfonso.bridge.hiring.From.BuiltIn, false),
         )
         story("hiring-from-phone", "Hiring a Fonso from the phone") {
-            part("Where to")
-            sl("Project row", HiringWords.placeRowNote(PlaceRow(place, ComputerKey("k"), studio, true, listOf(AlsoOn("attic", true)))))
-            s("Title of project row", HiringWords.placeTitle(place))
-            val ws = place.copy(kind = io.cortexkit.alfonso.bridge.hiring.PlaceKind.Workspace("w", emptyList()), name = "Harbour")
-            s("Workspace row", HiringWords.placeTitle(ws))
-            sl("Disabled workspace", HiringWords.placeRowNote(PlaceRow(ws, ComputerKey("k2"), ComputerName("home-pc", null), false, emptyList())))
             part("The form")
-            s("Title", HiringWords.formTitle(form))
-            s("Where", HiringWords.placeSubtitle(form.place))
-            s("Form computer line", HiringWords.formComputerLine(form))
+            s("Project", HiringWords.projectNow(form))
+            s("Workspace", HiringWords.workspaceNow(InWorkspace.In("w", "Harbour")))
+            s("Computer", HiringWords.computerName(studio))
+            s("Where it works", HiringWords.worksIn(form))
+            s("Reports to", HiringWords.reportsToNow(form))
+            for (its in io.cortexkit.alfonso.bridge.features.ReadNow.entries) {
+                s("A computer below the list, $its", HiringWords.computerPlaceNote(ComputerOfPlaces(ComputerKey("k"), studio, its, false)))
+            }
+            s("Nothing found", HiringWords.nothingThere("boat"))
             for (r in io.cortexkit.alfonso.bridge.features.ReadNow.entries) {
                 s("Model list state $r", HiringWords.modelsNote(r, studio))
             }
@@ -528,8 +533,6 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
             s("Runner", HiringWords.chosenRunner(form))
             s("Model", HiringWords.chosenModel(form))
             s("Runner note", HiringWords.runnerNote(form))
-            ll("Works in", HiringWords.folders(form.copy(folders = listOf("/Users/mila/harbour-walk"))))
-            s("Folders note", HiringWords.folderNote(place))
             s("Button", HiringWords.hireButton(form))
             part("Why Hire is off")
             for (why in NotYet.entries) s(why.name, HiringWords.cannotYet(why, 24))
@@ -632,7 +635,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         s("Key", RecoveryWords.keyFact(making))
         s("Verify note", RecoveryWords.verifyNote(io.cortexkit.alfonso.bridge.recovery.Make.Works))
         s("Not vault", RecoveryWords.notVault())
-        s("Button", RecoveryWords.make(Means.Fingerprint))
+        s("Button", RecoveryWords.button(Touch.Make))
         part("Making")
         for (st in RecoveryWords.steps(Stage.Sealing, studio)) s("Step (${st.mark})", st.text)
         part("Not saved yet")
@@ -664,6 +667,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         s("Another button", RecoveryWords.openButton(OpeningPage.Start(OpeningTrouble.NotAFile, false)))
         part("Ends and troubles")
         for (end in listOf(End.Expired, End.WasApproved, End.NoAnswer, End.WrongFile)) s(end.toString(), RecoveryWords.end(end, c))
+        s("askAgainOn", RecoveryWords.askAgainOn(c.name))
         for (line in listOf(io.cortexkit.alfonso.bridge.recovery.Line.PasskeyFailed, io.cortexkit.alfonso.bridge.recovery.Line.NotStored, io.cortexkit.alfonso.bridge.recovery.Line.NotDeclined)) {
             s("Line", RecoveryWords.line(line, studio))
         }

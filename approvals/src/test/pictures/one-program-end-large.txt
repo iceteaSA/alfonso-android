@@ -1,0 +1,24 @@
+heading “Juniper asks, On studio”  16,36 282x50.7
+    64,36 115.7x26.7 Juniper asks
+    83,62.7 72.3x24 On studio
+button “Close”  300,39.3 44x44
+text “Why, in Juniper’s words”  32,90.7 257.7x5.7
+    32,61.7 257.7x34.7 Why, in Juniper’s words
+text “Back up the garden notebook.”  32,100.3 296x79
+    32,100.3 296x79 in 2 lines Back up the garden notebook.
+text “What Juniper expects”  32,193.3 240.7x34.7
+    32,193.3 240.7x34.7 What Juniper expects
+text “A new snapshot.”  32,232 213.3x39.7
+    32,232 213.3x39.7 A new snapshot.
+text “Juniper doesn’t know whether it can be undone.”  32,285.7 296x112
+    32,285.7 296x112 in 3 lines Juniper doesn’t know whether it can be undone.
+text “Once”  20,423.7 320x45.3
+    47,427.7 293x37.3 Once
+text “Covers only this Fonso, not its workers.”  20,469 320x82.7
+    47,473 293x74.7 in 2 lines Covers only this Fonso, not its workers.
+text “Only on studio”  20,551.7 320x45.3
+    47,555.7 293x37.3 Only on studio
+button “Allow once, with your fingerprint, Allow once”  16,636 328x67
+    124.7,651 138.7x37 Allow once
+button “Decline”  16,713 328x67
+    133.3,728 93.3x37 Decline

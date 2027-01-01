@@ -1,12 +1,7 @@
 button “Back”  14,38 44x44
 heading “Automations”  131,50 98x19.7
     131,50 98x19.7 Automations
-tab “Automations”, chosen  16,94 164x44
-    57.3,108 81.3x16.3 Automations
-tab “Templates”, not chosen  180,94 164x44
-    228.7,108 67x16.3 Templates
-field “Search, ”  16,140 157.3x48
-    16,140 113.3x21 
-    60,152.7 49x23 Search
-DropdownList “All automations”  181.3,142 162.7x44
-    215.3,156 99.7x16.3 All automations
+field “Search, ”  16,92 272x48
+    16,92 113.3x21 
+    60,104.7 49x23 Search
+button “Filter”  298,94 44x44

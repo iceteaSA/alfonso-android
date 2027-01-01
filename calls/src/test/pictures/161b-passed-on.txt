@@ -2,8 +2,7 @@ button “Back”  14,38 44x44
 heading “Juniper, Voice call · 2:07”  0,88 360x52
     142.3,88 75.3x28 Juniper
     127.7,118 104.7x22 Voice call · 2:07
-text “You, Please add the walking time with a pram.”  34,424 292x83
-    169,424 22x18 You
+text “You, Please add the walking time with a pram.”  34,447 292x60
     34,447 292x52 in 2 lines Please add the walking time with a pram.
 text “Passed to Juniper”, is said when it changes  119.7,507 120.7x26
     119.7,507 120.7x20 Passed to Juniper

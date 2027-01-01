@@ -1,0 +1,26 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x42.3
+    22,100 270x42.3 harbour-walk #14
+button “Close”  302,92 44x44
+text “The approval request ended without an answer. / Ask the Fonso to install the automation again to get a new request.”  22,146.3 316x41.3
+    22,75.7 316x112 in 3 lines Ask the Fonso to install the automation again to get a new request.
+text “Wakes, Juniper”  16,201.7 328x62
+    32,214.3 76.7x37.3 Wakes
+    232.7,213.7 95.3x37 Juniper
+text “When, A pull request gets feedback”  16,263.7 328x98
+    32,276.3 65.3x37.3 When
+    109.3,275.7 218.7x74 in 2 lines A pull request gets feedback
+text “Set up by, Juniper”  16,361.7 328x62
+    32,374.3 106.3x37.3 Set up by
+    232.7,373.7 95.3x37 Juniper
+text “Computer, home-pc”  16,423.7 328x62
+    32,436.3 114.3x37.3 Computer
+    215.7,435.7 112.3x37 home-pc
+text “Its runs show here once it’s installed.”  24,497.7 312x69.3
+    24,497.7 312x69.3 in 2 lines Its runs show here once it’s installed.
+button “Remove…”  16,581 328x67
+    118.7,596 123x37 Remove…
+button “Copy details”  22,663.3 144.3x37.3
+    22,663.3 144.3x37.3 Copy details
+button “Details”  22,721.3 81x37.3
+    22,721.3 81x37.3 Details

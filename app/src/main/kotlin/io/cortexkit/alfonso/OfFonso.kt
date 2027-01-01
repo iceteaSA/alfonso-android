@@ -4,6 +4,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,7 +20,6 @@ import io.cortexkit.alfonso.bridge.OnDetails
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.automations.Filter
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.features.ContextView
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.OnJourney
@@ -77,7 +77,7 @@ private fun numbersOf(fonso: FonsoId) = Needs.OfFeature("numbers of ${fonso.text
 /** All of it for each tab, so that nothing is read anew when one turns into another. Only the feature of the tab in front is on top. */
 internal fun behindChatOf(page: Destination.Behind): List<Needs> {
     val (setup, context) = setupOf(page) to contextOf(page.fonso)
-    return listOf(numbersOf(page.fonso), journeyOf(page.fonso)) + if (page.place == Place.Context) listOf(setup, context) else listOf(context, setup)
+    return listOf(numbersOf(page.fonso), mailRowOf(page.fonso), journeyOf(page.fonso)) + if (page.place == Place.Context) listOf(setup, context) else listOf(context, setup)
 }
 
 @Composable
@@ -90,6 +90,10 @@ internal fun BehindChatOf(
                 SaysInFront(isTop && page.place == Place.Setup, journey?.number) { tellsJourney(Input.Journey(OnJourney.InFront(it))) }
                 val home by core.pages.home.collectAsStateWithLifecycle()
                 val computer = home?.rows?.find { it.fonso == page.fonso }?.on
+                val mail by core.pages.mail.collectAsStateWithLifecycle()
+                val seenRow = remember(setup?.opening) { open.keptWith(setupOf(page), ::MailRowSeen) as? MailRowSeen }
+                val newRow = mail?.takeIf { it.opening == open.openingOf(mailRowOf(page.fonso)) }?.page
+                SideEffect { if (newRow != null) seenRow?.row = newRow }
                 val clock = clock()
                 val zone = remember(clock) { zoneNow() }
                 // Told again when the person has come to another time zone. Also when the core has begun anew, which shows in the page's number: it was
@@ -110,12 +114,15 @@ internal fun BehindChatOf(
                             is ToBehind.Fonso -> navigator.open(Destination.Behind(it.fonso, Place.Team))
                             is ToBehind.Project -> navigator.open(Destination.Project(it.computer, it.project))
                             ToBehind.MadeOf -> navigator.open(Destination.MadeOf(page.fonso, Tab.Tools))
-                            ToBehind.Hire -> navigator.open(Destination.Hiring(OpenHiring.Places(page.fonso)))
+                            ToBehind.Mail -> navigator.open(Destination.Mail(page.fonso))
+                            ToBehind.Hire -> navigator.open(Destination.Hiring(OpenHiring.New(page.fonso)))
                             ToBehind.AddComputer -> navigator.open(Destination.AddComputer)
                         }
                     },
                     computer = computer,
+                    troubleActions = rememberCauseActions(navigator),
                     opensProgram = { key, program -> navigator.openProgram(ProgramPlace(key, program)) },
+                    mail = newRow ?: seenRow?.row,
                 )
             }
         }
@@ -163,7 +170,7 @@ internal fun MadeOf(page: Destination.MadeOf, core: Core, navigator: Navigator, 
                 ToMakeup.Back -> navigator.back()
                 is ToMakeup.OpenThere -> navigator.turnsInto(page.copy(visit = page.visit + 1))
                 // One flow is a sheet over the list of them, and only that page opens it. So this leads to all flows of this Fonso.
-                is ToMakeup.Flow -> navigator.open(Destination.Flows(View.Groups("", Filter(Which.All, page.fonso))))
+                is ToMakeup.Flow -> navigator.open(Destination.Flows(View.All("", Filter(listOf(page.fonso), emptyList()))))
             }
         }
     }
@@ -211,7 +218,7 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
             }
             Copies(open, its, shells?.opening, shells?.page?.taken?.nth, (shells?.page?.taken?.what as? Whole.Copied)?.copied)
             DetailsScreen(
-                fonso, row?.name, details, shells?.page, frame.room, frame.head,
+                fonso, row?.name, details, shells?.page, frame.room, { frame.Head(details?.facts?.row) },
                 does = { core.command(Kind.OnDetails(fonso, it), seen = seen()) },
                 doesShells = { tells(Input.Shells(it)) },
                 goes = {
@@ -233,6 +240,7 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
                 opensShells = { isInFront = it }, canShowRun = row?.on != null, computer = row?.on, wantsShells = command != null,
                 worker = worker?.page, workReady = workerNeed == null || worker != null,
                 doesWorker = { action -> worker?.takeUnless { it.isOver }?.let { core.command(Kind.Feature(OnFeature.Input(it.number, Input.Worker(action)))) } },
+                causeActions = rememberCauseActions(navigator),
             )
         }
     }

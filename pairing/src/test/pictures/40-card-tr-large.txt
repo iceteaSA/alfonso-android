@@ -1,0 +1,11 @@
+sheet “Bir bilgisayar eklendi”  0,64 360x756
+heading “Bir bilgisayar eklendi”  34,110 292x84.7
+    34,110 292x84.7 in 2 lines Bir bilgisayar eklendi
+text ““Test Mac” hesabınızda. Bu bilgisayarın eklenmesine “Juniper’s iPhone” adlı cihazda izin verildi.”, is said when it changes  34,201.7 292x242
+    34,201.7 292x242 in 6 lines “Test Mac” hesabınızda. Bu bilgisayarın eklenmesine “Juniper’s iPhone” adlı cihazda izin verildi.
+text “Diğer bilgisayarlarınızla çalışmaya başlayacağı saat: 18:42.”, is said when it changes  34,450.7 292x121
+    34,450.7 292x121 in 3 lines Diğer bilgisayarlarınızla çalışmaya başlayacağı saat: 18:42.
+button “Ben değildim: kaldır”, is said when it changes  16,632 328x67
+    48.7,647 250.3x37 Ben değildim: kaldır
+button “Bitti”, is said when it changes  16,709 328x67
+    154.3,724 51.3x37 Bitti

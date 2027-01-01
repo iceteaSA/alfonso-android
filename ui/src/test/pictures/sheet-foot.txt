@@ -1,6 +1,6 @@
-sheet “Update this flow?”  0,64 360x756
-heading “Update this flow?”  22,90 316x25
-    22,90 316x25 Update this flow?
+sheet “Update this automation?”  0,64 360x756
+heading “Update this automation?”  22,90 316x25
+    22,90 316x25 Update this automation?
 text “Verified first-party version, Tidy the board, CortexKit · 4.8.0 → 5.0.0”  22,123 316x39
     54,123 104x21 Tidy the board
     74,144 140.3x18 CortexKit · 4.8.0 → 5.0.0
@@ -20,7 +20,7 @@ text “A package that comes along”  32,548 177x20
     32,548 177x20 A package that comes along
 text “A package that comes along”  32,608 177x20
     32,608 177x20 A package that comes along
-button “Update with your fingerprint”  16,662 328x52
-    93.3,677.7 201.7x21 Update with your fingerprint
+button “Update, with your fingerprint, Update”  16,662 328x52
+    168.3,677.7 51.3x21 Update
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.AppPart
+import io.cortexkit.alfonso.bridge.KeysReminder
 import io.cortexkit.alfonso.bridge.features.OnSecrets
 import io.cortexkit.alfonso.bridge.features.OnSignIns
 import io.cortexkit.alfonso.bridge.features.SecretsPage
@@ -33,6 +34,9 @@ sealed interface ToKeys {
     /** A page of the provider, in the browser. */
     data class Web(val address: String) : ToKeys
 
+    /** The command to allow this phone to use a vault. */
+    data class Copy(val text: String) : ToKeys
+
     /** @property id the flow that may use a secret. */
     data class Flow(val id: String) : ToKeys
 }
@@ -45,12 +49,13 @@ sealed interface ToKeys {
  *
  * @param number the page's number. With another one the core has begun anew, at the list.
  * @param seeks the page was opened for this one, which the core has to find first. Null when it was opened at the list.
+ * @param reminders and [opensToChange] see [SignInsScreen].
  * @param secrets null until the core has said something about them. It's asked for with [ToKeys.List].
  */
 @Composable
 fun KeysPages(
-    signIns: SignInsPage?, number: Long?, secrets: SecretsPage?, isSecrets: Boolean, means: Means, does: (OnSignIns) -> Unit, doesSecrets: (OnSecrets) -> Unit,
-    seeks: SignInsAt.Credential?, programs: SignInPrograms? = null, goes: (ToKeys) -> Unit,
+    signIns: SignInsPage?, number: Long?, secrets: SecretsPage?, isSecrets: Boolean, means: Means?, does: (OnSignIns) -> Unit, doesSecrets: (OnSecrets) -> Unit,
+    seeks: SignInsAt.Credential?, programs: SignInPrograms? = null, reminders: List<KeysReminder> = emptyList(), opensToChange: (Long) -> Unit = {}, goes: (ToKeys) -> Unit,
 ) {
     val way = remember(seeks) { Way(signIns?.at, seeks) }
     way.shows(signIns)
@@ -67,7 +72,7 @@ fun KeysPages(
             when (to) {
                 ToKeys.Back -> if (!way.goesBack()) goes(to)
                 is ToKeys.Further -> way.goes(to.at)
-                is ToKeys.List, ToKeys.Connections, is ToKeys.Web, is ToKeys.Flow -> goes(to)
+                is ToKeys.List, ToKeys.Connections, is ToKeys.Web, is ToKeys.Flow, is ToKeys.Copy -> goes(to)
             }
         }
     }
@@ -78,7 +83,8 @@ fun KeysPages(
             // It's being looked for.
             null -> SignInScreen(null, does, leads)
             SignInsAt.List -> if (isSecrets) SecretsScreen(secrets, means, doesSecrets, leads) else SignInsScreen(
-                page, does, leads, hasSecrets = offersSecrets || wasAtSecrets[0], programs = programs.takeIf { which == top },
+                page, does, leads, hasSecrets = offersSecrets || wasAtSecrets[0] || !page?.vaultHolds.isNullOrEmpty(),
+                programs = programs.takeIf { which == top }, reminders = reminders, opensToChange = opensToChange,
             )
             is SignInsAt.Computers -> ComputersScreen(page, leads)
             is SignInsAt.One -> SignInScreen(page, does, leads)

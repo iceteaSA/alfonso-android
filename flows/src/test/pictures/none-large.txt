@@ -1,0 +1,11 @@
+button “Back”  14,38 44x44
+heading “Automations”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Automations
+field “Search, ”  16,92 328x48
+    16,92 200x37 
+    60,96 86.3x40.3 Search
+button “Filter”  18,142 44x44
+heading “No automations yet.”  25.3,314 309.7x47.3
+    25.3,314 309.7x47.3 No automations yet.
+button “What Fonsos can set up”  16,385.3 328x98
+    32,397.3 271x74 in 2 lines What Fonsos can set up

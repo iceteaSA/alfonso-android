@@ -3,8 +3,10 @@ package io.cortexkit.alfonso.writing
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.view.ViewConfiguration
+import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -19,6 +21,7 @@ import io.cortexkit.alfonso.exchange.Added
 import io.cortexkit.alfonso.exchange.Exchange
 import io.cortexkit.alfonso.ui.LittlePictures
 import io.cortexkit.alfonso.voice.Hold
+import io.cortexkit.alfonso.voice.HoldState
 import io.cortexkit.alfonso.voice.MicrophonePermission
 import io.cortexkit.alfonso.voice.RecordingEnd
 import java.util.concurrent.ConcurrentHashMap
@@ -37,6 +40,8 @@ class Place internal constructor(val writing: Writing, val speaking: Speaking)
 /**
  * All fields in which somebody writes a message, for as long as the app lives. There is one. All of it belongs to the main thread, but for
  * [words].
+ *
+ * The fields of a question or a note are here only for speaking, because their page has their words, see [shows].
  */
 class Writings internal constructor(
     private val core: ToCore, private val later: Later, private val timeOfDay: () -> Long, private val hold: () -> Hold, private val forgets: (number: Long) -> Unit, val previews: Previews,
@@ -62,6 +67,45 @@ class Writings internal constructor(
         Place(writing, Speaking(WritingField.Message(field), core, later, hold(), writing::save))
     }
 
+    /** Speaking into a field of a page, and in how many places that field is on the screen. */
+    internal class OnPage(val speaking: Speaking) {
+        var shown = 0
+    }
+    // A send button can be composed before the field it sends. Observe both
+    // the arrival of that field and the local hold before the core replies.
+    private val onPages = mutableStateMapOf<WritingField, OnPage>()
+
+    internal fun isRecording(field: WritingField) = onPages[field]?.speaking?.state is HoldState.Recording
+
+    /**
+     * Speaking into a field of a question or a note, for as long as Compose remembers what this gives. Each field has one however often its page
+     * is made anew, and it stays longer than its page while something is recorded without a finger.
+     */
+    internal fun shows(field: WritingField): Shown = Shown(onPages.getOrPut(field) { OnPage(Speaking(field, core, later, hold()) {}) })
+
+    internal inner class Shown(private val its: OnPage) : RememberObserver {
+        val speaking get() = its.speaking
+
+        init {
+            its.shown++
+        }
+
+        override fun onRemembered() = Unit
+        override fun onForgotten() = goes()
+
+        /** Compose has made it for a page that never came on the screen. */
+        override fun onAbandoned() = goes()
+
+        private fun goes() {
+            its.shown--
+            forgetsUnused()
+        }
+    }
+
+    private fun forgetsUnused() {
+        onPages.values.removeAll { it.shown == 0 && it.speaking.state == HoldState.Idle }
+    }
+
     /** What the next process has to know of all fields. It can be asked on any thread. */
     fun words(): List<FieldWords> = places.values.mapNotNull { it.writing.words() }
 
@@ -79,6 +123,7 @@ class Writings internal constructor(
             val field = (one.field as? WritingField.Message)?.field ?: continue
             of(field).writing.hears(one)
         }
+        forgetsUnused()
     }
 
     internal fun added(all: List<Added>) {
@@ -96,14 +141,17 @@ class Writings internal constructor(
 
     fun ended(recording: RecordingId, end: RecordingEnd) {
         by(recording)?.ended(end)
+        forgetsUnused()
     }
 
-    private fun by(recording: RecordingId) = places.values.find { it.speaking.recording == recording }?.speaking
+    private fun by(recording: RecordingId) =
+        places.values.find { it.speaking.recording == recording }?.speaking ?: onPages.values.find { it.speaking.recording == recording }?.speaking
 
     /** The phone has left its account. Nothing of it may stay. */
     internal fun forget() {
         for (place in places.values) place.writing.isOver()
         places.clear()
+        onPages.clear()
         previews.forget()
     }
 

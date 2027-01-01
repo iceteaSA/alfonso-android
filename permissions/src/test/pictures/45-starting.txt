@@ -1,0 +1,13 @@
+button “Back”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+text “Open tides.example, Website: reading only, studio, home-pc”  32,106 143.3x59
+    32,106 143.3x21 Open tides.example
+    32,127 132.3x20 Website: reading only
+    32,147 95.3x18 studio, home-pc
+button “Revoke, Open tides.example, Revoke”  255.3,118.3 72.7x34
+    268.3,127.3 46.7x16.3 Revoke
+text “studio hasn’t started everything yet, so some of its permissions may be missing here.”  16,191 328x87
+    66,203 262x63 in 3 lines studio hasn’t started everything yet, so some of its permissions may be missing here.
+text “Couldn’t read what Credential Vault allows on home-pc, so what’s shown of it here may be out of date.”  16,278 328x87
+    66,290 262x63 in 3 lines Couldn’t read what Credential Vault allows on home-pc, so what’s shown of it here may be out of date.

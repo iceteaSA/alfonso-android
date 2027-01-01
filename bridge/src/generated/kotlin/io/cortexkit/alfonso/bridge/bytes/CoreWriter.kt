@@ -9,11 +9,14 @@ import io.cortexkit.alfonso.bridge.CallNumber
 import io.cortexkit.alfonso.bridge.CallReport
 import io.cortexkit.alfonso.bridge.Command
 import io.cortexkit.alfonso.bridge.Config
+import io.cortexkit.alfonso.bridge.ContentReport
+import io.cortexkit.alfonso.bridge.Country
 import io.cortexkit.alfonso.bridge.FileField
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Layout
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.OnAccount
+import io.cortexkit.alfonso.bridge.OnAdding
 import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.OnCall
 import io.cortexkit.alfonso.bridge.OnCard
@@ -22,10 +25,12 @@ import io.cortexkit.alfonso.bridge.OnCommands
 import io.cortexkit.alfonso.bridge.OnDeleting
 import io.cortexkit.alfonso.bridge.OnDocument
 import io.cortexkit.alfonso.bridge.OnJoining
+import io.cortexkit.alfonso.bridge.OnLeaving
 import io.cortexkit.alfonso.bridge.OnNotes
 import io.cortexkit.alfonso.bridge.OnPermissions
 import io.cortexkit.alfonso.bridge.OnQuestion
 import io.cortexkit.alfonso.bridge.OnRecord
+import io.cortexkit.alfonso.bridge.OnRemoval
 import io.cortexkit.alfonso.bridge.OnSearch
 import io.cortexkit.alfonso.bridge.OnStep
 import io.cortexkit.alfonso.bridge.OnVoice
@@ -63,6 +68,8 @@ import io.cortexkit.alfonso.bridge.flat.CallReport as FlatCallReport
 import io.cortexkit.alfonso.bridge.flat.CallReportVariant as FlatCallReportVariant
 import io.cortexkit.alfonso.bridge.flat.Command as FlatCommand
 import io.cortexkit.alfonso.bridge.flat.Config as FlatConfig
+import io.cortexkit.alfonso.bridge.flat.ContentReport as FlatContentReport
+import io.cortexkit.alfonso.bridge.flat.Country as FlatCountry
 import io.cortexkit.alfonso.bridge.flat.FileField as FlatFileField
 import io.cortexkit.alfonso.bridge.flat.FileFieldVariant as FlatFileFieldVariant
 import io.cortexkit.alfonso.bridge.flat.Kind as FlatKind
@@ -73,6 +80,8 @@ import io.cortexkit.alfonso.bridge.flat.LinkIn as FlatLinkIn
 import io.cortexkit.alfonso.bridge.flat.LinkInVariant as FlatLinkInVariant
 import io.cortexkit.alfonso.bridge.flat.OnAccount as FlatOnAccount
 import io.cortexkit.alfonso.bridge.flat.OnAccountVariant as FlatOnAccountVariant
+import io.cortexkit.alfonso.bridge.flat.OnAdding as FlatOnAdding
+import io.cortexkit.alfonso.bridge.flat.OnAddingVariant as FlatOnAddingVariant
 import io.cortexkit.alfonso.bridge.flat.OnApproval as FlatOnApproval
 import io.cortexkit.alfonso.bridge.flat.OnApprovalVariant as FlatOnApprovalVariant
 import io.cortexkit.alfonso.bridge.flat.OnCall as FlatOnCall
@@ -89,6 +98,8 @@ import io.cortexkit.alfonso.bridge.flat.OnDocument as FlatOnDocument
 import io.cortexkit.alfonso.bridge.flat.OnDocumentVariant as FlatOnDocumentVariant
 import io.cortexkit.alfonso.bridge.flat.OnJoining as FlatOnJoining
 import io.cortexkit.alfonso.bridge.flat.OnJoiningVariant as FlatOnJoiningVariant
+import io.cortexkit.alfonso.bridge.flat.OnLeaving as FlatOnLeaving
+import io.cortexkit.alfonso.bridge.flat.OnLeavingVariant as FlatOnLeavingVariant
 import io.cortexkit.alfonso.bridge.flat.OnNotes as FlatOnNotes
 import io.cortexkit.alfonso.bridge.flat.OnNotesVariant as FlatOnNotesVariant
 import io.cortexkit.alfonso.bridge.flat.OnPermissions as FlatOnPermissions
@@ -97,6 +108,8 @@ import io.cortexkit.alfonso.bridge.flat.OnQuestion as FlatOnQuestion
 import io.cortexkit.alfonso.bridge.flat.OnQuestionVariant as FlatOnQuestionVariant
 import io.cortexkit.alfonso.bridge.flat.OnRecord as FlatOnRecord
 import io.cortexkit.alfonso.bridge.flat.OnRecordVariant as FlatOnRecordVariant
+import io.cortexkit.alfonso.bridge.flat.OnRemoval as FlatOnRemoval
+import io.cortexkit.alfonso.bridge.flat.OnRemovalVariant as FlatOnRemovalVariant
 import io.cortexkit.alfonso.bridge.flat.OnSearch as FlatOnSearch
 import io.cortexkit.alfonso.bridge.flat.OnSearchVariant as FlatOnSearchVariant
 import io.cortexkit.alfonso.bridge.flat.OnStep as FlatOnStep
@@ -351,6 +364,17 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatWritingField.addNoteField(to, noteField)
             FlatWritingField.endWritingField(to)
         }
+        is WritingField.Feature -> {
+            val feature = text(from.feature)
+            val form = text(from.form)
+            val name = text(from.name)
+            FlatWritingField.startWritingField(to)
+            FlatWritingField.addVariant(to, FlatWritingFieldVariant.Feature)
+            FlatWritingField.addFeature(to, feature)
+            FlatWritingField.addForm(to, form)
+            FlatWritingField.addName(to, name)
+            FlatWritingField.endWritingField(to)
+        }
     }
 
     fun callNumber(from: CallNumber): Int {
@@ -466,6 +490,12 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOpenPage.addForm(to, form)
             FlatOpenPage.endOpenPage(to)
         }
+        is OpenPage.SetupRequest -> {
+            FlatOpenPage.startOpenPage(to)
+            FlatOpenPage.addVariant(to, FlatOpenPageVariant.SetupRequest)
+            FlatOpenPage.addHandle(to, from.handle)
+            FlatOpenPage.endOpenPage(to)
+        }
     }
 
     fun openNotes(from: OpenNotes): Int = when (from) {
@@ -528,6 +558,14 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOpenDocument.addVariant(to, FlatOpenDocumentVariant.InChat)
             FlatOpenDocument.addPage(to, from.page)
             FlatOpenDocument.addFile(to, file)
+            FlatOpenDocument.endOpenDocument(to)
+        }
+        is OpenDocument.InCall -> {
+            val opens = all.display.inDisplayOpens(from.opens)
+            FlatOpenDocument.startOpenDocument(to)
+            FlatOpenDocument.addVariant(to, FlatOpenDocumentVariant.InCall)
+            FlatOpenDocument.addPage(to, from.page)
+            FlatOpenDocument.addOpens(to, opens)
             FlatOpenDocument.endOpenDocument(to)
         }
         is OpenDocument.Whole -> {
@@ -922,15 +960,37 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatKind.endKind(to)
         }
         is Kind.Leave -> {
+            val step = onLeaving(from.step)
             FlatKind.startKind(to)
             FlatKind.addVariant(to, FlatKindVariant.Leave)
-            FlatKind.addStep(to, from.step.ordinal)
+            FlatKind.addStep(to, step)
+            FlatKind.endKind(to)
+        }
+        is Kind.RemovePhone -> {
+            FlatKind.startKind(to)
+            FlatKind.addVariant(to, FlatKindVariant.RemovePhone)
+            FlatKind.addReview(to, from.review)
             FlatKind.endKind(to)
         }
         is Kind.Unpair -> {
+            val step = onLeaving(from.step)
             FlatKind.startKind(to)
             FlatKind.addVariant(to, FlatKindVariant.Unpair)
-            FlatKind.addStep(to, from.step.ordinal)
+            FlatKind.addStep(to, step)
+            FlatKind.endKind(to)
+        }
+        is Kind.Removing -> {
+            val onRemoval = onRemoval(from.onRemoval)
+            FlatKind.startKind(to)
+            FlatKind.addVariant(to, FlatKindVariant.Removing)
+            FlatKind.addOnRemoval(to, onRemoval)
+            FlatKind.endKind(to)
+        }
+        is Kind.Adding -> {
+            val onAdding = onAdding(from.onAdding)
+            FlatKind.startKind(to)
+            FlatKind.addVariant(to, FlatKindVariant.Adding)
+            FlatKind.addOnAdding(to, onAdding)
             FlatKind.endKind(to)
         }
         is Kind.Feature -> {
@@ -975,6 +1035,13 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatKind.startKind(to)
             FlatKind.addVariant(to, FlatKindVariant.PhoneSpeech)
             FlatKind.addPhoneSpeech(to, phoneSpeech)
+            FlatKind.endKind(to)
+        }
+        is Kind.ReportContent -> {
+            val contentReport = contentReport(from.contentReport)
+            FlatKind.startKind(to)
+            FlatKind.addVariant(to, FlatKindVariant.ReportContent)
+            FlatKind.addContentReport(to, contentReport)
             FlatKind.endKind(to)
         }
     }
@@ -1138,6 +1205,20 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.TakeBack)
             FlatOnQuestion.endOnQuestion(to)
         }
+        is OnQuestion.Again -> {
+            FlatOnQuestion.startOnQuestion(to)
+            FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.Again)
+            FlatOnQuestion.addPage(to, from.page)
+            FlatOnQuestion.addAction(to, from.action.ordinal)
+            FlatOnQuestion.addConfirm(to, from.confirm)
+            FlatOnQuestion.endOnQuestion(to)
+        }
+        is OnQuestion.CancelAgain -> {
+            FlatOnQuestion.startOnQuestion(to)
+            FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.CancelAgain)
+            FlatOnQuestion.addPage(to, from.page)
+            FlatOnQuestion.endOnQuestion(to)
+        }
         is OnQuestion.Dismiss -> {
             FlatOnQuestion.startOnQuestion(to)
             FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.Dismiss)
@@ -1248,6 +1329,14 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
         OnApproval.LookAgain -> {
             FlatOnApproval.startOnApproval(to)
             FlatOnApproval.addVariant(to, FlatOnApprovalVariant.LookAgain)
+            FlatOnApproval.endOnApproval(to)
+        }
+        is OnApproval.ChooseFolder -> {
+            val option = text(from.option)
+            FlatOnApproval.startOnApproval(to)
+            FlatOnApproval.addVariant(to, FlatOnApprovalVariant.ChooseFolder)
+            FlatOnApproval.addVersion(to, from.version.number)
+            FlatOnApproval.addOption(to, option)
             FlatOnApproval.endOnApproval(to)
         }
     }
@@ -1730,6 +1819,11 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOnAccount.addVariant(to, FlatOnAccountVariant.AlertTapped)
             FlatOnAccount.endOnAccount(to)
         }
+        OnAccount.AdditionTapped -> {
+            FlatOnAccount.startOnAccount(to)
+            FlatOnAccount.addVariant(to, FlatOnAccountVariant.AdditionTapped)
+            FlatOnAccount.endOnAccount(to)
+        }
         OnAccount.LookAgain -> {
             FlatOnAccount.startOnAccount(to)
             FlatOnAccount.addVariant(to, FlatOnAccountVariant.LookAgain)
@@ -1757,6 +1851,17 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOnAccount.startOnAccount(to)
             FlatOnAccount.addVariant(to, FlatOnAccountVariant.Delete)
             FlatOnAccount.addWhat(to, what)
+            FlatOnAccount.endOnAccount(to)
+        }
+        OnAccount.SetupAlertTapped -> {
+            FlatOnAccount.startOnAccount(to)
+            FlatOnAccount.addVariant(to, FlatOnAccountVariant.SetupAlertTapped)
+            FlatOnAccount.endOnAccount(to)
+        }
+        is OnAccount.SetupReturned -> {
+            FlatOnAccount.startOnAccount(to)
+            FlatOnAccount.addVariant(to, FlatOnAccountVariant.SetupReturned)
+            FlatOnAccount.addVisit(to, from.visit)
             FlatOnAccount.endOnAccount(to)
         }
     }
@@ -1946,9 +2051,30 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
     fun onCall(from: OnCall): Int = when (from) {
         is OnCall.Begin -> {
             val fonso = text(from.fonso.text)
+            val language = from.language?.let { text(it) } ?: 0
             FlatOnCall.startOnCall(to)
             FlatOnCall.addVariant(to, FlatOnCallVariant.Begin)
             FlatOnCall.addFonso(to, fonso)
+            FlatOnCall.addLanguage(to, language)
+            FlatOnCall.endOnCall(to)
+        }
+        is OnCall.Agree -> {
+            val text = text(from.text)
+            FlatOnCall.startOnCall(to)
+            FlatOnCall.addVariant(to, FlatOnCallVariant.Agree)
+            FlatOnCall.addText(to, text)
+            FlatOnCall.endOnCall(to)
+        }
+        is OnCall.Decline -> {
+            val text = text(from.text)
+            FlatOnCall.startOnCall(to)
+            FlatOnCall.addVariant(to, FlatOnCallVariant.Decline)
+            FlatOnCall.addText(to, text)
+            FlatOnCall.endOnCall(to)
+        }
+        OnCall.NotNow -> {
+            FlatOnCall.startOnCall(to)
+            FlatOnCall.addVariant(to, FlatOnCallVariant.NotNow)
             FlatOnCall.endOnCall(to)
         }
         OnCall.HangUp -> {
@@ -2100,6 +2226,162 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
         }
     }
 
+    fun onLeaving(from: OnLeaving): Int = when (from) {
+        OnLeaving.Ask -> {
+            FlatOnLeaving.startOnLeaving(to)
+            FlatOnLeaving.addVariant(to, FlatOnLeavingVariant.Ask)
+            FlatOnLeaving.endOnLeaving(to)
+        }
+        OnLeaving.Yes -> {
+            FlatOnLeaving.startOnLeaving(to)
+            FlatOnLeaving.addVariant(to, FlatOnLeavingVariant.Yes)
+            FlatOnLeaving.endOnLeaving(to)
+        }
+        is OnLeaving.Anyway -> {
+            FlatOnLeaving.startOnLeaving(to)
+            FlatOnLeaving.addVariant(to, FlatOnLeavingVariant.Anyway)
+            FlatOnLeaving.addReview(to, from.review)
+            FlatOnLeaving.endOnLeaving(to)
+        }
+        OnLeaving.Keep -> {
+            FlatOnLeaving.startOnLeaving(to)
+            FlatOnLeaving.addVariant(to, FlatOnLeavingVariant.Keep)
+            FlatOnLeaving.endOnLeaving(to)
+        }
+    }
+
+    fun onRemoval(from: OnRemoval): Int = when (from) {
+        OnRemoval.SeesTheLine -> {
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.SeesTheLine)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.Open -> {
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.Open)
+            FlatOnRemoval.addNumber(to, from.number)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.Dismiss -> {
+            val sheet = all.devices.inDevicesSheet(from.sheet)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.Dismiss)
+            FlatOnRemoval.addSheet(to, sheet)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.Remove -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.Remove)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.TryAgain -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.TryAgain)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.Done -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.Done)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.OpenTheList -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.OpenTheList)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.OtherConnection -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.OtherConnection)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.addNumber(to, from.number)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.List -> {
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.List)
+            FlatOnRemoval.addNumber(to, from.number)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+    }
+
+    fun onAdding(from: OnAdding): Int = when (from) {
+        is OnAdding.Open -> {
+            val countries = places(from.countries) { country(it) }
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Open)
+            FlatOnAdding.addCamera(to, from.camera)
+            FlatOnAdding.addCountries(to, countries)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.OpenPending -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.OpenPending)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Shown -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Shown)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addRemovalDrawn(to, from.removalDrawn)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Scanned -> {
+            val text = text(from.text.text)
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Scanned)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addText(to, text)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Typed -> {
+            val text = text(from.text.text)
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Typed)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addText(to, text)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Camera -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Camera)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addAllowed(to, from.allowed)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Press -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Press)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addButton(to, from.button)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Close -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Close)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.endOnAdding(to)
+        }
+    }
+
+    fun country(from: Country): Int {
+        val code = text(from.code)
+        val name = text(from.name)
+        FlatCountry.startCountry(to)
+        FlatCountry.addCode(to, code)
+        FlatCountry.addName(to, name)
+        return FlatCountry.endCountry(to)
+    }
+
     fun answer(from: Answer): Int = when (from) {
         is Answer.Key -> {
             val key = bytes(from.key)
@@ -2248,6 +2530,18 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
         return FlatPhoneSpeech.endPhoneSpeech(to)
     }
 
+    fun contentReport(from: ContentReport): Int {
+        val id = text(from.id)
+        val words = text(from.words)
+        val note = text(from.note)
+        FlatContentReport.startContentReport(to)
+        FlatContentReport.addId(to, id)
+        FlatContentReport.addReason(to, from.reason.ordinal)
+        FlatContentReport.addWords(to, words)
+        FlatContentReport.addNote(to, note)
+        return FlatContentReport.endContentReport(to)
+    }
+
     fun signal(from: Signal): Int = when (from) {
         is Signal.Front -> {
             val onScreen = places(from.onScreen) { text(it) }
@@ -2302,6 +2596,11 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
         Signal.AccountAlert -> {
             FlatSignal.startSignal(to)
             FlatSignal.addVariant(to, FlatSignalVariant.AccountAlert)
+            FlatSignal.endSignal(to)
+        }
+        Signal.AdditionAlert -> {
+            FlatSignal.startSignal(to)
+            FlatSignal.addVariant(to, FlatSignalVariant.AdditionAlert)
             FlatSignal.endSignal(to)
         }
         is Signal.ReviewAlert -> {

@@ -1,0 +1,29 @@
+button “Back”  14,38 44x44
+heading “Assign an address”  109.3,50 141.3x19.7
+    109.3,50 141.3x19.7 Assign an address
+field “Search addresses, ”  16,88 328x48
+    16,88 113.3x21 
+    60,100.7 126.7x23 Search addresses
+button “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.receivable.and.ev…rthern-branch.example.com”  16,150 328x66
+    82,162 221x42 in 2 lines accounts.receivable.and.ev…rthern-branch.example.com
+button “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.receivable.and.eve…northern-branch.example.com, Use the one on the computer below the stairs”, can't be pressed  16,216 328x102
+    82,228 246x42 in 2 lines accounts.receivable.and.eve…northern-branch.example.com
+    82,270 246x36 in 2 lines Use the one on the computer below the stairs
+button “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.receivable.and.eve…northern-branch.example.com, Use the one from Gmail”, can't be pressed  16,318 328x84
+    82,330 246x42 in 2 lines accounts.receivable.and.eve…northern-branch.example.com
+    82,372 136.3x18 Use the one from Gmail
+button “garden@example.net, Maximiliane Konstantinopel works on the computer below the stairs. This mail is only in Mail on Oak.”, can't be pressed  16,402 328x99
+    82,414 153.7x21 garden@example.net
+    82,435 246x54 in 3 lines Maximiliane Konstantinopel works on the computer below the stairs. This mail is only in Mail on Oak.
+button “office@example.net, Twice in Mail on the computer below the stairs”, can't be pressed  16,501 328x81
+    82,513 144.3x21 office@example.net
+    82,534 246x36 in 2 lines Twice in Mail on the computer below the stairs
+button “office@example.net, Twice in Mail on the computer below the stairs”, can't be pressed  16,582 328x81
+    82,594 144.3x21 office@example.net
+    82,615 246x36 in 2 lines Twice in Mail on the computer below the stairs
+button “only@example.com, Maximiliane Konstantinopel works on the computer below the stairs. This mail is only in Gmail on Oak.”, can't be pressed  16,663 328x99
+    82,675 142x21 only@example.com
+    82,696 246x54 in 3 lines Maximiliane Konstantinopel works on the computer below the stairs. This mail is only in Gmail on Oak.
+button “reason0@example.com, Mail is closed on the computer below the stairs”, can't be pressed  16,762 328x58
+    82,774 170.7x21 reason0@example.com
+    82,795 246x36 in 2 lines Mail is closed on the computer below the stairs

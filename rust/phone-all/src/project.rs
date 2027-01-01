@@ -4,14 +4,15 @@ use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use package_words::{Language, Sentence, project as words};
 use phone_feature::{
-    Call, Change, Computer, ComputerKey, Event, Facts, Failure, Feature, Fonso, LONGEST_CHECK,
-    Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience, Random, Session, Tap,
-    TapEnd,
+    Call, Change, Computer, ComputerKey, ComputerName, Event, Facts, Failure, Feature, Fonso,
+    FonsoId, LONGEST_CHECK, Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience,
+    Random, Session, Tap, TapEnd,
 };
 use phone_project::{
-    Ask, AskId, CallId, Came, Change as Wanted, End, Member, Offers, Page, Project, QuestionId,
-    Step, Subject, Todo,
+    Ask, AskId, CallId, Came, Change as Wanted, End, Fact, Member, Offers, Page, Project,
+    QuestionId, Step, Subject, Todo,
 };
 use phone_wire::services::ENTORHINAL;
 use serde_json::json;
@@ -74,6 +75,23 @@ pub struct ProjectPage {
     pub mark: Option<Arc<str>>,
     /// All Fonsos, with their names and faces. Those that work in the project stand in the page with their ids.
     pub fonsos: Arc<[Fonso]>,
+    /// What is said beside the facts and choices, in the person's language.
+    pub words: Arc<ProjectWords>,
+}
+
+/// Words for the project and the sheets that can open over it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProjectWords {
+    /// The project itself.
+    pub page: words::PageSays,
+    /// The choices of kind.
+    pub kinds: Option<words::ListSays>,
+    /// The choices of memory pack.
+    pub packs: Option<words::ListSays>,
+    /// The sheet of a change.
+    pub sheet: Option<words::SheetSays>,
+    /// The Fonsos with a named role, in the order of the page's members.
+    pub roles: Vec<(FonsoId, Sentence)>,
 }
 
 /// A question that is out.
@@ -103,6 +121,7 @@ struct Opened {
     /// A change is out.
     is_changing: bool,
     shown: Option<ProjectPage>,
+    words_input: Option<(Language, Arc<ComputerName>)>,
 }
 
 /// One set of rules for each opening, and what they needn't know: numbers, keys and moments.
@@ -138,6 +157,7 @@ impl Opened {
             is_seen: None,
             is_changing: false,
             shown: None,
+            words_input: None,
         }
     }
 
@@ -207,6 +227,7 @@ impl Opened {
                 number: at.numbers.give(Ordered::Change(self.page, call.id)),
                 computer: computer.id,
                 change: Change::Call {
+                    expects: &[],
                     call: self.call(&call.change, &at.random.key()),
                     // Behind another one it could wait for minutes, and what it was compared with would be old.
                     lane: Lane::Free,
@@ -349,10 +370,23 @@ impl Opened {
             Some(shown) => shown.clone(),
             None => Arc::new(page),
         };
+        let input = (facts.language, computer.name.clone());
+        let words = self
+            .shown
+            .as_ref()
+            .filter(|shown| {
+                Arc::ptr_eq(&shown.page, &page) && self.words_input.as_ref() == Some(&input)
+            })
+            .map_or_else(
+                || Arc::new(project_words(&page, computer, facts)),
+                |shown| shown.words.clone(),
+            );
+        self.words_input = Some(input);
         let page = ProjectPage {
             page,
             mark: computer.name.mark.clone(),
             fonsos: facts.fonsos.clone(),
+            words,
         };
         if self.shown.as_ref() == Some(&page) {
             return None;
@@ -360,6 +394,33 @@ impl Opened {
         self.shown = Some(page.clone());
         Some(Order::Shows(self.page, page))
     }
+}
+
+fn project_words(page: &Page, computer: &Computer, facts: &Facts) -> ProjectWords {
+    let name = crate::catalog::words::computer(&computer.key, facts);
+    let members = match &page.members {
+        Fact::Is { value } | Fact::CantRead { last: Some(value) } => value.as_ref(),
+        Fact::Reading | Fact::CantRead { last: None } => &[],
+    };
+    crate::catalog::words::with_app(facts, |app| {
+        let around = words::Around {
+            app,
+            computer: name.as_ref(),
+        };
+        ProjectWords {
+            page: words::page(page, &around),
+            kinds: page.kinds.as_ref().map(|one| words::kinds(one, &around)),
+            packs: page.packs.as_ref().map(|one| words::packs(one, &around)),
+            sheet: page
+                .step
+                .as_ref()
+                .map(|one| words::sheet(one, page, &around)),
+            roles: members
+                .iter()
+                .filter_map(|one| Some((one.id.clone(), words::role(one, app)?)))
+                .collect(),
+        }
+    })
 }
 
 /// What a computer lets this phone change. The page says of one that lets it change nothing that it can only be done there, so that is
@@ -483,7 +544,10 @@ impl Feature for Projects {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Found(..) => {}
         }

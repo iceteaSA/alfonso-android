@@ -5,10 +5,11 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InConnectionsNoteVariant {
   private InConnectionsNoteVariant() { }
-  public static final int NotAnswering = 0;
-  public static final int CantRead = 1;
+  public static final int GithubEnded = 0;
+  public static final int NotAnswering = 1;
+  public static final int CantRead = 2;
 
-  public static final String[] names = { "NotAnswering", "CantRead", };
+  public static final String[] names = { "GithubEnded", "NotAnswering", "CantRead", };
 
   public static String name(int e) { return names[e]; }
 }

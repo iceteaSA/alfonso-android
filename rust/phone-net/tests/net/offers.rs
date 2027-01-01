@@ -4,9 +4,10 @@ use std::time::Duration;
 
 use phone_core::{ComputerKey, LinkId, Order, Report};
 use phone_join::{ConfirmResult, Event, OfferId, OfferState, OfferStep, Page, WhyNotPaired};
-use phone_net::fakes::{CAN_OFFER, Device, FakeComputer, Offered, Seen};
+use phone_net::fakes::{CAN_OFFER, Device, FakeComputer, FakeLeaver, LeaverSeen, Offered, Seen};
 use phone_store::computer_key;
 
+use crate::departing::{ANOTHER, Removed, in_network};
 use crate::person::Person;
 use crate::scene::*;
 
@@ -360,4 +361,31 @@ fn the_listener_gives_way_to_all_other_watches() {
     assert_eq!(its.times_watched(), 1);
     its.offers(&scene, &its.all());
     its.sheet(&mut scene);
+}
+
+/// Until the person has said yes, nothing of the library's own work has begun, and an offer can lie there for minutes.
+#[test]
+fn a_yes_to_an_offer_ends_a_departure_and_waits_for_it() {
+    let leaver = FakeLeaver::default();
+    let mut scene = Scene::departing(Some(&leaver), true);
+    let mut its = Offering::connects(&mut scene, 1, true);
+    scene.pass(Duration::from_secs(10));
+    assert_eq!(its.times_watched(), 1);
+    let removed = Removed::from(&scene, 1);
+    leaver.holds(true);
+    scene.order(in_network(&ANOTHER));
+    scene.order(Order::Account(true));
+    removed.is_dialed(&scene, &leaver);
+    its.offers(&scene, &its.all());
+    its.sheet(&mut scene);
+    scene.pass(Duration::from_secs(1));
+    assert!(!leaver.log().contains(&LeaverSeen::Stopped));
+
+    its.says_yes(&mut scene);
+    scene.pass(Duration::from_secs(1));
+    assert!(leaver.log().contains(&LeaverSeen::Stopped));
+    assert!(its.others[0].log().is_empty(), "the attempt hasn't ended");
+    leaver.lets_go();
+    its.is_over(&mut scene);
+    assert_eq!(its.states(), [OfferState::Paired]);
 }

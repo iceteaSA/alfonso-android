@@ -17,9 +17,12 @@ import io.cortexkit.alfonso.bridge.details.Outcome
 import io.cortexkit.alfonso.bridge.details.Score
 import io.cortexkit.alfonso.bridge.details.Tab
 import io.cortexkit.alfonso.bridge.details.WholeRequest
+import io.cortexkit.alfonso.bridge.details.WaitRetry
 import io.cortexkit.alfonso.bridge.details.WorkKind
 import io.cortexkit.alfonso.bridge.details.WorkRow
 import io.cortexkit.alfonso.bridge.details.WorkTime
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 
 /** The words for the page that says what a Fonso has done. */
 object DetailsWords {
@@ -32,6 +35,7 @@ object DetailsWords {
     /** The heading of a part of the work. Null for the last one, which has a heading for each day: see [Clock.dayName]. */
     fun part(part: WorkPart): Sentence? = when (part) {
         WorkPart.Running -> say(R.string.details_running)
+        WorkPart.Waiting -> say(R.string.details_waiting)
         WorkPart.Paused -> say(R.string.details_paused)
         WorkPart.Other -> null
     }
@@ -113,9 +117,19 @@ object DetailsWords {
 
     /** How a piece of work stands. */
     fun doing(row: WorkRow, now: Long, clock: Clock): Timed =
-        failure(row.failure?.text)?.always() ?: doing(row.doing, now, clock)
+        if (row.launchWait != null) say(R.string.details_waiting).always()
+        else failure(row.failure?.text, row.trouble?.let { it.short ?: it.says }, now, clock) ?: doing(row.doing, now, clock)
 
-    internal fun failure(reason: String?): Sentence? = quoted(reason)?.let { say(R.string.how_failed_with_reason, it) }
+    /** The shared sentence keeps its punctuation; only its time is written in the phone's clock format. */
+    fun nextTry(retry: WaitRetry, now: Long, clock: Clock): Timed? = if (retry.at <= now) null else Timed(
+        retry.words.applicationSentence { piece ->
+            (piece as? Piece.Time)?.let { say(R.string.name_alone, Filling.Time(clock.time(it.at))) }
+        }, retry.at,
+    )
+
+    internal fun failure(reason: String?, cause: SharedSentence?, now: Long, clock: Clock): Timed? =
+        cause?.timedSentence(clock, now)?.inside { say(R.string.how_failed_with_reason, it) }
+            ?: quoted(reason)?.let { say(R.string.how_failed_with_reason, words(R.string.quoted, it)) }?.always()
 
     fun doing(doing: Doing, now: Long, clock: Clock): Timed = when (doing) {
         Doing.Running -> say(R.string.details_running).always()

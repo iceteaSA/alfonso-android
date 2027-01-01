@@ -1,0 +1,738 @@
+the scanner
+  title   添加电脑
+  text    将相机对准新电脑上的代码。
+  field   Scanner
+  button  改为输入代码
+  button  取消
+
+the camera is forbidden
+  title   添加电脑
+  text    Alfonso 没有使用相机的权限。请在“设置”中允许使用相机，或输入代码。
+  button  打开“设置”
+  button  输入代码
+
+the digits
+  title   添加电脑
+  text    输入新电脑上显示的 12 位数字。
+  field   Digits
+  button  继续
+  button  取消
+
+looking
+  title   添加电脑
+  text    正在查找电脑…
+  button  取消
+
+the same network
+  title   要将“Test Mac”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  check   添加
+  button  不添加
+
+another network
+  title   要将“Test Mac”添加到你的电脑中吗？
+  strong  它与这部手机不在同一网络中。
+  text    根据 CortexKit 的判断，这台电脑在 Frankfurt，Germany 附近。仅当你正在亲自设置它时才添加。如果这个代码是别人发给你的，请不要添加。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   你的其他电脑会在十分钟后接受它。在此之前，你仍可以移除它。
+  button  仍要添加
+  button  不添加
+
+another network, no place
+  title   要将“Test Mac”添加到你的电脑中吗？
+  strong  它与这部手机不在同一网络中。
+  text    仅当你正在亲自设置它时才添加。如果这个代码是别人发给你的，请不要添加。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   你的其他电脑会在十分钟后接受它。在此之前，你仍可以移除它。
+  button  仍要添加
+  button  不添加
+
+another network, only the country
+  title   要将“Test Mac”添加到你的电脑中吗？
+  strong  它与这部手机不在同一网络中。
+  text    CortexKit 显示它在这个国家或地区：Germany。仅当你正在亲自设置它时才添加。如果这个代码是别人发给你的，请不要添加。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   你的其他电脑会在十分钟后接受它。在此之前，你仍可以移除它。
+  button  仍要添加
+  button  不添加
+
+another network, after the first press
+  title   要将“Test Mac”添加到你的电脑中吗？
+  strong  它与这部手机不在同一网络中。
+  text    根据 CortexKit 的判断，这台电脑在 Frankfurt，Germany 附近。仅当你正在亲自设置它时才添加。如果这个代码是别人发给你的，请不要添加。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   你的其他电脑会在十分钟后接受它。在此之前，你仍可以移除它。
+  check   再按一次以添加
+  button  不添加
+
+the first computer of a phone, the same network
+  title   要将“Test Mac”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  below   这是这部手机的第一台电脑。这部手机可以立即使用它并回答它的问题。
+  check   添加
+  button  不添加
+
+the first computer of a phone, another network
+  title   要将“Test Mac”添加到你的电脑中吗？
+  strong  它与这部手机不在同一网络中。
+  text    仅当你正在亲自设置它时才添加。如果这个代码是别人发给你的，请不要添加。
+  below   这是这部手机的第一台电脑。这部手机可以在十分钟后使用它并回答它的问题。在此之前，你仍可以移除它。
+  button  仍要添加
+  button  不添加
+
+a very long name
+  title   要将“The big old computer from the office on the second floor by the…”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    The big old computer from the office on the second floor by the window
+             已开机
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  check   添加
+  button  不添加
+
+one computer
+  title   要将“M”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  check   添加
+  button  不添加
+
+one that can’t take the yes
+  title   要将“Test Mac”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    den
+             已开机
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   不会与 server 连接。你可以稍后在那台电脑上连接。
+  check   添加
+  button  不添加
+
+two that can’t take the yes
+  title   要将“Test Mac”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   不会与 server 和 den 连接。你可以稍后分别在这些电脑上连接。
+  check   添加
+  button  不添加
+
+none can take the yes
+  title   要将“Test Mac”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  below   这部手机可以立即使用它并回答它的问题。
+  below   不会与 mac-studio、Test VM、server 和 den 连接。你可以稍后分别在这些电脑上连接。
+  check   添加
+  button  不添加
+
+none can take the yes, another network
+  title   要将“Test Mac”添加到你的电脑中吗？
+  strong  它与这部手机不在同一网络中。
+  text    仅当你正在亲自设置它时才添加。如果这个代码是别人发给你的，请不要添加。
+  below   这部手机可以在十分钟后使用它并回答它的问题。在此之前，你仍可以移除它。
+  below   不会与 mac-studio、Test VM、server 和 den 连接。你可以稍后分别在这些电脑上连接。
+  button  仍要添加
+  button  不添加
+
+none can take the yes, it only gets connected
+  title   要将“Test Mac”与你的电脑连接吗？
+  strong  它与这部手机不在同一网络中。
+  text    仅当你正在亲自设置它时才连接。如果这个代码是别人发给你的，请不要连接。
+  below   这部手机可以在十分钟后使用它并回答它的问题。
+  below   不会与 mac-studio、Test VM、server 和 den 连接。你可以稍后分别在这些电脑上连接。
+  button  仍要连接
+  button  暂不
+
+an earlier entry
+  title   要将“Test Mac”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   它将替换之前的条目“Test VM”。
+  check   添加
+  button  不添加
+
+only connect
+  title   要将“Test Mac”与你的电脑连接吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  check   连接
+  button  暂不
+
+only connect, another network
+  title   要将“Test Mac”与你的电脑连接吗？
+  strong  它与这部手机不在同一网络中。
+  text    根据 CortexKit 的判断，这台电脑在 Frankfurt，Germany 附近。仅当你正在亲自设置它时才连接。如果这个代码是别人发给你的，请不要连接。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   你的其他电脑会在十分钟后接受它。
+  button  仍要连接
+  button  暂不
+
+only connect, another network, after the first press
+  title   要将“Test Mac”与你的电脑连接吗？
+  strong  它与这部手机不在同一网络中。
+  text    根据 CortexKit 的判断，这台电脑在 Frankfurt，Germany 附近。仅当你正在亲自设置它时才连接。如果这个代码是别人发给你的，请不要连接。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   你的其他电脑会在十分钟后接受它。
+  check   再按一次以连接
+  button  暂不
+
+only connect, only the country
+  title   要将“Test Mac”与你的电脑连接吗？
+  strong  它与这部手机不在同一网络中。
+  text    CortexKit 显示它在这个国家或地区：Germany。仅当你正在亲自设置它时才连接。如果这个代码是别人发给你的，请不要连接。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   你的其他电脑会在十分钟后接受它。
+  button  仍要连接
+  button  暂不
+
+only connect, the first computer, another network
+  title   要将“Test Mac”与你的电脑连接吗？
+  strong  它与这部手机不在同一网络中。
+  text    仅当你正在亲自设置它时才连接。如果这个代码是别人发给你的，请不要连接。
+  below   这是这部手机的第一台电脑。这部手机可以在十分钟后使用它并回答它的问题。
+  button  仍要连接
+  button  暂不
+
+the check is open
+  title   要将“Test Mac”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  gray    添加
+  button  不添加
+
+the check couldn’t reach the service
+  title   要将“Test Mac”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  note    这部手机无法连接到 CortexKit。
+  check   添加
+  button  不添加
+
+the device has no lock
+  title   要将“Test Mac”添加到你的电脑中吗？
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  note    这部手机没有设定锁屏密码，因此无法验证你的身份。请先在“设置”中设定。
+  check   添加
+  button  不添加
+
+adding
+  title   正在添加“Test Mac”…
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  gray    添加
+  button  关闭
+
+adding, another network
+  title   正在添加“Test Mac”…
+  strong  它与这部手机不在同一网络中。
+  text    根据 CortexKit 的判断，这台电脑在 Frankfurt，Germany 附近。仅当你正在亲自设置它时才添加。如果这个代码是别人发给你的，请不要添加。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   你的其他电脑会在十分钟后接受它。在此之前，你仍可以移除它。
+  gray    仍要添加
+  button  关闭
+
+almost done
+  title   正在添加“Test Mac”…
+  text    即将完成。这部手机还需要连接到 CortexKit。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   你的其他电脑会在十分钟后接受它。在此之前，你仍可以移除它。
+  gray    仍要添加
+  button  关闭
+
+connecting
+  title   正在连接“Test Mac”…
+  text    仅当它是你的电脑，并且你正在设置它时才添加。它与这部手机在同一网络中。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  gray    连接
+  button  关闭
+
+can connect
+  title   “Test Mac”现在可以连接了
+  text    现在请在“Test Mac”上按“继续”。之后它就会与你的电脑协同工作。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时连接
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  button  完成
+  button  打开“Test Mac”
+
+done
+  title   “Test Mac”已添加
+  text    现在请在“Test Mac”上按“继续”。之后它就会与你的电脑协同工作。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时连接
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  button  完成
+  button  打开“Test Mac”
+
+done, after “Continue”
+  title   “Test Mac”已添加
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已连接
+     -    Test VM
+             再次开机时连接
+     -    den 0
+             将在 18:42 接受它
+     -    den 1
+             会先询问那边的人
+     -    den 2
+             需要先更新
+     -    den 3
+             已开机
+     -    den 4
+             已开机
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  button  完成
+  button  打开“Test Mac”
+
+done, and four didn’t take it
+  title   “Test Mac”已添加
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             未接受它
+     -    Test VM
+             未接受它
+     -    den 0
+             未接受它
+     -    den 1
+             未接受它
+     -    den 2
+             已开机
+     -    den 3
+             已开机
+     -    den 4
+             已开机
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   mac-studio 未接受“Test Mac”：有人在那边移除了它。
+  below   Test VM 未接受“Test Mac”：两台电脑已互相配对。
+  below   den 0 未接受“Test Mac”：用时太长。
+  below   den 1 未接受“Test Mac”。
+  button  完成
+  button  打开“Test Mac”
+
+done, the first computer, another network
+  title   “Test Mac”已添加
+  text    现在请在“Test Mac”上按“继续”。
+  below   这部手机从 18:42 起可以使用它。在此之前，你仍可以移除它。
+  button  完成
+  button  移除
+
+removing, the first computer
+  title   正在移除“Test Mac”…
+  below   这部手机从 18:42 起可以使用它。
+  button  关闭
+  gray    移除
+
+done, another network
+  title   “Test Mac”已添加
+  text    现在请在“Test Mac”上按“继续”。
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时连接
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   它将从 18:42 起与你的其他电脑协同工作。在此之前，你仍可以移除它。
+  button  完成
+  button  移除
+
+removing
+  title   正在移除“Test Mac”…
+  heading 它将与以下设备协同工作
+     -    mac-studio
+             已开机
+     -    Test VM
+             再次开机时连接
+     -    这部手机
+  below   添加或连接后，新电脑可以使用你的登录状态、已保存的密钥和 Fonso。这部手机可以使用新电脑并回答它的问题。新电脑上的 Alfonso 会显示你的 Fonso。
+  below   它将从 18:42 起与你的其他电脑协同工作。
+  button  关闭
+  gray    移除
+
+removed
+  title   “Test Mac”已移除
+  text    你的电脑上什么也没发生。
+  button  关闭
+
+NoMatch
+  title   添加电脑
+  text    代码不匹配。请使用新电脑现在显示的代码。
+  button  重新扫描
+  button  关闭
+
+CodeOver
+  title   添加电脑
+  text    这个代码已失效。新电脑已显示新代码。
+  button  重新扫描
+  button  关闭
+
+NoCode
+  title   添加电脑
+  text    这不是用于添加电脑的代码。请使用新电脑显示的代码。
+  button  重新扫描
+  button  关闭
+
+OtherUse
+  title   添加电脑
+  text    这个代码用于其他用途。请使用新电脑显示的代码。
+  button  重新扫描
+  button  关闭
+
+NoAnswer
+  title   添加电脑
+  text    新电脑没有回应。请使用它现在显示的代码。
+  button  重新扫描
+  button  关闭
+
+TooManyWrong
+  title   添加电脑
+  text    不匹配的代码过多。
+  button  重新扫描
+  button  关闭
+
+TooOften
+  title   添加电脑
+  text    短时间内尝试次数过多。
+  button  重新扫描
+  button  关闭
+
+UpdateHere
+  title   添加电脑
+  text    请更新这部手机上的 Alfonso，然后使用新电脑显示的代码。
+  button  重新扫描
+  button  关闭
+
+UpdateThere
+  title   添加电脑
+  text    新电脑需要更新版本的 CortexKit。
+  button  重新扫描
+  button  关闭
+
+Full
+  title   添加电脑
+  text    你的账户中的电脑数量已达上限。请先移除一台。
+  button  重新扫描
+  button  关闭
+
+Elsewhere
+  title   添加电脑
+  text    “Test Mac”属于另一个账户。请先将它从那个账户中移除。
+  button  重新扫描
+  button  关闭
+
+Here
+  title   添加电脑
+  text    “Test Mac”已在你的账户中。
+  button  重新扫描
+  button  关闭
+
+KeyRetired
+  title   添加电脑
+  text    无法以这种方式添加“Test Mac”。请在那台电脑上重新开始。
+  button  重新扫描
+  button  关闭
+
+Deleting
+  title   添加电脑
+  text    你的账户正在被删除。请先停止删除。
+  button  重新扫描
+  button  关闭
+
+ThreeFar
+  title   添加电脑
+  text    过去 24 小时内，你已从其他网络添加了三台电脑。
+  button  重新扫描
+  button  关闭
+
+SignedOut
+  title   添加电脑
+  text    请先登录，然后再次使用这个代码。
+  button  重新扫描
+  button  关闭
+
+NoKey
+  title   添加电脑
+  text    这部手机暂时还不能为你的账户批准任何操作。
+  button  重新扫描
+  button  关闭
+
+SwitchedOff
+  title   添加电脑
+  text    暂时还不能以这种方式向你的账户添加电脑。
+  button  重新扫描
+  button  关闭
+
+Busy
+  title   添加电脑
+  text    CortexKit 目前无法添加电脑。
+  button  重新扫描
+  button  关闭
+
+NotReached
+  title   添加电脑
+  text    这部手机无法连接到 CortexKit。
+  button  重新扫描
+  button  关闭
+
+Refused
+  title   添加电脑
+  text    CortexKit 拒绝了这个操作。请使用新的代码重新开始。
+  button  重新扫描
+  button  关闭
+
+AccountNotAccepted
+  title   添加电脑
+  text    “Test Mac”未接受这个账户。请在那台电脑上重新开始。
+  button  重新扫描
+  button  关闭
+
+Storage
+  title   添加电脑
+  text    “Test Mac”无法保存。请查看它的磁盘是否已满。
+  button  重新扫描
+  button  关闭
+
+NotStoredHere
+  title   添加电脑
+  text    这部手机无法保存。请查看是否还有可用空间。
+  button  重新扫描
+  button  关闭
+
+NoScreenLock
+  title   添加电脑
+  text    这部手机没有设定锁屏密码，因此无法验证你的身份。请先在“设置”中设定。
+  button  重新扫描
+  button  关闭
+
+TooLong
+  title   添加电脑
+  text    用时太长。新电脑已显示新代码。
+  button  重新扫描
+  button  关闭
+
+NotConfirmed
+  title   添加电脑
+  text    “Test Mac”未添加。它没有及时确认。
+  button  重新扫描
+  button  关闭
+
+NotConfirmedConnect
+  title   添加电脑
+  text    “Test Mac”未连接。它没有及时确认。
+  button  重新扫描
+  button  关闭
+
+AddedUnknown
+  title   添加电脑
+  text    无法确定“Test Mac”是否已添加。请查看你的电脑列表。
+  button  重新扫描
+  button  关闭
+
+ConnectedUnknown
+  title   添加电脑
+  text    无法确定“Test Mac”是否可以连接。请查看你的电脑列表。
+  button  重新扫描
+  button  关闭
+
+RemovedUnknown
+  title   添加电脑
+  text    无法确定“Test Mac”是否已移除。请查看你的电脑列表。
+  button  重新扫描
+  button  关闭
+
+NotListed
+  title   添加电脑
+  text    无法确定“Test Mac”目前的状态。请查看你的电脑列表。
+  button  重新扫描
+  button  关闭
+
+SignInFirst
+  title   添加电脑
+  text    请先登录。
+  button  重新扫描
+  button  关闭
+
+NotNow
+  title   添加电脑
+  text    CortexKit 目前无法执行这个操作。请稍后再试一次。
+  button  重新扫描
+  button  关闭
+
+Joined
+  title   添加电脑
+  text    “Test Mac”现已在你的账户中。请在你的电脑列表中移除它。
+  button  重新扫描
+  button  关闭
+
+when to try again
+  title   添加电脑
+  text    请在 18:42 再试一次。
+  text    请在明天 08:42 再试一次。
+  text    请稍后再试一次。
+  text    或者在同一网络中重试。
+  button  重新扫描
+  button  关闭
+
+a full account
+  title   添加电脑
+  text    你的账户中的电脑数量已达上限。请先移除一台。
+  button  打开电脑列表
+  button  关闭
+
+signed out
+  title   添加电脑
+  text    请先登录，然后再次使用这个代码。
+  button  登录
+  button  关闭
+
+the card on another device
+  title   已添加一台电脑
+  text    “Test Mac”已在你的账户中。有人在“Juniper’s iPhone”上同意添加这台电脑。
+  text    它将从 18:42 起与你的其他电脑协同工作。
+  button  不是我：移除它
+  button  完成
+
+the card, nothing was sent
+  title   已添加一台电脑
+  text    “Test Mac”已在你的账户中。
+  text    它将从 18:42 起与你的其他电脑协同工作。
+  note    这部手机还没有移除新电脑。你可以再试一次。
+  button  不是我：移除它
+  button  完成
+
+the card, the answer got lost
+  title   已添加一台电脑
+  text    “Test Mac”已在你的账户中。
+  text    它将从 18:42 起与你的其他电脑协同工作。
+  text    还无法确定新电脑是否已被移除。你可以再试一次。
+  note    这部手机无法连接到 CortexKit。
+  button  不是我：移除它
+  button  完成

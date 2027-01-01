@@ -1,0 +1,12 @@
+text “First, on a computer you’re at, open Computers and choose Add a phone or app on Anna’s laptop’s card, or run the command below. When it says Ready, tap Continue and compare the codes.”  22,32.3 316x363
+    22,32.3 316x363 in 9 lines First, on a computer you’re at, open Computers and choose Add a phone or app on Anna’s laptop’s card, or run the command below. When it says Ready, tap Continue and compare the codes.
+text “ck callosum confirm 7f3a”  16,411.3 328x94.7
+    16,411.3 308x74.7 in 2 lines ck callosum confirm 7f3a
+button “Continue”  16,522 328x67
+    123.7,537 113x37 Continue
+button “Copy the command”  16,599 328x67
+    55.3,614 243.7x37 Copy the command
+text “Don’t have this computer any more?”  24,676 312x69.3
+    24,676 312x69.3 in 2 lines Don’t have this computer any more?
+button “Remove it from your account…”  24,745.3 312x74.7
+    24,745.3 312x74.7 in 2 lines Remove it from your account…

@@ -24,52 +24,52 @@ None
 None
 
 == mc-app-read-samples-v42/summarizer-paused-no-timer.json
-Some(Summary { stands: Paused, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
+Some(Summary { stands: Paused, message: None, reasons: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-paused.json
-Some(Summary { stands: PausedAfterFailure, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: Some(1800000030000), ended_at: None })
+Some(Summary { stands: PausedAfterFailure, message: None, reasons: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: Some(1800000030000), ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-running.json
-Some(Summary { stands: Running, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
+Some(Summary { stands: Running, message: None, reasons: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-waiting-account-stopped-wrapup.json
-Some(Summary { stands: WaitsForAccount, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: Some(1800000060000), ended_at: None })
+Some(Summary { stands: WaitsForAccount, message: None, reasons: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: Some(1800000060000), ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-waiting-account.json
-Some(Summary { stands: WaitsForAccount, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: Some(1800000060000), ended_at: None })
+Some(Summary { stands: WaitsForAccount, message: None, reasons: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: Some(1800000060000), ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-waiting-capacity.json
-Some(Summary { stands: WaitsForModel, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: Some(1800000030000), ended_at: None })
+Some(Summary { stands: WaitsForModel, message: None, reasons: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: Some(1800000030000), ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-waiting-person-after-retry-floor.json
-Some(Summary { stands: WaitsForSignIn, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
+Some(Summary { stands: WaitsForSignIn, message: None, reasons: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-waiting-person-stopped-wrapup.json
-Some(Summary { stands: WaitsForSignIn, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: None, ended_at: None })
+Some(Summary { stands: WaitsForSignIn, message: None, reasons: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: None, ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-waiting-person.json
-Some(Summary { stands: WaitsForSignIn, message: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
+Some(Summary { stands: WaitsForSignIn, message: None, reasons: None, progress: None, waiting: Some(30), run: None, began_at: None, next_try: None, ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-wrapup-finished.json
-Some(Summary { stands: Finished, message: None, progress: Some(Progress { done: 70, all: 70 }), waiting: None, run: None, began_at: Some(1799999920000), next_try: None, ended_at: Some(1799999990000) })
+Some(Summary { stands: Finished, message: None, reasons: None, progress: Some(Progress { done: 70, all: 70 }), waiting: None, run: None, began_at: Some(1799999920000), next_try: None, ended_at: Some(1799999990000) })
 
 == mc-app-read-samples-v42/summarizer-wrapup-paused-after-retry-time.json
-Some(Summary { stands: Paused, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: None, ended_at: None })
+Some(Summary { stands: Paused, message: None, reasons: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: None, ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-wrapup-paused-after-retry-window.json
-Some(Summary { stands: Paused, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: None, ended_at: None })
+Some(Summary { stands: Paused, message: None, reasons: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999960000), next_try: None, ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-wrapup-recovered.json
-Some(Summary { stands: Paused, message: None, progress: Some(Progress { done: 0, all: 30 }), waiting: None, run: None, began_at: Some(1800000000000), next_try: None, ended_at: None })
+Some(Summary { stands: Paused, message: None, reasons: None, progress: Some(Progress { done: 0, all: 30 }), waiting: None, run: None, began_at: Some(1800000000000), next_try: None, ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-wrapup-running.json
-Some(Summary { stands: Running, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: Some(3), began_at: Some(1799999960000), next_try: None, ended_at: None })
+Some(Summary { stands: Running, message: None, reasons: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: Some(3), began_at: Some(1799999960000), next_try: None, ended_at: None })
 
 == mc-app-read-samples-v42/summarizer-wrapup-stopped-summarizer-off.json
-Some(Summary { stands: Stopped, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999920000), next_try: None, ended_at: Some(1799999990000) })
+Some(Summary { stands: Stopped, message: None, reasons: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999920000), next_try: None, ended_at: Some(1799999990000) })
 
 == mc-app-read-samples-v42/summarizer-wrapup-stopped.json
-Some(Summary { stands: StoppedByAChange, message: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999920000), next_try: None, ended_at: Some(1799999990000) })
+Some(Summary { stands: StoppedByAChange, message: None, reasons: None, progress: Some(Progress { done: 40, all: 70 }), waiting: None, run: None, began_at: Some(1799999920000), next_try: None, ended_at: Some(1799999990000) })
 
 == mc-app-read-samples-v42/token-breakdown-long.json
 total Some(Tokens { count: 597917, is_estimate: false }), window Some(872000) None, used Some(Share { part: 0.6856846330275229, is_estimate: false }), past it false, measured at Some(1794677676708), estimates true
@@ -185,20 +185,32 @@ read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"
 == mc-app-read-samples-v42/watch.json
 read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
 
-== mc-app-read-summarizer-cause-v2/changed.watch.update.json
+== mc-app-read-summarizer-cause-v3/changed.watch.update.json
 read: {"section":"summarizer","session":{"runner":"thalamus-harness","harness":"opencode2","session":"s"}}
 
-== mc-app-read-summarizer-cause-v2/cleared.session-data.reply.json
+== mc-app-read-summarizer-cause-v3/cleared.session-data.reply.json
 None
 
-== mc-app-read-summarizer-cause-v2/paused.session-data.reply.json
-Some(Summary { stands: NoModel, message: Some("The pay-per-use key for \"example-provider\" could take this job, but it is used only when a model is named; this can be allowed in the AI Model Routing settings."), progress: Some(Progress { done: 0, all: 30 }), waiting: None, run: None, began_at: Some(1799999998000), next_try: Some(1800000060000), ended_at: None })
+== mc-app-read-summarizer-cause-v3/paused-without-reason.session-data.reply.json
+Some(Summary { stands: NoModel, message: Some("The pay-per-use key for \"example-provider\" could take this job, but it is used only when a model is named; this can be allowed in the AI Model Routing settings."), reasons: Some(Reasons(Causes { causes: [Cause { code: "summary_without_model", group: Group("other"), module: None, values: {}, started: None }] })), progress: Some(Progress { done: 0, all: 30 }), waiting: None, run: None, began_at: Some(1799999998000), next_try: Some(1800000060000), ended_at: None })
 
-== mc-app-read-summarizer-cause-v2/spending-placement-changed.session-data.reply.json
-Some(Summary { stands: Paused, message: Some("The earlier spending approval no longer covers this summary. The next one asks for the current cost."), progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800000600000), ended_at: None })
+== mc-app-read-summarizer-cause-v3/paused.session-data.reply.json
+Some(Summary { stands: NoModel, message: Some("The pay-per-use key for \"example-provider\" could take this job, but it is used only when a model is named; this can be allowed in the AI Model Routing settings."), reasons: Some(Reasons(Causes { causes: [Cause { code: "summary_without_model", group: Group("other"), module: None, values: {}, started: None }, Cause { code: "paid_use_not_allowed", group: Group("permission"), module: Some("striatum"), values: {"provider": Thing { id: "example-provider", name: None }}, started: None }] })), progress: Some(Progress { done: 0, all: 30 }), waiting: None, run: None, began_at: Some(1799999998000), next_try: Some(1800000060000), ended_at: None })
 
-== mc-app-read-summarizer-cause-v2/waiting.session-data.reply.json
-Some(Summary { stands: NoModel, message: Some("The pay-per-use key for \"example-provider\" could take this job, but it is used only when a model is named; this can be allowed in the AI Model Routing settings."), progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800001200000), ended_at: None })
+== mc-app-read-summarizer-cause-v3/spending-placement-changed.session-data.reply.json
+Some(Summary { stands: Paused, message: Some("The earlier spending approval no longer covers this summary. The next one asks for the current cost."), reasons: Some(Reasons(Causes { causes: [Cause { code: "summary_approval_changed", group: Group("wait"), module: None, values: {}, started: None }] })), progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800000600000), ended_at: None })
+
+== mc-app-read-summarizer-cause-v3/waiting.session-data.reply.json
+Some(Summary { stands: NoModel, message: Some("The pay-per-use key for \"example-provider\" could take this job, but it is used only when a model is named; this can be allowed in the AI Model Routing settings."), reasons: Some(Reasons(Causes { causes: [Cause { code: "summary_without_model", group: Group("other"), module: None, values: {}, started: None }, Cause { code: "paid_use_not_allowed", group: Group("permission"), module: Some("striatum"), values: {"provider": Thing { id: "example-provider", name: None }}, started: None }] })), progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800001200000), ended_at: None })
+
+== mc-app-read-summarizer-spend-limit-v2/no-reset.session-data.reply.json
+Some(Summary { stands: WaitsForSpendLimit, message: None, reasons: None, progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800003600000), ended_at: None })
+
+== mc-app-read-summarizer-spend-limit-v2/reached.session-data.reply.json
+Some(Summary { stands: WaitsForSpendLimit, message: None, reasons: None, progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800032400000), ended_at: None })
+
+== mc-app-read-summarizer-spend-limit-v2/totals-unsynced.session-data.reply.json
+Some(Summary { stands: WaitsForSpendCheck, message: None, reasons: Some(Reasons(Causes { causes: [Cause { code: "summary_totals_missing", group: Group("connection"), module: None, values: {}, started: None }] })), progress: None, waiting: Some(36), run: None, began_at: None, next_try: Some(1800000300000), ended_at: None })
 
 == mc-app-read-waiting-v1/cache-why-waits.json
 refused with store_unavailable and a reason, and not asked again

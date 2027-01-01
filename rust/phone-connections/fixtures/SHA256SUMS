@@ -25,6 +25,7 @@ f693a841ecf292c69876cc0d6f178499ac260b5b8d0fad85e11249898e8e86d6  connections-ap
 4bf03b3cbe1fb2aff8b2ba0a8c3c86ba404d6fc871595d3cb1695dd3590ff3aa  connections-app-v1.25/tools-set.json
 67bad131aeca153e7de1d4dd6630913fb9ae4586de92f46618c67c69650dde71  connections-app-v1.25/tools-stale-revision.json
 89c78a4fc812560b1115ee4a92a3ccb584e4df725456f4cc2fc837db611aa668  connections-app-v1.25/tools.json
+7354fc7aca792b5a3f929f06ee5d74718ef54bb4629649866a65d86f95ce91ae  connections-app-v1.27/overview-github-app-ended.json
 46960c7224031d853869549cba7f9915084a15efca07880ede515ab3eb287b49  connections-local-mcp-v1.6/accept-change.json
 d145894ef613b01edfd866681c28acbac2948df55606875055cf1e3473b6c0c2  connections-local-mcp-v1.6/overview.json
 0bcd734a2dbb30dba19d8004fa5dc02ea51e4b9b994d4e2c615bb7ac2e5805a9  connections-local-mcp-v1.6/rehold.json
@@ -47,3 +48,14 @@ bc7fcb7fd81e0e09ab25deca610790dce3a8372926857605cf2daf8a444a78cb  reasons-v1.1/i
 8fc0da4e0a6395a1c16392a3abb68e415e428d468af57aae2d2a32dd811364f4  reasons-v1.1/rules-add-check-incomplete.json
 2c5729faf0397b1ead7079303663160719bbdee6478c9784179d12b6979b5e2a  reasons-v1.1/rules-add-disk-full.json
 4cbbec88d4ed1289b9957a09fbde0158a16f14e4130906a75066f61e6bdf392f  reasons-v1.1/rules-add-stopped.json
+c2b71cb6c35c9a6d16e1d6b4e5e1c2c53a8bcce0c0e9883991dd77c68a0effd2  rules-prepare-v1/add-grant-changed.json
+32f838305dafd9c0e0a304f4cba14bcb2b214394839ef549d584ff883bfaf20f  rules-prepare-v1/add-stopped-by-deny.json
+ed3c58abfb9e557a8cd196658451b53ab39b3e5a510d846f90823cecdb56bb91  rules-prepare-v1/add-tool-again.json
+38a66de306b7e511b35ff175d7b2ef263372aeddac196ad7943180cb3d29d185  rules-prepare-v1/add-tool-other-record.json
+e30ae8c94b702920aab531b54818a0b891e8fb6ef4301a08cc7b093ad280f1f6  rules-prepare-v1/add-tool-taken-away.json
+59717dd8e295e2f5c63584b33ed0438b5d355e0111627530078b17db27956749  rules-prepare-v1/add-tool.json
+f3039c7e7d6476dd5d5695b9f7e54eff72b10a8e2142f027d8b781881adb19f3  rules-prepare-v1/permissions-list.json
+6cd4d56d01be23e4a1dfdd5b47b8baf5777a12741862efef131dac47c6f11792  rules-prepare-v1/prepare-only-this-computer.json
+a7b08d42a7fd219b0c1a29136b588e9a803e1cdb193f74d9b547d282ce03e0dd  rules-prepare-v1/prepare-stays-here-until.json
+f3fd54e08b6d9dd8906bc8437fa749d508b1443e3a119940ae205ef8fcf8581a  rules-prepare-v1/prepare-stays-here.json
+f6be34aa9d1f24aa8c9634bf33e90897de172611b557b69e0521d41dc90d8972  rules-prepare-v1/prepare-tool.json

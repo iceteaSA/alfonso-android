@@ -190,6 +190,30 @@ fn an_older_page_of_another_list_brings_its_numbers_together_with_its_rows() {
     assert_eq!((asks.closed.len(), asks.older), (2, Older::Nothing));
 }
 
+#[test]
+fn a_reopened_question_leaves_the_closed_list_without_losing_its_next_page() {
+    let recorded: Value = serde_json::from_str(include_str!(
+        "../../../phone-question/fixtures/ask-open-again-v1.1/closed-list.json"
+    ))
+    .unwrap();
+    let reopened = &recorded["reply"]["result"]["closedAsks"][0];
+    let id = reopened["askId"].as_str().unwrap();
+    let answer = with(
+        page(&[], None),
+        json!({"closedAsks": [reopened, &ask("q", 1)], "asksCursor": "asks"}),
+    );
+    let mut phone = Phone::with(&answer);
+    assert_eq!(phone.details.asks().closed[0].id.as_str(), id);
+    let open = [id.into()].into();
+    let asks = phone.details.asks_excluding_open(&open);
+    assert_eq!(asks.closed.len(), 1);
+    assert_eq!(asks.closed[0].id.as_str(), "q");
+    assert_eq!(asks.older, Older::More);
+    let older = with(page(&[], None), json!({"closedAsks": [ask("older", 0)]}));
+    phone.reads_older(Tab::Asks, &older);
+    assert_eq!(phone.details.asks_excluding_open(&open).closed.len(), 2);
+}
+
 /// All that is on top is of one moment. What an older page says about the same work is kept for later.
 #[test]
 fn what_runs_stays_with_its_number_until_the_next_newest_page() {
@@ -312,7 +336,7 @@ fn another_kind_begins_with_what_is_here_and_then_anew() {
         &[],
     ));
     let kinds: Vec<_> = (phone.details.work().kinds.into_iter())
-        .map(|one| (one.kind, one.running))
+        .map(|one| (one.kind, one.active))
         .collect();
     assert_eq!(
         kinds,

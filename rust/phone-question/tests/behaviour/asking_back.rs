@@ -167,6 +167,7 @@ fn what_the_computer_does_not_offer_is_not_offered() {
         dismiss: false,
         ask_back: false,
         keep: false,
+        ..Offers::ALL
     }));
     let can = phone.page().can;
     assert_eq!(

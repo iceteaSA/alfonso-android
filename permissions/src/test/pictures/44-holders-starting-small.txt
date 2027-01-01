@@ -1,0 +1,16 @@
+button “Back”  14,30 44x44
+heading “Permissions”  112,42 96x19.7
+    112,42 96x19.7 Permissions
+tab “Allowed now”, chosen  16,86 144x44
+    48,100 80.3x16.3 Allowed now
+tab “History”, not chosen  160,86 144x44
+    209.3,100 45.7x16.3 History
+text “What your Fonsos may do without asking you. / Checked just now”  24,138 264.7x36
+    24,138 264.7x36 in 2 lines What your Fonsos may do without asking you. / Checked just now
+field “Search permissions, ”  16,188 288x48
+    16,188 113.3x21 
+    60,200.7 140.7x23 Search permissions
+heading “studio is still starting, so some of its permissions may be missing here.”  24,362 272x84.7
+    24,362 272x84.7 in 3 lines studio is still starting, so some of its permissions may be missing here.
+text “This phone isn’t allowed to view permissions on home-pc.”  16,470.7 288x66
+    66,482.7 222x42 in 2 lines This phone isn’t allowed to view permissions on home-pc.

@@ -2,27 +2,23 @@ button “Back”  14,38 44x44
 button “Bell”, 3  302,38 44x44
 heading “Buttons”  143.3,47.7 73x24.3
     143.3,47.7 73x24.3 Buttons
-button “Allow with your fingerprint”  16,92 328x86
-    64,98 235x74 in 2 lines Allow with your fingerprint
-button “Sign in with Google”  16,188 328x86
-    63,194 236x74 in 2 lines Sign in with Google
-button “Cancel”  16,284 328x48
-    138.7,290 82.7x36 Cancel
-button “Hire Harbour-letters”  16,332 328x48
-    57.7,338 245x36 Hire Harbour-letters
-button “Remove from this phone”  16,388 328x86
-    36,394 263x74 in 2 lines Remove from this phone
-button “Discard”  16,484 328x52
-    132.3,491.7 95.7x37 Discard
-button “Installing”, can't be pressed, under way  16,546 328x52
-    136,553.7 116.3x37 Installing
-button “Allow”, can't be pressed  16,608 328x52
-    145,615.7 70.3x37 Allow
-text “Scroll down to allow”  24,666 223.3x34.7
-    24,666 223.3x34.7 Scroll down to allow
-button “Revoke”, can't be pressed  16,714.7 328x17.3
-    133.7,722.3 93x37 Revoke
-button “Cancel”  16,734 159x48
-    54.3,740 82.7x36 Cancel
-button “Save”  185,734 159x48
-    235,740 59x36 Save
+button “Allow, with your fingerprint, Allow”  16,92 328x67
+    159,107 70.3x37 Allow
+button “Sign in with Google”  16,169 328x104
+    88,184 211x74 in 2 lines Sign in with Google
+button “Cancel”  16,283 328x60
+    138.7,295 82.7x36 Cancel
+button “Hire Harbour-letters”  16,353 328x60
+    57.7,365 245x36 Hire Harbour-letters
+button “Remove from this phone”  16,421 328x104
+    61,436 238x74 in 2 lines Remove from this phone
+button “Discard”  16,535 328x67
+    132.3,550 95.7x37 Discard
+button “Installing”, can't be pressed, under way  16,612 328x67
+    136,627 116.3x37 Installing
+button “Allow”, can't be pressed  16,689 328x31
+    145,704 70.3x37 Allow
+button “Cancel”  16,722 159x60
+    54.3,734 82.7x36 Cancel
+button “Save”  185,722 159x60
+    235,734 59x36 Save

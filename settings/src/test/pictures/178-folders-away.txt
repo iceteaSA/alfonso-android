@@ -1,9 +1,9 @@
 button “Back”  14,38 44x44
-heading “Projects and workspaces”  83.7,50 192.7x19.7
-    83.7,50 192.7x19.7 Projects and workspaces
+heading “Folder approvals”  116,50 128x19.7
+    116,50 128x19.7 Folder approvals
 text “On studio”  22,92 316x20
     22,92 316x20 On studio
 text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,120 312x36
     24,120 312x36 in 2 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
-text “studio isn’t answering.”  32,184 139x20
-    32,184 139x20 studio isn’t answering.
+text “Can’t reach studio”  32,184 111.3x20
+    32,184 111.3x20 Can’t reach studio

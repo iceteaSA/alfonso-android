@@ -1,0 +1,92 @@
+{
+  "input": {
+    "target": "src",
+    "files": true
+  },
+  "record": {
+    "outcome": "success",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "path": "src",
+    "targetCount": 1,
+    "coverage": "complete",
+    "symbolCount": 0,
+    "fileCount": 2,
+    "folder": true
+  },
+  "completion": null,
+  "detail": {
+    "targets": [
+      {
+        "status": "shown",
+        "requested": {
+          "mode": "files"
+        },
+        "files": [
+          {
+            "path": "src/display.rs",
+            "status": "shown",
+            "symbols": []
+          },
+          {
+            "path": "src/notes.txt",
+            "status": "shown",
+            "symbols": []
+          }
+        ],
+        "target": "src"
+      }
+    ],
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "path": "src"
+  },
+  "output": "display.rs  rust         3 syms      40 lines\nnotes.txt   text         0 syms       1 lines\n",
+  "isError": false,
+  "tool": "outline",
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "src",
+        "subtitle": ""
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "2 files",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "src/display.rs",
+            "open": "file:src/display.rs"
+          }
+        ]
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "src/notes.txt",
+            "open": "file:src/notes.txt"
+          }
+        ]
+      }
+    },
+    {
+      "component": "CodeBlock",
+      "props": {
+        "codeString": "display.rs  rust         3 syms      40 lines\nnotes.txt   text         0 syms       1 lines\n"
+      }
+    }
+  ]
+}

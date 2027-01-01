@@ -4,7 +4,7 @@ text “Couldn’t reach home-pc. Check that it’s online, show a new code on i
     22,127 316x161.3 in 4 lines Couldn’t reach home-pc. Check that it’s online, show a new code on it, and scan again.
 text “The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.”  22,304.3 316x201.7
     22,304.3 316x201.7 in 5 lines The proxy of this phone’s network doesn’t let Alfonso reach your account. Use another network.
-button “Scan a new code”  16,666 328x52
-    74.3,673.7 211.3x37 Scan a new code
-button “Not now”  16,728 328x52
-    128,735.7 104.3x37 Not now
+button “Scan a new code”  16,636 328x67
+    74.3,651 211.3x37 Scan a new code
+button “Not now”  16,713 328x67
+    128,728 104.3x37 Not now

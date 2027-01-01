@@ -12,6 +12,7 @@ use crate::events::{
     Action, AnswerEnd, AnswerId, Call, Closed, Event, Said, Sign, SignId, StatusEnd, StatusId,
     Touch,
 };
+use crate::expecting::Expecting;
 use crate::limits::{AGAIN, CLOSED, NO_END, NO_WATCH, SETTLED, SLOW};
 use crate::marks::Marks;
 use crate::read::{self, About, Asked, End, Notice};
@@ -27,6 +28,7 @@ const STATUS: &str = "callosum.presence_request_status";
 pub struct Verify {
     turn: Turn,
     computers: BTreeMap<String, Computer>,
+    expectations: BTreeMap<String, Expecting>,
     requests: Vec<Request>,
     /// The number of the request whose sheet is open.
     current: Option<u64>,
@@ -34,10 +36,13 @@ pub struct Verify {
     closed: Marks,
     /// What has ended, so that a late notice doesn't bring it back.
     over: Marks,
+    /// What has already arrived, even if its text was dropped when the app went to the back.
+    seen: Marks,
     alert: Option<Alert>,
     is_in_back: bool,
     is_locked: bool,
     is_checked_elsewhere: bool,
+    is_automatic_check_busy: bool,
     unreadable: u64,
 }
 
@@ -48,14 +53,17 @@ impl Verify {
         Self {
             turn: Turn::new(now),
             computers: BTreeMap::new(),
+            expectations: BTreeMap::new(),
             requests: Vec::new(),
             current: None,
             closed: Marks::new(closed, now),
             over: Marks::default(),
+            seen: Marks::default(),
             alert: None,
             is_in_back: false,
             is_locked: false,
             is_checked_elsewhere: false,
+            is_automatic_check_busy: false,
             unreadable: 0,
         }
     }
@@ -70,12 +78,50 @@ impl Verify {
             real: now.real,
         };
         self.turn.is_tick = matches!(event, Event::Tick);
+        self.seen.forget_at(self.turn.now.steady);
         // A signature or a tap that comes after the end of its request finds it over.
         self.end_late_checks();
-        self.take(event);
+        // The check can start only in the turn that heard the question, not when a sheet
+        // that had to wait finally gets its turn or becomes ready to approve.
+        let expected = self.take(event);
         self.turn.wake = None;
         self.settle();
+        if let Some((request, call)) = expected
+            && self.current == Some(request)
+            && let (Some(place), Some(sheet)) = (self.current_place(), self.sheet())
+            && sheet.approve == Approve::Works
+        {
+            // The new sheet's touch delay protects a finger meant for the previous page.
+            // There is no touch here. All the usual comparisons still run before signing.
+            self.approve(place, sheet.id, Some(call));
+        }
         std::mem::take(&mut self.turn.actions)
+    }
+
+    /// Rechecks a sign order that has not gone to Android. A call that has ended or can no longer be told apart
+    /// from another one leaves the sheet open for a touch, without having begun a check.
+    pub fn keeps_unordered_sign(&mut self, sign: &Sign) -> bool {
+        let Some(place) = self.shown(sign.sheet) else {
+            return false;
+        };
+        let request = &self.requests[place];
+        if !matches!(&request.progress, Progress::Signing(signing) if signing.id == sign.id) {
+            return false;
+        }
+        let still_expected = sign.expected_call.is_none_or(|call| {
+            if self.is_checked_elsewhere || self.is_automatic_check_busy {
+                return false;
+            }
+            let question = request
+                .asked
+                .as_ref()
+                .and_then(|asked| asked.wording.as_ref());
+            question.and_then(|wording| self.call_for(&request.computer, wording)) == Some(call)
+        });
+        if !still_expected {
+            self.requests[place].progress = Progress::Open;
+        }
+        still_expected
     }
 
     /// When [`Event::Tick`] is to be sent, unless something else happens before. Every call of [`handle`](Self::handle) can
@@ -100,12 +146,18 @@ impl Verify {
     ) -> Option<Sheet> {
         let mut sheet = self.sheet()?;
         let asked = self.requests[self.current_place()?].asked.as_ref()?;
-        if let Some(wording) = &asked.wording {
-            let on = card_words::on_computer(
-                name(&sheet.computer).unwrap_or_default(),
-                Some(&sheet.computer),
+        let name = name(&sheet.computer).unwrap_or_default();
+        let standing = self.computers.get(&sheet.computer)?.standing;
+        sheet.key_note = approval_standing::verify(standing).note.map(|note| {
+            approval_words::standing::verify(
+                note,
+                name,
+                approval_words::Device::AndroidPhone,
                 language,
-            );
+            )
+        });
+        if let Some(wording) = &asked.wording {
+            let on = card_words::on_computer(name, Some(&sheet.computer), language);
             let reader = card_words::Reader {
                 language,
                 names: &(),
@@ -121,6 +173,13 @@ impl Verify {
             }
         }
         Some(sheet)
+    }
+
+    /// Which computer and request the open sheet needs the approval-key standing for.
+    pub fn standing_front(&self) -> Option<(&str, &str)> {
+        let request = &self.requests[self.current_place()?];
+        request.sheet?;
+        Some((&request.computer, &request.id))
     }
 
     /// The computers of which a request waits for the person just now, by their public keys. One that they have answered or closed doesn't
@@ -163,27 +222,57 @@ impl Verify {
         self.requests.iter().position(|one| one.number == current)
     }
 
-    fn take(&mut self, event: Event) {
+    fn take(&mut self, event: Event) -> Option<(u64, u64)> {
         let now = self.now();
         match event {
             Event::SessionUp {
                 computer,
+                session,
                 features,
                 offers_watch,
-            } => self.session_up(&computer, &features, offers_watch),
+            } => self.session_up(&computer, session, &features, offers_watch),
             Event::Offers { computer, watch } => {
                 if let Some(its) = self.computers.get_mut(&computer) {
                     its.offers_watch = watch;
                 }
             }
             Event::SessionDown(computer) => {
+                if let Some(expected) = self.expectations.get_mut(&computer) {
+                    expected.session_ended();
+                }
                 if let Some(its) = self.computers.get_mut(&computer) {
                     its.session_down();
                     self.are_uncertain(&computer);
                 }
             }
+            Event::Expects {
+                computer,
+                session,
+                call,
+                questions,
+            } => {
+                let expected = self.expectations.entry(computer.clone()).or_default();
+                match self.computers.get(&computer) {
+                    Some(its) if its.session == Some(session) => {
+                        expected.starts(session, call, questions, its.opened.is_some());
+                    }
+                    // The report that a change left can arrive just after the session went down.
+                    _ => expected.lost(questions),
+                }
+            }
+            Event::ExpectsNoMore {
+                computer,
+                session,
+                call,
+                answered,
+            } => {
+                if let Some(expected) = self.expectations.get_mut(&computer) {
+                    expected.ends(session, call, answered);
+                }
+            }
             Event::Unpaired(computer) => self.unpaired(&computer),
             Event::Key(computer, key) => self.key(&computer, key),
+            Event::Standing(computer, standing) => self.standing(&computer, standing),
             Event::Clock(computer, ahead) => self.clock(computer, ahead),
             Event::WatchOpened(computer, number) => {
                 if let Some(its) = self.watched(&computer, number) {
@@ -195,15 +284,13 @@ impl Verify {
             Event::WatchEnded(computer, number) => {
                 if let Some(its) = self.watched(&computer, number) {
                     its.watch_ended();
+                    if let Some(expected) = self.expectations.get_mut(&computer) {
+                        expected.watch_ended();
+                    }
                     self.are_uncertain(&computer);
                 }
             }
-            Event::Notice(computer, number, body) => {
-                let is_open = |its: &mut Computer| its.opened.is_some();
-                if self.watched(&computer, number).is_some_and(is_open) {
-                    self.notice(&computer, read::read(&computer, &body.0));
-                }
-            }
+            Event::Notice(computer, number, body) => return self.hears(&computer, number, &body.0),
             Event::Tap(sheet, touch) => self.tap(sheet, touch),
             Event::WasRead(sheet) => {
                 if let Some(place) = self.shown(sheet) {
@@ -216,6 +303,7 @@ impl Verify {
             Event::InFront(is_in_front) => self.in_front(is_in_front),
             Event::Locked(is_locked) => self.locked(is_locked),
             Event::CheckElsewhere(is_open) => self.is_checked_elsewhere = is_open,
+            Event::AutomaticCheckBusy(is_open) => self.is_automatic_check_busy = is_open,
             Event::AlertTapped {
                 computer,
                 reference,
@@ -234,6 +322,7 @@ impl Verify {
             } => self.alert_ended(&computer, &reference),
             Event::Tick => {}
         }
+        None
     }
 
     // The computers
@@ -241,15 +330,28 @@ impl Verify {
     /// The computer, if this is the number of the watch that is wanted there. Whatever comes from an earlier one is old.
     fn watched(&mut self, computer: &str, number: u64) -> Option<&mut Computer> {
         let its = self.computers.get_mut(computer)?;
-        (its.number == number && its.has_session).then_some(its)
+        (its.number == number && its.session.is_some()).then_some(its)
     }
 
-    fn session_up(&mut self, computer: &str, features: &[String], offers_watch: bool) {
+    fn session_up(
+        &mut self,
+        computer: &str,
+        session: u64,
+        features: &[String],
+        offers_watch: bool,
+    ) {
         let now = self.now();
         let turn = &mut self.turn;
         let its = (self.computers.entry(computer.to_owned()))
             .or_insert_with(|| Computer::new(turn.number()));
-        its.session_up(features, offers_watch, now);
+        if let Some(expected) = self.expectations.get_mut(computer) {
+            if its.session == Some(session) {
+                expected.watch_ended();
+            } else {
+                expected.session_ended();
+            }
+        }
+        its.session_up(session, features, offers_watch, now);
         self.are_uncertain(computer);
         for request in &mut self.requests {
             if request.computer == computer
@@ -277,6 +379,9 @@ impl Verify {
 
     fn unpaired(&mut self, computer: &str) {
         self.computers.remove(computer);
+        if let Some(expected) = self.expectations.get_mut(computer) {
+            expected.session_ended();
+        }
         while let Some(place) = (self.requests.iter()).position(|one| one.computer == computer) {
             self.remove(place, None, false);
         }
@@ -301,6 +406,24 @@ impl Verify {
         }
     }
 
+    fn standing(&mut self, computer: &str, standing: approval_standing::Standing) {
+        let Some(its) = self.computers.get_mut(computer) else {
+            return;
+        };
+        its.standing = standing;
+        if approval_standing::verify(standing).may_say_yes {
+            return;
+        }
+        for request in &mut self.requests {
+            if request.computer == computer
+                && let Progress::Signing(signing) = &request.progress
+            {
+                self.turn.act(Action::EndSign(signing.id));
+                request.progress = Progress::Open;
+            }
+        }
+    }
+
     fn clock(&mut self, computer: String, ahead: Millis) {
         let now = self.turn.now;
         for request in &mut self.requests {
@@ -320,9 +443,10 @@ impl Verify {
 
     // The requests
 
-    fn notice(&mut self, computer: &str, notice: Notice) {
-        match notice {
-            Notice::Asked(asked) => self.came(computer, *asked),
+    fn hears(&mut self, computer: &str, watch: u64, body: &[u8]) -> Option<(u64, u64)> {
+        self.watched(computer, watch)?.opened?;
+        match read::read(computer, body) {
+            Notice::Asked(asked) => return self.came(computer, *asked),
             Notice::Ended(id, end) => {
                 let is_it = |one: &Request| one.computer == computer && one.id == id;
                 if let Some(place) = self.requests.iter().position(is_it) {
@@ -344,12 +468,13 @@ impl Verify {
             }
             Notice::Unreadable => self.unreadable += 1,
         }
+        None
     }
 
     /// The open watch has sent a request. So it's open, whatever any clock says.
-    fn came(&mut self, computer: &str, asked: Asked) {
+    fn came(&mut self, computer: &str, asked: Asked) -> Option<(u64, u64)> {
         if self.over.has(&asked.mark) {
-            return;
+            return None;
         }
         let ahead = self.computers.get(computer).and_then(|its| its.ahead);
         let now = self.turn.now;
@@ -357,6 +482,16 @@ impl Verify {
         let new_time = |came| time(asked.expires_at_ms, asked.remaining_ms, ahead, came, clocks);
         let is_it = |one: &Request| one.computer == computer && one.id == asked.id;
         let place = self.requests.iter().position(is_it);
+        let expected = if place.is_none() {
+            self.expected_call(computer, &asked)
+        } else {
+            None
+        };
+        if asked.scope == Scope::ThisDevice && !asked.is_review && !self.seen.has(&asked.mark) {
+            self.seen
+                .add(&asked.mark, now.steady.saturating_add(CLOSED));
+        }
+        let mut candidate = None;
         if let Some(place) = place
             && self.requests[place].mark == asked.mark
         {
@@ -407,7 +542,10 @@ impl Verify {
             };
             match place {
                 Some(place) => self.takes_the_place(place, new),
-                None => self.requests.push(new),
+                None => {
+                    candidate = expected.map(|call| (new.number, call));
+                    self.requests.push(new);
+                }
             }
         }
         let place = (self.alert.as_ref())
@@ -416,6 +554,48 @@ impl Verify {
             self.alert = None;
             self.comes_first(place);
         }
+        candidate
+    }
+
+    /// Only a new, immediately visible question may start the check without a touch.
+    fn expected_call(&self, computer: &str, asked: &Asked) -> Option<u64> {
+        if asked.scope != Scope::ThisDevice
+            || asked.is_review
+            || self.is_in_back
+            || self.is_locked
+            || self.is_checked_elsewhere
+            || self.is_automatic_check_busy
+            || self.current.is_some()
+            || self
+                .requests
+                .iter()
+                .any(|one| !one.is_closed && one.asked.is_some())
+            || self.seen.has(&asked.mark)
+        {
+            return None;
+        }
+        let wording = asked.wording.as_ref()?;
+        let call = self.call_for(computer, wording)?;
+        let module = wording.words["module"].as_str()?;
+        let language = sentences::Language::English;
+        let on = card_words::on_computer("", Some(computer), language);
+        let reader = card_words::Reader {
+            language,
+            names: &(),
+        };
+        // Use the display reader's exact English comparison, with the module from `words`
+        // rather than the display name of whoever asked the question.
+        card_words::read_beside(&wording.summary, &wording.words, module, &on, &reader)
+            .map(|_| call)
+    }
+
+    fn call_for(&self, computer: &str, wording: &crate::read::Wording) -> Option<u64> {
+        let session = self.computers.get(computer)?.session?;
+        self.expectations.get(computer)?.could_ask(
+            session,
+            wording.words["module"].as_str()?,
+            wording.words["code"].as_str()?,
+        )
     }
 
     /// The same id with another text is another request. Whatever was begun for the old one ends: a no names nothing but the id,
@@ -473,7 +653,7 @@ impl Verify {
             return;
         }
         match touch {
-            Touch::Approve if shown.approve == Approve::Works => self.approve(place, sheet),
+            Touch::Approve if shown.approve == Approve::Works => self.approve(place, sheet, None),
             Touch::Decline if shown.decline == Decline::Works => self.decline(place),
             Touch::Back if shown.back == Back::Declines => self.decline(place),
             Touch::Close | Touch::Back if shown.back == Back::Closes => self.close(place),
@@ -485,7 +665,7 @@ impl Verify {
     }
 
     /// Everything is compared before the person is asked, and nothing is signed if one thing isn't right.
-    fn approve(&mut self, place: usize, sheet: SheetId) {
+    fn approve(&mut self, place: usize, sheet: SheetId, expected_call: Option<u64>) {
         let request = &mut self.requests[place];
         let signer = (self.computers.get(&request.computer)).and_then(Computer::signer);
         let signs = request
@@ -504,8 +684,10 @@ impl Verify {
             .is_some_and(|its| signer.session.as_ref() == Some(&its));
         let statement = statement::approve(&request.id, asked.scope, signs);
         let Some(bytes) = statement.filter(|_| is_right_text && is_this_session) else {
-            request.no_yes = true;
-            request.fails(Failure::CouldNotCheckRequest);
+            if expected_call.is_none() {
+                request.no_yes = true;
+                request.fails(Failure::CouldNotCheckRequest);
+            }
             return;
         };
         let id = SignId(self.turn.number());
@@ -515,7 +697,12 @@ impl Verify {
             statement: bytes.clone(),
             signer: signer.clone(),
         });
-        self.turn.act(Action::Sign(Sign { id, sheet, bytes }));
+        self.turn.act(Action::Sign(Sign {
+            id,
+            sheet,
+            bytes,
+            expected_call,
+        }));
     }
 
     fn decline(&mut self, place: usize) {
@@ -606,7 +793,7 @@ impl Verify {
                 request.leads_out = true;
             }
             let computer = self.computers.get(&request.computer);
-            let Some(computer) = computer.filter(|its| its.has_session && now < until) else {
+            let Some(computer) = computer.filter(|its| its.session.is_some() && now < until) else {
                 continue;
             };
             // One that may have arrived is sent again without waiting for the watch, against the contract's word: an answered
@@ -736,6 +923,9 @@ impl Verify {
             // What was thrown away has to come once more, also if the app is in front again before the watch was closed.
             computer.number = self.turn.number();
             computer.watch_ended();
+        }
+        for expected in self.expectations.values_mut() {
+            expected.watch_ended();
         }
     }
 

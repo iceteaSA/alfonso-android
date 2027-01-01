@@ -2,15 +2,15 @@ heading “Pair home-pc”  22,68 218.3x45
     22,68 218.3x45 Pair home-pc
 text “On home-pc, open Alfonso and choose Computers, then Add a phone. Then scan the code it shows.”  22,127 316x201.7
     22,127 316x201.7 in 5 lines On home-pc, open Alfonso and choose Computers, then Add a phone. Then scan the code it shows.
-text “No Alfonso app there? Run ck callosum pair --qr”  24,344.7 312x104
-    24,344.7 312x104 in 3 lines No Alfonso app there? Run ck callosum pair --qr
-button “Scan the code”  16,462.7 328x52
-    91,470.3 178x37 Scan the code
-button “Paste the code”  16,524.7 328x52
-    86.7,532.3 187x37 Paste the code
-text “home-pc, Online, Not paired”  16,586.7 328x95.7
-    52,598.7 112.3x37 home-pc
-    52,635.7 70x34.7 Online
-    207.7,616.7 120.3x35.3 Not paired
-button “Sign out”  16,728 328x52
-    128,735.7 104.3x37 Sign out
+text “No Alfonso app there? Run ck callosum pair --qr”  16,344.7 328x69.3
+    16,344.7 328x69.3 in 2 lines No Alfonso app there? Run ck callosum pair --qr
+button “Scan the code”  16,428 328x67
+    91,443 178x37 Scan the code
+button “Paste the code”  16,505 328x67
+    86.7,520 187x37 Paste the code
+text “home-pc, Online, Not paired”  16,582 328x95.7
+    52,594 112.3x37 home-pc
+    52,631 70x34.7 Online
+    207.7,612 120.3x35.3 Not paired
+button “Sign out”  16,713 328x67
+    128,728 104.3x37 Sign out

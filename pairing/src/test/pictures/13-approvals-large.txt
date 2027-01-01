@@ -2,7 +2,7 @@ heading “Approve with your fingerprint”  22,68 316x90
     22,68 316x90 in 2 lines Approve with your fingerprint
 text “Some actions need your approval on a trusted device: a Fonso that uses one of your secrets, a new automation, a change of settings. This phone can be that device. Its approval key never leaves it.”  22,172 316x363
     22,172 316x363 in 9 lines Some actions need your approval on a trusted device: a Fonso that uses one of your secrets, a new automation, a change of settings. This phone can be that device. Its approval key never leaves it.
-button “Set up approvals”  16,666 328x52
-    75,673.7 210x37 Set up approvals
-button “Later”  16,728 328x52
-    147.7,735.7 64.7x37 Later
+button “Set up approvals”  16,636 328x67
+    75,651 210x37 Set up approvals
+button “Later”  16,713 328x67
+    147.7,728 64.7x37 Later

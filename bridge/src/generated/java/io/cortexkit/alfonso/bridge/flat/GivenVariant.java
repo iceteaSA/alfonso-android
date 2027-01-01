@@ -13,16 +13,17 @@ public final class GivenVariant {
   public static final int Call = 5;
   public static final int Show = 6;
   public static final int GoTo = 7;
-  public static final int Opens = 8;
-  public static final int TakeAway = 9;
-  public static final int Alert = 10;
-  public static final int DeleteTheOld = 11;
-  public static final int StartOver = 12;
-  public static final int Nothing = 13;
-  public static final int Stopped = 14;
-  public static final int Closed = 15;
+  public static final int AddingPlace = 8;
+  public static final int Opens = 9;
+  public static final int TakeAway = 10;
+  public static final int Alert = 11;
+  public static final int DeleteTheOld = 12;
+  public static final int StartOver = 13;
+  public static final int Nothing = 14;
+  public static final int Stopped = 15;
+  public static final int Closed = 16;
 
-  public static final String[] names = { "Question", "TakeBack", "Reply", "Batch", "Recorder", "Call", "Show", "GoTo", "Opens", "TakeAway", "Alert", "DeleteTheOld", "StartOver", "Nothing", "Stopped", "Closed", };
+  public static final String[] names = { "Question", "TakeBack", "Reply", "Batch", "Recorder", "Call", "Show", "GoTo", "AddingPlace", "Opens", "TakeAway", "Alert", "DeleteTheOld", "StartOver", "Nothing", "Stopped", "Closed", };
 
   public static String name(int e) { return names[e]; }
 }

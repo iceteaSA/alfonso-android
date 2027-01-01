@@ -44,7 +44,10 @@ fn nothing_is_read_before_a_page_is_in_front_and_nothing_after_it() {
     bench.does(Event::Notice(watch, b"{\"digest\":\"d3\"}"));
     bench.does(Event::NewSession(key(0)));
     assert_eq!(bench.orders, []);
-    assert_eq!(bench.all.list().rows.len(), 2);
+    assert_eq!(
+        bench.all.list(phone_causes::Language::English).rows.len(),
+        2
+    );
 }
 
 /// The settings are only read once it's sure whose they are.

@@ -48,8 +48,10 @@ pub enum Why {
 pub struct Shown {
     /// The computer whose reply it is. Its limits are the ones on the page, and it's the one on which they're changed.
     pub computer: Arc<ComputerName>,
-    /// When the phone has read it. **The page has to say this** when it isn't from a moment ago.
+    /// When the phone read it, in Unix milliseconds, for the date on the last known amounts.
     pub read_at: Millis,
+    /// When the phone read it on the steady clock, for the age of the reply.
+    pub read_at_steady: Millis,
     /// When that computer has last exchanged its totals with the others, by its own clock. `None` if it hasn't yet.
     pub synced_at: Option<Millis>,
     /// That computer has answered the last time that it was asked. If not, its numbers are still the newest that there are.

@@ -35,6 +35,7 @@ use tokio_util::sync::CancellationToken;
 
 use crate::computer::{Computer, Session, Shared, lock};
 use crate::confirming::{account_binding, library};
+use crate::departing::Alone;
 use crate::meanings;
 use crate::pairing::MayBeRelayed;
 use crate::record::{JoiningLine, Line};
@@ -215,6 +216,7 @@ async fn one(shared: &Arc<Shared>, computer: &Computer, session: &Session, accou
         from: shared.name_of(&computer.key),
         given_up: given_up.clone(),
         ways: Mutex::default(),
+        alone: Mutex::default(),
     });
     let library = library(shared, keys, Arc::new(AsksNobody));
     let begun = library.run_batch(
@@ -343,6 +345,9 @@ struct Hooks {
     given_up: CancellationToken,
     /// The computers that have the person's yes may be reached over the relay until the offer is over.
     ways: Mutex<Vec<MayBeRelayed>>,
+    /// From the person's yes on, no removed computer is told that the phone has left. The library's own work has this, too, so it stays
+    /// until all of that is over.
+    alone: Mutex<Option<Alone>>,
 }
 
 impl Hooks {
@@ -396,6 +401,9 @@ impl BatchHooks for Hooks {
         self.shared.outlet.tell(Report::Joining(event));
         let decision = answered.await.unwrap_or(BatchDecision::Decline);
         if let BatchDecision::Selected(keys) = &decision {
+            // Not while nobody has answered yet, which can take minutes.
+            let alone = self.shared.departures.stand_aside().await;
+            *lock(&self.alone) = Some(alone);
             let ways = keys
                 .iter()
                 .filter_map(|key| PublicKey::try_from_bytes(key.0).ok());

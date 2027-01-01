@@ -67,6 +67,52 @@ fn of_ada(files: &[&str]) -> Vec<(FileOwner, String)> {
 }
 
 #[test]
+fn taking_in_a_message_keeps_its_record_and_files_together_without_ending_a_draft() {
+    let folder = Folder::new();
+    let sent = folder.open().sent;
+    let ada = field("ada");
+    let words = draft("Keep writing");
+    sent.save_draft(&ada, &"studio".into(), &words).unwrap();
+    attach(&sent, &["draft-photo"]);
+    for id in ["first", "second"] {
+        sent.stage("import", &photo(id), 1_000).unwrap();
+    }
+    sent.stage("other", &photo("unrelated"), 1_000).unwrap();
+    let take_in = |files| OutboxChange::TakeIn {
+        id: "m",
+        brought: "import",
+        record: b"imported",
+        files,
+    };
+
+    assert!(
+        sent.write_outbox(&[take_in(&["first", "missing"])])
+            .is_err()
+    );
+    assert!(
+        sent.write_outbox(&[take_in(&["first", "unrelated"])])
+            .is_err()
+    );
+    assert!(sent.outbox().unwrap().is_empty());
+    assert_eq!(
+        sent.staged("import").unwrap(),
+        vec![photo("first"), photo("second")]
+    );
+
+    sent.write_outbox(&[take_in(&["second", "first"])]).unwrap();
+    assert_eq!(sent.staged("other").unwrap(), vec![photo("unrelated")]);
+    let expected = [
+        of_ada(&["draft-photo"]),
+        of("m", &["second", "first"]),
+        vec![(FileOwner::Staged("other".into()), "unrelated".into())],
+    ]
+    .concat();
+    assert_eq!(whose(&sent), expected);
+    assert_eq!(sent.outbox().unwrap()[0].record, b"imported");
+    assert_eq!(sent.draft(&ada), Ok(Some(words)));
+}
+
+#[test]
 fn a_draft_can_have_files_and_no_words() {
     let folder = Folder::new();
     let sent = folder.open().sent;

@@ -22,6 +22,10 @@ import io.cortexkit.alfonso.bridge.features.CardNow
 import io.cortexkit.alfonso.bridge.features.CardPage
 import io.cortexkit.alfonso.bridge.features.FilePage
 import io.cortexkit.alfonso.bridge.features.MakingNow
+import io.cortexkit.alfonso.bridge.causes.Trouble as Cause
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.features.OnRecovery
 import io.cortexkit.alfonso.bridge.features.OpenRecovery
 import io.cortexkit.alfonso.bridge.features.RecoveryPage
@@ -61,9 +65,21 @@ class RecoveryTest : ScreenTest() {
 
     private fun at(stage: Stage) = asked.copy(stage = stage, make = Make.Past, declines = false, endsAt = null)
     private fun card(now: CardNow) = RecoveryPage.Card(CardPage(studio.key, onStudio, "card", now))
-    private fun card(page: Page, remedy: ComputerName? = null) = card(CardNow.Is(MakingNow(page, if (page.facts == null) null else "3f9c a1d2", "CortexKit recovery 3f9ca1d2", remedy)))
+    private fun card(page: Page, remedy: ComputerName? = null, explanation: Cause? = null) =
+        card(CardNow.Is(MakingNow(page, if (page.facts == null) null else "3f9c a1d2", "CortexKit recovery 3f9ca1d2", remedy, explanation)))
 
     private fun looks(name: String, page: RecoveryPage?, on: List<Display> = listOf(Display.Light)) = looks(name, on) { RecoveryScreen(page, Means.Fingerprint, {}, {}) }
+
+    @Test fun `the vault explains why there is no recovery file`() {
+        val german = System.getProperty("alfonso.language") == "de"
+        val sentence = Sentence(if (german) Language.German else Language.English, listOf(Piece.Words(
+            if (german) "Der Tresor hat keine Bestätigung bekommen." else "The vault couldn’t get confirmation.",
+        )))
+        val why = Cause(says = sentence, short = null, help = null, doubt = null, reason = null, command = null, link = null,
+            quotes = emptyList(), step = null, canTryAgain = false, code = null, details = null, computer = "studio")
+        val page = at(Stage.Over(End.Refused(Refusal(Code.Other("approval_unavailable"), null))))
+        looks("184-cause-recovery-refused", card(page, explanation = why), listOf(Display.Light, Display.Large))
+    }
 
     @Test
     fun `the vault asks`() {
@@ -170,7 +186,7 @@ class RecoveryTest : ScreenTest() {
                 for (one in words) onNodeWithText(one).performTouchInput { click() }
                 return heard.toList()
             }
-            assertEquals(listOf(touch(Touch.Make), touch(Touch.Decline)), taps("Make it with your fingerprint", "Decline", on = asked))
+            assertEquals(listOf(touch(Touch.Make), touch(Touch.Decline)), taps("Make it", "Decline", on = asked))
             heard.clear()
             onNodeWithContentDescription("Close").performTouchInput { click() }
             assertEquals(listOf<Any>(touch(Touch.Close)), heard)

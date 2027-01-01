@@ -1,0 +1,23 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Fonsos”  147,48.3 65.7x23.7
+    147,48.3 65.7x23.7 Fonsos
+sheet “Fonsos”  0,0 360x820
+button “Harbour”, 2 waiting for you  0,92 360x56
+    72,101.7 102.7x37 Harbour
+    328.3,109.7 7.7x21 2
+button “Tally”, 1 waiting for you  0,148 360x56
+    72,157.7 59x37 Tally
+    329.3,165.7 5.7x21 1
+button “Ember”  0,204 360x56
+    72,213.7 81x37 Ember
+button “Paused: the account’s usage limit was reached. Next try: 2 Jan 23:15., Juniper, Paused, next try 2 Jan 23:15”  0,260 360x127.7
+    72,268 95.3x37 Juniper
+    72,305 268x74.7 in 2 lines Paused, next try 2 Jan 23:15
+button “Moss”  0,387.7 360x56
+    72,397.3 69.3x37 Moss
+button “Plum”  0,443.7 360x56
+    72,453.3 65.3x37 Plum
+button “Wren”  0,499.7 360x56
+    72,509.3 65.3x37 Wren
+button “Close the list”  158,742 44x44

@@ -28,74 +28,90 @@ public final class InFeaturesOnHiring extends Table {
   public InFeaturesOnHiring __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String computer() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public boolean isWorkspace() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String place() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer placeAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer placeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public int field() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public long number() { int o = __offset(14); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
-  public String text() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
-  public String id() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
-  public String fonso() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer fonsoAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer fonsoInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
-  public String provider() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer providerAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer providerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
-  public String model() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer modelAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer modelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
-  public long page() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean hasPicker() { return 0 != __offset(6); }
+  public int picker() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String text() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public String id() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public String workspaceId() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer workspaceIdAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer workspaceIdInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake value() { return value(new io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake value(io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String key() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer keyAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer keyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public int field() { int o = __offset(18); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public long number() { int o = __offset(20); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public String fonso() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer fonsoAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer fonsoInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public String provider() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer providerAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer providerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public String model() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer modelAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer modelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  public boolean open() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String kind() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer kindAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer kindInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  public long page() { int o = __offset(32); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInFeaturesOnHiring(FlatBufferBuilder builder,
       int variant,
-      int computerOffset,
-      boolean isWorkspace,
-      int placeOffset,
-      int field,
-      long number,
+      int picker,
       int textOffset,
       int idOffset,
+      int workspaceIdOffset,
+      int valueOffset,
+      int keyOffset,
+      int field,
+      long number,
       int fonsoOffset,
       int providerOffset,
       int modelOffset,
+      boolean open,
+      int kindOffset,
       long page) {
-    builder.startTable(12);
+    builder.startTable(15);
     InFeaturesOnHiring.addPage(builder, page);
+    InFeaturesOnHiring.addKind(builder, kindOffset);
     InFeaturesOnHiring.addModel(builder, modelOffset);
     InFeaturesOnHiring.addProvider(builder, providerOffset);
     InFeaturesOnHiring.addFonso(builder, fonsoOffset);
+    InFeaturesOnHiring.addNumber(builder, number);
+    InFeaturesOnHiring.addKey(builder, keyOffset);
+    InFeaturesOnHiring.addValue(builder, valueOffset);
+    InFeaturesOnHiring.addWorkspaceId(builder, workspaceIdOffset);
     InFeaturesOnHiring.addId(builder, idOffset);
     InFeaturesOnHiring.addText(builder, textOffset);
-    InFeaturesOnHiring.addNumber(builder, number);
-    InFeaturesOnHiring.addPlace(builder, placeOffset);
-    InFeaturesOnHiring.addComputer(builder, computerOffset);
+    InFeaturesOnHiring.addOpen(builder, open);
     InFeaturesOnHiring.addField(builder, field);
-    InFeaturesOnHiring.addIsWorkspace(builder, isWorkspace);
+    InFeaturesOnHiring.addPicker(builder, picker);
     InFeaturesOnHiring.addVariant(builder, variant);
     return InFeaturesOnHiring.endInFeaturesOnHiring(builder);
   }
 
-  public static void startInFeaturesOnHiring(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInFeaturesOnHiring(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
-  public static void addIsWorkspace(FlatBufferBuilder builder, boolean isWorkspace) { builder.addBoolean(2, isWorkspace, false); }
-  public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(3, placeOffset, 0); }
-  public static void addField(FlatBufferBuilder builder, int field) { builder.addByte(4, (byte) field, (byte) 0); }
-  public static void addNumber(FlatBufferBuilder builder, long number) { builder.addInt(5, (int) number, (int) 0L); }
-  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(6, textOffset, 0); }
-  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(7, idOffset, 0); }
-  public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(8, fonsoOffset, 0); }
-  public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(9, providerOffset, 0); }
-  public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(10, modelOffset, 0); }
-  public static void addPage(FlatBufferBuilder builder, long page) { builder.addLong(11, page, 0L); }
+  public static void addPicker(FlatBufferBuilder builder, int picker) { builder.addByte(1, (byte) picker, (byte) 0); }
+  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(2, textOffset, 0); }
+  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(3, idOffset, 0); }
+  public static void addWorkspaceId(FlatBufferBuilder builder, int workspaceIdOffset) { builder.addOffset(4, workspaceIdOffset, 0); }
+  public static void addValue(FlatBufferBuilder builder, int valueOffset) { builder.addOffset(5, valueOffset, 0); }
+  public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(6, keyOffset, 0); }
+  public static void addField(FlatBufferBuilder builder, int field) { builder.addByte(7, (byte) field, (byte) 0); }
+  public static void addNumber(FlatBufferBuilder builder, long number) { builder.addInt(8, (int) number, (int) 0L); }
+  public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(9, fonsoOffset, 0); }
+  public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(10, providerOffset, 0); }
+  public static void addModel(FlatBufferBuilder builder, int modelOffset) { builder.addOffset(11, modelOffset, 0); }
+  public static void addOpen(FlatBufferBuilder builder, boolean open) { builder.addBoolean(12, open, false); }
+  public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(13, kindOffset, 0); }
+  public static void addPage(FlatBufferBuilder builder, long page) { builder.addLong(14, page, 0L); }
   public static int endInFeaturesOnHiring(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

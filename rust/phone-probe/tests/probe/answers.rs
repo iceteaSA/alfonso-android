@@ -26,7 +26,7 @@ fn a_question_is_answered_with_an_option_or_in_own_words_or_dismissed() {
         ("decline", json!({}), json!(null)),
     ];
     for (op, mut members, answer) in ways {
-        let (world, folder) = (World::new(), Folder::new());
+        let (world, folder) = Folder::with_world(World::new());
         world.has_a_question();
         let mut script = paired(&world, &folder, "yes");
         script.does("wait", json!({"until": {"questions": 1}}));
@@ -52,7 +52,7 @@ fn a_question_is_answered_with_an_option_or_in_own_words_or_dismissed() {
 #[test]
 fn an_approval_needs_the_person_and_a_no_doesnt() {
     for check in ["no", "cancelled", "yes"] {
-        let (world, folder) = (World::new(), Folder::new());
+        let (world, folder) = Folder::with_world(World::new());
         world.has_an_approval();
         let mut script = paired(&world, &folder, check);
         script.does("wait", json!({"until": {"approvals": 1}}));
@@ -82,7 +82,7 @@ fn an_approval_needs_the_person_and_a_no_doesnt() {
 /// Without it, a phone whose proof fails would leave the card open, and a Fonso waiting for it.
 #[test]
 fn a_no_goes_also_after_the_computer_has_refused_the_yes_of_this_phone() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.has_an_approval();
     world.takes_only_a_no();
     let mut script = paired(&world, &folder, "yes");
@@ -90,7 +90,7 @@ fn a_no_goes_also_after_the_computer_has_refused_the_yes_of_this_phone() {
     let allow = json!({"approval": "el_1", "option": "allow"});
     for _ in 0..2 {
         let (code, _) = script.fails("answer", allow.clone());
-        assert_eq!(code, "phone_not_accepted");
+        assert_eq!(code, "yes_not_accepted");
     }
     assert_eq!(world.was_answered().1, json!(null));
     assert_eq!(
@@ -105,7 +105,7 @@ fn a_no_goes_also_after_the_computer_has_refused_the_yes_of_this_phone() {
 #[test]
 fn an_approval_with_a_text_is_allowed_after_its_end() {
     let text = "To: Zoe\n\nThe orchard is in flower.";
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.has_an_approval();
     world.has_a_text(text.len(), Some(text));
     let mut script = paired(&world, &folder, "yes");
@@ -126,7 +126,7 @@ fn an_approval_with_a_text_is_allowed_after_its_end() {
 
 #[test]
 fn a_text_that_the_computer_does_not_open_leaves_the_no() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.has_an_approval();
     world.has_a_text(5, None);
     let mut script = paired(&world, &folder, "yes");

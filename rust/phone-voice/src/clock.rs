@@ -43,7 +43,7 @@ impl Clock {
     }
 
     /// Whether there is no pause any more.
-    pub fn is_free(&mut self, pause: phone_pieces::Pause) -> bool {
+    pub fn is_free(&mut self, pause: upload_pieces::Pause) -> bool {
         let until = pause.until(self.now.steady);
         until.is_none_or(|until| self.has_come(until))
     }

@@ -73,7 +73,7 @@ fn the_samples_are_the_recorded_ones() {
             check(set.to_str().unwrap());
         }
     }
-    assert_eq!(seen, 356);
+    assert_eq!(seen, 392);
 }
 
 #[test]

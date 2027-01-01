@@ -1,0 +1,16 @@
+sheet “Juniper”  10,533.3 340x252.7
+button “Dismiss”  24,543.3 48x48
+button “Claude Opus 5.6  high”  81,543.3 177.3x48
+    81,557 153.3x21 Claude Opus 5.6  high
+button “GPT-5.6 · high at the end of the turn”  81,591.3 255x48
+    81,606 204.7x18 GPT-5.6 · high at the end of the turn
+button “124k, of 200k usable tokens, 62%”  24,649 312x65
+    24,655 43x25 124k
+    73,660.7 128.3x18 of 200k usable tokens
+    309.7,658.3 26.3x18 62%
+button “Photo”  24,714 98x58
+    56,746 34.3x18 Photo
+button “Camera”  131,714 98x58
+    157.7,746 45x18 Camera
+button “File”  238,714 98x58
+    277,746 20.3x18 File

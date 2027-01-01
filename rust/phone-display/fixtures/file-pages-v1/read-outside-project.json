@@ -1,0 +1,58 @@
+{
+  "input": {
+    "path": "/sample/shared/field note # %:copy.txt"
+  },
+  "record": {
+    "outcome": "success",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "absolutePath": "/sample/shared/field note # %:copy.txt",
+    "totalLines": 1,
+    "shownStart": 1,
+    "shownEnd": 1,
+    "readKind": "text"
+  },
+  "completion": null,
+  "detail": {
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "absolutePath": "/sample/shared/field note # %:copy.txt"
+  },
+  "output": "1: the red gate is open\n",
+  "isError": false,
+  "tool": "read",
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "field note # %:copy.txt",
+        "subtitle": "sample/shared"
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "1 line",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "/sample/shared/field note # %:copy.txt",
+            "open": "file:/sample/shared/field note # %:copy.txt"
+          }
+        ]
+      }
+    },
+    {
+      "component": "CodeBlock",
+      "props": {
+        "codeString": "1: the red gate is open\n"
+      }
+    }
+  ]
+}

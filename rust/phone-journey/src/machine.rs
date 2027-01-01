@@ -1303,6 +1303,34 @@ impl Journey {
         follow.stop_row(&self.around(open, follow), is_underway, can_ask)
     }
 
+    /// The reasons behind a general refusal, from the same record as the stopped card.
+    pub fn stopped_reasons(
+        &self,
+        card: &Card,
+    ) -> Option<(&ComputerKey, &str, &phone_causes::Reasons)> {
+        let CardState::Stopped {
+            why: crate::WhyStopped::ByService(service, crate::ServiceSaid::Refused),
+            ..
+        } = &card.state
+        else {
+            return None;
+        };
+        let follow = self
+            .open
+            .as_ref()?
+            .follow
+            .as_ref()
+            .filter(|follow| follow.cut == card.cut)?;
+        let record = follow.record.as_ref()?;
+        let crate::WhyStopped::ByService(module, _) = &record.why else {
+            return None;
+        };
+        if module != service {
+            return None;
+        }
+        Some((&follow.computer, module, record.reasons.as_ref()?))
+    }
+
     fn card(&self, open: &Open) -> Option<Card> {
         let way = open.fonso.as_ref().and_then(|its| its.now.moves.as_ref());
         // Another move than the one that has ended here, or one whose state can't be read.

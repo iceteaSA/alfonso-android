@@ -1,0 +1,25 @@
+button “Back”  14,38 44x44
+heading “CortexKit”  136,47.7 88x24.3
+    136,47.7 88x24.3 CortexKit
+text “CortexKit, on Oak server, 0.25.76”  16,92 328x95.7
+    32,104 118.7x37 CortexKit
+    32,141 153x34.7 on Oak server
+    240.7,122 87.3x35.3 0.25.76
+heading “Older than on another computer, OLDER THAN ON ANOTHER COMPUTER”  22,215.7 316x67.3
+    22,215.7 316x67.3 in 2 lines OLDER THAN ON ANOTHER COMPUTER
+text “Agent Coordination, Birch has 0.1.21, 0.1.20”  16,291 328x132.7
+    32,303 211.3x74 in 2 lines Agent Coordination
+    32,377 179x34.7 Birch has 0.1.21
+    255.3,339.7 72.7x35.3 0.1.20
+text “Agent Foundational Toolkit, Birch has 0.88.0, 0.87.0”  16,423.7 328x169.7
+    32,435.7 211.3x111 in 3 lines Agent Foundational Toolkit
+    32,546.7 179x34.7 Birch has 0.88.0
+    255.3,490.7 72.7x35.3 0.87.0
+heading “Other parts, OTHER PARTS”  22,621.3 191x35.3
+    22,621.3 191x35.3 OTHER PARTS
+text “AI Model Routing, 0.1.11”  16,664.7 328x98
+    32,676.7 211.3x74 in 2 lines AI Model Routing
+    255.3,696 72.7x35.3 0.1.11
+text “Approvals, 0.102.0”  16,762.7 328x57.3
+    32,774.7 126.3x37 Approvals
+    240.7,775.3 87.3x35.3 0.102.0

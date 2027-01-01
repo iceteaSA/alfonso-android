@@ -111,6 +111,7 @@ const ABILITIES: &[&str] = &[
     "ability_store_unavailable",
     "ability_setup_declined",
     "ability_nothing_to_pick",
+    "ability_changes_required",
     "ability_not_installed",
     "ability_unknown",
     "ability_grants_unavailable",

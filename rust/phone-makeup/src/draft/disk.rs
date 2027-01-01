@@ -62,6 +62,8 @@ struct KeptAbility {
     id: Arc<str>,
     name: Arc<str>,
     grant: Option<(Arc<str>, Picks)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    changes: Option<bool>,
 }
 
 fn is_false(it: &bool) -> bool {
@@ -125,6 +127,7 @@ impl Draft {
                 id: id.clone(),
                 name: wish.name.clone(),
                 grant: grant.map(|it| (it.reach_digest.clone(), it.picks.clone())),
+                changes: grant.and_then(|it| it.changes),
             });
         }
         let bytes = serde_json::to_vec(&kept).ok()?;
@@ -202,10 +205,20 @@ impl Draft {
                 .is_none();
             is_first.then_some(())?;
         }
-        for KeptAbility { id, name, grant } in kept.abilities {
+        for KeptAbility {
+            id,
+            name,
+            grant,
+            changes,
+        } in kept.abilities
+        {
+            if grant.is_none() && changes.is_some() {
+                return None;
+            }
             let grant = grant.map(|(reach_digest, picks)| Grant {
                 reach_digest,
                 picks,
+                changes,
             });
             let wish = AbilityWish { name, grant };
             draft.abilities.insert(id, wish).is_none().then_some(())?;

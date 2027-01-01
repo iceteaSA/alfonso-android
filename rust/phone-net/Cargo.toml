@@ -8,7 +8,7 @@ publish.workspace = true
 [features]
 traffic = []
 # A computer and an account service on this machine, for tests. Never in the app.
-fakes = ["dep:phone-chat", "dep:chat-outbox", "dep:hex", "dep:phone-files", "dep:tokio-tungstenite", "phone-files/fakes", "tokio/net", "tokio/io-util"]
+fakes = ["dep:phone-chat", "dep:chat-outbox", "dep:hex", "dep:chat-files-fakes", "dep:tokio-tungstenite", "phone-store/fakes", "tokio/net", "tokio/io-util"]
 
 [dependencies]
 async-trait = "0.1"
@@ -16,6 +16,7 @@ async-trait = "0.1"
 base64 = "0.22"
 cortexkit-fed-client.workspace = true
 cortexkit-fed-core.workspace = true
+cortexkit-trust.workspace = true
 # Which proxy a request of this crate's own has to go over. The client library brings the same version, and both ask one setting.
 cortexkit-tls = "0.1.4"
 futures-util = { version = "0.3", default-features = false, features = ["std", "async-await-macro"] }
@@ -25,12 +26,15 @@ p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"]
 phone-chat = { path = "../phone-chat", features = ["fakes"], optional = true }
 phone-causes = { path = "../phone-causes" }
 phone-core = { path = "../phone-core" }
+phone-add = { path = "../phone-add" }
+cortexkit-add-computer.workspace = true
 phone-devices = { path = "../phone-devices" }
 phone-join = { path = "../phone-join" }
 phone-store = { path = "../phone-store" }
 phone-wire = { path = "../phone-wire" }
 # With the features that the client library has chosen for its own requests.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots-no-provider"] }
+remove-computer.workspace = true
 # What does the encryption for the driver's own requests. The client library names its own for its connections.
 rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "prefer-post-quantum", "std"] }
 serde = { workspace = true }
@@ -44,15 +48,18 @@ zeroize = "1.9"
 
 hex = { version = "0.4", optional = true }
 chat-outbox = { workspace = true, optional = true }
-phone-files = { path = "../phone-files", optional = true }
+chat-files-fakes = { workspace = true, optional = true }
+upload-pieces.workspace = true
 tokio-tungstenite = { version = "0.26", optional = true }
 
 [dev-dependencies]
 # So that this crate's own tests have the fakes without anybody naming the feature.
 phone-net = { path = ".", features = ["fakes"] }
+phone-core = { path = "../phone-core", features = ["fakes"] }
 phone-link = { path = "../phone-link" }
 chat-outbox.workspace = true
-phone-files = { path = "../phone-files", features = ["fakes"] }
+chat-files.workspace = true
+chat-files-fakes.workspace = true
 tokio = { version = "1", features = ["test-util"] }
 
 [lints]

@@ -4,11 +4,12 @@
 //! so there is one piece in memory for each sequence, and none for those that wait. A few questions go this way, too, because
 //! their place among the changes matters, such as how much of a file is there. The computer's own list says which they are.
 
+use std::collections::HashMap;
 use std::fs::File;
 use std::future::poll_fn;
 use std::io::{self, ErrorKind, Read as _, Seek as _, SeekFrom};
 use std::pin::pin;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::task::Poll;
 use std::time::Duration;
 
@@ -30,6 +31,87 @@ use crate::record::Line;
 /// may still come.
 pub(crate) const SERVICES_START: Duration = Duration::from_secs(5);
 
+/// A slot exists from the moment the driver accepts a change until it hands it to the wire library or ends it.
+#[derive(Clone, Default)]
+pub(crate) struct Waiting(Arc<Mutex<HashMap<ChangeNumber, CancellationToken>>>);
+
+impl Waiting {
+    pub fn accepts(&self, number: ChangeNumber) -> Pending {
+        let cancelled = CancellationToken::new();
+        lock(&self.0).insert(number, cancelled.clone());
+        Pending {
+            waiting: Some(self.clone()),
+            number,
+            cancelled,
+        }
+    }
+
+    pub fn withdraw(&self, number: ChangeNumber) {
+        let mut waiting = lock(&self.0);
+        if let Some(token) = waiting.remove(&number) {
+            token.cancel();
+        }
+    }
+}
+
+/// Carries the slot through the order channel and the driver task. Dropping either can't leave an entry behind.
+pub(crate) struct Pending {
+    waiting: Option<Waiting>,
+    number: ChangeNumber,
+    cancelled: CancellationToken,
+}
+
+impl Pending {
+    pub fn was_withdrawn(&self) -> bool {
+        self.cancelled.is_cancelled()
+    }
+
+    /// Taking the slot and withdrawing it compete under one lock. Only the winner can decide whether it leaves.
+    pub fn take_slot(&mut self) -> bool {
+        self.waiting
+            .take()
+            .is_some_and(|waiting| lock(&waiting.0).remove(&self.number).is_some())
+    }
+}
+
+impl Drop for Pending {
+    fn drop(&mut self) {
+        self.take_slot();
+    }
+}
+
+#[cfg(test)]
+mod withdrawal_tests {
+    use super::*;
+
+    #[test]
+    fn withdrawal_and_wire_handover_cannot_both_win_the_slot() {
+        let waiting = Waiting::default();
+        let number = ChangeNumber(1);
+        let mut pending = waiting.accepts(number);
+        let start = std::sync::Barrier::new(2);
+        let handed_over = std::thread::scope(|scope| {
+            scope.spawn(|| {
+                start.wait();
+                waiting.withdraw(number);
+            });
+            start.wait();
+            pending.take_slot()
+        });
+        assert_ne!(handed_over, pending.was_withdrawn());
+        assert!(lock(&waiting.0).is_empty());
+    }
+
+    #[test]
+    fn dropping_a_change_with_the_channel_or_task_releases_the_slot() {
+        let waiting = Waiting::default();
+        let pending = waiting.accepts(ChangeNumber(2));
+        assert_eq!(lock(&waiting.0).len(), 1);
+        drop(pending);
+        assert!(lock(&waiting.0).is_empty());
+    }
+}
+
 /// How far a change has come, for the one behind it in its sequence.
 #[derive(Clone, Default)]
 pub(crate) struct Ahead {
@@ -41,6 +123,8 @@ pub(crate) struct Ahead {
 
 /// A change on its way to the library.
 struct ToChange {
+    required: Option<phone_core::SessionId>,
+    report_handoff: bool,
     number: ChangeNumber,
     sequence: Sequence,
     call: Call,
@@ -52,7 +136,7 @@ struct ToChange {
     /// Lets the one behind it go to the library. Dropped as soon as the library has this one.
     next: Option<DropGuard>,
     /// Says that this one has ended, when it's dropped with everything else.
-    _end: Option<DropGuard>,
+    end: Option<DropGuard>,
 }
 
 /// Brings a change to the library, which keeps the order of each sequence: the first one that asks there gets the first turn, and the
@@ -66,10 +150,11 @@ struct ToChange {
 pub(crate) fn begin(
     shared: &Arc<Shared>,
     computer: &Arc<Computer>,
-    number: ChangeNumber,
+    pending: Pending,
     sequence: Sequence,
     (call, piece): (Call, Option<FilePiece>),
     time: Millis,
+    (required, report_handoff): (Option<phone_core::SessionId>, bool),
 ) {
     let begun = Instant::now();
     let (before, next, end) = match &sequence {
@@ -84,7 +169,9 @@ pub(crate) fn begin(
         }
     };
     let change = ToChange {
-        number,
+        required,
+        report_handoff,
+        number: pending.number,
         sequence,
         call,
         piece,
@@ -92,15 +179,27 @@ pub(crate) fn begin(
         until: begun + Duration::from_millis(deadline(time)),
         before,
         next,
-        _end: end,
+        end,
     };
     let (its, computer) = (shared.clone(), computer.clone());
-    shared.tasks.spawn(change.run(its, computer));
+    shared.tasks.spawn(change.run(its, computer, pending));
 }
 
 impl ToChange {
-    async fn run(mut self, shared: Arc<Shared>, computer: Arc<Computer>) {
-        let end = self.ends(&shared, &computer).await;
+    async fn run(mut self, shared: Arc<Shared>, computer: Arc<Computer>, mut pending: Pending) {
+        let withdrawn = pending.cancelled.clone();
+        let end = tokio::select! {
+            biased;
+            () = withdrawn.cancelled() => ChangeEnd::DidNotRun(NotRun::NotDispatched),
+            end = self.ends(&shared, &computer, &mut pending) => end,
+        };
+        pending.take_slot();
+        let end = if pending.was_withdrawn() {
+            self.pass_its_turn(&shared);
+            ChangeEnd::DidNotRun(NotRun::NotDispatched)
+        } else {
+            end
+        };
         shared.note(Line::Called {
             computer: computer.number,
             operation: self.call.operation,
@@ -111,12 +210,30 @@ impl ToChange {
             },
             took: since(self.begun),
         });
-        // The only report about it, and every way through `ends` leads here.
+        // Every way through `ends` leads to this terminal report.
         shared.outlet.tell(Report::ChangeEnded(self.number, end));
     }
 
-    async fn ends(&mut self, shared: &Shared, computer: &Computer) -> ChangeEnd {
-        let before = self.before.take();
+    fn pass_its_turn(&mut self, shared: &Shared) {
+        if let Some(before) = self.before.take() {
+            let (next, end) = (self.next.take(), self.end.take());
+            // Drop this request now, but don't let its successor jump the request ahead of it.
+            shared.tasks.spawn(async move {
+                before.is_handed_over.cancelled().await;
+                drop(next);
+                before.has_ended.cancelled().await;
+                drop(end);
+            });
+        }
+    }
+
+    async fn ends(
+        &mut self,
+        shared: &Shared,
+        computer: &Computer,
+        pending: &mut Pending,
+    ) -> ChangeEnd {
+        let before = self.before.clone();
         if let Some(before) = &before {
             let far_enough = match self.piece {
                 Some(_) => &before.has_ended,
@@ -126,7 +243,12 @@ impl ToChange {
                 return ChangeEnd::DidNotRun(why);
             }
         }
-        let Some(session) = computer.session() else {
+        // The link may have reconnected while the change waited for its turn.
+        let session = match self.required {
+            Some(id) => computer.session_with(id),
+            None => computer.session(),
+        };
+        let Some(session) = session else {
             return ChangeEnd::DidNotRun(NotRun::NoConnection);
         };
         let kind = match self.is_offered(&session).await {
@@ -155,6 +277,9 @@ impl ToChange {
             return ChangeEnd::DidNotRun(NotRun::NotReady);
         }
         let left = deadline(left.as_millis().try_into().unwrap_or(Millis::MAX));
+        if !pending.take_slot() {
+            return ChangeEnd::DidNotRun(NotRun::NotDispatched);
+        }
         if self.piece.is_some() {
             shared.outlet.tell(Report::ChangeLeaves(self.number));
         }
@@ -208,6 +333,13 @@ impl ToChange {
             time,
         );
         let mut going = pin!(going);
+        if self.report_handoff {
+            // Report at the handoff, before polling can let the computer answer or send a notice.
+            // The first poll may only enqueue in the library; the phone must account for that.
+            shared
+                .outlet
+                .tell(Report::ChangeHandedOver(self.number, session.id));
+        }
         // With the first look at it, it has its place in the library's line. Only then may the next one come.
         let ended = poll_fn(|context| match going.as_mut().poll(context) {
             Poll::Ready(result) => Poll::Ready(Some(result)),

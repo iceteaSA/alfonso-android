@@ -1,0 +1,19 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  77.3,38 109x44
+    91.3,50.7 55x19 Juniper
+text “Which path should we recommend? Some visitors have a pram.”, You · 14:01  82.7,146.3 247.3x69
+text “The upper path. It’s level apart from one short ramp, and it stays dry at every tide.”, Juniper · 14:02  30,249.3 280x69
+text “bullet, Length: 1.9 km, about 35 minutes with a pram / bullet, Ramp: 8 m at the lookout, with a rail”  30,330.3 280x73
+text “I’d mention the lower loop as an option for clear weather.”  30,415.3 280x46
+text “Good. Put it on the first page.”, You · 14:01  122.7,497.3 207.3x23
+text “Done. The first page shows the upper path, the ramp and the walking time.”, Juniper · 14:02  30,554.3 280x46
+text “This Fonso can’t answer because its chat is missing after the restore.”  32,630.3 296x32.7
+    32,630.3 296x32.7 in 2 lines This Fonso can’t answer because its chat is missing after the restore.
+text “Restore a backup that includes the chat or hire a new Fonso for the work.”  32,668 296x40
+    32,668 296x40 in 2 lines Restore a backup that includes the chat or hire a new Fonso for the work.
+button “More for Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

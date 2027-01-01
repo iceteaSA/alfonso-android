@@ -39,6 +39,13 @@ enum class NoDoes {
      */
     LeavesTheFile,
 
+    /**
+     * The computer hasn't said it. The services of CortexKit up to 0.25.60 don't, and most of theirs put the approved
+     * settings back. But a program that applies its change only after the answer hasn't written anything yet, and then
+     * nothing is put back.
+     */
+    NotSaid,
+
     /** Something else, which this version doesn't know. Only that it isn't "put back" is certain. */
     NotKnown,
 }

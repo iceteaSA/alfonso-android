@@ -11,7 +11,7 @@ use crate::{support::*, world::*};
 fn anything_on_the_page(world: &mut World) {
     let on = world.random.once_in(2);
     let tag = world.random.one_of(&TOOLS);
-    let tap = match world.random.below(17) {
+    let tap = match world.random.below(19) {
         0 | 1 => check(tag, on),
         2 => Tap::Way {
             tag: tag.into(),
@@ -49,6 +49,10 @@ fn anything_on_the_page(world: &mut World) {
             let on = !world.random.once_in(4);
             enable(world.random.one_of(&ABILITIES), on)
         }
+        17 | 18 => Tap::AbilityChanges {
+            id: world.random.one_of(&ABILITIES).into(),
+            on,
+        },
         _ => pick(world.random.one_of(&ABILITIES), world.random.one_of(&PICKS)),
     };
     world.tell(Event::Tap(tap));
@@ -66,6 +70,10 @@ fn turns_on_several_abilities(world: &mut World) {
             let what = world.random.one_of(&PICKS);
             world.tell(Event::Tap(pick(&ability.to_lowercase(), what)));
         }
+    }
+    // A calendar can disappear after all the picks are shown but before the save reaches the computer.
+    if world.bar.can_save && world.computer.has_home && world.random.once_in(4) {
+        world.computer.has_home = false;
     }
     world.presses_save();
 }
@@ -207,13 +215,17 @@ fn they_agree(world: &mut World) {
             }
             continue;
         }
-        // A tool has four things on one row.
+        // A tool or an ability can have several things on one row.
         let (first, _) = name.split_once(' ').expect("two words");
-        let row = if TOOLS.contains(&first) { first } else { name };
+        let row = match name.strip_prefix("ability_changes ") {
+            Some(id) => format!("ability {id}"),
+            None if TOOLS.contains(&first) => first.into(),
+            None => name.clone(),
+        };
         // Going back to the default is a change, also when the default is what was chosen before.
         let is_a_way_back =
             (name.strip_prefix("skill ")).is_some_and(|id| world.computer.skills[id].is_some());
-        *rows.entry(row.into()).or_default() |= !is_same || is_gone || is_a_way_back;
+        *rows.entry(row).or_default() |= !is_same || is_gone || is_a_way_back;
     }
     for line in world.makeup.peek(Tab::Flows).lines {
         // It stays marked until the computer has said so to this very request.
@@ -390,4 +402,29 @@ fn whatever_happens_the_promises_hold() {
     ] {
         assert!(seen.contains(what), "never seen: {what} in {seen:?}");
     }
+}
+
+#[test]
+fn a_second_device_can_turn_on_changes_between_reading_and_saving() {
+    let mut world = World::new(0);
+    world.is_kind = true;
+    everything_ends(&mut world);
+    world.tell(Event::Tap(enable("calendar", true)));
+    everything_ends(&mut world);
+    world.tell(Event::Tap(pick("calendar", "home")));
+    assert!(world.bar.can_save, "{}", world.story());
+
+    world.computer.turns_on_calendar_changes();
+    world.presses_save();
+    everything_ends(&mut world);
+    assert!(
+        world.seen.contains("ability_changes_required"),
+        "{}",
+        world.story()
+    );
+    assert!(world.computer.ability_changes.contains("calendar"));
+    let (page, marked) = world.page();
+    assert_eq!(page["ability calendar"], "work");
+    assert_eq!(page["ability_changes calendar"], "true");
+    assert!(marked.is_empty());
 }

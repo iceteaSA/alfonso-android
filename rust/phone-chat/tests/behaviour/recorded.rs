@@ -82,6 +82,71 @@ fn chat_redraws_with_the_new_catalog_without_changing_row_ids() {
     );
 }
 
+/// The same line, made anew: no row comes or goes.
+#[test]
+fn a_pause_at_the_limit_of_a_sign_in_has_the_name_that_is_known_at_the_moment() {
+    const ID: &str = "apikey:openai:second";
+    const NAMELESS: &str = "Paused: the Fonso’s sign-in reached its $1.00 daily spending limit. ";
+    let paused_at = |scope: &str| {
+        let mut answer = recorded!("spend-check-wait-v1/paused");
+        let at = answer["atMs"].as_i64().unwrap();
+        answer["entries"][3]["content"]["lastRun"] = json!({
+            "runId": "r0", "state": "paused", "reason": "spend_limit",
+            "spendLimit": {
+                "scope": scope, "id": ID, "period": "day", "limitNanos": 1_000_000_000,
+                "spentNanos": 1_000_000_000, "resetsAtMs": at + 3_600_000,
+            },
+        });
+        let mut desk = Desk::before_the_opening("broca", "one");
+        desk.now.real = at;
+        let (watch, _) = desk.take("session.chat_watch");
+        desk.notice(watch, &json!({ "result": answer }));
+        desk.wait(250);
+        desk
+    };
+    let rows = |desk: &Desk| {
+        let rows = desk.chats.rows().into_iter();
+        let rows: Vec<_> = rows
+            .map(|row| (row.key.clone(), crate::phone::text(&row)))
+            .collect();
+        assert!(!rows.iter().any(|(_, text)| text.contains("apikey")));
+        rows
+    };
+    let line = |desk: &Desk| {
+        let mut lines = rows(desk).into_iter().map(|(_, text)| text);
+        lines
+            .find(|text| text.starts_with("Paused: "))
+            .expect("it's paused")
+    };
+    let keys = |desk: &Desk| {
+        rows(desk)
+            .into_iter()
+            .map(|(key, _)| key)
+            .collect::<Vec<_>>()
+    };
+    let mut desk = paused_at("sign_in");
+    assert!(line(&desk).starts_with(NAMELESS), "{}", line(&desk));
+    let (computer, id) = desk.chats.paused_at_sign_in().expect("it's asked for");
+    assert_eq!((computer, id.as_str()), (crate::phone::STUDIO, ID));
+    let before = keys(&desk);
+    for name in ["Second key", "Work key"] {
+        desk.chats.sign_in_is_called(Some(name.into()), desk.now);
+        desk.wait(250);
+        let named =
+            format!("Paused: the sign-in “{name}” reached its $1.00 daily spending limit. ");
+        assert!(line(&desk).starts_with(&named), "{}", line(&desk));
+        assert_eq!(keys(&desk), before);
+    }
+    desk.chats.sign_in_is_called(None, desk.now);
+    desk.wait(250);
+    assert!(line(&desk).starts_with(NAMELESS), "{}", line(&desk));
+
+    desk.give(Event::Left);
+    assert_eq!(desk.chats.paused_at_sign_in(), None);
+    // The limit of a project has an id, too, and none of a sign-in.
+    assert_eq!(paused_at("project").chats.paused_at_sign_in(), None);
+}
+
 #[test]
 fn spend_check_chat_words_follow_the_clock_without_network_news() {
     const SHORT: &str = "Waiting: your spending can’t be checked right now.";

@@ -29,6 +29,9 @@ internal interface Phone {
     /** See [Core.isWorking]. */
     fun isWorking(works: Boolean)
 
+    /** A demo is shown from now on, or not any more. As long as it is, Android is asked for nothing. */
+    fun rests(rests: Boolean) = Unit
+
     /** The phone belongs to no account any more: deletes these keys, and drops the pictures in memory. Returns when it's done. */
     fun deleteTheOld(keys: List<String>)
 

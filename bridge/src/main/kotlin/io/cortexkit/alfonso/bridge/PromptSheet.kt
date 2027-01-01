@@ -31,14 +31,15 @@ sealed class PromptSheet : Sheet() {
 
     /** The prompt has ended without the person wanting it, for example after too many wrong fingers. */
     fun failed() = key.answered(Answer.Failed)
+
+    /** This phone can't check the person, or can't do it now. */
+    fun notPossible(why: NoCheck) = key.answered(Answer.Checked(Checked.NotPossible(why)))
 }
 
 /** A [PromptSheet] that only asks whether it's the person. */
 sealed class PersonSheet : PromptSheet() {
     override fun cancelled() = key.answered(Answer.Checked(Checked.Cancelled))
 
-    /** This phone can't check the person, or can't do it now. */
-    fun notPossible(why: NoCheck) = key.answered(Answer.Checked(Checked.NotPossible(why)))
 }
 
 /**

@@ -125,8 +125,8 @@ pub use moves::{
     Harness, History, Offered, Step, StepName, StepState, Target, WaitsFor, WayBack, WhyNot,
 };
 pub use page::{
-    Known, MoveCard, MoveQuestion, MoveSheet, MoveState, OnItsWay, Page, Plan, PlanNews, PlanSheet,
-    QuietRow, Refused, SetupTab, Start, StartState, StopNews, Trouble,
+    Known, MoveCard, MoveExplanation, MoveQuestion, MoveSheet, MoveState, OnItsWay, Page, Plan,
+    PlanNews, PlanSheet, QuietRow, Refused, SetupTab, Start, StartState, StopNews, Trouble,
 };
 pub use plan::{
     Also, ApplyButton, Begins, Change, PlanChanges, PlanRow, TextChange, TextPart, ToolChange,
