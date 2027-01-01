@@ -468,6 +468,17 @@ def home_again():
     time.sleep(2)
 
 
+def newer_app():
+    """The newer app goes over the one that is paired, as on a real phone. Nothing is paired again."""
+    print(adb("install", "-r", "-t", os.environ["NEWER_APP"], limit=240))
+    phone.starts()
+    time.sleep(6)
+    told = [seen(picture("newer-app-first-page", phone.rests()))]
+    to_the_chat()
+    told.append(seen(picture("newer-app-chat", phone.rests())))
+    return f"{shell('dumpsys package ' + APP + ' | grep -m2 -E Time')}; the check for a paired phone says {proof()} (0 is yes); {told}"
+
+
 def updates_everything():
     """The computer gets every newer part while the phone is paired and its chat is open, as on the day of a real update."""
     to_the_chat()
@@ -475,14 +486,14 @@ def updates_everything():
     subprocess.run(["systemctl", "--user", "stop", "pair-parts"], check=True)
     # The makers' list stands here with line breaks. Without them it is theirs again, byte for byte, and their signature fits.
     newest = (walk / "parts-now/index.lines").read_bytes().replace(b"\n", b"")
-    if hashlib.sha256(newest).hexdigest() != "a1a9a73a50b7ee8871f0bce3dbe1262be41727ebb0ffe63c295bc5d0ac87022d":
+    if hashlib.sha256(newest).hexdigest() != "947e3441a5240cf1431346165705c6cf55a8eb8201b2a1c5ac959be3ae10039b":
         raise RuntimeError("the list of parts is not the makers' one")
     (walk / "parts/index.json").write_bytes(newest)
     shutil.copy(walk / "parts-now/index.json.sig", walk / "parts/index.json.sig")
     subprocess.run(["systemd-run", "--user", "--quiet", "--unit=pair-parts-new", "python3", str(walk / "parts.py"), "8765"], check=True)
     time.sleep(1)
     began = time.monotonic()
-    good = computer.update("0.1.15")
+    good = computer.update("0.1.18")
     took = time.monotonic() - began
     told = [seen(picture("updated-just-now"))]
     end = time.monotonic() + 120
@@ -803,6 +814,18 @@ def main():
             return
         step("4 open a chat", opens_chat)
         step("5 say hello", says_hello)
+        if os.environ.get("NEWER_APP"):
+            step("N1 the newer app over the paired one", newer_app)
+            step("N2 say hello from the newer app", lambda: says_hello("meadow"))
+            step("N3 what a tap on the board does in the newer app", other_ways)
+            step("N4 answer a question", answers_a_question)
+            step("U the computer updates everything, the phone stays paired", updates_everything)
+            step("U3 the list after the update", list_after_the_update)
+            step("U5 say hello after the update", lambda: says_hello("neighbour"))
+            step("U6 answer a question after the update", lambda: answers_a_question(answer="Use blue"))
+            step("8 close and open the app", comes_back)
+            step("8a say hello after it was opened again", lambda: says_hello("harvest"))
+            return
         step("6 answer a question", answers_a_question)
         if os.environ.get("PAIR_FAN") == "1":
             step("6a say hello to Fan before the update", fan_first)

@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # No PYTHON… variable here: with one, the released `ck setup` refuses to install anything.
 env:
@@ -105,6 +106,20 @@ jobs:
         with:
           name: app
           path: target/walk
+      # The app that he has now, from the run of 1 January. Both get one key here, because Android takes an update only with the same one.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app
+          path: target/old
+          run-id: 53195290245
+          github-token: ${{ github.token }}
+      - name: One key for both apps
+        run: |
+          keytool -genkeypair -keystore /tmp/one.jks -storepass invented -keypass invented -alias one -keyalg RSA -keysize 2048 -validity 30 -dname CN=Invented
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          mv target/walk/app-debug.apk target/walk/newer.apk
+          cp target/old/app-debug.apk target/walk/app-debug.apk
+          for one in app-debug newer; do "$tools/apksigner" sign --ks /tmp/one.jks --ks-pass pass:invented "target/walk/$one.apk"; sha256sum "target/walk/$one.apk"; done
       - run: python3 -m pip install --break-system-packages pillow
       # Neither the phone nor the computer can reach the makers' real services for accounts and devices, whatever goes wrong. The phone
       # asks this machine for names. Whoever tries is written down.
@@ -248,7 +263,7 @@ jobs:
           script: |
             scripts/walk/phone.sh nothing first-plain
             adb shell locksettings set-pin 2580
-            WAY=1 WALK_PHONE=first-plain python3 -u scripts/walk/pair.py target/walk/pair/phone
+            NEWER_APP=target/walk/newer.apk WALK_PHONE=first-plain python3 -u scripts/walk/pair.py target/walk/pair/phone
       - name: What is left to know
         if: always()
         run: |
