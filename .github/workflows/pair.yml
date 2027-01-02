@@ -264,7 +264,7 @@ jobs:
           script: |
             scripts/walk/phone.sh nothing first-plain
             adb shell locksettings set-pin 2580
-            NEWER_APP=target/walk/newer.apk WALK_PHONE=first-plain python3 -u scripts/walk/pair.py target/walk/pair/phone
+            WALK_PHONE=first-plain python3 -u scripts/walk/pair.py target/walk/pair/phone
       - name: What is left to know
         if: always()
         run: |
